@@ -1,1 +1,1 @@
-SERVER:
+Clear all saved data

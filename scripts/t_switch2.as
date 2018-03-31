@@ -2,7 +2,7 @@ package
 {
    import flash.media.Sound;
    
-   [Embed(source="/_assets/94_t_switch2.mp3")]
+   [Embed(source="/_assets/89_t_switch2.mp3")]
    public dynamic class t_switch2 extends Sound
    {
       
