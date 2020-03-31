@@ -23,9 +23,9 @@
         <animate attributeName="stop-color" dur="2.0s" repeatCount="indefinite" values="#ffffff;#ffffff"/>
         <animate attributeName="stop-opacity" dur="2.0s" repeatCount="indefinite" values="1.0;0.5019608"/>
       </stop>
-      <stop offset="1.0" stop-color="#ff99fe" stop-opacity="0.0">
+      <stop offset="1.0" stop-color="#99e1ff" stop-opacity="0.0">
         <animate attributeName="offset" dur="2.0s" repeatCount="indefinite" values="1.0;1.0"/>
-        <animate attributeName="stop-color" dur="2.0s" repeatCount="indefinite" values="#ff99fe;#fa99ff"/>
+        <animate attributeName="stop-color" dur="2.0s" repeatCount="indefinite" values="#99e1ff;#99d7ff"/>
         <animate attributeName="stop-opacity" dur="2.0s" repeatCount="indefinite" values="0.0;0.0"/>
       </stop>
     </radialGradient>

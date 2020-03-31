@@ -2,7 +2,7 @@ package
 {
    import flash.media.Sound;
    
-   [Embed(source="/_assets/360_android_welcome.mp3")]
+   [Embed(source="/_assets/395_android_welcome.mp3")]
    public dynamic class android_welcome extends Sound
    {
       

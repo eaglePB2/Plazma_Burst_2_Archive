@@ -1,1 +1,3 @@
-SERVER:
+Custom Maps
+--- RECORDSEPARATOR ---
+(unranked matches)

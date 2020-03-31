@@ -6,7 +6,7 @@
   <defs>
     <radialGradient cx="0" cy="0" gradientTransform="matrix(0.0187, 0.0, 0.0, 0.0217, 31.85, -0.55)" gradientUnits="userSpaceOnUse" id="gradient0" r="819.2" spreadMethod="pad">
       <stop offset="0.19215686274509805" stop-color="#ffffff" stop-opacity="0.5019608"/>
-      <stop offset="1.0" stop-color="#fa99ff" stop-opacity="0.0"/>
+      <stop offset="1.0" stop-color="#99d7ff" stop-opacity="0.0"/>
     </radialGradient>
   </defs>
 </svg>
