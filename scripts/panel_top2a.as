@@ -2,7 +2,7 @@ package
 {
    import flash.display.BitmapData;
    
-   [Embed(source="/_assets/438_panel_top2a.png")]
+   [Embed(source="/_assets/474_panel_top2a.png")]
    public dynamic class panel_top2a extends BitmapData
    {
       

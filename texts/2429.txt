@@ -1,1 +1,3 @@
-CHOOSE CHANNEL
+Approved Maps
+--- RECORDSEPARATOR ---
+(ranked matches)

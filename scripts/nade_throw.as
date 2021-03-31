@@ -2,7 +2,7 @@ package
 {
    import flash.media.Sound;
    
-   [Embed(source="/_assets/188_nade_throw.mp3")]
+   [Embed(source="/_assets/212_nade_throw.mp3")]
    public dynamic class nade_throw extends Sound
    {
       

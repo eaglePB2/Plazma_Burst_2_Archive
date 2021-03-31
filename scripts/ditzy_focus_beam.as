@@ -26,7 +26,7 @@ package
    use namespace namespace8;
    use namespace namespace9;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol1640")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol1682")]
    public dynamic class ditzy_focus_beam extends MovieClip
    {
       

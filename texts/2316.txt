@@ -1,1 +1,9 @@
-Controls overview
+ENTER
+--- RECORDSEPARATOR ---
+TAB
+--- RECORDSEPARATOR ---
+Z
+--- RECORDSEPARATOR ---
+C
+--- RECORDSEPARATOR ---
+G

@@ -1,1 +1,1 @@
-LOW
+You can disable "AUTO-LOGIN" at Settings & Performance
