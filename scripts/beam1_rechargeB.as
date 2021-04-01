@@ -2,7 +2,7 @@ package
 {
    import flash.media.Sound;
    
-   [Embed(source="/_assets/355_beam1_rechargeB.mp3")]
+   [Embed(source="/_assets/356_beam1_rechargeB.mp3")]
    public dynamic class beam1_rechargeB extends Sound
    {
       

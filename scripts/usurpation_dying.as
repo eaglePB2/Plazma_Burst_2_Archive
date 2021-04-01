@@ -2,7 +2,7 @@ package
 {
    import flash.media.Sound;
    
-   [Embed(source="/_assets/128_usurpation_dying.mp3")]
+   [Embed(source="/_assets/129_usurpation_dying.mp3")]
    public dynamic class usurpation_dying extends Sound
    {
       

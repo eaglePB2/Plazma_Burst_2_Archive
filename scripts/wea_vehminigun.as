@@ -2,7 +2,7 @@ package
 {
    import flash.media.Sound;
    
-   [Embed(source="/_assets/60_wea_vehminigun.mp3")]
+   [Embed(source="/_assets/61_wea_vehminigun.mp3")]
    public dynamic class wea_vehminigun extends Sound
    {
       

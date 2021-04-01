@@ -2,7 +2,7 @@ package
 {
    import flash.media.Sound;
    
-   [Embed(source="/_assets/354_beam5.mp3")]
+   [Embed(source="/_assets/355_beam5.mp3")]
    public dynamic class beam5 extends Sound
    {
       

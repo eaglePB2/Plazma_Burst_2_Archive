@@ -1,11 +1,1 @@
-ENTER
---- RECORDSEPARATOR ---
-T
---- RECORDSEPARATOR ---
-TAB
---- RECORDSEPARATOR ---
-Z
---- RECORDSEPARATOR ---
-C
---- RECORDSEPARATOR ---
-G
+Settings & Performance > Controls overview

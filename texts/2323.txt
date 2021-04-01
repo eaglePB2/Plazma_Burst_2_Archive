@@ -1,1 +1,1 @@
-MUTE
+FRAME RATE (FPS):
