@@ -26,13 +26,19 @@ package CPMStar
       private function addedHandler(param1:Event) : void
       {
          removeEventListener(Event.ADDED,this.addedHandler);
-         Security.allowDomain("server.cpmstar.com");
-         var _loc2_:String = "http://server.cpmstar.com/adviewas3.swf";
+         try
+         {
+            Security.allowDomain("https://server.cpmstar.com");
+         }
+         catch(e:*)
+         {
+         }
+         var _loc2_:String = "https://server.cpmstar.com/adviewas3.swf";
          var _loc3_:DisplayObjectContainer = parent;
          this.cpmstarLoader = new Loader();
          this.cpmstarLoader.contentLoaderInfo.addEventListener(Event.INIT,this.dispatchHandler);
          this.cpmstarLoader.contentLoaderInfo.addEventListener(Event.COMPLETE,this.dispatchHandler);
-         this.cpmstarLoader.load(new URLRequest(_loc2_ + "?contentspotid=" + this.contentspotid),context);
+         this.cpmstarLoader.load(new URLRequest(_loc2_ + "?contentspotid=" + this.contentspotid + "&blockchildads=1&blockoverlays=1"),context);
          cpmstar_loaded_object = this.addChild(this.cpmstarLoader);
       }
       

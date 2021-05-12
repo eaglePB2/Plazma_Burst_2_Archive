@@ -26,7 +26,7 @@ package
    use namespace namespace8;
    use namespace namespace9;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol1155")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol1184")]
    public dynamic class ag_rays extends MovieClip
    {
       
