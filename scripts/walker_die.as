@@ -2,7 +2,7 @@ package
 {
    import flash.media.Sound;
    
-   [Embed(source="/_assets/81_walker_die.mp3")]
+   [Embed(source="/_assets/84_walker_die.mp3")]
    public dynamic class walker_die extends Sound
    {
       

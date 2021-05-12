@@ -2,7 +2,7 @@ package
 {
    import flash.display.MovieClip;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol977")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol834")]
    public dynamic class lazer extends MovieClip
    {
       

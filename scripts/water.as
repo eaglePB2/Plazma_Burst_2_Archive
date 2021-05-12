@@ -2,7 +2,7 @@ package
 {
    import flash.display.MovieClip;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol385")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol301")]
    public dynamic class water extends MovieClip
    {
       

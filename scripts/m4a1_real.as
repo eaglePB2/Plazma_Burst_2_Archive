@@ -26,14 +26,14 @@ package
    use namespace namespace8;
    use namespace namespace9;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol358")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol779")]
    public dynamic class m4a1_real extends MovieClip
    {
       
       public function m4a1_real()
       {
          super();
-         addFrameScript(0,this.frame1,3,this.frame4,12,this.frame13,14,this.frame15,22,this.frame23,24,this.frame25,37,this.frame38,39,this.frame40);
+         addFrameScript(0,this.frame1,3,this.frame4,12,this.frame13,14,this.frame15,22,this.frame23,24,this.frame25,35,this.frame36,37,this.frame38,39,this.frame40);
       }
       
       public function onmade() : void
@@ -136,7 +136,7 @@ package
          this.xpos2 = 1;
       }
       
-      internal function frame38() : *
+      internal function frame36() : *
       {
          if(MovieClip(root) != null)
          {
@@ -151,11 +151,15 @@ package
          }
       }
       
+      internal function frame38() : *
+      {
+         this.curbullets = this.maxbullets;
+      }
+      
       internal function frame40() : *
       {
          this.xpos1 = 0.4;
          this.xpos2 = 1;
-         this.curbullets = this.maxbullets;
          this.ready = true;
          this.gotoAndStop(2);
       }

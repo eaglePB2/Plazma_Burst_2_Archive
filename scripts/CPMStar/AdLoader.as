@@ -8,6 +8,10 @@ package CPMStar
    public class AdLoader extends Sprite
    {
       
+      public static var cpmstar_loaded_object:DisplayObject = null;
+      
+      public static var context:LoaderContext = Security.sandboxType == Security.REMOTE ? new LoaderContext(false,ApplicationDomain.currentDomain,SecurityDomain.currentDomain) : null;
+      
       private var cpmstarLoader:Loader;
       
       private var contentspotid:String;
@@ -28,8 +32,8 @@ package CPMStar
          this.cpmstarLoader = new Loader();
          this.cpmstarLoader.contentLoaderInfo.addEventListener(Event.INIT,this.dispatchHandler);
          this.cpmstarLoader.contentLoaderInfo.addEventListener(Event.COMPLETE,this.dispatchHandler);
-         this.cpmstarLoader.load(new URLRequest(_loc2_ + "?contentspotid=" + this.contentspotid));
-         addChild(this.cpmstarLoader);
+         this.cpmstarLoader.load(new URLRequest(_loc2_ + "?contentspotid=" + this.contentspotid),context);
+         cpmstar_loaded_object = this.addChild(this.cpmstarLoader);
       }
       
       private function dispatchHandler(param1:Event) : void

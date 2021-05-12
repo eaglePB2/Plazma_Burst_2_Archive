@@ -26,7 +26,7 @@ package
    use namespace namespace8;
    use namespace namespace9;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol1056")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol862")]
    public dynamic class gun_gl extends MovieClip
    {
       
@@ -38,7 +38,14 @@ package
       
       public function onmade() : void
       {
-         this.wep = 5;
+         if(!MovieClip(root).MP_mode && !MovieClip(root).FORCE_CUSTOM_MAP)
+         {
+            this.wep = 6;
+         }
+         else
+         {
+            this.wep = 5;
+         }
          this.zpos = 3;
          this.ready = true;
          this.attachment = 1;

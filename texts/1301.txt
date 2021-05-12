@@ -1,1 +1,3 @@
-Registration form
+Select the nearest Server in order to have best connection.
+--- RECORDSEPARATOR ---
+Multiplayer is in BETA state now.

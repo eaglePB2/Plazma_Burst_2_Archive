@@ -18,7 +18,7 @@ package com.jac.mouse
       
       private static var lastEventTime:uint = 0;
       
-      public static var eventTimeout:Number = 50;
+      public static var eventTimeout:Number = 1;
       
       public function MouseWheelEnabler()
       {

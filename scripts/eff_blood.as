@@ -26,7 +26,7 @@ package
    use namespace namespace8;
    use namespace namespace9;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol1048")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol1033")]
    public dynamic class eff_blood extends MovieClip
    {
       

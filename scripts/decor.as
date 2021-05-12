@@ -26,7 +26,7 @@ package
    use namespace namespace8;
    use namespace namespace9;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol538")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol990")]
    public dynamic class decor extends MovieClip
    {
       
@@ -57,10 +57,15 @@ package
       public function decor()
       {
          super();
-         addFrameScript(3,this.frame4,4,this.frame5,5,this.frame6,15,this.frame16);
+         addFrameScript(0,this.frame1,4,this.frame5,5,this.frame6,6,this.frame7,16,this.frame17);
       }
       
-      internal function frame4() : *
+      internal function frame1() : *
+      {
+         this.stop();
+      }
+      
+      internal function frame5() : *
       {
          this.rays.visible = false;
          this.rr = MovieClip(root).graphics_3d_front.addChildAt(new ag_rays(),MovieClip(root).graphics_3d_front.numChildren);
@@ -70,7 +75,7 @@ package
          this.signn.text = "AG-" + Math.floor(Math.random() * 9.9) + Math.floor(Math.random() * 9.9);
       }
       
-      internal function frame5() : *
+      internal function frame6() : *
       {
          this.rays2.visible = false;
          this.rr2 = MovieClip(root).graphics_3d_front.addChildAt(new ag_rays2(),MovieClip(root).graphics_3d_front.numChildren);
@@ -80,7 +85,7 @@ package
          this.rr2.filters = this.rays2.filters;
       }
       
-      internal function frame6() : *
+      internal function frame7() : *
       {
          this.rays3.visible = false;
          this.rr3 = MovieClip(root).graphics_3d_front.addChildAt(new ag_rays2(),MovieClip(root).graphics_3d_front.numChildren);
@@ -90,7 +95,7 @@ package
          this.rr3.filters = this.rays3.filters;
       }
       
-      internal function frame16() : *
+      internal function frame17() : *
       {
          this.rays_last.visible = false;
          this.rr2t = MovieClip(root).graphics_3d_front.addChildAt(new ag_rays2(),MovieClip(root).graphics_3d_front.numChildren);

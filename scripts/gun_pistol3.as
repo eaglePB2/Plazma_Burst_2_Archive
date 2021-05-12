@@ -26,14 +26,14 @@ package
    use namespace namespace8;
    use namespace namespace9;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol354")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol755")]
    public dynamic class gun_pistol3 extends MovieClip
    {
       
       public function gun_pistol3()
       {
          super();
-         addFrameScript(0,this.frame1,7,this.frame8,16,this.frame17,18,this.frame19,22,this.frame23,24,this.frame25,28,this.frame29,30,this.frame31);
+         addFrameScript(0,this.frame1,7,this.frame8,16,this.frame17,18,this.frame19,22,this.frame23,24,this.frame25,26,this.frame27,28,this.frame29,30,this.frame31);
       }
       
       public function onmade() : void
@@ -138,7 +138,7 @@ package
          this.xpos2 = 0.7;
       }
       
-      internal function frame29() : *
+      internal function frame27() : *
       {
          if(MovieClip(root) != null)
          {
@@ -153,11 +153,15 @@ package
          }
       }
       
+      internal function frame29() : *
+      {
+         this.curbullets = this.maxbullets;
+      }
+      
       internal function frame31() : *
       {
          this.xpos1 = 0.9;
          this.xpos2 = 1;
-         this.curbullets = this.maxbullets;
          this.ready = true;
          this.gotoAndStop(2);
       }
