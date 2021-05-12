@@ -22,7 +22,7 @@ package
    use namespace namespace6;
    use namespace namespace7;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol219")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol229")]
    public dynamic class m4a1_real extends MovieClip
    {
       
@@ -83,6 +83,7 @@ package
          this.xpos1 = 0.4;
          this.xpos2 = 1;
          this.curbullets = this.maxbullets;
+         trace(this.curbullets);
          this.ready = true;
          this.gotoAndStop(2);
       }

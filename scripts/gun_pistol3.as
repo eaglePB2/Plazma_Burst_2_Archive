@@ -22,7 +22,7 @@ package
    use namespace namespace6;
    use namespace namespace7;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol223")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol233")]
    public dynamic class gun_pistol3 extends MovieClip
    {
       
@@ -43,6 +43,7 @@ package
          this.xpos1 = 0.9;
          this.xpos2 = 1;
          this.curbullets = this.maxbullets;
+         trace(this.curbullets);
          this.ready = true;
          this.gotoAndStop(2);
       }

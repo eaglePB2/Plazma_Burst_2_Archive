@@ -22,7 +22,7 @@ package
    use namespace namespace6;
    use namespace namespace7;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol414")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol436")]
    public dynamic class decor extends MovieClip
    {
       

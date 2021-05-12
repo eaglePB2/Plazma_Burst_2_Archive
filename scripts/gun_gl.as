@@ -22,17 +22,26 @@ package
    use namespace namespace6;
    use namespace namespace7;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol788")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol879")]
    public dynamic class gun_gl extends MovieClip
    {
       
       public function gun_gl()
       {
          super();
-         addFrameScript(0,this.frame1,13,this.frame14);
+         addFrameScript(0,this.frame1,13,this.frame14,39,this.frame40);
       }
       
       internal function frame14() : *
+      {
+         if(!MovieClip(root).MP_mode)
+         {
+            this.ready = true;
+            this.gotoAndStop(2);
+         }
+      }
+      
+      internal function frame40() : *
       {
          this.ready = true;
          this.gotoAndStop(2);

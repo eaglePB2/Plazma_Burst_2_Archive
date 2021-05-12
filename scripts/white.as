@@ -2,7 +2,7 @@ package
 {
    import flash.display.BitmapData;
    
-   [Embed(source="/_assets/187_white.jpg")]
+   [Embed(source="/_assets/194_white.jpg")]
    public dynamic class white extends BitmapData
    {
       

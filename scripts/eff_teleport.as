@@ -22,7 +22,7 @@ package
    use namespace namespace6;
    use namespace namespace7;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol613")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol703")]
    public dynamic class eff_teleport extends MovieClip
    {
       
