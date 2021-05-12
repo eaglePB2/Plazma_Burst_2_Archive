@@ -26,7 +26,7 @@ package pb2_re34_alt_fla
    use namespace namespace8;
    use namespace namespace9;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol1599")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol1600")]
    public dynamic class Symbol58copy_264 extends MovieClip
    {
       

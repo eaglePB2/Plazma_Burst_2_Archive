@@ -696,6 +696,8 @@ package pb2_re34_alt_fla
       
       public var images_finished_loading:int;
       
+      public var song_with_callback_allowed:*;
+      
       public var gametim:uint;
       
       public var gtlt:int;
@@ -857,6 +859,8 @@ package pb2_re34_alt_fla
       public var SHAKEAMMOUT:Number;
       
       public var LAST_SERVER_UID:int;
+      
+      public var MP_errored_out:Boolean;
       
       public var MP_SERVER_GOT_CUR:String;
       
@@ -1587,6 +1591,8 @@ package pb2_re34_alt_fla
       public var s_beam1_recharge:beam1_recharge;
       
       public var s_beam5_recharge:beam5_recharge;
+      
+      public var s_wea_moonhawk_smg2:wea_moonhawk_smg2;
       
       public var s_fail_shot:fail_shot;
       
@@ -2366,6 +2372,10 @@ package pb2_re34_alt_fla
       
       public var alert_i5:int;
       
+      public var pb2Bullet:*;
+      
+      public var atom_pos_buffer:*;
+      
       public var tracer_i4:int;
       
       public var TraceLine_lasttime:uint;
@@ -2389,6 +2399,8 @@ package pb2_re34_alt_fla
       public var MP_send:String;
       
       public var MP_waiting_for_answer:Boolean;
+      
+      public var last_net_error:*;
       
       public var trans:Number;
       
@@ -2571,6 +2583,8 @@ package pb2_re34_alt_fla
       public var EXP_TYPE_STREAK:int;
       
       public var EXP_TYPE_LEGEND:int;
+      
+      public var EXP_TYPE_AFK_KILL:int;
       
       public var exp_titles:Vector.<String>;
       
@@ -3753,7 +3767,7 @@ package pb2_re34_alt_fla
          }
          else
          {
-            s.callback = null;
+            s.callback = -1;
          }
          s.loop = loop;
          if(!(url.length == 0 || url == "0"))
@@ -3902,7 +3916,13 @@ package pb2_re34_alt_fla
                   SongCallback = function(param1:Event):*
                   {
                      that.channel.removeEventListener(Event.SOUND_COMPLETE,SongCallback);
-                     EXEC_TRIGGER(that.callback);
+                     if(that == song_with_callback_allowed)
+                     {
+                        if(that.callback != -1)
+                        {
+                           EXEC_TRIGGER(that.callback);
+                        }
+                     }
                   };
                   custom_songs[id].channel = new_ch;
                   that = custom_songs[id];
@@ -3912,6 +3932,7 @@ package pb2_re34_alt_fla
             }
             CustomSongUpdateVolumes();
          };
+         this.song_with_callback_allowed = this.custom_songs[id];
          fade_mode = true;
          inter = setInterval(SongSwitch,16);
       }
@@ -4116,6 +4137,7 @@ package pb2_re34_alt_fla
       public function MP_s_connectHandler(param1:Event) : void
       {
          var event2:Event = param1;
+         this.MP_errored_out = false;
          this.MP_socket_send("Glad to meet you! :D");
          if(currentLabel == "loginform")
          {
@@ -4173,410 +4195,448 @@ package pb2_re34_alt_fla
          var bookInfo2:XML = null;
          var firsttag:Boolean = false;
          var event4:ProgressEvent = param1;
-         this.MP_SERVER_GOT_CUR = this.MP_socket.readUTFBytes(this.MP_socket.bytesAvailable);
-         this.MP_SERVER_GOT += this.MP_SERVER_GOT_CUR;
-         if(this.MP_SERVER_GOT.charAt(this.MP_SERVER_GOT.length - 1) == "@")
+         try
          {
-            this.MP_SERVER_GOT = this.MP_SERVER_GOT.slice(0,-1);
-            if(this.DEBUG_MODE)
+            this.NetCodeError("GOT " + this.MP_socket.bytesAvailable + " bytes");
+            this.MP_SERVER_GOT_CUR = this.MP_socket.readUTFBytes(this.MP_socket.bytesAvailable);
+            this.MP_SERVER_GOT += this.MP_SERVER_GOT_CUR;
+            if(this.MP_SERVER_GOT.charAt(this.MP_SERVER_GOT.length - 1) == "@")
             {
-            }
-            while(true)
-            {
-               sign = this.MP_SERVER_GOT.lastIndexOf("~");
-               if(sign == -1)
+               this.MP_SERVER_GOT = this.MP_SERVER_GOT.slice(0,-1);
+               if(this.DEBUG_MODE)
                {
-                  break;
                }
-               first_tilda = this.MP_SERVER_GOT.indexOf("`",sign + 1);
-               if(first_tilda == -1)
+               while(true)
                {
-                  throw new Error("Error: Message is incomplete");
-               }
-               second_tilda = this.MP_SERVER_GOT.indexOf("`",first_tilda + 1);
-               if(second_tilda == -1)
-               {
-                  throw new Error("Error: Message is incomplete");
-               }
-               last_tilda = this.MP_SERVER_GOT.indexOf("`",second_tilda + 1);
-               if(last_tilda == -1)
-               {
-                  throw new Error("Error: Message is incomplete");
-               }
-               replace_info = this.MP_SERVER_GOT.substring(sign + 1,last_tilda);
-               parts = replace_info.split("`");
-               if(this.received_packets[parts[0]] == undefined)
-               {
-                  throw new Error("Packet " + parts[0] + " has been forgotten too early. New packet ID is: " + packet_id);
-               }
-               this.MP_SERVER_GOT = this.MP_SERVER_GOT.slice(0,sign) + this.received_packets[parts[0]].substr(parts[1],parts[2]) + this.MP_SERVER_GOT.slice(last_tilda + 1);
-            }
-            if(this.DEBUG_MODE)
-            {
-            }
-            last_slash = this.MP_SERVER_GOT.lastIndexOf("/");
-            if(last_slash == -1)
-            {
-               throw new Error("Network protocol requires slash at the end right before packet ID");
-            }
-            packet_id = Number(this.MP_SERVER_GOT.slice(last_slash + 1));
-            if(this.DEBUG_MODE)
-            {
-            }
-            this.MP_last_received_packet = packet_id;
-            this.received_packets[packet_id] = this.MP_SERVER_GOT;
-            this.MP_SERVER_GOT = this.MP_SERVER_GOT.substring(0,last_slash);
-            this.MP_SERVER_GOT = this.MP_SERVER_GOT.split("[^\']").join("`");
-            this.MP_SERVER_GOT = this.MP_SERVER_GOT.split("[^sw]").join("~");
-            this.MP_SERVER_GOT = this.MP_SERVER_GOT.split("[^at]").join("@");
-            for each(key in this.received_packets)
-            {
-               if(Number(key) < packet_id - 4)
-               {
-                  delete this.received_packets[key];
-               }
-            }
-            if(this.DEBUG_MODE)
-            {
-            }
-            if(this.MP_SERVER_GOT.charAt(0) == "$")
-            {
-               if(currentLabel == "channel")
-               {
-                  this.MP_SERVER_GOT = this.MP_SERVER_GOT.slice(1,this.MP_SERVER_GOT.length);
-               }
-               else
-               {
-                  this.MP_SERVER_GOT = "";
-               }
-            }
-            if(currentLabel == "loginform")
-            {
-               a = this.MP_SERVER_GOT.split("|");
-               if(a[0] == "ok")
-               {
-                  this.MP_login_auto_try = false;
-                  this.MP_nick = this.replace("[^I]","|",a[1]);
-                  this.skin_model[2] = new int(a[2]);
-                  this.skin_model[3] = new int(a[3]);
-                  this.MP_clan = a[4];
-                  if(this.MP_favor_the_shooter)
+                  sign = this.MP_SERVER_GOT.lastIndexOf("~");
+                  if(sign == -1)
                   {
-                     this.MP_channel = "1";
+                     break;
+                  }
+                  first_tilda = this.MP_SERVER_GOT.indexOf("`",sign + 1);
+                  if(first_tilda == -1)
+                  {
+                     throw new Error("Error: Message is incomplete");
+                  }
+                  second_tilda = this.MP_SERVER_GOT.indexOf("`",first_tilda + 1);
+                  if(second_tilda == -1)
+                  {
+                     throw new Error("Error: Message is incomplete");
+                  }
+                  last_tilda = this.MP_SERVER_GOT.indexOf("`",second_tilda + 1);
+                  if(last_tilda == -1)
+                  {
+                     throw new Error("Error: Message is incomplete");
+                  }
+                  replace_info = this.MP_SERVER_GOT.substring(sign + 1,last_tilda);
+                  parts = replace_info.split("`");
+                  if(this.received_packets[parts[0]] == undefined)
+                  {
+                     throw new Error("Packet " + parts[0] + " has been forgotten too early. New packet ID is: " + packet_id);
+                  }
+                  this.MP_SERVER_GOT = this.MP_SERVER_GOT.slice(0,sign) + this.received_packets[parts[0]].substr(parts[1],parts[2]) + this.MP_SERVER_GOT.slice(last_tilda + 1);
+               }
+               if(this.DEBUG_MODE)
+               {
+               }
+               last_slash = this.MP_SERVER_GOT.lastIndexOf("/");
+               if(last_slash == -1)
+               {
+                  throw new Error("Network protocol requires slash at the end right before packet ID");
+               }
+               packet_id = Number(this.MP_SERVER_GOT.slice(last_slash + 1));
+               if(this.DEBUG_MODE)
+               {
+               }
+               this.MP_last_received_packet = packet_id;
+               this.received_packets[packet_id] = this.MP_SERVER_GOT;
+               this.MP_SERVER_GOT = this.MP_SERVER_GOT.substring(0,last_slash);
+               this.MP_SERVER_GOT = this.MP_SERVER_GOT.split("[^\']").join("`");
+               this.MP_SERVER_GOT = this.MP_SERVER_GOT.split("[^sw]").join("~");
+               this.MP_SERVER_GOT = this.MP_SERVER_GOT.split("[^at]").join("@");
+               for each(key in this.received_packets)
+               {
+                  if(Number(key) < packet_id - 4)
+                  {
+                     delete this.received_packets[key];
+                  }
+               }
+               if(this.DEBUG_MODE)
+               {
+               }
+               if(this.MP_SERVER_GOT.charAt(0) == "$")
+               {
+                  if(currentLabel == "channel")
+                  {
+                     this.MP_SERVER_GOT = this.MP_SERVER_GOT.slice(1,this.MP_SERVER_GOT.length);
                   }
                   else
                   {
-                     this.MP_channel = "0";
+                     this.MP_SERVER_GOT = "";
                   }
-                  this.MP_channel_name = "Match browser";
-                  gotoAndStop("channel");
                }
-               else if(a[0] == "badlogin")
+               if(currentLabel == "loginform")
                {
-                  this.errtxt.text = "LOGIN IS INCORRECT";
-                  this.MP_login_auto_try = false;
-                  this.login_login.alpha = 1;
-                  this.login_login.enabled = true;
-                  this.login_guest.alpha = 1;
-                  this.login_guest.enabled = true;
-               }
-               else if(a[0] == "badpassword")
-               {
-                  this.errtxt.text = "WRONG PASSWORD";
-                  this.MP_login_auto_try = false;
-                  this.login_login.alpha = 1;
-                  this.login_login.enabled = true;
-                  this.login_guest.alpha = 1;
-                  this.login_guest.enabled = true;
-               }
-               else if(a[0] == "badversion")
-               {
-                  this.errtxt.text = "GAME VERSION MISMATCH. REFRESH PAGE TO GET LATEST GAME UPDATE";
-                  this.MP_login_auto_try = false;
-               }
-               else if(a[0] == "banaccount")
-               {
-                  this.errtxt.text = "YOUR ACCOUNT DISABLED FOR SOME REASON. VISIT YOUR PROFILE FOR MORE INFORMATION";
-                  this.MP_login_auto_try = false;
-               }
-               else if(a[0] == "banip")
-               {
-                  this.errtxt.text = "YOU HAVE NO PERMISSION TO MULTIPLAYER GAME";
-                  this.MP_login_auto_try = false;
-               }
-               else if(a[0] == "verification")
-               {
-                  this.errtxt.text = "YOUR ACCOUNT NOT VERIFICATED VIA E-MAIL";
-                  this.MP_login_auto_try = false;
-                  this.login_login.alpha = 1;
-                  this.login_login.enabled = true;
-                  this.login_guest.alpha = 1;
-                  this.login_guest.enabled = true;
-               }
-               else if(a[0] == "full")
-               {
-                  this.errtxt.text = "THIS SERVER IS FULL. TRY TO CONNECT TO ANOTHER SERVER OR MAKE ANOTHER ATTEMPT LATER";
-                  this.MP_login_auto_try = false;
-                  this.login_login.alpha = 1;
-                  this.login_login.enabled = true;
-                  this.login_guest.alpha = 1;
-                  this.login_guest.enabled = true;
-               }
-               else if(a[0] == "chcking")
-               {
-                  this.errtxt.text = "PENDING VERIFICATION, PLEASE WAIT...";
-                  setTimeout(function():*
+                  a = this.MP_SERVER_GOT.split("|");
+                  if(a[0] == "ok")
                   {
-                     if(MP_socket.connected)
+                     this.MP_login_auto_try = false;
+                     this.MP_nick = this.replace("[^I]","|",a[1]);
+                     this.skin_model[2] = new int(a[2]);
+                     this.skin_model[3] = new int(a[3]);
+                     this.MP_clan = a[4];
+                     if(this.MP_favor_the_shooter)
                      {
-                        if(Boolean(flogin) && Boolean(fpassword))
+                        this.MP_channel = "1";
+                     }
+                     else
+                     {
+                        this.MP_channel = "0";
+                     }
+                     this.MP_channel_name = "Match browser";
+                     gotoAndStop("channel");
+                  }
+                  else if(a[0] == "badlogin")
+                  {
+                     this.errtxt.text = "LOGIN IS INCORRECT";
+                     this.MP_login_auto_try = false;
+                     this.login_login.alpha = 1;
+                     this.login_login.enabled = true;
+                     this.login_guest.alpha = 1;
+                     this.login_guest.enabled = true;
+                     this.MP_errored_out = true;
+                     setTimeout(function():*
+                     {
+                        if(MP_errored_out)
                         {
-                           MP_login_auto_try = true;
-                           if(!GUEST_ACCESS)
+                           MP_ReconnectToServer();
+                        }
+                     },2000);
+                  }
+                  else if(a[0] == "badpassword")
+                  {
+                     this.errtxt.text = "WRONG PASSWORD";
+                     this.MP_login_auto_try = false;
+                     this.login_login.alpha = 1;
+                     this.login_login.enabled = true;
+                     this.login_guest.alpha = 1;
+                     this.login_guest.enabled = true;
+                     this.MP_errored_out = true;
+                     setTimeout(function():*
+                     {
+                        if(MP_errored_out)
+                        {
+                           MP_ReconnectToServer();
+                        }
+                     },2000);
+                  }
+                  else if(a[0] == "badversion")
+                  {
+                     this.errtxt.text = "GAME VERSION MISMATCH. REFRESH PAGE TO GET LATEST GAME UPDATE";
+                     this.MP_login_auto_try = false;
+                  }
+                  else if(a[0] == "banaccount")
+                  {
+                     this.errtxt.text = "YOUR ACCOUNT DISABLED FOR SOME REASON. VISIT YOUR PROFILE FOR MORE INFORMATION";
+                     this.MP_login_auto_try = false;
+                  }
+                  else if(a[0] == "banip")
+                  {
+                     this.errtxt.text = "YOU HAVE NO PERMISSION FOR MULTIPLAYER MODE";
+                     this.MP_login_auto_try = false;
+                  }
+                  else if(a[0] == "verification")
+                  {
+                     this.errtxt.text = "YOUR ACCOUNT IS NOT VERIFICATED VIA E-MAIL";
+                     this.MP_login_auto_try = false;
+                     this.login_login.alpha = 1;
+                     this.login_login.enabled = true;
+                     this.login_guest.alpha = 1;
+                     this.login_guest.enabled = true;
+                  }
+                  else if(a[0] == "full")
+                  {
+                     this.errtxt.text = "THIS SERVER IS FULL. TRY TO CONNECT TO ANOTHER SERVER OR MAKE ANOTHER ATTEMPT LATER";
+                     this.MP_login_auto_try = false;
+                     this.login_login.alpha = 1;
+                     this.login_login.enabled = true;
+                     this.login_guest.alpha = 1;
+                     this.login_guest.enabled = true;
+                  }
+                  else if(a[0] == "chcking")
+                  {
+                     this.errtxt.text = "PENDING VERIFICATION, PLEASE WAIT...";
+                     setTimeout(function():*
+                     {
+                        if(MP_socket.connected)
+                        {
+                           if(Boolean(flogin) && Boolean(fpassword))
                            {
-                              MP_socket_send("rq=login&l=" + flogin.text + "&p=" + fpassword.text + "&v=" + GAME_VERSION + "&h=" + mh);
+                              MP_login_auto_try = true;
+                              if(!GUEST_ACCESS)
+                              {
+                                 MP_socket_send("rq=login&l=" + flogin.text + "&p=" + fpassword.text + "&v=" + GAME_VERSION + "&h=" + mh);
+                              }
+                              else
+                              {
+                                 MP_socket_send("rq=login&l=.guest&p=.guest&v=" + GAME_VERSION + "&h=" + mh);
+                              }
+                           }
+                           else if(errtxt)
+                           {
+                              errtxt.text = "COULD NOT FIND LOGIN FORM? OK THIS SHOULD NOT HAPPEN...";
+                           }
+                        }
+                        else
+                        {
+                           MP_login_auto_try = false;
+                        }
+                     },100);
+                  }
+                  else
+                  {
+                     this.errtxt.text = a[0];
+                     this.MP_login_auto_try = false;
+                     this.login_login.alpha = 1;
+                     this.login_login.enabled = true;
+                     this.login_guest.alpha = 1;
+                     this.login_guest.enabled = true;
+                  }
+               }
+               else if(currentLabel == "mp_root")
+               {
+                  this.list.visible = true;
+                  xml = new XML("<r>" + this.MP_SERVER_GOT + "</r>");
+                  for each(bookInfo in xml.children())
+                  {
+                     a = bookInfo.name();
+                     b = new Array();
+                     for each(bookInfo2 in bookInfo.attributes())
+                     {
+                        b["#" + bookInfo2.name()] = bookInfo2;
+                     }
+                     if(a == "o2")
+                     {
+                        if(this.ch_total == 0)
+                        {
+                           this.temp = this.list.ch0;
+                        }
+                        else
+                        {
+                           this.temp = this.list.addChild(new mp_room_list());
+                        }
+                        this.temp.y = 23 * this.ch_total;
+                        this.temp.txt.text = b["#n"];
+                        this.NoMouse2(this.temp.txt);
+                        this.temp.gotoAndStop(1);
+                        this.temp.addEventListener(MouseEvent.CLICK,this.ch_clk);
+                        this.ch_links[this.ch_total] = b["#f"];
+                        this.ch_names[this.ch_total] = b["#n"];
+                        ++this.ch_total;
+                     }
+                  }
+               }
+               else if(currentLabel == "channel" && this.MP_SERVER_GOT.charAt(0) == "<")
+               {
+                  this.list2.addEventListener(MouseEvent.CLICK,this.gl_clk);
+                  firsttag = true;
+                  xml = new XML("<r>" + this.MP_SERVER_GOT + "</r>");
+                  for each(bookInfo in xml.children())
+                  {
+                     a = bookInfo.name();
+                     b = new Array();
+                     for each(bookInfo2 in bookInfo.attributes())
+                     {
+                        b["#" + bookInfo2.name()] = bookInfo2;
+                     }
+                     if(a == "st")
+                     {
+                        this.i = 0;
+                        while(this.i < this.ch_total)
+                        {
+                           this.temp2[this.i].visible = false;
+                           ++this.i;
+                        }
+                        this.ch_total = 0;
+                        this.list2.visible = true;
+                     }
+                     if(a == "o")
+                     {
+                        if(this.ch_total == 0)
+                        {
+                           this.temp = this.list2.ch0;
+                        }
+                        else
+                        {
+                           this.temp = this.list2.addChild(new mp_room_list2());
+                        }
+                        this.temp.visible = true;
+                        this.temp2[this.ch_total] = this.temp;
+                        this.temp.y = 32 * this.ch_total;
+                        this.temp.gotoAndStop(1);
+                        if(b["#a"] == "2")
+                        {
+                           this.temp.gotoAndStop(2);
+                        }
+                        this.temp.txt.text = this.Censored(b["#n"]);
+                        this.temp.txt2.text = this.Censored(b["#t"]);
+                        if(b["#p"] == "yes")
+                        {
+                           this.temp.txt3.text = "private";
+                        }
+                        else
+                        {
+                           this.temp.txt3.text = "public";
+                        }
+                        this.temp.txt4.text = this.Censored(b["#m"]);
+                        this.NoMouse2(this.temp.txt);
+                        this.NoMouse2(this.temp.txt2);
+                        this.NoMouse2(this.temp.txt3);
+                        this.NoMouse2(this.temp.txt4);
+                        this.NoMouse2(this.temp.txt5);
+                        this.NoMouse2(this.temp.txt6);
+                        this.NoMouse2(this.temp.txt7);
+                        this.NoMouse2(this.temp.txt8);
+                        if(b["#a"] != null)
+                        {
+                           if(b["#a"] == "0")
+                           {
+                              this.temp.txt5.text = "no";
                            }
                            else
                            {
-                              MP_socket_send("rq=login&l=.guest&p=.guest&v=" + GAME_VERSION + "&h=" + mh);
+                              this.temp.txt5.text = "yes";
                            }
                         }
-                        else if(errtxt)
+                        if(b["#g"] != null)
                         {
-                           errtxt.text = "COULD NOT FIND LOGIN FORM? OK THIS SHOULD NOT HAPPEN...";
-                        }
-                     }
-                     else
-                     {
-                        MP_login_auto_try = false;
-                     }
-                  },100);
-               }
-               else
-               {
-                  this.errtxt.text = a[0];
-                  this.MP_login_auto_try = false;
-                  this.login_login.alpha = 1;
-                  this.login_login.enabled = true;
-                  this.login_guest.alpha = 1;
-                  this.login_guest.enabled = true;
-               }
-            }
-            else if(currentLabel == "mp_root")
-            {
-               this.list.visible = true;
-               xml = new XML("<r>" + this.MP_SERVER_GOT + "</r>");
-               for each(bookInfo in xml.children())
-               {
-                  a = bookInfo.name();
-                  b = new Array();
-                  for each(bookInfo2 in bookInfo.attributes())
-                  {
-                     b["#" + bookInfo2.name()] = bookInfo2;
-                  }
-                  if(a == "o2")
-                  {
-                     if(this.ch_total == 0)
-                     {
-                        this.temp = this.list.ch0;
-                     }
-                     else
-                     {
-                        this.temp = this.list.addChild(new mp_room_list());
-                     }
-                     this.temp.y = 23 * this.ch_total;
-                     this.temp.txt.text = b["#n"];
-                     this.NoMouse2(this.temp.txt);
-                     this.temp.gotoAndStop(1);
-                     this.temp.addEventListener(MouseEvent.CLICK,this.ch_clk);
-                     this.ch_links[this.ch_total] = b["#f"];
-                     this.ch_names[this.ch_total] = b["#n"];
-                     ++this.ch_total;
-                  }
-               }
-            }
-            else if(currentLabel == "channel" && this.MP_SERVER_GOT.charAt(0) == "<")
-            {
-               this.list2.addEventListener(MouseEvent.CLICK,this.gl_clk);
-               firsttag = true;
-               xml = new XML("<r>" + this.MP_SERVER_GOT + "</r>");
-               for each(bookInfo in xml.children())
-               {
-                  a = bookInfo.name();
-                  b = new Array();
-                  for each(bookInfo2 in bookInfo.attributes())
-                  {
-                     b["#" + bookInfo2.name()] = bookInfo2;
-                  }
-                  if(a == "st")
-                  {
-                     this.i = 0;
-                     while(this.i < this.ch_total)
-                     {
-                        this.temp2[this.i].visible = false;
-                        ++this.i;
-                     }
-                     this.ch_total = 0;
-                     this.list2.visible = true;
-                  }
-                  if(a == "o")
-                  {
-                     if(this.ch_total == 0)
-                     {
-                        this.temp = this.list2.ch0;
-                     }
-                     else
-                     {
-                        this.temp = this.list2.addChild(new mp_room_list2());
-                     }
-                     this.temp.visible = true;
-                     this.temp2[this.ch_total] = this.temp;
-                     this.temp.y = 32 * this.ch_total;
-                     this.temp.gotoAndStop(1);
-                     this.temp.txt.text = this.Censored(b["#n"]);
-                     this.temp.txt2.text = this.Censored(b["#t"]);
-                     if(b["#p"] == "yes")
-                     {
-                        this.temp.txt3.text = "private";
-                     }
-                     else
-                     {
-                        this.temp.txt3.text = "public";
-                     }
-                     this.temp.txt4.text = this.Censored(b["#m"]);
-                     this.NoMouse2(this.temp.txt);
-                     this.NoMouse2(this.temp.txt2);
-                     this.NoMouse2(this.temp.txt3);
-                     this.NoMouse2(this.temp.txt4);
-                     this.NoMouse2(this.temp.txt5);
-                     this.NoMouse2(this.temp.txt6);
-                     this.NoMouse2(this.temp.txt7);
-                     this.NoMouse2(this.temp.txt8);
-                     if(b["#a"] != null)
-                     {
-                        this.temp.txt5.text = this.Censored(b["#a"]);
-                     }
-                     if(b["#g"] != null)
-                     {
-                        this.temp.txt6.text = "?";
-                        if(b["#g"] == 1)
-                        {
-                           this.temp.txt6.text = "DM";
-                        }
-                        if(b["#g"] == 2)
-                        {
-                           this.temp.txt6.text = "COOP";
-                        }
-                        if(b["#g"] == 3)
-                        {
-                           this.temp.txt6.text = "TDM";
-                        }
-                        if(b["#g"] == 4)
-                        {
-                           this.temp.txt6.text = "CTF";
-                        }
-                        if(b["#g"] == 5)
-                        {
-                           this.temp.txt6.text = "CTP";
-                        }
-                     }
-                     if(b["#q"] != null)
-                     {
-                        this.temp.txt7.text = this.Censored(b["#q"]);
-                     }
-                     if(b["#s"] != null)
-                     {
-                        this.temp.txt8.text = this.Censored(b["#s"]);
-                     }
-                     this.ch_links[this.ch_total] = b["#f"];
-                     this.ch_names[this.ch_total] = b["#n"];
-                     this.ch_pass[this.ch_total] = b["#p"];
-                     this.ch_map[this.ch_total] = b["#m"];
-                     this.ch_app[this.ch_total] = b["#a"] == "yes";
-                     (function():*
-                     {
-                        var loader:*;
-                        var where_to_add:* = undefined;
-                        where_to_add = temp.img_placeholder;
-                        if(where_to_add.current_animator_cancel != undefined)
-                        {
-                           where_to_add.current_animator_cancel();
-                        }
-                        while(temp.img_placeholder.numChildren > 0)
-                        {
-                           temp.img_placeholder.removeChildAt(0);
-                        }
-                        NoMouse(where_to_add);
-                        loader = new Loader();
-                        loader.contentLoaderInfo.addEventListener(Event.COMPLETE,function(param1:Event):void
-                        {
-                           var bitmap:* = undefined;
-                           var loc_tim:* = undefined;
-                           var img_inter:* = undefined;
-                           var event:Event = param1;
-                           bitmap = Bitmap(LoaderInfo(event.target).content);
-                           bitmap.pixelSnapping = PixelSnapping.NEVER;
-                           bitmap.smoothing = true;
-                           bitmap.scaleX = 0.25;
-                           bitmap.scaleY = 0.25;
-                           bitmap.alpha = 0.2;
-                           bitmap.y = -10;
-                           loc_tim = 0;
-                           where_to_add.current_animator_cancel = function():*
+                           this.temp.txt6.text = "?";
+                           if(b["#g"] == 1)
                            {
-                              clearInterval(img_inter);
-                              where_to_add.current_animator_cancel = undefined;
-                           };
-                           img_inter = setInterval(function():*
+                              this.temp.txt6.text = "DM";
+                           }
+                           if(b["#g"] == 2)
                            {
-                              if(currentLabel != "channel")
-                              {
-                                 where_to_add.current_animator_cancel();
-                                 return;
-                              }
-                              if(bitmap.alpha < 0.7)
-                              {
-                                 bitmap.alpha = Math.min(0.7,bitmap.alpha + 0.2);
-                              }
-                              bitmap.y = -10 + Math.sin(loc_tim) * 10;
-                              loc_tim += 0.0066;
-                           },16);
-                           where_to_add.addChild(bitmap);
-                        });
-                        loader.contentLoaderInfo.addEventListener(IOErrorEvent.IO_ERROR,function(param1:IOErrorEvent):*
+                              this.temp.txt6.text = "COOP";
+                           }
+                           if(b["#g"] == 3)
+                           {
+                              this.temp.txt6.text = "TDM";
+                           }
+                           if(b["#g"] == 4)
+                           {
+                              this.temp.txt6.text = "CTF";
+                           }
+                           if(b["#g"] == 5)
+                           {
+                              this.temp.txt6.text = "CTP";
+                           }
+                        }
+                        if(b["#q"] != null)
                         {
-                        });
-                        loader.load(new URLRequest("https://www.plazmaburst2.com/map_preview_by_id.php?id=" + b["#m"]));
-                     })();
-                     ++this.ch_total;
-                  }
-                  if(a == "cok")
-                  {
-                     chat_msg.type = TextFieldType.INPUT;
-                     chat_send.enabled = true;
-                  }
-                  if(a == "jrm")
-                  {
-                     this.list2.removeEventListener(MouseEvent.CLICK,this.gl_clk);
-                     this.MP_room = b["#to"];
-                     removeEventListener(Event.ENTER_FRAME,this.onEnterFrame_ac2);
-                     gotoAndStop("room");
+                           this.temp.txt7.text = this.Censored(b["#q"]);
+                        }
+                        if(b["#s"] != null)
+                        {
+                           this.temp.txt8.text = this.Censored(b["#s"]);
+                        }
+                        this.ch_links[this.ch_total] = b["#f"];
+                        this.ch_names[this.ch_total] = b["#n"];
+                        this.ch_pass[this.ch_total] = b["#p"];
+                        this.ch_map[this.ch_total] = b["#m"];
+                        this.ch_app[this.ch_total] = b["#a"] == "yes";
+                        (function():*
+                        {
+                           var loader:*;
+                           var where_to_add:* = undefined;
+                           where_to_add = temp.img_placeholder;
+                           if(where_to_add.current_animator_cancel != undefined)
+                           {
+                              where_to_add.current_animator_cancel();
+                           }
+                           while(temp.img_placeholder.numChildren > 0)
+                           {
+                              temp.img_placeholder.removeChildAt(0);
+                           }
+                           NoMouse(where_to_add);
+                           loader = new Loader();
+                           loader.contentLoaderInfo.addEventListener(Event.COMPLETE,function(param1:Event):void
+                           {
+                              var bitmap:* = undefined;
+                              var loc_tim:* = undefined;
+                              var img_inter:* = undefined;
+                              var event:Event = param1;
+                              bitmap = Bitmap(LoaderInfo(event.target).content);
+                              bitmap.pixelSnapping = PixelSnapping.NEVER;
+                              bitmap.smoothing = true;
+                              bitmap.scaleX = 0.25;
+                              bitmap.scaleY = 0.25;
+                              bitmap.alpha = 0.2;
+                              bitmap.y = -10;
+                              loc_tim = 0;
+                              where_to_add.current_animator_cancel = function():*
+                              {
+                                 clearInterval(img_inter);
+                                 where_to_add.current_animator_cancel = undefined;
+                              };
+                              img_inter = setInterval(function():*
+                              {
+                                 if(currentLabel != "channel")
+                                 {
+                                    if(where_to_add.current_animator_cancel != undefined)
+                                    {
+                                       where_to_add.current_animator_cancel();
+                                    }
+                                    return;
+                                 }
+                                 if(bitmap.alpha < 0.7)
+                                 {
+                                    bitmap.alpha = Math.min(0.7,bitmap.alpha + 0.2);
+                                 }
+                                 bitmap.y = -10 + Math.sin(loc_tim) * 10;
+                                 loc_tim += 0.0066;
+                              },16);
+                              where_to_add.addChild(bitmap);
+                           });
+                           loader.contentLoaderInfo.addEventListener(IOErrorEvent.IO_ERROR,function(param1:IOErrorEvent):*
+                           {
+                           });
+                           loader.load(new URLRequest("https://www.plazmaburst2.com/map_preview_by_id.php?id=" + b["#m"]));
+                        })();
+                        ++this.ch_total;
+                     }
+                     if(a == "cok")
+                     {
+                        chat_msg.type = TextFieldType.INPUT;
+                        chat_send.enabled = true;
+                     }
+                     if(a == "jrm")
+                     {
+                        this.list2.removeEventListener(MouseEvent.CLICK,this.gl_clk);
+                        this.MP_room = b["#to"];
+                        removeEventListener(Event.ENTER_FRAME,this.onEnterFrame_ac2);
+                        gotoAndStop("room");
+                     }
                   }
                }
-            }
-            else if(currentLabel == "gaming")
-            {
-               this.MP_get_done_STR = this.MP_SERVER_GOT;
-               this.MP_get_done_HAP = true;
-            }
-            else if(currentLabel == "room")
-            {
-               if(this.MP_SERVER_GOT.charAt(0) != "<")
+               else if(currentLabel == "gaming")
                {
-                  this.MP_get_done_pre(this.MP_SERVER_GOT);
+                  this.MP_get_done_STR = this.MP_SERVER_GOT;
+                  this.MP_get_done_HAP = true;
                }
+               else if(currentLabel == "room")
+               {
+                  if(this.MP_SERVER_GOT.charAt(0) != "<")
+                  {
+                     this.MP_get_done_pre(this.MP_SERVER_GOT);
+                  }
+               }
+               this.MP_SERVER_GOT = "";
             }
-            this.MP_SERVER_GOT = "";
+         }
+         catch(e:*)
+         {
+            NetCodeError("PROGRESS " + e);
          }
       }
       
@@ -4740,9 +4800,9 @@ package pb2_re34_alt_fla
          _loc3_.hea += param2;
       }
       
-      public function AllowExtraBulletClassSync(param1:int, param2:Number = 1) : Boolean
+      public function AllowExtraBulletClassSync(param1:MovieClip) : Boolean
       {
-         return param1 == 1 || param1 == 4 || param1 == 5 || param1 == 6;
+         return param1.cclass == 1 || param1.cclass == 4 || param1.cclass == 5 || param1.cclass == 6 && param1.nadekind != 1 && param1.nadekind != 2 && param1.nadekind != 3;
       }
       
       public function SyncBulletApprox(param1:*) : void
@@ -4751,7 +4811,7 @@ package pb2_re34_alt_fla
          {
             if(param1.master == this.MP_myid)
             {
-               if(this.AllowExtraBulletClassSync(param1.cclass,param1.power))
+               if(this.AllowExtraBulletClassSync(param1))
                {
                   this.MP_custom_events += ";t|" + [this.MP_myid,this.r2(param1.x),this.r2(param1.y),param1.currentFrame * (param1.visible ? 1 : -1)].join("#");
                }
@@ -4883,7 +4943,7 @@ package pb2_re34_alt_fla
             this.my_so.data["armorB"] = 0;
             this.my_so.data["curA"] = 0;
             this.my_so.data["curB"] = 0;
-            this.my_so.data["last_mp"] = 0;
+            this.my_so.data["last_mp"] = this.loaderInfo.parameters.default_server != undefined ? int(this.loaderInfo.parameters.default_server) : 0;
             this.my_so.data["psychoblood_mode"] = 1;
             this.my_so.data["framerate"] = 3;
             this.i = 0;
@@ -5323,8 +5383,11 @@ package pb2_re34_alt_fla
       
       public function ShowNoAch() : void
       {
-         this.ChatNewMsg("<font color=\"#a16d4b\">WARNING: Use of cheats disables Achievements. You can press \"Clear all saved data\"</font>");
-         this.ChatNewMsg("<font color=\"#a16d4b\">                 at game start to enable Achievements.</font>");
+         if(!this.FORCE_CUSTOM_MAP)
+         {
+            this.ChatNewMsg("<font color=\"#a16d4b\">WARNING: Use of cheats disables Achievements. You can clear all saved data at:</font>");
+            this.ChatNewMsg("<font color=\"#a16d4b\">                    Main menu &gt; Settings &amp; Performance &gt; Export game state &gt; Clear all saved data.</font>");
+         }
       }
       
       public function replace(param1:String, param2:String, param3:String) : String
@@ -5880,6 +5943,10 @@ package pb2_re34_alt_fla
          if(param3 < 0)
          {
             param3 = 0;
+         }
+         if(isNaN(param3))
+         {
+            param3 = 1;
          }
          if(this.MP_mode)
          {
@@ -7227,6 +7294,7 @@ package pb2_re34_alt_fla
          this.mens[this.playerstotal] = param1;
          param1.idd = new int(this.playerstotal);
          param1.info = undefined;
+         param1.exp_potential = 0.666;
          param1.side = new Number();
          if(Math.random() > 0.5)
          {
@@ -7238,6 +7306,8 @@ package pb2_re34_alt_fla
          }
          param1.hea = new Number(param2);
          param1.hmax = new Number(param3);
+         param1.real_hea = param1.hea;
+         param1.last_shoot_chance = false;
          param1.boost = new int(0);
          param1.defih = new int(0);
          param1.antigravity = 0;
@@ -9048,6 +9118,10 @@ package pb2_re34_alt_fla
       
       public function DecodeUID(param1:String) : *
       {
+         if(param1 == null || param1 == undefined)
+         {
+            param1 = "-1";
+         }
          if(param1.charAt(0) == "#")
          {
             if(this.synonym_id[this.synonym_uid.indexOf(param1)] == undefined)
@@ -10105,7 +10179,7 @@ package pb2_re34_alt_fla
                if(a == "song")
                {
                   this.PushSynonym(b["#uid"],this.custom_songs.length);
-                  this.CustomSongRegister(b["#url"],b["#volume"],b["#loop"] == true,b["#callback"]);
+                  this.CustomSongRegister(b["#url"],b["#volume"],b["#loop"] == true,this.DecodeUID(b["#callback"]));
                }
                if(a == "inf")
                {
@@ -12136,13 +12210,3141 @@ package pb2_re34_alt_fla
       
       public function EXEC_TRIGGER(param1:int, param2:Boolean = false) : Boolean
       {
-         /*
-          * Decompilation error
-          * Code may be obfuscated
-          * Tip: You can try enabling "Deobfuscate code" option in Settings
-          * Error type: ExecutionException (java.lang.StackOverflowError)
-          */
-         throw new flash.errors.IllegalOperationError("Not decompiled due to error");
+         var tr:int = 0;
+         var tries:* = undefined;
+         var block:DisplayObject = null;
+         var u:* = undefined;
+         var hex:Number = NaN;
+         var red:Number = NaN;
+         var green:Number = NaN;
+         var blue:Number = NaN;
+         var rule:Boolean = false;
+         var res:* = undefined;
+         var power:Number = NaN;
+         var count:int = 0;
+         var accuracy:Number = NaN;
+         var c:int = 0;
+         var key:String = null;
+         var phrase:String = null;
+         var key2:String = null;
+         var mc:* = undefined;
+         var palette:* = undefined;
+         var variable_to_save_name:String = null;
+         var mult:Number = NaN;
+         var diff:* = undefined;
+         var index_value:int = 0;
+         var inv:String = null;
+         var char_id:int = 0;
+         var hex_str:String = null;
+         var r:Number = NaN;
+         var str:String = null;
+         var newSound:Sound = null;
+         var model:String = null;
+         var bitmap_data:BitmapData = null;
+         var id:Number = NaN;
+         var custom_image:Object = null;
+         var sf:* = undefined;
+         var clrs_mov:ColorMatrixFilter = null;
+         var matrix:* = undefined;
+         var loader:URLLoader = null;
+         var request:URLRequest = null;
+         var variables:URLVariables = null;
+         var weps:Array = null;
+         var xx:Number = NaN;
+         var yy:Number = NaN;
+         var i:int = 0;
+         var parts:Array = null;
+         var upgrade:int = 0;
+         var command:int = 0;
+         var hex_int:int = 0;
+         var g:Number = NaN;
+         var b:Number = NaN;
+         var heal_hp:Number = NaN;
+         var SoundClass:Class = null;
+         var a:int = param1;
+         var loop_check:Boolean = param2;
+         if(loop_check)
+         {
+            if(this.trigger_loops > 2048)
+            {
+               return false;
+            }
+            ++this.trigger_loops;
+         }
+         else
+         {
+            this.trigger_loops = 0;
+         }
+         if(this.triggers[a] == undefined || this.triggers[a] == null)
+         {
+            this.SpawnLevelLogicErrorIfNeeded(new Error(),"Trigger was not found, execution depth: " + this.trigger_loops);
+         }
+         if(Boolean(currentLabel == "gaming") && Boolean(this.triggers[a].enabledd) && (this.triggers[a].maxcalls == -1 || this.triggers[a].maxcalls > 0))
+         {
+            try
+            {
+               if(this.DEBUG_MODE)
+               {
+               }
+               tr = 0;
+               while(tr < this.triggers[a].actions_total)
+               {
+                  if(this.DEBUG_MODE)
+                  {
+                  }
+                  switch(this.triggers[a].actions_type[tr])
+                  {
+                     case 0:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        if(this.triggers[a].forcehyperjump)
+                        {
+                           this.doors[this.triggers[a].actions_targetA[tr]].forcehyperjump_float = 1;
+                        }
+                        this.doors[this.triggers[a].actions_targetA[tr]].tarx = this.regions[this.triggers[a].actions_targetB[tr]].x;
+                        this.doors[this.triggers[a].actions_targetA[tr]].tary = this.regions[this.triggers[a].actions_targetB[tr]].y;
+                        this.doors[this.triggers[a].actions_targetA[tr]].moving = true;
+                        if(this.doors[this.triggers[a].actions_targetA[tr]].playsounds)
+                        {
+                           if(this.doors[this.triggers[a].actions_targetA[tr]].vis)
+                           {
+                              this.PlaySound(this.s_t_door1_start,this.doors[this.triggers[a].actions_targetA[tr]].x + this.doors[this.triggers[a].actions_targetA[tr]].w / 2,this.doors[this.triggers[a].actions_targetA[tr]].y + this.doors[this.triggers[a].actions_targetA[tr]].h / 2,this.doors[this.triggers[a].actions_targetA[tr]]);
+                           }
+                        }
+                        break;
+                     case 1:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = Number(this.triggers[a].actions_targetB[tr]);
+                        this.doors[this.triggers[a].actions_targetA[tr]].maxspeed = this.triggers[a].actions_targetB[tr];
+                        break;
+                     case 2:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.regions[this.triggers[a].actions_targetA[tr]].x = this.regions[this.triggers[a].actions_targetB[tr]].x;
+                        this.regions[this.triggers[a].actions_targetA[tr]].y = this.regions[this.triggers[a].actions_targetB[tr]].y;
+                        break;
+                     case 3:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.vehicles[this.triggers[a].actions_targetA[tr]].hea = this.vehicles[this.triggers[a].actions_targetA[tr]].hea / this.vehicles[this.triggers[a].actions_targetA[tr]].hmax * 100 * this.triggers[a].actions_targetB[tr];
+                        break;
+                     case 4:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        if(!this.mens[this.triggers[a].actions_targetA[tr]].dead)
+                        {
+                           this.mens[this.triggers[a].actions_targetA[tr]].hea = this.mens[this.triggers[a].actions_targetA[tr]].hmax / 100 * this.triggers[a].actions_targetB[tr];
+                        }
+                        break;
+                     case 5:
+                        this.triggers[a].actions_targetA[tr] = Number(this.triggers[a].actions_targetA[tr]);
+                        this.gravity = this.triggers[a].actions_targetA[tr];
+                        break;
+                     case 6:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.tr2 = 0;
+                        while(this.tr2 < this.playerstotal)
+                        {
+                           if(this.mens[this.tr2].io)
+                           {
+                              if(this.mens[this.tr2].stability > 0 && this.mens[this.tr2].hea > 0)
+                              {
+                                 if(this.mens[this.tr2].x > this.regions[this.triggers[a].actions_targetB[tr]].x)
+                                 {
+                                    if(this.mens[this.tr2].x < this.regions[this.triggers[a].actions_targetB[tr]].x + this.regions[this.triggers[a].actions_targetB[tr]].w)
+                                    {
+                                       if(this.mens[this.tr2].y > this.regions[this.triggers[a].actions_targetB[tr]].y)
+                                       {
+                                          if(this.mens[this.tr2].y < this.regions[this.triggers[a].actions_targetB[tr]].y + this.regions[this.triggers[a].actions_targetB[tr]].h)
+                                          {
+                                             if(!this.MP_mode || this.MP_myid == this.tr2 || !this.mens[this.tr2].isplayer)
+                                             {
+                                                this.mens[this.tr2].hea -= this.triggers[a].actions_targetA[tr];
+                                                this.mens[this.tr2].lastshot = "body";
+                                                this.mens[this.tr2].lastshotbygun = "nothing";
+                                             }
+                                          }
+                                       }
+                                    }
+                                 }
+                              }
+                              else if(this.ax[this.mens[this.tr2].b_toe] > this.regions[this.triggers[a].actions_targetB[tr]].x)
+                              {
+                                 if(this.ax[this.mens[this.tr2].b_toe] < this.regions[this.triggers[a].actions_targetB[tr]].x + this.regions[this.triggers[a].actions_targetB[tr]].w)
+                                 {
+                                    if(this.ay[this.mens[this.tr2].b_toe] > this.regions[this.triggers[a].actions_targetB[tr]].y)
+                                    {
+                                       if(this.ay[this.mens[this.tr2].b_toe] < this.regions[this.triggers[a].actions_targetB[tr]].y + this.regions[this.triggers[a].actions_targetB[tr]].h)
+                                       {
+                                          if(!this.MP_mode || this.MP_myid == this.tr2 || !this.mens[this.tr2].isplayer)
+                                          {
+                                             this.mens[this.tr2].hea -= this.triggers[a].actions_targetA[tr];
+                                             this.mens[this.tr2].lastshot = "body";
+                                          }
+                                       }
+                                    }
+                                 }
+                              }
+                           }
+                           ++this.tr2;
+                        }
+                        break;
+                     case 7:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        if(!this.FORCE_CUSTOM_MAP)
+                        {
+                           if(this.LEVEL_END_FORCE == "")
+                           {
+                              if(!this.MP_mode)
+                              {
+                                 this.tr3 = 0;
+                                 while(this.tr3 < this.playerstotal)
+                                 {
+                                    if(this.mens[this.tr3].io)
+                                    {
+                                       this.ok = false;
+                                       this.UpdateCurGun();
+                                       if(this.mens[this.tr3].char == 1 && (this.MP_myid == this.tr3 || this.mens[this.MP_myid].char != 1))
+                                       {
+                                          this.inventoryA = new Array();
+                                          this.ok = true;
+                                       }
+                                       if(this.mens[this.tr3].char == 3 && (this.MP_myid == this.tr3 || this.mens[this.MP_myid].char != 3))
+                                       {
+                                          this.inventoryB = new Array();
+                                          this.ok = true;
+                                       }
+                                       if(this.ok)
+                                       {
+                                          this.tr2 = 0;
+                                          while(this.tr2 < this.gunstotal)
+                                          {
+                                             if(this.guns[this.tr2].io)
+                                             {
+                                                if(this.guns[this.tr2].picken_by == this.tr3)
+                                                {
+                                                   if(!this.guns[this.tr2].forcars)
+                                                   {
+                                                      if(this.mens[this.tr3].char == 1)
+                                                      {
+                                                         this.AddItemToHero1(this.guns[this.tr2].model,this.guns[this.tr2].upg);
+                                                      }
+                                                      if(this.mens[this.tr3].char == 3)
+                                                      {
+                                                         this.AddItemToHero2(this.guns[this.tr2].model,this.guns[this.tr2].upg);
+                                                      }
+                                                   }
+                                                }
+                                             }
+                                             ++this.tr2;
+                                          }
+                                       }
+                                    }
+                                    ++this.tr3;
+                                 }
+                                 if(this.CMPG_THIS_LEVEL == this.LEVELS_PASSED)
+                                 {
+                                    ++this.LEVELS_PASSED;
+                                 }
+                                 if(this.barrelstotal >= 5)
+                                 {
+                                    this.ok = true;
+                                    this.i4 = 0;
+                                    while(this.i4 < this.barrelstotal)
+                                    {
+                                       if(this.barrels[this.i4].hea > 0)
+                                       {
+                                          this.ok = false;
+                                       }
+                                       ++this.i4;
+                                    }
+                                    if(this.ok)
+                                    {
+                                       this.incBadge(6);
+                                    }
+                                 }
+                                 this.i4 = 0;
+                                 if(this.CMPG_THIS_LEVEL == 41)
+                                 {
+                                    if(!this.EASY_MODE)
+                                    {
+                                       this.incBadge(12);
+                                       this.i4 += 10000;
+                                    }
+                                 }
+                                 if(this.PRO_BOTS)
+                                 {
+                                    this.incBadge(16);
+                                 }
+                                 if(this.FUN_SPENT_BULLETS < 1 || this.FUN_DAMAGE_TAKEN < 1 || this.FUN_ELEMINATED < 1)
+                                 {
+                                    this.i4 += 300;
+                                 }
+                                 if(this.FUN_SPENT_BULLETS == 0)
+                                 {
+                                    if(!this.EASY_MODE)
+                                    {
+                                       this.incBadge(21);
+                                    }
+                                 }
+                                 if(this.FUN_ELEMINATED == 0)
+                                 {
+                                    this.incBadge(10);
+                                 }
+                                 if(this.FUN_DAMAGE_TAKEN < 1)
+                                 {
+                                    this.FUN_DAMAGE_TAKEN = 1;
+                                 }
+                                 this.i4 += Math.ceil(this.FUN_ELEMINATED * 8 + this.FUN_HEADSHOTS_MADE + this.FUN_DAMAGE_MADE / this.FUN_DAMAGE_TAKEN * 80);
+                                 if(this.FUN_DAMAGE_MADE >= 100)
+                                 {
+                                    if(this.FUN_DAMAGE_MADE > this.FUN_DAMAGE_TAKEN * 5)
+                                    {
+                                       this.incBadge(22);
+                                    }
+                                 }
+                                 if(this.CMPG_THIS_LEVEL != 41)
+                                 {
+                                    if(this.i4 > 500)
+                                    {
+                                       this.i4 = 500;
+                                    }
+                                 }
+                                 if(!this.AWARD)
+                                 {
+                                    this.i4 = 0;
+                                 }
+                                 else
+                                 {
+                                    this.ExpTask(this.EXP_TYPE_BEAT_CAMPAIGN_LEVEL,this.CMPG_THIS_LEVEL);
+                                 }
+                                 this.CMPG_money += this.i4;
+                                 this.SaveGame();
+                                 ++this.CMPG_THIS_LEVEL;
+                                 this.LEVEL_END_FORCE = "complete";
+                                 this.MP_fps = 1;
+                                 this.darkness.alpha = 0;
+                                 this.darkness.visible = true;
+                                 this.PlaySound_full(this.s_mission_done);
+                              }
+                           }
+                        }
+                        break;
+                     case 8:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        break;
+                     case 9:
+                        this.darkness.visible = true;
+                        this.LAST_ERROR = this.ReplaceWithVariables(this.triggers[a].actions_targetA[tr]);
+                        this.LEVEL_END_FORCE = "failed";
+                        break;
+                     case 10:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.tr2 = 0;
+                        while(this.tr2 < this.playerstotal)
+                        {
+                           if(this.mens[this.tr2].io)
+                           {
+                              if(this.mens[this.tr2].stability > 0 && this.mens[this.tr2].hea > 0)
+                              {
+                                 if(this.mens[this.tr2].x > this.regions[this.triggers[a].actions_targetB[tr]].x)
+                                 {
+                                    if(this.mens[this.tr2].x < this.regions[this.triggers[a].actions_targetB[tr]].x + this.regions[this.triggers[a].actions_targetB[tr]].w)
+                                    {
+                                       if(this.mens[this.tr2].y > this.regions[this.triggers[a].actions_targetB[tr]].y)
+                                       {
+                                          if(this.mens[this.tr2].y < this.regions[this.triggers[a].actions_targetB[tr]].y + this.regions[this.triggers[a].actions_targetB[tr]].h)
+                                          {
+                                             this.mens[this.tr2].stability -= this.triggers[a].actions_targetA[tr] * 0.1;
+                                          }
+                                       }
+                                    }
+                                 }
+                              }
+                              else if(this.ax[this.mens[this.tr2].b_toe] > this.regions[this.triggers[a].actions_targetB[tr]].x)
+                              {
+                                 if(this.ax[this.mens[this.tr2].b_toe] < this.regions[this.triggers[a].actions_targetB[tr]].x + this.regions[this.triggers[a].actions_targetB[tr]].w)
+                                 {
+                                    if(this.ay[this.mens[this.tr2].b_toe] > this.regions[this.triggers[a].actions_targetB[tr]].y)
+                                    {
+                                       if(this.ay[this.mens[this.tr2].b_toe] < this.regions[this.triggers[a].actions_targetB[tr]].y + this.regions[this.triggers[a].actions_targetB[tr]].h)
+                                       {
+                                          this.mens[this.tr2].stability -= this.triggers[a].actions_targetA[tr] * 0.1;
+                                       }
+                                    }
+                                 }
+                              }
+                           }
+                           ++this.tr2;
+                        }
+                        break;
+                     case 11:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.tr2 = 0;
+                        while(this.tr2 < this.playerstotal)
+                        {
+                           if(this.mens[this.tr2].io)
+                           {
+                              if(this.mens[this.tr2].team != this.mens[this.triggers[a].actions_targetA[tr]].team)
+                              {
+                                 if(this.mens[this.tr2].stability > 0 && this.mens[this.tr2].hea > 0)
+                                 {
+                                    if(this.mens[this.tr2].x > this.regions[this.triggers[a].actions_targetB[tr]].x)
+                                    {
+                                       if(this.mens[this.tr2].x < this.regions[this.triggers[a].actions_targetB[tr]].x + this.regions[this.triggers[a].actions_targetB[tr]].w)
+                                       {
+                                          if(this.mens[this.tr2].y > this.regions[this.triggers[a].actions_targetB[tr]].y)
+                                          {
+                                             if(this.mens[this.tr2].y < this.regions[this.triggers[a].actions_targetB[tr]].y + this.regions[this.triggers[a].actions_targetB[tr]].h)
+                                             {
+                                                this.mens[this.tr2].hea = 0;
+                                             }
+                                          }
+                                       }
+                                    }
+                                 }
+                                 else if(this.ax[this.mens[this.tr2].b_toe] > this.regions[this.triggers[a].actions_targetB[tr]].x)
+                                 {
+                                    if(this.ax[this.mens[this.tr2].b_toe] < this.regions[this.triggers[a].actions_targetB[tr]].x + this.regions[this.triggers[a].actions_targetB[tr]].w)
+                                    {
+                                       if(this.ay[this.mens[this.tr2].b_toe] > this.regions[this.triggers[a].actions_targetB[tr]].y)
+                                       {
+                                          if(this.ay[this.mens[this.tr2].b_toe] < this.regions[this.triggers[a].actions_targetB[tr]].y + this.regions[this.triggers[a].actions_targetB[tr]].h)
+                                          {
+                                             this.mens[this.tr2].hea = 0;
+                                          }
+                                       }
+                                    }
+                                 }
+                              }
+                           }
+                           ++this.tr2;
+                        }
+                        break;
+                     case 12:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.tr2 = 0;
+                        while(this.tr2 < this.vehiclestotal)
+                        {
+                           if(this.vehicles[this.tr2].hea > 0)
+                           {
+                              if(this.vehicles[this.tr2].x > this.regions[this.triggers[a].actions_targetA[tr]].x)
+                              {
+                                 if(this.vehicles[this.tr2].x < this.regions[this.triggers[a].actions_targetA[tr]].x + this.regions[this.triggers[a].actions_targetA[tr]].w)
+                                 {
+                                    if(this.vehicles[this.tr2].y > this.regions[this.triggers[a].actions_targetA[tr]].y)
+                                    {
+                                       if(this.vehicles[this.tr2].y < this.regions[this.triggers[a].actions_targetA[tr]].y + this.regions[this.triggers[a].actions_targetA[tr]].h)
+                                       {
+                                          this.vehicles[this.tr2].hea = 0;
+                                       }
+                                    }
+                                 }
+                              }
+                           }
+                           ++this.tr2;
+                        }
+                        break;
+                     case 13:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        if(this.mens[this.triggers[a].actions_targetA[tr]].hea > 0)
+                        {
+                           if(this.mens[this.triggers[a].actions_targetA[tr]].incar != -1)
+                           {
+                              this.PutoutCar(this.mens[this.triggers[a].actions_targetA[tr]].incar,true);
+                           }
+                           if(this.vehicles[this.triggers[a].actions_targetB[tr]].master != -1)
+                           {
+                              this.PutoutCar(this.triggers[a].actions_targetB[tr],true);
+                           }
+                           this.PutInCar(this.triggers[a].actions_targetA[tr],this.triggers[a].actions_targetB[tr],true);
+                        }
+                        break;
+                     case 14:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        if(this.mens[this.triggers[a].actions_targetA[tr]].io)
+                        {
+                           this.mcc = this.mens[this.triggers[a].actions_targetA[tr]];
+                           if(this.mcc.hea > 0)
+                           {
+                              u = this.regions[this.triggers[a].actions_targetB[tr]].x + this.regions[this.triggers[a].actions_targetB[tr]].w / 2 - this.mcc.x;
+                              this.v = this.regions[this.triggers[a].actions_targetB[tr]].y + this.regions[this.triggers[a].actions_targetB[tr]].h / 2 - this.mcc.y;
+                              this.mcc.x = this.regions[this.triggers[a].actions_targetB[tr]].x + this.regions[this.triggers[a].actions_targetB[tr]].w / 2;
+                              this.mcc.y = this.regions[this.triggers[a].actions_targetB[tr]].y + this.regions[this.triggers[a].actions_targetB[tr]].h / 2;
+                              if(this.triggers[a].actions_targetA[tr] == this.MP_myid)
+                              {
+                                 this.game.x += u;
+                                 this.game.y += this.v;
+                              }
+                              this.i4 = 0;
+                              while(this.i4 < this.atotal)
+                              {
+                                 if(this.aof[this.i4] == this.triggers[a].actions_targetA[tr])
+                                 {
+                                    this.ax[this.i4] += u;
+                                    this.ay[this.i4] += this.v;
+                                    this.lax[this.i4] += u;
+                                    this.lay[this.i4] += this.v;
+                                 }
+                                 ++this.i4;
+                              }
+                           }
+                        }
+                        break;
+                     case 15:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.mcc = this.guns[this.triggers[a].actions_targetA[tr]];
+                        if(this.mcc.picken_by != -1)
+                        {
+                           if(this.mens[this.mcc.picken_by].curwea == this.triggers[a].actions_targetA[tr])
+                           {
+                              this.mens[this.mcc.picken_by].curwea = -1;
+                           }
+                           this.mcc.picken_by = -1;
+                        }
+                        this.mcc.x = this.regions[this.triggers[a].actions_targetB[tr]].x + this.regions[this.triggers[a].actions_targetB[tr]].w / 2;
+                        this.mcc.y = this.regions[this.triggers[a].actions_targetB[tr]].y + this.regions[this.triggers[a].actions_targetB[tr]].h / 2;
+                        this.atox[this.mcc.b_p1] = 0;
+                        this.atoy[this.mcc.b_p1] = 0;
+                        this.WakeUpAtom(this.mcc.b_p1);
+                        this.ax[this.mcc.b_p1] = this.mcc.x - 10;
+                        this.ay[this.mcc.b_p1] = this.mcc.y;
+                        this.lax[this.mcc.b_p1] = this.ax[this.mcc.b_p1];
+                        this.lay[this.mcc.b_p1] = this.ay[this.mcc.b_p1];
+                        this.atox[this.mcc.b_p2] = 0;
+                        this.atoy[this.mcc.b_p2] = 0;
+                        this.WakeUpAtom(this.mcc.b_p2);
+                        this.ax[this.mcc.b_p2] = this.mcc.x + 10;
+                        this.ay[this.mcc.b_p2] = this.mcc.y;
+                        this.lax[this.mcc.b_p2] = this.ax[this.mcc.b_p2];
+                        this.lay[this.mcc.b_p2] = this.ay[this.mcc.b_p2];
+                        break;
+                     case 16:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.mcc = this.barrels[this.triggers[a].actions_targetA[tr]];
+                        if(this.mcc.hea > 0)
+                        {
+                           this.mcc.x = this.regions[this.triggers[a].actions_targetB[tr]].x + this.regions[this.triggers[a].actions_targetB[tr]].w / 2;
+                           this.mcc.y = this.regions[this.triggers[a].actions_targetB[tr]].y + this.regions[this.triggers[a].actions_targetB[tr]].h / 2;
+                           this.lax[this.mcc.b_left_top] = this.mcc.x - 5;
+                           this.lax[this.mcc.b_right_top] = this.mcc.x + 5;
+                           this.lax[this.mcc.b_right_bottom] = this.mcc.x + 5;
+                           this.lax[this.mcc.b_left_bottom] = this.mcc.x - 5;
+                           this.lay[this.mcc.b_left_top] = this.mcc.y - 13;
+                           this.lay[this.mcc.b_right_top] = this.mcc.y - 13;
+                           this.lay[this.mcc.b_right_bottom] = this.mcc.y + 13;
+                           this.lay[this.mcc.b_left_bottom] = this.mcc.y + 13;
+                           this.ax[this.mcc.b_left_top] = this.mcc.x - 5;
+                           this.ax[this.mcc.b_right_top] = this.mcc.x + 5;
+                           this.ax[this.mcc.b_right_bottom] = this.mcc.x + 5;
+                           this.ax[this.mcc.b_left_bottom] = this.mcc.x - 5;
+                           this.ay[this.mcc.b_left_top] = this.mcc.y - 13;
+                           this.ay[this.mcc.b_right_top] = this.mcc.y - 13;
+                           this.ay[this.mcc.b_right_bottom] = this.mcc.y + 13;
+                           this.ay[this.mcc.b_left_bottom] = this.mcc.y + 13;
+                           this.atox[this.mcc.b_left_top] = 0;
+                           this.atox[this.mcc.b_right_top] = 0;
+                           this.atox[this.mcc.b_right_bottom] = 0;
+                           this.atox[this.mcc.b_left_bottom] = 0;
+                           this.atoy[this.mcc.b_left_top] = 0;
+                           this.atoy[this.mcc.b_right_top] = 0;
+                           this.atoy[this.mcc.b_right_bottom] = 0;
+                           this.atoy[this.mcc.b_left_bottom] = 0;
+                        }
+                        break;
+                     case 17:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        break;
+                     case 18:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.regions[this.triggers[a].actions_targetA[tr]].x = this.regions[this.triggers[a].actions_targetB[tr]].x + this.regions[this.triggers[a].actions_targetB[tr]].w / 2 + this.regions[this.triggers[a].actions_targetA[tr]].w / 2;
+                        this.regions[this.triggers[a].actions_targetA[tr]].y = this.regions[this.triggers[a].actions_targetB[tr]].y + this.regions[this.triggers[a].actions_targetB[tr]].h / 2 + this.regions[this.triggers[a].actions_targetA[tr]].h / 2;
+                        break;
+                     case 19:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.triggers[this.triggers[a].actions_targetA[tr]].enabledd = false;
+                        break;
+                     case 20:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.triggers[this.triggers[a].actions_targetA[tr]].enabledd = true;
+                        break;
+                     case 21:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.triggers[this.triggers[a].actions_targetA[tr]].maxcalls = 0;
+                        break;
+                     case 22:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.triggers[this.triggers[a].actions_targetA[tr]].maxcalls = this.triggers[a].actions_targetB[tr];
+                        break;
+                     case 23:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.mens[this.triggers[a].actions_targetA[tr]].hea = this.triggers[a].actions_targetB[tr];
+                        break;
+                     case 24:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.PhysicsExplosion(this.regions[this.triggers[a].actions_targetB[tr]].x + this.regions[this.triggers[a].actions_targetB[tr]].w / 2,this.regions[this.triggers[a].actions_targetB[tr]].y + this.regions[this.triggers[a].actions_targetB[tr]].h / 2,Math.abs(this.triggers[a].actions_targetA[tr] * 5),this.triggers[a].actions_targetA[tr] * 0.6,Math.max(0,this.triggers[a].actions_targetA[tr] * 10),-1,"level");
+                        if(this.triggers[a].actions_targetA[tr] >= 0)
+                        {
+                           this.ExplosionSound(this.regions[this.triggers[a].actions_targetB[tr]].x + this.regions[this.triggers[a].actions_targetB[tr]].w / 2,this.regions[this.triggers[a].actions_targetB[tr]].y + this.regions[this.triggers[a].actions_targetB[tr]].h / 2);
+                        }
+                        break;
+                     case 25:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.timers[this.triggers[a].actions_targetA[tr]].forcehyperjump = this.triggers[a].forcehyperjump;
+                        this.timers[this.triggers[a].actions_targetA[tr]].enabledd = true;
+                        break;
+                     case 26:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.timers[this.triggers[a].actions_targetA[tr]].enabledd = false;
+                        break;
+                     case 27:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.timers[this.triggers[a].actions_targetA[tr]].ddelay = this.triggers[a].actions_targetB[tr];
+                        break;
+                     case 28:
+                     case 53:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        if(this.mens[this.triggers[a].actions_targetA[tr]].io)
+                        {
+                           this.mc2 = this.mens[this.triggers[a].actions_targetA[tr]];
+                           this.mc3 = this.game.addChildAt(new player(),this.game.numChildren);
+                           this.NoMouse(this.mc3);
+                           this.i3 = 0;
+                           if(this.triggers[a].actions_targetB[tr] < 0)
+                           {
+                              this.ok = true;
+                              this.i4 = -this.triggers[a].actions_targetB[tr];
+                           }
+                           else
+                           {
+                              this.ok = false;
+                              u = this.regions[this.triggers[a].actions_targetB[tr]].x + this.regions[this.triggers[a].actions_targetB[tr]].w / 2;
+                              this.v = this.regions[this.triggers[a].actions_targetB[tr]].y + this.regions[this.triggers[a].actions_targetB[tr]].h / 2;
+                           }
+                           if(this.triggers[a].actions_type[tr] == 53)
+                           {
+                              this.ok = true;
+                              this.i4 = this.triggers[a].actions_targetB[tr];
+                           }
+                           tries = 0;
+                           while(this.ok)
+                           {
+                              tries += 1;
+                              if(tries > 10000)
+                              {
+                                 break;
+                              }
+                              this.ok = true;
+                              u = this.regions[this.i4].x + Math.random() * this.regions[this.i4].w;
+                              this.v = this.g_miny + (this.g_maxy - this.g_miny) * Math.random();
+                              if(this.TracePointNoRagdolls(u,this.v))
+                              {
+                                 if(!this.TracePointNoRagdolls(u,this.v + 100))
+                                 {
+                                    this.ok = false;
+                                 }
+                              }
+                              this.i2 = 0;
+                              while(this.i2 < this.watertotal)
+                              {
+                                 if(u > this.wax[this.i2] - 100)
+                                 {
+                                    if(u < this.wax[this.i2] + this.waw[this.i2] + 100)
+                                    {
+                                       if(this.v > this.way[this.i2] - 100)
+                                       {
+                                          if(this.v < this.way[this.i2] + this.wah[this.i2] + 100)
+                                          {
+                                             this.ok = true;
+                                          }
+                                       }
+                                    }
+                                 }
+                                 ++this.i2;
+                              }
+                              if(this.mens[this.MP_myid].team != this.mc2.team)
+                              {
+                                 if(this.Dist2D(u,this.v,this.mens[this.MP_myid].x,this.mens[this.MP_myid].y) < 400)
+                                 {
+                                    if(this.i3 < 10)
+                                    {
+                                       this.ok = true;
+                                       ++this.i3;
+                                    }
+                                 }
+                              }
+                           }
+                           this.mc3.x = new Number(u);
+                           this.mc3.y = new Number(this.v);
+                           this.create_player(this.mc3,this.mc2.hea,this.mc2.hmax);
+                           this.SetPlayerScale(this.mc3,this.mc2.scale);
+                           this.mc3.tox = new Number(0);
+                           this.mc3.toy = new Number(0);
+                           this.mc3.mobility = this.mc2.mobility;
+                           this.mc3.antigravity = this.mc2.antigravity;
+                           this.mc3.antigravity_radius = this.mc2.antigravity_radius;
+                           this.mc3.voice = this.mc2.voice;
+                           this.mc3.isGhost = this.mc2.isGhost;
+                           this.mc3.gui.txt1.text = this.mc2.gui.txt1.text;
+                           this.mc3.nick = this.mc2.nick;
+                           this.mc3.team = new Number(this.mc2.team);
+                           if(this.mc3.team != this.mens[this.MP_myid].team)
+                           {
+                              this.mc3.gui.visible = false;
+                           }
+                           this.UpdateTeamColor(this.mc3);
+                           this.mc3.palette = this.mc2.palette;
+                           this.mc3.side = new Number(this.mc2.side);
+                           this.mc3.tarx = this.mc3.x + this.mc3.side * 100;
+                           this.mc3.tary = this.mc3.y;
+                           this.mc3.armored = new Number(this.mc2.armored);
+                           this.mc3.incar = new Number(-1);
+                           this.mc3.char = new Number(this.mc2.char);
+                           this.mc3.mdl_leg1_upper = new Number(this.mc2.mdl_leg1_upper);
+                           this.mc3.mdl_leg1_middle = new Number(this.mc2.mdl_leg1_middle);
+                           this.mc3.mdl_leg1_lower = new Number(this.mc2.mdl_leg1_lower);
+                           this.mc3.mdl_leg2_upper = new Number(this.mc2.mdl_leg2_upper);
+                           this.mc3.mdl_leg2_middle = new Number(this.mc2.mdl_leg2_middle);
+                           this.mc3.mdl_leg2_lower = new Number(this.mc2.mdl_leg2_lower);
+                           this.mc3.mdl_arm1_upper = new Number(this.mc2.mdl_arm1_upper);
+                           this.mc3.mdl_arm1_lower = new Number(this.mc2.mdl_arm1_lower);
+                           this.mc3.mdl_arm2_upper = new Number(this.mc2.mdl_arm2_upper);
+                           this.mc3.mdl_arm2_lower = new Number(this.mc2.mdl_arm2_lower);
+                           this.mc3.mdl_toe = new Number(this.mc2.mdl_toe);
+                           this.mc3.mdl_body = new Number(this.mc2.mdl_body);
+                           this.mc3.mdl_head = new Number(this.mc2.mdl_head);
+                           if(this.mc2.arm1.lower.psi != null)
+                           {
+                              this.mc3.arm1.lower.psi.visible = this.mc2.arm1.lower.psi.visible;
+                           }
+                           if(this.mc2.arm2.lower.psi != null)
+                           {
+                              this.mc3.arm2.lower.psi.visible = this.mc2.arm2.lower.psi.visible;
+                           }
+                           this.mc3.blood_red = this.mc2.blood_red;
+                           this.mc3.blood_green = this.mc2.blood_green;
+                           this.mc3.blood_blue = this.mc2.blood_blue;
+                           this.mc3.botaction = this.mc2.botaction;
+                           this.mc3.ondeath = this.mc2.ondeath;
+                           this.Effect(this.mc3.x,this.mc3.y - 41,14,0,0);
+                           this.SpawnPlayerImmediately(this.mc3);
+                           this.i7 = this.mc3.idd;
+                           if(this.mc2.curwea != -1)
+                           {
+                              xx = this.mc3.x;
+                              yy = this.mc3.y;
+                              this.mc2 = this.guns[this.mc2.curwea];
+                              this.mc3 = this.MakeGunByClass(this.mc2.model,this.mc2);
+                              this.mens[this.i7].curwea = this.mc3.idd;
+                              this.mc3.picken_by = this.i7;
+                              this.mens[this.i7].arm1.lower.psi.visible = false;
+                              this.mens[this.i7].arm2.lower.psi.visible = false;
+                              this.mc3.stat_bullets = this.mc2.stat_bullets;
+                              this.mc3.recoil_multiplier = this.mc2.recoil_multiplier;
+                              this.mc3.speed_multiplier = this.mc2.speed_multiplier;
+                              this.mc3.projectile_scale = this.mc2.projectile_scale;
+                              this.mc3.knockback_multiplier = this.mc2.knockback_multiplier;
+                              this.mc3.stat_power = this.mc2.stat_power;
+                              this.mc3.stat_averange = this.mc2.stat_averange;
+                              this.mc3.stat_count = this.mc2.stat_count;
+                              this.mc3.forcars = this.mc2.forcars;
+                              this.mc3.stat_class = this.mc2.stat_class;
+                           }
+                        }
+                        break;
+                     case 29:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.tr2 = 0;
+                        while(this.tr2 < this.playerstotal)
+                        {
+                           if(this.mens[this.tr2].io)
+                           {
+                              if(this.mens[this.tr2].team != this.mens[this.triggers[a].actions_targetA[tr]].team)
+                              {
+                                 if(this.mens[this.tr2].stability > 0 && this.mens[this.tr2].hea > 0)
+                                 {
+                                    if(this.mens[this.tr2].x > this.regions[this.triggers[a].actions_targetB[tr]].x)
+                                    {
+                                       if(this.mens[this.tr2].x < this.regions[this.triggers[a].actions_targetB[tr]].x + this.regions[this.triggers[a].actions_targetB[tr]].w)
+                                       {
+                                          if(this.mens[this.tr2].y > this.regions[this.triggers[a].actions_targetB[tr]].y)
+                                          {
+                                             if(this.mens[this.tr2].y < this.regions[this.triggers[a].actions_targetB[tr]].y + this.regions[this.triggers[a].actions_targetB[tr]].h)
+                                             {
+                                                if(this.mens[this.tr2].hunt == -1)
+                                                {
+                                                   this.mens[this.tr2].hunt = this.triggers[a].actions_targetA[tr];
+                                                }
+                                             }
+                                          }
+                                       }
+                                    }
+                                 }
+                                 else if(this.ax[this.mens[this.tr2].b_toe] > this.regions[this.triggers[a].actions_targetB[tr]].x)
+                                 {
+                                    if(this.ax[this.mens[this.tr2].b_toe] < this.regions[this.triggers[a].actions_targetB[tr]].x + this.regions[this.triggers[a].actions_targetB[tr]].w)
+                                    {
+                                       if(this.ay[this.mens[this.tr2].b_toe] > this.regions[this.triggers[a].actions_targetB[tr]].y)
+                                       {
+                                          if(this.ay[this.mens[this.tr2].b_toe] < this.regions[this.triggers[a].actions_targetB[tr]].y + this.regions[this.triggers[a].actions_targetB[tr]].h)
+                                          {
+                                             if(this.mens[this.tr2].hunt == -1)
+                                             {
+                                                this.mens[this.tr2].hunt = this.triggers[a].actions_targetA[tr];
+                                             }
+                                          }
+                                       }
+                                    }
+                                 }
+                              }
+                           }
+                           ++this.tr2;
+                        }
+                        break;
+                     case 30:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.tr2 = 0;
+                        while(this.tr2 < this.playerstotal)
+                        {
+                           if(this.mens[this.tr2].io)
+                           {
+                              if(this.mens[this.tr2].x > this.regions[this.triggers[a].actions_targetA[tr]].x)
+                              {
+                                 if(this.mens[this.tr2].x < this.regions[this.triggers[a].actions_targetA[tr]].x + this.regions[this.triggers[a].actions_targetA[tr]].w)
+                                 {
+                                    if(this.mens[this.tr2].y > this.regions[this.triggers[a].actions_targetA[tr]].y)
+                                    {
+                                       if(this.mens[this.tr2].y < this.regions[this.triggers[a].actions_targetA[tr]].y + this.regions[this.triggers[a].actions_targetA[tr]].h)
+                                       {
+                                          this.mcc = this.mens[this.tr2];
+                                          if(this.mcc.hea > 0)
+                                          {
+                                             u = this.ax[this.mcc.b_toe] - (this.regions[this.triggers[a].actions_targetB[tr]].x + this.regions[this.triggers[a].actions_targetB[tr]].w / 2);
+                                             this.v = this.ay[this.mcc.b_toe] - (this.regions[this.triggers[a].actions_targetB[tr]].y + this.regions[this.triggers[a].actions_targetB[tr]].h / 2);
+                                             if(this.regions[this.triggers[a].actions_targetA[tr]].w == this.regions[this.triggers[a].actions_targetB[tr]].w)
+                                             {
+                                                if(this.regions[this.triggers[a].actions_targetA[tr]].h == this.regions[this.triggers[a].actions_targetB[tr]].h)
+                                                {
+                                                   u = this.regions[this.triggers[a].actions_targetA[tr]].x - this.regions[this.triggers[a].actions_targetB[tr]].x;
+                                                   this.v = this.regions[this.triggers[a].actions_targetA[tr]].y - this.regions[this.triggers[a].actions_targetB[tr]].y;
+                                                }
+                                             }
+                                             if(this.tr2 == this.MP_myid)
+                                             {
+                                                this.game.x += u;
+                                                this.game.y += this.v;
+                                             }
+                                             this.i4 = 0;
+                                             while(this.i4 < this.atotal)
+                                             {
+                                                if(this.aof[this.i4] == this.mcc.idd)
+                                                {
+                                                   this.ax[this.i4] -= u;
+                                                   this.ay[this.i4] -= this.v;
+                                                   if(this.GET_LITE_PHYS())
+                                                   {
+                                                      this.lax[this.i4] -= u;
+                                                      this.lay[this.i4] -= this.v;
+                                                   }
+                                                }
+                                                ++this.i4;
+                                             }
+                                             this.Effect(this.mcc.x,this.mcc.y - 41,14,0,0);
+                                             this.mcc.x -= u;
+                                             this.mcc.y -= this.v;
+                                             this.Effect(this.mcc.x,this.mcc.y - 41,14,0,0);
+                                             this.i4 = 0;
+                                             while(this.i4 < this.vehiclestotal)
+                                             {
+                                                if(this.vehicles[this.i4].io)
+                                                {
+                                                   if(this.vehicles[this.i4].master == this.mcc.idd)
+                                                   {
+                                                      if(this.vehicles[this.i4].typ == 5 || this.vehicles[this.i4].typ == 6)
+                                                      {
+                                                         this.vehicles[this.i4].master = -1;
+                                                      }
+                                                   }
+                                                }
+                                                ++this.i4;
+                                             }
+                                             if(this.mcc.incar != -1)
+                                             {
+                                                PutOutCar(this.mcc.incar);
+                                             }
+                                          }
+                                       }
+                                    }
+                                 }
+                              }
+                           }
+                           ++this.tr2;
+                        }
+                        break;
+                     case 31:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.tr2 = 0;
+                        while(this.tr2 < this.playerstotal)
+                        {
+                           if(this.mens[this.tr2].io)
+                           {
+                              if(this.mens[this.tr2].x > this.regions[this.triggers[a].actions_targetA[tr]].x)
+                              {
+                                 if(this.mens[this.tr2].x < this.regions[this.triggers[a].actions_targetA[tr]].x + this.regions[this.triggers[a].actions_targetA[tr]].w)
+                                 {
+                                    if(this.mens[this.tr2].y > this.regions[this.triggers[a].actions_targetA[tr]].y)
+                                    {
+                                       if(this.mens[this.tr2].y < this.regions[this.triggers[a].actions_targetA[tr]].y + this.regions[this.triggers[a].actions_targetA[tr]].h)
+                                       {
+                                          this.mcc = this.mens[this.tr2];
+                                          if(this.mcc.hea > 0)
+                                          {
+                                             u = this.ax[this.mcc.b_toe] - (this.regions[this.triggers[a].actions_targetB[tr]].x + this.regions[this.triggers[a].actions_targetB[tr]].w / 2);
+                                             this.v = this.ay[this.mcc.b_toe] - (this.regions[this.triggers[a].actions_targetB[tr]].y + this.regions[this.triggers[a].actions_targetB[tr]].h / 2);
+                                             if(this.tr2 == this.MP_myid)
+                                             {
+                                                this.game.x += u;
+                                                this.game.y += this.v;
+                                             }
+                                             this.i4 = 0;
+                                             while(this.i4 < this.atotal)
+                                             {
+                                                if(this.aof[this.i4] == this.mcc.idd)
+                                                {
+                                                   this.ax[this.i4] -= u;
+                                                   this.ay[this.i4] -= this.v;
+                                                   if(this.GET_LITE_PHYS())
+                                                   {
+                                                      this.lax[this.i4] -= u;
+                                                      this.lay[this.i4] -= this.v;
+                                                   }
+                                                   this.atox[this.i4] = -this.atox[this.i4];
+                                                }
+                                                ++this.i4;
+                                             }
+                                             this.Effect(this.mcc.x,this.mcc.y - 41,14,0,0);
+                                             this.mcc.x -= u;
+                                             this.mcc.y -= this.v;
+                                             this.mcc.tox = -this.mcc.tox;
+                                             this.mcc.side = -this.mcc.side;
+                                             this.Effect(this.mcc.x,this.mcc.y - 41,14,0,0);
+                                             this.i4 = 0;
+                                             while(this.i4 < this.vehiclestotal)
+                                             {
+                                                if(this.vehicles[this.i4].io)
+                                                {
+                                                   if(this.vehicles[this.i4].master == this.mcc.idd)
+                                                   {
+                                                      if(this.vehicles[this.i4].typ == 5 || this.vehicles[this.i4].typ == 6)
+                                                      {
+                                                         this.vehicles[this.i4].master = -1;
+                                                      }
+                                                   }
+                                                }
+                                                ++this.i4;
+                                             }
+                                             if(this.mcc.incar != -1)
+                                             {
+                                                PutOutCar(this.mcc.incar);
+                                             }
+                                          }
+                                       }
+                                    }
+                                 }
+                              }
+                           }
+                           ++this.tr2;
+                        }
+                        break;
+                     case 32:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.mens[this.triggers[a].actions_targetA[tr]].botaction = this.triggers[a].actions_targetB[tr];
+                        break;
+                     case 33:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.mens[this.triggers[a].actions_targetA[tr]].team = this.triggers[a].actions_targetB[tr];
+                        this.UpdateCharProps(this.mens[this.triggers[a].actions_targetA[tr]]);
+                        this.SpawnPlayerImmediately(this.mens[this.triggers[a].actions_targetA[tr]]);
+                        this.i4 = 0;
+                        while(this.i4 < this.playerstotal)
+                        {
+                           if(this.mens[this.i4].io)
+                           {
+                              this.UpdateTeamColor(this.mens[this.i4]);
+                           }
+                           ++this.i4;
+                        }
+                        break;
+                     case 34:
+                        this.mcc = this.decors[int(this.triggers[a].actions_targetA[tr])];
+                        if(this.mcc.currentFrameLabel != this.triggers[a].actions_targetB[tr] || Boolean(this.movieClipHasLabel(this.mcc,this.triggers[a].actions_targetB[tr])) && Boolean(this.mcc.custom_bitmap.visible))
+                        {
+                           if(this.mcc.onFrameChange)
+                           {
+                              this.mcc.onFrameChange();
+                           }
+                           if(this.movieClipHasLabel(this.mcc,this.triggers[a].actions_targetB[tr]))
+                           {
+                              this.mcc.gotoAndStop(this.triggers[a].actions_targetB[tr]);
+                              this.mcc.custom_bitmap.visible = false;
+                           }
+                           else
+                           {
+                              this.mcc.custom_bitmap.visible = true;
+                              model = this.triggers[a].actions_targetB[tr];
+                              bitmap_data = null;
+                              if(model.length > 1)
+                              {
+                                 if(model.charAt(0) == "c")
+                                 {
+                                    id = int(model.substr(1));
+                                    if(isNaN(id))
+                                    {
+                                       throw new Error("Decoration model with ID " + id + " could not be found.");
+                                    }
+                                    custom_image = this.FindCustomImageObject(id);
+                                    if(custom_image == null)
+                                    {
+                                       throw new Error("Custom image of ID " + id + " needs to be added as Custom Image object before it can be used as decoration model.");
+                                    }
+                                    bitmap_data = new BitmapData(custom_image.width,custom_image.height,true,1727987712);
+                                    this.mcc.custom_bitmap.bitmapData = bitmap_data;
+                                    this.mcc.custom_bitmap.smoothing = true;
+                                    if(custom_image.load_callback_params == null)
+                                    {
+                                       bitmap_data.lock();
+                                       bitmap_data.fillRect(bitmap_data.rect,0);
+                                       bitmap_data.draw(custom_image.bitmap);
+                                       bitmap_data.unlock();
+                                    }
+                                    else
+                                    {
+                                       custom_image.load_callback_params.push({
+                                          "bitmap_data":bitmap_data,
+                                          "custom_image":custom_image
+                                       });
+                                       custom_image.load_callbacks.push(function(param1:*):*
+                                       {
+                                          bitmap_data = param1.bitmap_data;
+                                          custom_image = param1.custom_image;
+                                          bitmap_data.lock();
+                                          bitmap_data.fillRect(bitmap_data.rect,0);
+                                          bitmap_data.draw(custom_image.bitmap);
+                                          bitmap_data.unlock();
+                                       });
+                                    }
+                                 }
+                              }
+                           }
+                        }
+                        break;
+                     case 35:
+                        this.i7 = int(this.triggers[a].actions_targetA[tr]);
+                        this.pushtox[this.i7] = Number(this.triggers[a].actions_targetB[tr]);
+                        this.i6 = 0;
+                        while(this.i6 < this.atotal)
+                        {
+                           if(this.aio[this.i6] == false || this.aio[this.i6] == true)
+                           {
+                              if(this.ax[this.i6] > this.pushx[this.i7])
+                              {
+                                 if(this.ax[this.i6] < this.pushw[this.i7])
+                                 {
+                                    if(this.ay[this.i6] > this.pushy[this.i7])
+                                    {
+                                       if(this.ay[this.i6] < this.pushh[this.i7])
+                                       {
+                                          this.WakeUpAtom(this.i6);
+                                       }
+                                    }
+                                 }
+                              }
+                           }
+                           ++this.i6;
+                        }
+                        break;
+                     case 36:
+                        this.i7 = int(this.triggers[a].actions_targetA[tr]);
+                        this.pushtoy[this.i7] = Number(this.triggers[a].actions_targetB[tr]);
+                        this.i6 = 0;
+                        while(this.i6 < this.atotal)
+                        {
+                           if(this.aio[this.i6] == false || this.aio[this.i6] == true)
+                           {
+                              if(this.ax[this.i6] > this.pushx[this.i7])
+                              {
+                                 if(this.ax[this.i6] < this.pushw[this.i7])
+                                 {
+                                    if(this.ay[this.i6] > this.pushy[this.i7])
+                                    {
+                                       if(this.ay[this.i6] < this.pushh[this.i7])
+                                       {
+                                          this.WakeUpAtom(this.i6);
+                                       }
+                                    }
+                                 }
+                              }
+                           }
+                           ++this.i6;
+                        }
+                        break;
+                     case 37:
+                        this.i7 = int(this.triggers[a].actions_targetA[tr]);
+                        this.pushstab[this.i7] = Number(this.triggers[a].actions_targetB[tr]);
+                        break;
+                     case 38:
+                        this.i7 = int(this.triggers[a].actions_targetA[tr]);
+                        this.pushdamage[this.i7] = Number(this.triggers[a].actions_targetB[tr]);
+                        break;
+                     case 39:
+                        if(Number(this.triggers[a].actions_targetA[tr]) != 0)
+                        {
+                           this.MP_fps = Number(this.triggers[a].actions_targetA[tr]);
+                        }
+                        else
+                        {
+                           this.MP_fps = this.DEFAULT_FPS;
+                        }
+                        break;
+                     case 40:
+                        this.i7 = int(this.triggers[a].actions_targetA[tr]);
+                        if(this.i7 == 1)
+                        {
+                           this.CASUAL_MODE = true;
+                           this.STRICT_MODE = true;
+                        }
+                        else
+                        {
+                           this.CASUAL_MODE = false;
+                           this.STRICT_MODE = false;
+                        }
+                        break;
+                     case 41:
+                        this.DialogTalk(this.triggers[a].actions_targetA[tr]);
+                        break;
+                     case 42:
+                        this.DialogSay(this.triggers[a].actions_targetA[tr],this.triggers[a].actions_targetB[tr]);
+                        break;
+                     case 43:
+                        if(this.triggers[a].actions_targetA[tr] == "0")
+                        {
+                           this.SetHint("");
+                        }
+                        else if(this.HINTS)
+                        {
+                           this.SetHint(this.triggers[a].actions_targetA[tr]);
+                        }
+                        break;
+                     case 44:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.timers[this.triggers[a].actions_targetA[tr]].ticknew = 0;
+                        break;
+                     case 45:
+                        if(this.triggers[a].actions_targetA[tr] == "true" || this.triggers[a].actions_targetA[tr] == "1")
+                        {
+                           this.AUTO_REVIVE = true;
+                        }
+                        else
+                        {
+                           this.AUTO_REVIVE = false;
+                        }
+                        break;
+                     case 46:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.timers[this.triggers[a].actions_targetA[tr]].maxcalls = this.triggers[a].actions_targetB[tr];
+                        break;
+                     case 47:
+                        if(!this.FORCE_CUSTOM_MAP)
+                        {
+                           if(!this.MP_mode)
+                           {
+                              this.LEVEL_END_FORCE = "credits";
+                              this.CREDITS_BY_GAME_END = true;
+                              if(this.PRO_BOTS)
+                              {
+                                 this.incBadge(14);
+                              }
+                              if(!this.EASY_MODE)
+                              {
+                                 this.incBadge(13);
+                              }
+                              this.incBadge(11);
+                              this.MP_fps = 1;
+                              this.darkness.alpha = 0;
+                              this.darkness.visible = true;
+                              if(this.CMPG_THIS_LEVEL == this.LEVELS_PASSED)
+                              {
+                                 ++this.LEVELS_PASSED;
+                              }
+                              this.CMPG_money += 10000;
+                              this.SaveGame();
+                              ++this.CMPG_THIS_LEVEL;
+                           }
+                        }
+                        break;
+                     case 48:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        if(!this.mens[this.triggers[a].actions_targetA[tr]].dead)
+                        {
+                           this.mens[this.triggers[a].actions_targetA[tr]].hea *= this.triggers[a].actions_targetB[tr] / 100;
+                           this.mens[this.triggers[a].actions_targetA[tr]].hmax *= this.triggers[a].actions_targetB[tr] / 100;
+                        }
+                        break;
+                     case 49:
+                        if(this.triggers[a].actions_targetA[tr] == "true" || this.triggers[a].actions_targetA[tr] == "1" || this.triggers[a].actions_targetA[tr] == "yes")
+                        {
+                           this.NO_PSI = true;
+                        }
+                        else
+                        {
+                           this.NO_PSI = false;
+                        }
+                        this.i7 = 0;
+                        while(this.i7 < this.playerstotal)
+                        {
+                           if(this.mens[this.i7].io)
+                           {
+                              if(!this.mens[this.i7].dead)
+                              {
+                                 this.ChangedGun(this.i7);
+                              }
+                           }
+                           ++this.i7;
+                        }
+                        break;
+                     case 50:
+                        this.FORCE_CUSTOM_MAP = true;
+                        this.MP_mode = false;
+                        this.MP_fps = 1;
+                        this.PlaySound_full(this.s_mission_done);
+                        this.GotoMap(this.triggers[a].actions_targetA[tr]);
+                        break;
+                     case 51:
+                        this.game_scale = Number(this.triggers[a].actions_targetA[tr]) / 100;
+                        if(isNaN(this.game_scale))
+                        {
+                           this.game_scale = 1;
+                        }
+                        if(this.game_scale < 0.01)
+                        {
+                           this.game_scale = 0.01;
+                        }
+                        if(this.game_scale > 15)
+                        {
+                           this.game_scale = 15;
+                        }
+                        break;
+                     case 52:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = String(this.triggers[a].actions_targetB[tr]);
+                        this.mens[this.triggers[a].actions_targetA[tr]].nick = this.triggers[a].actions_targetB[tr];
+                        this.mens[this.triggers[a].actions_targetA[tr]].gui.txt1.text = this.mens[this.triggers[a].actions_targetA[tr]].nick;
+                        break;
+                     case 54:
+                        this.EnLight(int(this.triggers[a].actions_targetA[tr]));
+                        break;
+                     case 55:
+                        this.DimLight(int(this.triggers[a].actions_targetA[tr]));
+                        break;
+                     case 56:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.tr2 = 0;
+                        while(this.tr2 < this.playerstotal)
+                        {
+                           if(this.mens[this.tr2].io)
+                           {
+                              if(this.mens[this.tr2].stability > 0 && this.mens[this.tr2].hea > 0)
+                              {
+                                 if(this.mens[this.tr2].x > this.regions[this.triggers[a].actions_targetB[tr]].x)
+                                 {
+                                    if(this.mens[this.tr2].x < this.regions[this.triggers[a].actions_targetB[tr]].x + this.regions[this.triggers[a].actions_targetB[tr]].w)
+                                    {
+                                       if(this.mens[this.tr2].y > this.regions[this.triggers[a].actions_targetB[tr]].y)
+                                       {
+                                          if(this.mens[this.tr2].y < this.regions[this.triggers[a].actions_targetB[tr]].y + this.regions[this.triggers[a].actions_targetB[tr]].h)
+                                          {
+                                             this.mens[this.tr2].tox *= -2;
+                                          }
+                                       }
+                                    }
+                                 }
+                              }
+                              else if(this.ax[this.mens[this.tr2].b_toe] > this.regions[this.triggers[a].actions_targetB[tr]].x)
+                              {
+                                 if(this.ax[this.mens[this.tr2].b_toe] < this.regions[this.triggers[a].actions_targetB[tr]].x + this.regions[this.triggers[a].actions_targetB[tr]].w)
+                                 {
+                                    if(this.ay[this.mens[this.tr2].b_toe] > this.regions[this.triggers[a].actions_targetB[tr]].y)
+                                    {
+                                       if(this.ay[this.mens[this.tr2].b_toe] < this.regions[this.triggers[a].actions_targetB[tr]].y + this.regions[this.triggers[a].actions_targetB[tr]].h)
+                                       {
+                                          this.mens[this.tr2].tox *= -2;
+                                       }
+                                    }
+                                 }
+                              }
+                           }
+                           ++this.tr2;
+                        }
+                        break;
+                     case 57:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.tr2 = 0;
+                        while(this.tr2 < this.playerstotal)
+                        {
+                           if(this.mens[this.tr2].io)
+                           {
+                              if(this.mens[this.tr2].stability > 0 && this.mens[this.tr2].hea > 0)
+                              {
+                                 if(this.mens[this.tr2].x > this.regions[this.triggers[a].actions_targetB[tr]].x)
+                                 {
+                                    if(this.mens[this.tr2].x < this.regions[this.triggers[a].actions_targetB[tr]].x + this.regions[this.triggers[a].actions_targetB[tr]].w)
+                                    {
+                                       if(this.mens[this.tr2].y > this.regions[this.triggers[a].actions_targetB[tr]].y)
+                                       {
+                                          if(this.mens[this.tr2].y < this.regions[this.triggers[a].actions_targetB[tr]].y + this.regions[this.triggers[a].actions_targetB[tr]].h)
+                                          {
+                                             this.mens[this.tr2].toy *= -2;
+                                          }
+                                       }
+                                    }
+                                 }
+                              }
+                              else if(this.ax[this.mens[this.tr2].b_toe] > this.regions[this.triggers[a].actions_targetB[tr]].x)
+                              {
+                                 if(this.ax[this.mens[this.tr2].b_toe] < this.regions[this.triggers[a].actions_targetB[tr]].x + this.regions[this.triggers[a].actions_targetB[tr]].w)
+                                 {
+                                    if(this.ay[this.mens[this.tr2].b_toe] > this.regions[this.triggers[a].actions_targetB[tr]].y)
+                                    {
+                                       if(this.ay[this.mens[this.tr2].b_toe] < this.regions[this.triggers[a].actions_targetB[tr]].y + this.regions[this.triggers[a].actions_targetB[tr]].h)
+                                       {
+                                          this.mens[this.tr2].toy *= -2;
+                                       }
+                                    }
+                                 }
+                              }
+                           }
+                           ++this.tr2;
+                        }
+                        break;
+                     case 58:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        mc = this.mens[this.triggers[a].actions_targetA[tr]];
+                        mc.palette[0] = mc.palette[1] = mc.palette[2] = mc.palette[3] = "-";
+                        mc.char = this.triggers[a].actions_targetB[tr];
+                        mc.mdl_head = mc.char;
+                        mc.mdl_leg1_upper = mc.char;
+                        mc.mdl_leg1_middle = mc.char;
+                        mc.mdl_leg1_lower = mc.char;
+                        mc.mdl_leg2_upper = mc.char;
+                        mc.mdl_leg2_middle = mc.char;
+                        mc.mdl_leg2_lower = mc.char;
+                        mc.mdl_arm1_upper = mc.char;
+                        mc.mdl_arm1_lower = mc.char;
+                        mc.mdl_arm2_upper = mc.char;
+                        mc.mdl_arm2_lower = mc.char;
+                        mc.mdl_toe = mc.char;
+                        mc.mdl_body = mc.char;
+                        mc.alpha = 1;
+                        this.UpdateCharProps(mc);
+                        this.SpawnPlayerImmediately(mc);
+                        break;
+                     case 59:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = Number(this.triggers[a].actions_targetB[tr]);
+                        this.i3 = this.triggers[a].actions_targetA[tr];
+                        if(this.i3 >= 0)
+                        {
+                           this.mens[this.i3].hea = this.mens[this.i3].hmax = this.triggers[a].actions_targetB[tr];
+                           if(this.mens[this.i3].hea > 0)
+                           {
+                              this.mens[this.i3].dead = false;
+                              this.mens[this.i3].dying = false;
+                              this.ChangedGun(this.i3);
+                              if(Boolean(this.mens[this.i3].isplayer) || this.mens[this.i3].team == this.mens[this.MP_myid].team)
+                              {
+                                 this.mens[this.i3].gui.alpha = 1;
+                                 this.mens[this.i3].gui.visible = true;
+                                 this.mens[this.i3].hunt = -1;
+                              }
+                              this.mens[this.i3].deadtim = 0;
+                              this.mens[this.i3].hp_head = Math.max(this.mens[this.i3].hea * 0.4,30);
+                              this.mens[this.i3].hp_body = Math.max(this.mens[this.i3].hea * 0.6,30);
+                              this.mens[this.i3].hp_legs = Math.max(this.mens[this.i3].hea * 0.5,30);
+                              this.mens[this.i3].hp_arms = Math.max(this.mens[this.i3].hea * 0.4,30);
+                              this.Hurt_nopain(this.i3);
+                              this.SpawnPlayerImmediately(this.mens[this.i3]);
+                           }
+                        }
+                        else
+                        {
+                           this.SpawnLevelLogicErrorIfNeeded(e,"Trigger " + this.triggers[a].uid + ", Action #" + (tr + 1) + ": Character with ID \"" + this.triggers[a].actions_targetA[tr] + "\" wasn\'t found.");
+                        }
+                        break;
+                     case 60:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.i3 = this.triggers[a].actions_targetA[tr];
+                        this.mens[this.i3].curwea = -1;
+                        this.ChangedGun(this.i3);
+                        this.i2 = 0;
+                        while(this.i2 < this.gunstotal)
+                        {
+                           if(this.guns[this.i2].picken_by == this.i3)
+                           {
+                              if(this.guns[this.i2].picken_by == this.MP_myid)
+                              {
+                                 if(this.guns[this.i2].wep == -2)
+                                 {
+                                    if(this.guns[this.i2].nadekind == 1)
+                                    {
+                                       if(this.grenades_total > 0)
+                                       {
+                                          --this.grenades_total;
+                                       }
+                                    }
+                                    if(this.guns[this.i2].nadekind == 2)
+                                    {
+                                       if(this.grenades_port_total > 0)
+                                       {
+                                          --this.grenades_port_total;
+                                       }
+                                    }
+                                    if(this.guns[this.i2].nadekind == 3)
+                                    {
+                                       if(this.grenades_sh_total > 0)
+                                       {
+                                          --this.grenades_sh_total;
+                                       }
+                                    }
+                                 }
+                              }
+                              this.guns[this.i2].picken_by = -1;
+                           }
+                           ++this.i2;
+                        }
+                        break;
+                     case 61:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = Number(this.triggers[a].actions_targetB[tr]);
+                        if(this.mens[this.triggers[a].actions_targetA[tr]].io)
+                        {
+                           this.mcc = this.mens[this.triggers[a].actions_targetA[tr]];
+                           this.mcc.tox *= this.triggers[a].actions_targetB[tr];
+                           this.mcc.toy *= this.triggers[a].actions_targetB[tr];
+                           this.i4 = 0;
+                           while(this.i4 < this.atotal)
+                           {
+                              if(this.aof[this.i4] == this.triggers[a].actions_targetA[tr])
+                              {
+                                 this.atox[this.i4] *= this.triggers[a].actions_targetB[tr];
+                                 this.atoy[this.i4] *= this.triggers[a].actions_targetB[tr];
+                              }
+                              ++this.i4;
+                           }
+                        }
+                        break;
+                     case 62:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.mcc = this.guns[this.triggers[a].actions_targetA[tr]];
+                        this.mcc.stat_count = this.triggers[a].actions_targetB[tr];
+                        break;
+                     case 63:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = Number(this.triggers[a].actions_targetB[tr]);
+                        this.mcc = this.guns[this.triggers[a].actions_targetA[tr]];
+                        this.mcc.stat_averange = this.triggers[a].actions_targetB[tr] / 180 * Math.PI;
+                        break;
+                     case 64:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = Number(this.triggers[a].actions_targetB[tr]);
+                        this.mcc = this.guns[this.triggers[a].actions_targetA[tr]];
+                        this.mcc.stat_power = this.triggers[a].actions_targetB[tr];
+                        break;
+                     case 65:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = Number(this.triggers[a].actions_targetB[tr]);
+                        this.mcc = this.guns[this.triggers[a].actions_targetA[tr]];
+                        this.mcc.stat_bullets = 1;
+                        this.mcc.stat_class = 0;
+                        break;
+                     case 66:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = Number(this.triggers[a].actions_targetB[tr]);
+                        this.mcc = this.guns[this.triggers[a].actions_targetA[tr]];
+                        this.mcc.stat_bullets = 1;
+                        this.mcc.stat_class = 2;
+                        break;
+                     case 67:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = Number(this.triggers[a].actions_targetB[tr]);
+                        this.mcc = this.guns[this.triggers[a].actions_targetA[tr]];
+                        this.mcc.stat_bullets = 8;
+                        this.mcc.stat_class = 4;
+                        break;
+                     case 68:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = Number(this.triggers[a].actions_targetB[tr]);
+                        this.mcc = this.guns[this.triggers[a].actions_targetA[tr]];
+                        this.mcc.stat_bullets = 10;
+                        this.mcc.stat_class = 5;
+                        break;
+                     case 69:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = Number(this.triggers[a].actions_targetB[tr]);
+                        this.mcc = this.guns[this.triggers[a].actions_targetA[tr]];
+                        this.mcc.stat_bullets = 7;
+                        this.mcc.stat_class = 1;
+                        break;
+                     case 70:
+                     case 279:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.tr2 = this.TRIGGER_PLAYER_INITIATOR;
+                        if(this.mens[this.tr2].io)
+                        {
+                           this.mcc = this.mens[this.tr2];
+                           if(this.mcc.hea > 0)
+                           {
+                              u = this.ax[this.mcc.b_toe] - (this.regions[this.triggers[a].actions_targetB[tr]].x + this.regions[this.triggers[a].actions_targetB[tr]].w / 2);
+                              this.v = this.ay[this.mcc.b_toe] - (this.regions[this.triggers[a].actions_targetB[tr]].y + this.regions[this.triggers[a].actions_targetB[tr]].h / 2);
+                              if(this.regions[this.triggers[a].actions_targetA[tr]].w == this.regions[this.triggers[a].actions_targetB[tr]].w)
+                              {
+                                 if(this.regions[this.triggers[a].actions_targetA[tr]].h == this.regions[this.triggers[a].actions_targetB[tr]].h)
+                                 {
+                                    u = this.regions[this.triggers[a].actions_targetA[tr]].x - this.regions[this.triggers[a].actions_targetB[tr]].x;
+                                    this.v = this.regions[this.triggers[a].actions_targetA[tr]].y - this.regions[this.triggers[a].actions_targetB[tr]].y;
+                                 }
+                              }
+                              if(this.tr2 == this.MP_myid)
+                              {
+                                 this.game.x += u;
+                                 this.game.y += this.v;
+                              }
+                              this.i4 = 0;
+                              while(this.i4 < this.atotal)
+                              {
+                                 if(this.aof[this.i4] == this.mcc.idd)
+                                 {
+                                    this.ax[this.i4] -= u;
+                                    this.ay[this.i4] -= this.v;
+                                    if(this.GET_LITE_PHYS())
+                                    {
+                                       this.lax[this.i4] -= u;
+                                       this.lay[this.i4] -= this.v;
+                                    }
+                                 }
+                                 ++this.i4;
+                              }
+                              if(this.triggers[a].actions_type[tr] == 70)
+                              {
+                                 this.Effect(this.mcc.x,this.mcc.y - 41,14,0,0);
+                              }
+                              this.mcc.x -= u;
+                              this.mcc.y -= this.v;
+                              if(this.triggers[a].actions_type[tr] == 70)
+                              {
+                                 this.Effect(this.mcc.x,this.mcc.y - 41,14,0,0);
+                              }
+                              this.i4 = 0;
+                              while(this.i4 < this.vehiclestotal)
+                              {
+                                 if(this.vehicles[this.i4].io)
+                                 {
+                                    if(this.vehicles[this.i4].master == this.mcc.idd)
+                                    {
+                                       if(this.vehicles[this.i4].typ == 5 || this.vehicles[this.i4].typ == 6)
+                                       {
+                                          this.vehicles[this.i4].master = -1;
+                                       }
+                                    }
+                                 }
+                                 ++this.i4;
+                              }
+                              if(this.mcc.incar != -1)
+                              {
+                                 PutOutCar(this.mcc.incar);
+                              }
+                           }
+                        }
+                        break;
+                     case 71:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = String(this.triggers[a].actions_targetB[tr]);
+                        block = null;
+                        sf = 0;
+                        while(sf < this.surf_lnk.length)
+                        {
+                           if(this.surf_lnk_to[sf] == this.triggers[a].actions_targetA[tr])
+                           {
+                              block = this.surf_lnk[sf];
+                              break;
+                           }
+                           sf++;
+                        }
+                        if(block != null)
+                        {
+                           hex = Number(this.triggers[a].actions_targetB[tr].replace("#","0x"));
+                           red = (hex & 0xFF0000) >> 16;
+                           green = (hex & 0xFF00) >> 8;
+                           blue = hex & 0xFF;
+                           clrs_mov = new ColorMatrixFilter();
+                           matrix = new Array();
+                           matrix = matrix.concat([1,0,0,0,red]);
+                           matrix = matrix.concat([0,1,0,0,green]);
+                           matrix = matrix.concat([0,0,1,0,blue]);
+                           matrix = matrix.concat([0,0,0,1,0]);
+                           clrs_mov.matrix = matrix;
+                           block.filters = new Array(clrs_mov);
+                        }
+                        break;
+                     case 72:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = Number(this.triggers[a].actions_targetB[tr]);
+                        u = this.triggers[a].actions_targetB[tr];
+                        this.tr2 = 0;
+                        while(this.tr2 < this.playerstotal)
+                        {
+                           if(this.mens[this.tr2].io)
+                           {
+                              if(this.mens[this.tr2].x > this.regions[this.triggers[a].actions_targetA[tr]].x)
+                              {
+                                 if(this.mens[this.tr2].x < this.regions[this.triggers[a].actions_targetA[tr]].x + this.regions[this.triggers[a].actions_targetA[tr]].w)
+                                 {
+                                    if(this.mens[this.tr2].y > this.regions[this.triggers[a].actions_targetA[tr]].y)
+                                    {
+                                       if(this.mens[this.tr2].y < this.regions[this.triggers[a].actions_targetA[tr]].y + this.regions[this.triggers[a].actions_targetA[tr]].h)
+                                       {
+                                          this.mcc = this.mens[this.tr2];
+                                          this.i4 = 0;
+                                          while(this.i4 < this.atotal)
+                                          {
+                                             if(this.aof[this.i4] == this.mcc.idd)
+                                             {
+                                                this.atox[this.i4] *= u;
+                                                this.atoy[this.i4] *= u;
+                                             }
+                                             ++this.i4;
+                                          }
+                                          this.mcc.tox *= u;
+                                          this.mcc.toy *= u;
+                                       }
+                                    }
+                                 }
+                              }
+                           }
+                           ++this.tr2;
+                        }
+                        break;
+                     case 73:
+                        this.triggers[a].actions_targetA[tr] = Number(this.triggers[a].actions_targetA[tr]);
+                        this.pspeed = this.triggers[a].actions_targetA[tr];
+                        break;
+                     case 74:
+                        this.triggers[a].actions_targetA[tr] = Number(this.triggers[a].actions_targetA[tr]);
+                        this.weapon_penetration_factor = this.triggers[a].actions_targetA[tr];
+                        break;
+                     case 75:
+                        this.triggers[a].actions_targetA[tr] = Number(this.triggers[a].actions_targetA[tr]);
+                        this.maxbulletlife = this.triggers[a].actions_targetA[tr];
+                        break;
+                     case 76:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.mcc = this.guns[this.triggers[a].actions_targetA[tr]];
+                        this.mcc.forcars = false;
+                        break;
+                     case 77:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.mcc = this.guns[this.triggers[a].actions_targetA[tr]];
+                        this.mcc.forcars = true;
+                        break;
+                     case 78:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.mcc = this.guns[this.triggers[a].actions_targetA[tr]];
+                        this.mcc.wep = this.triggers[a].actions_targetB[tr];
+                        break;
+                     case 79:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.tr2 = this.TRIGGER_PLAYER_INITIATOR;
+                        this.regions[this.triggers[a].actions_targetA[tr]].x = this.mens[this.tr2].x - this.regions[this.triggers[a].actions_targetA[tr]].w / 2;
+                        this.regions[this.triggers[a].actions_targetA[tr]].y = this.mens[this.tr2].y - this.regions[this.triggers[a].actions_targetA[tr]].h / 2;
+                        break;
+                     case 80:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.tr2 = this.triggers[a].actions_targetB[tr];
+                        this.regions[this.triggers[a].actions_targetA[tr]].x = this.mens[this.tr2].x - this.regions[this.triggers[a].actions_targetA[tr]].w / 2;
+                        this.regions[this.triggers[a].actions_targetA[tr]].y = this.mens[this.tr2].y - this.regions[this.triggers[a].actions_targetA[tr]].h / 2;
+                        break;
+                     case 81:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.guns[this.triggers[a].actions_targetA[tr]].onshot = this.triggers[a].actions_targetB[tr];
+                        break;
+                     case 82:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.doors[this.triggers[a].actions_targetA[tr]].onshot = this.triggers[a].actions_targetB[tr];
+                        break;
+                     case 83:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = Number(this.triggers[a].actions_targetB[tr]);
+                        this.regions[this.triggers[a].actions_targetA[tr]].x += this.triggers[a].actions_targetB[tr];
+                        break;
+                     case 84:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = Number(this.triggers[a].actions_targetB[tr]);
+                        this.regions[this.triggers[a].actions_targetA[tr]].y += this.triggers[a].actions_targetB[tr];
+                        break;
+                     case 85:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.doors[this.triggers[a].actions_targetA[tr]].playsounds = false;
+                        break;
+                     case 86:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.doors[this.triggers[a].actions_targetA[tr]].playsounds = true;
+                        break;
+                     case 87:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.tr2 = this.TRIGGER_PLAYER_INITIATOR;
+                        this.regions[this.triggers[a].actions_targetA[tr]].x = this.mens[this.tr2].tarx - this.regions[this.triggers[a].actions_targetA[tr]].w / 2;
+                        this.regions[this.triggers[a].actions_targetA[tr]].y = this.mens[this.tr2].tary - this.regions[this.triggers[a].actions_targetA[tr]].h / 2;
+                        break;
+                     case 88:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = Number(this.triggers[a].actions_targetB[tr]);
+                        this.mens[this.triggers[a].actions_targetA[tr]].mobility = this.triggers[a].actions_targetB[tr];
+                        break;
+                     case 89:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.mens[this.triggers[a].actions_targetA[tr]].armored = this.triggers[a].actions_targetB[tr];
+                        break;
+                     case 90:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = String(this.triggers[a].actions_targetB[tr]);
+                        hex = Number(this.triggers[a].actions_targetB[tr].replace("#","0x"));
+                        red = (hex & 0xFF0000) >> 16;
+                        green = (hex & 0xFF00) >> 8;
+                        blue = hex & 0xFF;
+                        this.mens[this.triggers[a].actions_targetA[tr]].blood_red = red / 255 * 2;
+                        this.mens[this.triggers[a].actions_targetA[tr]].blood_green = green / 255 * 2;
+                        this.mens[this.triggers[a].actions_targetA[tr]].blood_blue = blue / 255 * 2;
+                        break;
+                     case 91:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        if(this.triggers[a].actions_targetB[tr] > 0)
+                        {
+                           this.triggers[a].actions_targetB[tr] = 1;
+                        }
+                        else if(this.triggers[a].actions_targetB[tr] < 0)
+                        {
+                           this.triggers[a].actions_targetB[tr] = -1;
+                        }
+                        else
+                        {
+                           this.triggers[a].actions_targetB[tr] = 0;
+                        }
+                        this.mens[this.triggers[a].actions_targetA[tr]].act_movex = this.triggers[a].actions_targetB[tr];
+                        break;
+                     case 92:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        if(this.triggers[a].actions_targetB[tr] > 0)
+                        {
+                           this.triggers[a].actions_targetB[tr] = 1;
+                        }
+                        else if(this.triggers[a].actions_targetB[tr] < 0)
+                        {
+                           this.triggers[a].actions_targetB[tr] = -1;
+                        }
+                        else
+                        {
+                           this.triggers[a].actions_targetB[tr] = 0;
+                        }
+                        this.mens[this.triggers[a].actions_targetA[tr]].act_movey = this.triggers[a].actions_targetB[tr];
+                        break;
+                     case 93:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        if(this.triggers[a].actions_targetB[tr] == 1)
+                        {
+                           this.triggers[a].actions_targetB[tr] = true;
+                        }
+                        else
+                        {
+                           this.triggers[a].actions_targetB[tr] = false;
+                        }
+                        this.mens[this.triggers[a].actions_targetA[tr]].act_fire = this.triggers[a].actions_targetB[tr];
+                        break;
+                     case 94:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.mens[this.triggers[a].actions_targetA[tr]].tarx = this.regions[this.triggers[a].actions_targetB[tr]].x + this.regions[this.triggers[a].actions_targetB[tr]].w * Math.random();
+                        this.mens[this.triggers[a].actions_targetA[tr]].tary = this.regions[this.triggers[a].actions_targetB[tr]].y + this.regions[this.triggers[a].actions_targetB[tr]].h * Math.random();
+                        break;
+                     case 95:
+                     case 96:
+                        if(this.triggers[a].actions_type[tr] == 95)
+                        {
+                           rule = false;
+                        }
+                        else
+                        {
+                           rule = true;
+                        }
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        res = this.TraceLineF_nopushers(this.regions[this.triggers[a].actions_targetA[tr]].x + this.regions[this.triggers[a].actions_targetA[tr]].w / 2,this.regions[this.triggers[a].actions_targetA[tr]].y + this.regions[this.triggers[a].actions_targetA[tr]].h / 2,this.regions[this.triggers[a].actions_targetB[tr]].x + this.regions[this.triggers[a].actions_targetB[tr]].w / 2,this.regions[this.triggers[a].actions_targetB[tr]].y + this.regions[this.triggers[a].actions_targetB[tr]].h / 2);
+                        if(res)
+                        {
+                           res = this.TracePointNoRagdolls(this.regions[this.triggers[a].actions_targetA[tr]].x + this.regions[this.triggers[a].actions_targetA[tr]].w / 2,this.regions[this.triggers[a].actions_targetA[tr]].y + this.regions[this.triggers[a].actions_targetA[tr]].h / 2);
+                        }
+                        if(res)
+                        {
+                           res = this.TracePointNoRagdolls(this.regions[this.triggers[a].actions_targetB[tr]].x + this.regions[this.triggers[a].actions_targetB[tr]].w / 2,this.regions[this.triggers[a].actions_targetB[tr]].y + this.regions[this.triggers[a].actions_targetB[tr]].h / 2);
+                        }
+                        if(res == rule)
+                        {
+                           tr = int(this.triggers[a].actions_total);
+                        }
+                        break;
+                     case 97:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        if(this.triggers[a].actions_targetB[tr] >= 0)
+                        {
+                           if(this.triggers[a].actions_targetB[tr] < this.playerstotal)
+                           {
+                              this.mens[this.triggers[a].actions_targetA[tr]].hunt = this.mens[this.triggers[a].actions_targetB[tr]].idd;
+                           }
+                        }
+                        break;
+                     case 98:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.regions[this.triggers[a].actions_targetA[tr]].x = this.doors[this.triggers[a].actions_targetB[tr]].x + this.doors[this.triggers[a].actions_targetB[tr]].w / 2 - this.regions[this.triggers[a].actions_targetA[tr]].w / 2;
+                        this.regions[this.triggers[a].actions_targetA[tr]].y = this.doors[this.triggers[a].actions_targetB[tr]].y + this.doors[this.triggers[a].actions_targetB[tr]].h / 2 - this.regions[this.triggers[a].actions_targetA[tr]].h / 2;
+                        break;
+                     case 99:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.EXEC_TRIGGER(this.triggers[a].actions_targetA[tr],true);
+                        break;
+                     case 100:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.triggers[a].actions_targetB[tr];
+                        break;
+                     case 101:
+                        if(this.level_variables[this.triggers[a].actions_targetA[tr]] == undefined)
+                        {
+                           this.level_variables[this.triggers[a].actions_targetA[tr]] = this.triggers[a].actions_targetB[tr];
+                        }
+                        break;
+                     case 102:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = Number(this.level_variables[this.triggers[a].actions_targetA[tr]]) + Number(this.triggers[a].actions_targetB[tr]);
+                        break;
+                     case 103:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] *= Number(this.triggers[a].actions_targetB[tr]);
+                        break;
+                     case 104:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] += Number(this.level_variables[this.triggers[a].actions_targetB[tr]]);
+                        break;
+                     case 105:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] *= Number(this.level_variables[this.triggers[a].actions_targetB[tr]]);
+                        break;
+                     case 106:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = Math.random() * Number(this.triggers[a].actions_targetB[tr]);
+                        break;
+                     case 107:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = Math.floor(Math.random() * Number(this.triggers[a].actions_targetB[tr]));
+                        break;
+                     case 108:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = Math.round(this.level_variables[this.triggers[a].actions_targetA[tr]]);
+                        break;
+                     case 109:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = Math.floor(this.level_variables[this.triggers[a].actions_targetA[tr]]);
+                        break;
+                     case 110:
+                        if(Number(this.level_variables[this.triggers[a].actions_targetA[tr]]) <= Number(this.level_variables[this.triggers[a].actions_targetB[tr]]))
+                        {
+                           tr = int(this.triggers[a].actions_total);
+                        }
+                        break;
+                     case 111:
+                        if(Number(this.level_variables[this.triggers[a].actions_targetA[tr]]) >= Number(this.level_variables[this.triggers[a].actions_targetB[tr]]))
+                        {
+                           tr = int(this.triggers[a].actions_total);
+                        }
+                        break;
+                     case 112:
+                        if(this.level_variables[this.triggers[a].actions_targetA[tr]] != this.level_variables[this.triggers[a].actions_targetB[tr]])
+                        {
+                           tr = int(this.triggers[a].actions_total);
+                        }
+                        break;
+                     case 113:
+                        if(this.level_variables[this.triggers[a].actions_targetA[tr]] == this.level_variables[this.triggers[a].actions_targetB[tr]])
+                        {
+                           tr = int(this.triggers[a].actions_total);
+                        }
+                        break;
+                     case 114:
+                        if(Number(this.level_variables[this.triggers[a].actions_targetA[tr]]) <= Number(this.triggers[a].actions_targetB[tr]))
+                        {
+                           tr = int(this.triggers[a].actions_total);
+                        }
+                        break;
+                     case 115:
+                        if(Number(this.level_variables[this.triggers[a].actions_targetA[tr]]) >= Number(this.triggers[a].actions_targetB[tr]))
+                        {
+                           tr = int(this.triggers[a].actions_total);
+                        }
+                        break;
+                     case 116:
+                        if(this.level_variables[this.triggers[a].actions_targetA[tr]] != this.triggers[a].actions_targetB[tr])
+                        {
+                           tr = int(this.triggers[a].actions_total);
+                        }
+                        break;
+                     case 117:
+                        if(this.level_variables[this.triggers[a].actions_targetA[tr]] == this.triggers[a].actions_targetB[tr])
+                        {
+                           tr = int(this.triggers[a].actions_total);
+                        }
+                        break;
+                     case 118:
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.regions[this.triggers[a].actions_targetB[tr]].x;
+                        break;
+                     case 119:
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.regions[this.triggers[a].actions_targetB[tr]].y;
+                        break;
+                     case 120:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.regions[this.triggers[a].actions_targetA[tr]].x = Number(this.level_variables[this.triggers[a].actions_targetB[tr]]);
+                        break;
+                     case 121:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.regions[this.triggers[a].actions_targetA[tr]].y = Number(this.level_variables[this.triggers[a].actions_targetB[tr]]);
+                        break;
+                     case 122:
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.mens[this.triggers[a].actions_targetB[tr]].hea;
+                        break;
+                     case 123:
+                        this.triggers[a].actions_targetB[tr] = this.triggers[a].actions_targetB[tr];
+                        if(String(this.level_variables[this.triggers[a].actions_targetA[tr]]) != String(this.triggers[a].actions_targetB[tr]))
+                        {
+                           tr++;
+                        }
+                        break;
+                     case 124:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = Number(this.level_variables[this.triggers[a].actions_targetA[tr]]) % Number(this.triggers[a].actions_targetB[tr]);
+                        break;
+                     case 125:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.level_variables[this.triggers[a].actions_targetB[tr]];
+                        break;
+                     case 126:
+                        power = Number(this.level_variables[this.triggers[a].actions_targetA[tr]]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.PhysicsExplosion(this.regions[this.triggers[a].actions_targetB[tr]].x + this.regions[this.triggers[a].actions_targetB[tr]].w / 2,this.regions[this.triggers[a].actions_targetB[tr]].y + this.regions[this.triggers[a].actions_targetB[tr]].h / 2,Math.abs(power * 5),power * 0.6,Math.max(0,power * 10),-1,"level");
+                        if(power >= 0)
+                        {
+                           this.ExplosionSound(this.regions[this.triggers[a].actions_targetB[tr]].x + this.regions[this.triggers[a].actions_targetB[tr]].w / 2,this.regions[this.triggers[a].actions_targetB[tr]].y + this.regions[this.triggers[a].actions_targetB[tr]].h / 2);
+                        }
+                        break;
+                     case 127:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = Number(this.level_variables[this.triggers[a].actions_targetA[tr]]) % Number(this.level_variables[this.triggers[a].actions_targetB[tr]]);
+                        break;
+                     case 128:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        count = int(this.level_variables[this.triggers[a].actions_targetB[tr]]);
+                        this.mcc = this.guns[this.triggers[a].actions_targetA[tr]];
+                        this.mcc.stat_count = count;
+                        break;
+                     case 129:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        accuracy = Number(this.level_variables[this.triggers[a].actions_targetB[tr]]);
+                        this.mcc = this.guns[this.triggers[a].actions_targetA[tr]];
+                        this.mcc.stat_averange = accuracy / 180 * Math.PI;
+                        break;
+                     case 130:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        power = Number(this.level_variables[this.triggers[a].actions_targetB[tr]]);
+                        this.mcc = this.guns[this.triggers[a].actions_targetA[tr]];
+                        this.mcc.stat_power = power;
+                        break;
+                     case 131:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] /= Number(this.triggers[a].actions_targetB[tr]);
+                        break;
+                     case 132:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] /= Number(this.level_variables[this.triggers[a].actions_targetB[tr]]);
+                        break;
+                     case 133:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = Math.pow(Number(this.level_variables[this.triggers[a].actions_targetA[tr]]),Number(this.level_variables[this.triggers[a].actions_targetB[tr]]));
+                        break;
+                     case 134:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = Math.pow(Number(this.level_variables[this.triggers[a].actions_targetA[tr]]),Number(this.triggers[a].actions_targetB[tr]));
+                        break;
+                     case 135:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = Math.sin(Number(this.level_variables[this.triggers[a].actions_targetB[tr]]));
+                        break;
+                     case 136:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = Math.cos(Number(this.level_variables[this.triggers[a].actions_targetB[tr]]));
+                        break;
+                     case 137:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.MP_myid;
+                        break;
+                     case 138:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.MP_mode ? 1 : 0;
+                        break;
+                     case 139:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.MP_spectator ? 1 : 0;
+                        break;
+                     case 140:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.GET_LITE_PHYS() ? 1 : 0;
+                        break;
+                     case 141:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = Number(this.triggers[a].actions_targetB[tr]);
+                        this.mens[this.triggers[a].actions_targetA[tr]].hp_head -= this.triggers[a].actions_targetB[tr];
+                        this.Hurt(this.triggers[a].actions_targetA[tr]);
+                        break;
+                     case 142:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = Number(this.triggers[a].actions_targetB[tr]);
+                        this.mens[this.triggers[a].actions_targetA[tr]].hp_arms -= this.triggers[a].actions_targetB[tr];
+                        this.Hurt(this.triggers[a].actions_targetA[tr]);
+                        break;
+                     case 143:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = Number(this.triggers[a].actions_targetB[tr]);
+                        this.mens[this.triggers[a].actions_targetA[tr]].hp_body -= this.triggers[a].actions_targetB[tr];
+                        this.Hurt(this.triggers[a].actions_targetA[tr]);
+                        break;
+                     case 144:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = Number(this.triggers[a].actions_targetB[tr]);
+                        this.mens[this.triggers[a].actions_targetA[tr]].hp_legs -= this.triggers[a].actions_targetB[tr];
+                        this.Hurt(this.triggers[a].actions_targetA[tr]);
+                        break;
+                     case 145:
+                        this.triggers[a].actions_targetA[tr] = this.triggers[a].actions_targetA[tr];
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        c = 0;
+                        this.tr2 = 0;
+                        while(this.tr2 < this.playerstotal)
+                        {
+                           if(this.mens[this.tr2].io)
+                           {
+                              if(this.mens[this.tr2].hea > 0)
+                              {
+                                 if(this.ax[this.mens[this.tr2].b_toe] > this.regions[this.triggers[a].actions_targetB[tr]].x)
+                                 {
+                                    if(this.ax[this.mens[this.tr2].b_toe] < this.regions[this.triggers[a].actions_targetB[tr]].x + this.regions[this.triggers[a].actions_targetB[tr]].w)
+                                    {
+                                       if(this.ay[this.mens[this.tr2].b_toe] > this.regions[this.triggers[a].actions_targetB[tr]].y)
+                                       {
+                                          if(this.ay[this.mens[this.tr2].b_toe] < this.regions[this.triggers[a].actions_targetB[tr]].y + this.regions[this.triggers[a].actions_targetB[tr]].h)
+                                          {
+                                             c++;
+                                          }
+                                       }
+                                    }
+                                 }
+                              }
+                           }
+                           ++this.tr2;
+                        }
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = c;
+                        break;
+                     case 146:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.mens[this.TRIGGER_PLAYER_INITIATOR].login_name;
+                        break;
+                     case 147:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.mens[this.TRIGGER_PLAYER_INITIATOR].nick;
+                        break;
+                     case 148:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.MP_room_name;
+                        break;
+                     case 149:
+                        key = this.triggers[a].actions_targetA[tr];
+                        phrase = this.triggers[a].actions_targetB[tr];
+                        if(this.level_variables[key].indexOf(phrase) != -1)
+                        {
+                           this.level_variables[key] = 1;
+                        }
+                        else
+                        {
+                           this.level_variables[key] = 0;
+                        }
+                        break;
+                     case 150:
+                        key = this.triggers[a].actions_targetA[tr];
+                        key2 = this.triggers[a].actions_targetB[tr];
+                        if(this.level_variables[key].indexOf(this.level_variables[key2]) != -1)
+                        {
+                           this.level_variables[key] = 1;
+                        }
+                        else
+                        {
+                           this.level_variables[key] = 0;
+                        }
+                        break;
+                     case 151:
+                        key = this.triggers[a].actions_targetA[tr];
+                        key2 = this.triggers[a].actions_targetB[tr];
+                        this.level_variables[key] = this.level_variables[key2].length;
+                        break;
+                     case 152:
+                        key = this.triggers[a].actions_targetA[tr];
+                        key2 = this.triggers[a].actions_targetB[tr];
+                        this.level_variables[key] += String(this.level_variables[key2]);
+                        break;
+                     case 153:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = 1 - this.level_variables[this.triggers[a].actions_targetA[tr]];
+                        break;
+                     case 154:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = -this.level_variables[this.triggers[a].actions_targetA[tr]];
+                        break;
+                     case 155:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.GSPEED;
+                        break;
+                     case 156:
+                        this.user_says_trigger = int(this.triggers[a].actions_targetA[tr]);
+                        break;
+                     case 157:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.mens[this.user_says_id].login_name;
+                        break;
+                     case 158:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.mens[this.user_says_id].nick;
+                        break;
+                     case 159:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.user_says_id;
+                        break;
+                     case 160:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.user_says_text;
+                        break;
+                     case 161:
+                        this.session_variables = {};
+                        this.session_variables_source_id = {};
+                        break;
+                     case 162:
+                        this.session_variables_source_id[this.triggers[a].actions_targetA[tr]] = this.CUR_CUSTOM_MAP;
+                        this.session_variables[this.triggers[a].actions_targetA[tr]] = this.level_variables[this.triggers[a].actions_targetB[tr]];
+                        break;
+                     case 163:
+                        this.level_variables[this.triggers[a].actions_targetB[tr]] = this.session_variables[this.triggers[a].actions_targetA[tr]];
+                        break;
+                     case 164:
+                        this.triggers[a].actions_targetA[tr] = Math.floor(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = Math.floor(this.triggers[a].actions_targetB[tr]);
+                        mc = this.mens[this.triggers[a].actions_targetA[tr]];
+                        mc.mdl_head = this.triggers[a].actions_targetB[tr];
+                        this.SpawnPlayerImmediately(mc);
+                        break;
+                     case 165:
+                        this.triggers[a].actions_targetA[tr] = Math.floor(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = Math.floor(this.triggers[a].actions_targetB[tr]);
+                        mc = this.mens[this.triggers[a].actions_targetA[tr]];
+                        mc.mdl_body = this.triggers[a].actions_targetB[tr];
+                        this.SpawnPlayerImmediately(mc);
+                        break;
+                     case 166:
+                        this.triggers[a].actions_targetA[tr] = Math.floor(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = Math.floor(this.triggers[a].actions_targetB[tr]);
+                        mc = this.mens[this.triggers[a].actions_targetA[tr]];
+                        mc.mdl_arm1_upper = this.triggers[a].actions_targetB[tr];
+                        mc.mdl_arm1_lower = this.triggers[a].actions_targetB[tr];
+                        mc.mdl_arm2_upper = this.triggers[a].actions_targetB[tr];
+                        mc.mdl_arm2_lower = this.triggers[a].actions_targetB[tr];
+                        this.SpawnPlayerImmediately(mc);
+                        break;
+                     case 167:
+                        this.triggers[a].actions_targetA[tr] = Math.floor(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = Math.floor(this.triggers[a].actions_targetB[tr]);
+                        mc = this.mens[this.triggers[a].actions_targetA[tr]];
+                        mc.mdl_leg1_upper = this.triggers[a].actions_targetB[tr];
+                        mc.mdl_leg1_middle = this.triggers[a].actions_targetB[tr];
+                        mc.mdl_leg1_lower = this.triggers[a].actions_targetB[tr];
+                        mc.mdl_leg2_upper = this.triggers[a].actions_targetB[tr];
+                        mc.mdl_leg2_middle = this.triggers[a].actions_targetB[tr];
+                        mc.mdl_leg2_lower = this.triggers[a].actions_targetB[tr];
+                        mc.mdl_toe = this.triggers[a].actions_targetB[tr];
+                        this.SpawnPlayerImmediately(mc);
+                        break;
+                     case 168:
+                        this.triggers[a].actions_targetA[tr] = Math.floor(this.triggers[a].actions_targetA[tr]);
+                        mc = this.mens[this.triggers[a].actions_targetA[tr]];
+                        palette = this.triggers[a].actions_targetB[tr] + "";
+                        mc.palette[0] = palette.charAt(0);
+                        mc.palette[1] = palette.charAt(1);
+                        mc.palette[2] = palette.charAt(2);
+                        mc.palette[3] = palette.charAt(3);
+                        this.UpdatePlayerColorMP(mc,true);
+                        break;
+                     case 169:
+                        variable_to_save_name = this.triggers[a].actions_targetB[tr];
+                        if(!this.MP_spectator)
+                        {
+                           loader = new URLLoader();
+                           loader.addEventListener(Event.COMPLETE,function(param1:Event):void
+                           {
+                              var _loc2_:URLLoader = null;
+                              _loc2_ = URLLoader(param1.target);
+                              level_variables[variable_to_save_name] = _loc2_.data;
+                           });
+                           loader.addEventListener(SecurityErrorEvent.SECURITY_ERROR,function(param1:SecurityErrorEvent):void
+                           {
+                              level_variables[variable_to_save_name] = "error 1";
+                           });
+                           loader.addEventListener(HTTPStatusEvent.HTTP_STATUS,function(param1:HTTPStatusEvent):void
+                           {
+                              level_variables[variable_to_save_name] = "error 2";
+                           });
+                           loader.addEventListener(IOErrorEvent.IO_ERROR,function ioErrorHandler(param1:IOErrorEvent):void
+                           {
+                              level_variables[variable_to_save_name] = "error 3";
+                           });
+                           this.level_variables[variable_to_save_name] = "loading...";
+                           request = new URLRequest("https://www.plazmaburst2.com/pb2/custom_map_url_request.php");
+                           variables = new URLVariables();
+                           variables.request_url = this.level_variables[this.triggers[a].actions_targetA[tr]];
+                           variables.map_id = this.MP_map_name;
+                           variables.login = this.def_login;
+                           request.data = variables;
+                           request.method = URLRequestMethod.POST;
+                           try
+                           {
+                              loader.load(request);
+                           }
+                           catch(error:Error)
+                           {
+                              level_variables[variable_to_save_name] = "error 4";
+                           }
+                        }
+                        else
+                        {
+                           this.level_variables[variable_to_save_name] = "error 5";
+                        }
+                        break;
+                     case 170:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = Number(this.triggers[a].actions_targetB[tr]);
+                        this.mcc = this.guns[this.triggers[a].actions_targetA[tr]];
+                        this.mcc.speed_multiplier = this.triggers[a].actions_targetB[tr];
+                        break;
+                     case 171:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        mult = Number(this.level_variables[this.triggers[a].actions_targetB[tr]]);
+                        this.mcc = this.guns[this.triggers[a].actions_targetA[tr]];
+                        this.mcc.speed_multiplier = mult;
+                        break;
+                     case 172:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = Number(this.triggers[a].actions_targetB[tr]);
+                        this.mcc = this.guns[this.triggers[a].actions_targetA[tr]];
+                        this.mcc.recoil_multiplier = this.triggers[a].actions_targetB[tr];
+                        break;
+                     case 173:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        mult = Number(this.level_variables[this.triggers[a].actions_targetB[tr]]);
+                        this.mcc = this.guns[this.triggers[a].actions_targetA[tr]];
+                        this.mcc.recoil_multiplier = mult;
+                        break;
+                     case 174:
+                        diff = int(this.triggers[a].actions_targetA[tr]);
+                        this.SetAIDifficulty(diff);
+                        break;
+                     case 175:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.mcc = this.guns[this.triggers[a].actions_targetA[tr]];
+                        this.mcc.stat_bullets = this.triggers[a].actions_targetB[tr];
+                        break;
+                     case 176:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        index_value = int(this.level_variables[this.triggers[a].actions_targetB[tr]]);
+                        this.mcc = this.guns[this.triggers[a].actions_targetA[tr]];
+                        this.mcc.stat_bullets = index_value;
+                        break;
+                     case 177:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.MP_mode ? this.MP_type : 0;
+                        break;
+                     case 178:
+                        this.tr3 = int(this.triggers[a].actions_targetB[tr]);
+                        inv = "";
+                        this.tr2 = 0;
+                        while(this.tr2 < this.gunstotal)
+                        {
+                           if(this.guns[this.tr2].io)
+                           {
+                              if(this.guns[this.tr2].picken_by == this.tr3)
+                              {
+                                 if(!this.guns[this.tr2].forcars)
+                                 {
+                                    if(inv != "")
+                                    {
+                                       inv += ";";
+                                    }
+                                    inv += this.guns[this.tr2].model + "^" + this.guns[this.tr2].upg + "^" + this.guns[this.tr2].command;
+                                 }
+                              }
+                           }
+                           ++this.tr2;
+                        }
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = inv;
+                        break;
+                     case 179:
+                        inv = this.level_variables[this.triggers[a].actions_targetA[tr]];
+                        char_id = int(this.triggers[a].actions_targetB[tr]);
+                        if(inv != "")
+                        {
+                           weps = inv.split(";");
+                           xx = Number(this.mens[char_id].x);
+                           yy = Number(this.mens[char_id].y);
+                           i = 0;
+                           while(i < weps.length)
+                           {
+                              parts = weps[i].split("^");
+                              model = parts[0];
+                              upgrade = int(parts[1]);
+                              command = int(parts[2]);
+                              this.mc3 = this.MakeGunByClass(model,{
+                                 "x":xx,
+                                 "y":yy,
+                                 "upg":upgrade,
+                                 "command":command
+                              });
+                              i++;
+                           }
+                        }
+                        break;
+                     case 180:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.TRIGGER_PLAYER_INITIATOR;
+                        break;
+                     case 181:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.TRIGGER_PLAYER_KILLER;
+                        break;
+                     case 182:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.TRIGGER_PLAYER_KILLER >= 0 ? this.mens[this.TRIGGER_PLAYER_KILLER].login_name : ".nobody";
+                        break;
+                     case 183:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.TRIGGER_PLAYER_KILLER >= 0 ? this.mens[this.TRIGGER_PLAYER_KILLER].nick : "Empty";
+                        break;
+                     case 184:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.mens[int(this.triggers[a].actions_targetB[tr])].login_name;
+                        break;
+                     case 185:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.mens[int(this.triggers[a].actions_targetB[tr])].nick;
+                        break;
+                     case 186:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.mens[int(this.triggers[a].actions_targetB[tr])].team;
+                        break;
+                     case 187:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.mens[this.level_variables[this.triggers[a].actions_targetB[tr]]].login_name;
+                        break;
+                     case 188:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.mens[this.level_variables[this.triggers[a].actions_targetB[tr]]].nick;
+                        break;
+                     case 189:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.mens[this.level_variables[this.triggers[a].actions_targetB[tr]]].team;
+                        break;
+                     case 190:
+                        this.SHOW_FRAG_MESSAGES = true;
+                        break;
+                     case 191:
+                        this.SHOW_FRAG_MESSAGES = false;
+                        break;
+                     case 192:
+                        this.sky.gotoAndStop(int(this.triggers[a].actions_targetA[tr]));
+                        break;
+                     case 193:
+                        hex_str = this.triggers[a].actions_targetA[tr];
+                        if(hex_str.length == 7)
+                        {
+                           hex_int = int(parseInt(hex_str.substr(1),16));
+                           r = (hex_int & 0xFF0000) >> 16;
+                           g = (hex_int & 0xFF00) >> 8;
+                           b = hex_int & 0xFF;
+                           this.sky.transform.colorTransform = new ColorTransform(r / 255 * 2,g / 255 * 2,b / 255 * 2);
+                        }
+                        break;
+                     case 194:
+                        this.multiplayer_repsawn_timer_speed = Number(this.triggers[a].actions_targetA[tr]);
+                        break;
+                     case 195:
+                        r = Number(this.level_variables[this.triggers[a].actions_targetA[tr]]);
+                        if(this.sky.transform.colorTransform == null)
+                        {
+                           this.sky.transform.colorTransform = new ColorTransform(1,1,1);
+                        }
+                        this.sky.transform.colorTransform = new ColorTransform(r,this.sky.transform.colorTransform.greenMultiplier,this.sky.transform.colorTransform.blueMultiplier);
+                        break;
+                     case 196:
+                        r = Number(this.level_variables[this.triggers[a].actions_targetA[tr]]);
+                        if(this.sky.transform.colorTransform == null)
+                        {
+                           this.sky.transform.colorTransform = new ColorTransform(1,1,1);
+                        }
+                        this.sky.transform.colorTransform = new ColorTransform(this.sky.transform.colorTransform.redMultiplier,r,this.sky.transform.colorTransform.blueMultiplier);
+                        break;
+                     case 197:
+                        r = Number(this.level_variables[this.triggers[a].actions_targetA[tr]]);
+                        if(this.sky.transform.colorTransform == null)
+                        {
+                           this.sky.transform.colorTransform = new ColorTransform(1,1,1);
+                        }
+                        this.sky.transform.colorTransform = new ColorTransform(this.sky.transform.colorTransform.redMultiplier,this.sky.transform.colorTransform.greenMultiplier,r);
+                        break;
+                     case 198:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = {
+                           "pitch":1,
+                           "volume":1,
+                           "voice":"English",
+                           "rate":1
+                        };
+                        try
+                        {
+                           if(ExternalInterface.available)
+                           {
+                              ExternalInterface.call("TTS_Prepare()");
+                           }
+                        }
+                        catch(e:*)
+                        {
+                        }
+                        break;
+                     case 199:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]].volume = Math.max(Math.min(this.triggers[a].actions_targetB[tr],1.5),0);
+                        break;
+                     case 200:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]].pitch = Math.max(Math.min(this.triggers[a].actions_targetB[tr],1.5),0);
+                        break;
+                     case 201:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]].voice = this.triggers[a].actions_targetB[tr];
+                        break;
+                     case 202:
+                        try
+                        {
+                           if(ExternalInterface.available)
+                           {
+                              ExternalInterface.call("TTS_Speak( \"" + this.triggers[a].actions_targetB[tr].split("\\").join("\\\\").split("\"").join("\\\"") + "\", \"" + this.level_variables[this.triggers[a].actions_targetA[tr]].voice.split("\\").join("\\\\").split("\"").join("\\\"") + "\", " + this.level_variables[this.triggers[a].actions_targetA[tr]].pitch + ", " + this.level_variables[this.triggers[a].actions_targetA[tr]].volume * this.FX_VOLUME + ", " + this.level_variables[this.triggers[a].actions_targetA[tr]].rate + " )");
+                           }
+                        }
+                        catch(e:*)
+                        {
+                        }
+                        break;
+                     case 203:
+                        try
+                        {
+                           if(ExternalInterface.available)
+                           {
+                              ExternalInterface.call("TTS_Speak( \"" + this.level_variables[this.triggers[a].actions_targetB[tr]].split("\\").join("\\\\").split("\"").join("\\\"") + "\", \"" + this.level_variables[this.triggers[a].actions_targetA[tr]].voice.split("\\").join("\\\\").split("\"").join("\\\"") + "\", " + this.level_variables[this.triggers[a].actions_targetA[tr]].pitch + ", " + this.level_variables[this.triggers[a].actions_targetA[tr]].volume * this.FX_VOLUME + ", " + this.level_variables[this.triggers[a].actions_targetA[tr]].rate + " )");
+                           }
+                        }
+                        catch(e:*)
+                        {
+                        }
+                        break;
+                     case 204:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = Math.asin(Number(this.level_variables[this.triggers[a].actions_targetB[tr]]));
+                        break;
+                     case 205:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = Math.acos(Number(this.level_variables[this.triggers[a].actions_targetB[tr]]));
+                        break;
+                     case 206:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = Math.atan2(Number(this.level_variables[this.triggers[a].actions_targetA[tr]]),Number(this.level_variables[this.triggers[a].actions_targetB[tr]]));
+                        break;
+                     case 207:
+                        this.ANONYMOUS_MODE = true;
+                        break;
+                     case 208:
+                        this.ANONYMOUS_MODE = false;
+                        break;
+                     case 209:
+                        this.GLOBAL_REGEN_SPEED = Number(this.triggers[a].actions_targetA[tr]);
+                        break;
+                     case 210:
+                        this.GLOBAL_REGEN_SPEED = Number(this.level_variables[this.triggers[a].actions_targetA[tr]]);
+                        break;
+                     case 211:
+                        this.GLOBAL_REGEN_DELAY = Number(this.triggers[a].actions_targetA[tr]);
+                        break;
+                     case 212:
+                        this.GLOBAL_REGEN_DELAY = Number(this.level_variables[this.triggers[a].actions_targetA[tr]]);
+                        break;
+                     case 213:
+                        this.GLOBAL_FALL_DAMAGE_MULT = Number(this.triggers[a].actions_targetA[tr]);
+                        break;
+                     case 214:
+                        this.GLOBAL_FALL_SENSITIVITY_MULT = Number(this.triggers[a].actions_targetA[tr]);
+                        break;
+                     case 215:
+                        this.BOOST_MULT = Number(this.triggers[a].actions_targetA[tr]);
+                        break;
+                     case 216:
+                        this.BOOST_HIGH_PHYSICS = Number(this.triggers[a].actions_targetA[tr]);
+                        break;
+                     case 217:
+                        this.BOOST_LOW_PHYSICS = Number(this.triggers[a].actions_targetA[tr]);
+                        break;
+                     case 218:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = Number(this.triggers[a].actions_targetB[tr]);
+                        this.mcc = this.guns[this.triggers[a].actions_targetA[tr]];
+                        this.mcc.knockback_multiplier = this.triggers[a].actions_targetB[tr];
+                        break;
+                     case 219:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        mult = Number(this.level_variables[this.triggers[a].actions_targetB[tr]]);
+                        this.mcc = this.guns[this.triggers[a].actions_targetA[tr]];
+                        this.mcc.knockback_multiplier = mult;
+                        break;
+                     case 220:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = Number(this.triggers[a].actions_targetB[tr]);
+                        this.SetPlayerScale(this.mens[this.triggers[a].actions_targetA[tr]],this.triggers[a].actions_targetB[tr]);
+                        break;
+                     case 221:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        mult = Number(this.level_variables[this.triggers[a].actions_targetB[tr]]);
+                        this.SetPlayerScale(this.mens[this.triggers[a].actions_targetA[tr]],mult);
+                        break;
+                     case 222:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = Number(this.triggers[a].actions_targetB[tr]);
+                        if(this.triggers[a].actions_targetA[tr] == this.MP_myid)
+                        {
+                           this.game_scale = Number(this.triggers[a].actions_targetB[tr]) / 100;
+                           if(isNaN(this.game_scale))
+                           {
+                              this.game_scale = 1;
+                           }
+                           if(this.game_scale < 0.01)
+                           {
+                              this.game_scale = 0.01;
+                           }
+                           if(this.game_scale > 15)
+                           {
+                              this.game_scale = 15;
+                           }
+                        }
+                        break;
+                     case 223:
+                        if((this.triggers[a].actions_targetA[tr] + "").length > 2048)
+                        {
+                           throw new Error("Buffer overflow during var sync: Variable name is too long");
+                        }
+                        if((this.level_variables[this.triggers[a].actions_targetA[tr]] + "").length > 2048)
+                        {
+                           throw new Error("Buffer overflow during var sync: Variable value is too long");
+                        }
+                        if(!this.ALLOW_VAR_SYNC)
+                        {
+                           throw new Error("Variable value synchronizing trigger actions require Var Sync engine mark");
+                        }
+                        this.MP_custom_events += ";sync|r#" + String(this.triggers[a].actions_targetA[tr]).split("#").join("?").split(";").join("?").split("|").join("?") + "#" + String(this.level_variables[this.triggers[a].actions_targetA[tr]]).split("#").join("?").split(";").join("?").split("|").join("?");
+                        break;
+                     case 224:
+                        if((this.triggers[a].actions_targetA[tr] + "").length > 2048)
+                        {
+                           throw new Error("Buffer overflow during var sync: Variable name is too long");
+                        }
+                        if((this.level_variables[this.triggers[a].actions_targetA[tr]] + "").length > 2048)
+                        {
+                           throw new Error("Buffer overflow during var sync: Variable value is too long");
+                        }
+                        if(!this.ALLOW_VAR_SYNC)
+                        {
+                           throw new Error("Variable value synchronizing trigger actions require Var Sync engine mark");
+                        }
+                        this.MP_custom_events += ";sync|d#" + String(this.triggers[a].actions_targetA[tr]).split("#").join("?").split(";").join("?").split("|").join("?") + "#" + String(this.level_variables[this.triggers[a].actions_targetA[tr]]).split("#").join("?").split(";").join("?").split("|").join("?");
+                        break;
+                     case 225:
+                        if((this.triggers[a].actions_targetA[tr] + "").length > 2048)
+                        {
+                           throw new Error("Buffer overflow during var sync: Variable name is too long");
+                        }
+                        if((this.level_variables[this.triggers[a].actions_targetA[tr]] + "").length > 2048)
+                        {
+                           throw new Error("Buffer overflow during var sync: Variable value is too long");
+                        }
+                        if(!this.ALLOW_VAR_SYNC)
+                        {
+                           throw new Error("Variable value synchronizing trigger actions require Var Sync engine mark");
+                        }
+                        this.MP_custom_events += ";sync|x#" + String(this.triggers[a].actions_targetA[tr]).split("#").join("?").split(";").join("?").split("|").join("?") + "#" + String(this.level_variables[this.triggers[a].actions_targetA[tr]]).split("#").join("?").split(";").join("?").split("|").join("?");
+                        break;
+                     case 226:
+                        if((this.triggers[a].actions_targetA[tr] + "").length > 2048)
+                        {
+                           throw new Error("Buffer overflow during var sync: Variable name is too long");
+                        }
+                        if((this.level_variables[this.triggers[a].actions_targetA[tr]] + "").length > 2048)
+                        {
+                           throw new Error("Buffer overflow during var sync: Variable value is too long");
+                        }
+                        if(!this.ALLOW_VAR_SYNC)
+                        {
+                           throw new Error("Variable value synchronizing trigger actions require Var Sync engine mark");
+                        }
+                        this.MP_custom_events += ";sync|n#" + String(this.triggers[a].actions_targetA[tr]).split("#").join("?").split(";").join("?").split("|").join("?") + "#" + String(this.level_variables[this.triggers[a].actions_targetA[tr]]).split("#").join("?").split(";").join("?").split("|").join("?");
+                        break;
+                     case 227:
+                        if((this.triggers[a].actions_targetA[tr] + "").length > 2048)
+                        {
+                           throw new Error("Buffer overflow during var sync: Variable name is too long");
+                        }
+                        if((this.level_variables[this.triggers[a].actions_targetA[tr]] + "").length > 2048)
+                        {
+                           throw new Error("Buffer overflow during var sync: Variable value is too long");
+                        }
+                        if(!this.ALLOW_VAR_SYNC)
+                        {
+                           throw new Error("Variable value synchronizing trigger actions require Var Sync engine mark");
+                        }
+                        this.MP_custom_events += ";sync|l#" + String(this.triggers[a].actions_targetA[tr]).split("#").join("?").split(";").join("?").split("|").join("?") + "#" + String(this.level_variables[this.triggers[a].actions_targetA[tr]]).split("#").join("?").split(";").join("?").split("|").join("?");
+                        break;
+                     case 228:
+                        this.on_user_connected_trigger = int(this.triggers[a].actions_targetA[tr]);
+                        break;
+                     case 229:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.CustomSongPlay(this.triggers[a].actions_targetA[tr]);
+                        break;
+                     case 230:
+                        str = "," + this.triggers[a].actions_targetB[tr].toLowerCase() + ",";
+                        if(str.indexOf("," + this.session_variables_source_id[this.triggers[a].actions_targetA[tr]] + ",") == -1)
+                        {
+                           tr = int(this.triggers[a].actions_total);
+                        }
+                        break;
+                     case 231:
+                        this.mcc = this.decors[int(this.triggers[a].actions_targetA[tr])];
+                        this.mcc.txt.text = this.ReplaceWithVariables(this.triggers[a].actions_targetB[tr]);
+                        break;
+                     case 232:
+                        this.mcc = this.decors[int(this.triggers[a].actions_targetA[tr])];
+                        hex_str = this.triggers[a].actions_targetB[tr];
+                        if(hex_str.length == 7)
+                        {
+                           hex_int = int(parseInt(hex_str.substr(1),16));
+                           r = (hex_int & 0xFF0000) >> 16;
+                           g = (hex_int & 0xFF00) >> 8;
+                           b = hex_int & 0xFF;
+                           this.mcc.transform.colorTransform = new ColorTransform(r / 255 * 2,g / 255 * 2,b / 255 * 2);
+                        }
+                        break;
+                     case 233:
+                        this.mcc = this.decors[int(this.triggers[a].actions_targetA[tr])];
+                        this.mcc.scaleX = this.mcc.scaleY = Number(this.triggers[a].actions_targetB[tr]);
+                        if(this.mcc.onMove)
+                        {
+                           this.mcc.onMove();
+                        }
+                        break;
+                     case 234:
+                        this.mcc = this.decors[int(this.triggers[a].actions_targetA[tr])];
+                        this.mcc.scaleX = this.mcc.scaleY = this.level_variables[this.triggers[a].actions_targetB[tr]];
+                        if(this.mcc.onMove)
+                        {
+                           this.mcc.onMove();
+                        }
+                        break;
+                     case 235:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.TRIGGER_PROJECTILE_POWER;
+                        break;
+                     case 236:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] -= this.TRIGGER_PROJECTILE_POWER;
+                        break;
+                     case 237:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        accuracy = Number(this.triggers[a].actions_targetB[tr]);
+                        this.mcc = this.guns[this.triggers[a].actions_targetA[tr]];
+                        this.mcc.stat_averange_max = accuracy;
+                        break;
+                     case 238:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        accuracy = Number(this.triggers[a].actions_targetB[tr]);
+                        this.mcc = this.guns[this.triggers[a].actions_targetA[tr]];
+                        this.mcc.stat_averange_add = accuracy;
+                        break;
+                     case 239:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        accuracy = Number(this.triggers[a].actions_targetB[tr]);
+                        this.mcc = this.guns[this.triggers[a].actions_targetA[tr]];
+                        this.mcc.stat_averange_substract = accuracy;
+                        break;
+                     case 240:
+                        this.triggers[a].actions_targetA[tr] = Number(this.triggers[a].actions_targetA[tr]);
+                        this.rocket_speed_mult = this.triggers[a].actions_targetA[tr];
+                        break;
+                     case 241:
+                        this.triggers[a].actions_targetA[tr] = Number(this.triggers[a].actions_targetA[tr]);
+                        this.grenade_speed_mult = this.triggers[a].actions_targetA[tr];
+                        break;
+                     case 242:
+                        this.triggers[a].actions_targetA[tr] = Number(this.triggers[a].actions_targetA[tr]);
+                        this.plasma_speed_mult = this.triggers[a].actions_targetA[tr];
+                        break;
+                     case 243:
+                        this.TakeScreenShot(1,1,this.regions[Number(this.triggers[a].actions_targetA[tr])]);
+                        break;
+                     case 244:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]].rate = Math.max(Math.min(this.triggers[a].actions_targetB[tr],3),0.1);
+                        break;
+                     case 245:
+                        this.lock_camera_region = this.regions[Number(this.triggers[a].actions_targetA[tr])];
+                        this.lock_camera_intensity = Number(this.triggers[a].actions_targetB[tr]);
+                        break;
+                     case 246:
+                        this.lock_camera_region = null;
+                        this.lock_camera_intensity = 0;
+                        break;
+                     case 247:
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.mens[this.triggers[a].actions_targetB[tr]].act_movex;
+                        break;
+                     case 248:
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.mens[this.triggers[a].actions_targetB[tr]].act_movey;
+                        break;
+                     case 249:
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.mens[this.triggers[a].actions_targetB[tr]].act_fire ? 1 : 0;
+                        break;
+                     case 250:
+                        this.KINETIC_MODULE_ENABLED = true;
+                        break;
+                     case 251:
+                        this.KINETIC_MODULE_ENABLED = false;
+                        break;
+                     case 252:
+                        this.mcc = this.decors[int(this.triggers[a].actions_targetA[tr])];
+                        this.mcc.rotation = this.level_variables[this.triggers[a].actions_targetB[tr]];
+                        if(this.mcc.onMove)
+                        {
+                           this.mcc.onMove();
+                        }
+                        break;
+                     case 253:
+                        this.mcc = this.decors[int(this.triggers[a].actions_targetA[tr])];
+                        this.mcc.rotation = Number(this.triggers[a].actions_targetB[tr]);
+                        if(this.mcc.onMove)
+                        {
+                           this.mcc.onMove();
+                        }
+                        break;
+                     case 254:
+                        this.mcc = this.mens[this.TRIGGER_PLAYER_INITIATOR];
+                        if(Boolean(this.mcc.io) && Boolean(this.mcc.hea > 0) && this.mcc.hea < this.mcc.hmax)
+                        {
+                           heal_hp = Number(this.triggers[a].actions_targetA[tr]);
+                           this.mcc.hea = Math.min(this.mcc.hea + heal_hp,this.mcc.hmax);
+                           if(heal_hp > 0)
+                           {
+                              if(this.mcc.hea >= this.dying_after)
+                              {
+                                 this.mcc.dying = false;
+                              }
+                           }
+                        }
+                        else
+                        {
+                           tr = int(this.triggers[a].actions_total);
+                        }
+                        break;
+                     case 255:
+                        this.mcc = this.mens[int(this.triggers[a].actions_targetA[tr])];
+                        if(Boolean(this.mcc.io) && Boolean(this.mcc.hea > 0) && this.mcc.hea < this.mcc.hmax)
+                        {
+                           heal_hp = Number(this.triggers[a].actions_targetB[tr]);
+                           this.mcc.hea = Math.min(this.mcc.hea + heal_hp,this.mcc.hmax);
+                           if(heal_hp > 0)
+                           {
+                              if(this.mcc.hea >= this.dying_after)
+                              {
+                                 this.mcc.dying = false;
+                              }
+                           }
+                        }
+                        break;
+                     case 256:
+                        this.mcc = this.mens[int(this.triggers[a].actions_targetA[tr])];
+                        if(Boolean(this.mcc.io) && Boolean(this.mcc.hea > 0) && this.mcc.hea < this.mcc.hmax)
+                        {
+                           heal_hp = Number(this.level_variables[this.triggers[a].actions_targetB[tr]]);
+                           this.mcc.hea = Math.min(this.mcc.hea + heal_hp,this.mcc.hmax);
+                           if(heal_hp > 0)
+                           {
+                              if(this.mcc.hea >= this.dying_after)
+                              {
+                                 this.mcc.dying = false;
+                              }
+                           }
+                        }
+                        break;
+                     case 257:
+                        this.mcc = this.decors[int(this.triggers[a].actions_targetA[tr])];
+                        this.mcc.rotation = this.level_variables[this.triggers[a].actions_targetB[tr]] / Math.PI * 180;
+                        if(this.mcc.onMove)
+                        {
+                           this.mcc.onMove();
+                        }
+                        break;
+                     case 258:
+                        this.mcc = this.decors[int(this.triggers[a].actions_targetA[tr])];
+                        this.mcc.rotation = Number(this.triggers[a].actions_targetB[tr]) / Math.PI * 180;
+                        if(this.mcc.onMove)
+                        {
+                           this.mcc.onMove();
+                        }
+                        break;
+                     case 259:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.tr2 = this.triggers[a].actions_targetB[tr];
+                        this.regions[this.triggers[a].actions_targetA[tr]].x = this.mens[this.tr2].tarx - this.regions[this.triggers[a].actions_targetA[tr]].w / 2;
+                        this.regions[this.triggers[a].actions_targetA[tr]].y = this.mens[this.tr2].tary - this.regions[this.triggers[a].actions_targetA[tr]].h / 2;
+                        break;
+                     case 260:
+                        if(this.triggers[a].actions_targetB[tr] == "null")
+                        {
+                           this.guns[int(this.triggers[a].actions_targetA[tr])].sou = null;
+                        }
+                        else
+                        {
+                           SoundClass = getDefinitionByName(this.triggers[a].actions_targetB[tr]) as Class;
+                           newSound = new SoundClass();
+                           this.guns[int(this.triggers[a].actions_targetA[tr])].sou = newSound;
+                        }
+                        break;
+                     case 261:
+                        this.ALLOW_TIMESHIFT = true;
+                        this.nrg.visible = true;
+                        break;
+                     case 262:
+                        this.ALLOW_TIMESHIFT = false;
+                        this.nrg.visible = false;
+                        break;
+                     case 263:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.energy;
+                        break;
+                     case 264:
+                        this.energy = Number(this.level_variables[this.triggers[a].actions_targetA[tr]]);
+                        break;
+                     case 265:
+                        this.energy_max = Number(this.level_variables[this.triggers[a].actions_targetA[tr]]);
+                        break;
+                     case 266:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.GetAIDifficulty();
+                        break;
+                     case 267:
+                        this.mcc = this.decors[int(this.triggers[a].actions_targetA[tr])];
+                        this.mcc.scaleX = Number(this.triggers[a].actions_targetB[tr]);
+                        if(this.mcc.onMove)
+                        {
+                           this.mcc.onMove();
+                        }
+                        break;
+                     case 268:
+                        this.mcc = this.decors[int(this.triggers[a].actions_targetA[tr])];
+                        this.mcc.scaleY = Number(this.triggers[a].actions_targetB[tr]);
+                        if(this.mcc.onMove)
+                        {
+                           this.mcc.onMove();
+                        }
+                        break;
+                     case 269:
+                        break;
+                     case 270:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = Number(this.triggers[a].actions_targetB[tr]);
+                        mc = this.mens[this.triggers[a].actions_targetA[tr]];
+                        mc.antigravity = this.triggers[a].actions_targetB[tr];
+                        break;
+                     case 271:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = Number(this.triggers[a].actions_targetB[tr]);
+                        mc = this.mens[this.triggers[a].actions_targetA[tr]];
+                        mc.antigravity_radius = this.triggers[a].actions_targetB[tr];
+                        break;
+                     case 272:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = this.triggers[a].actions_targetB[tr];
+                        mc = this.mens[this.triggers[a].actions_targetA[tr]];
+                        mc.voice = this.voices[this.triggers[a].actions_targetB[tr]];
+                        break;
+                     case 273:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        mc = this.mens[this.triggers[a].actions_targetA[tr]];
+                        mc.isGhost = true;
+                        break;
+                     case 274:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        mc = this.mens[this.triggers[a].actions_targetA[tr]];
+                        mc.isGhost = false;
+                        mc.alpha = 1;
+                        break;
+                     case 275:
+                        if(this.images_finished_loading < this.images_expected)
+                        {
+                           tr = int(this.triggers[a].actions_total);
+                        }
+                        break;
+                     case 276:
+                        if(this.images_ready_to_render < this.images_expected)
+                        {
+                           tr = int(this.triggers[a].actions_total);
+                        }
+                        break;
+                     case 277:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.images_ready_to_render;
+                        break;
+                     case 278:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.images_expected;
+                        break;
+                     case 280:
+                        this.ok2 = false;
+                        this.ok = false;
+                        if(this.mens[this.MP_myid].hunt != -1)
+                        {
+                           this.ok2 = true;
+                        }
+                        i = 0;
+                        while(i < this.playerstotal && !this.ok)
+                        {
+                           if(this.mens[i].io)
+                           {
+                              if(!this.mens[i].dead)
+                              {
+                                 if(!this.mens[i].dying)
+                                 {
+                                    if(this.mens[i].team != this.mens[this.MP_myid].team)
+                                    {
+                                       if(this.mens[i].hunt == this.MP_myid)
+                                       {
+                                          this.ok = true;
+                                       }
+                                       if(!this.ok2)
+                                       {
+                                          if(this.Dist2D(this.mens[i].x,this.mens[i].y,this.mens[this.MP_myid].x,this.mens[this.MP_myid].y) < 400)
+                                          {
+                                             this.ok2 = true;
+                                          }
+                                       }
+                                    }
+                                 }
+                              }
+                           }
+                           i++;
+                        }
+                        if(this.ok || this.ok2)
+                        {
+                           this.level_variables[this.triggers[a].actions_targetA[tr]] = this.ok ? 1 : 0.5;
+                        }
+                        else
+                        {
+                           this.level_variables[this.triggers[a].actions_targetA[tr]] = 0;
+                        }
+                        break;
+                     case 281:
+                        this.mens[this.TRIGGER_PLAYER_INITIATOR].effects.push({
+                           "type":"DOT",
+                           "power":Number(this.triggers[a].actions_targetA[tr]),
+                           "duration":Number(this.triggers[a].actions_targetB[tr])
+                        });
+                        break;
+                     case 282:
+                        this.mens[this.TRIGGER_PLAYER_INITIATOR].effects.length = 0;
+                        break;
+                     case 283:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.effcolor = this.triggers[a].actions_targetA[tr];
+                        this.FlowAt(this.regions[this.triggers[a].actions_targetB[tr]].x + this.regions[this.triggers[a].actions_targetB[tr]].w / 2,this.regions[this.triggers[a].actions_targetB[tr]].y + this.regions[this.triggers[a].actions_targetB[tr]].h / 2,0,0,0,2);
+                        break;
+                     case 284:
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        newSound = this.s_t_switch_denied;
+                        try
+                        {
+                           SoundClass = getDefinitionByName(this.triggers[a].actions_targetA[tr]) as Class;
+                           newSound = new SoundClass();
+                        }
+                        catch(error:Error)
+                        {
+                        }
+                        this.PlaySound(newSound,this.regions[this.triggers[a].actions_targetB[tr]].x + this.regions[this.triggers[a].actions_targetB[tr]].w / 2,this.regions[this.triggers[a].actions_targetB[tr]].y + this.regions[this.triggers[a].actions_targetB[tr]].h / 2);
+                        break;
+                     case 285:
+                        this.ExpLevelDone();
+                        break;
+                     case 286:
+                        if(this.TRIGGER_PLAYER_INITIATOR == this.MP_myid)
+                        {
+                           this.ExpLevelDone();
+                        }
+                        break;
+                     case 287:
+                        this.MakeGunByClass(this.triggers[a].actions_targetB[tr],this.guns[int(this.triggers[a].actions_targetA[tr])],true);
+                        break;
+                     case 288:
+                        this.trigger_to_key_binds_down[Keyboard[this.triggers[a].actions_targetB[tr]]] = int(this.triggers[a].actions_targetA[tr]);
+                        break;
+                     case 289:
+                        this.trigger_to_key_binds_up[Keyboard[this.triggers[a].actions_targetB[tr]]] = int(this.triggers[a].actions_targetA[tr]);
+                        break;
+                     case 290:
+                        this.triggers[a].actions_targetA[tr] = Math.floor(this.triggers[a].actions_targetA[tr]);
+                        mc = this.mens[this.triggers[a].actions_targetA[tr]];
+                        palette = this.level_variables[this.triggers[a].actions_targetB[tr]] + "";
+                        mc.palette[0] = palette.charAt(0);
+                        mc.palette[1] = palette.charAt(1);
+                        mc.palette[2] = palette.charAt(2);
+                        mc.palette[3] = palette.charAt(3);
+                        this.UpdatePlayerColorMP(mc,true);
+                        break;
+                     case 291:
+                        this.FREEZE_OFFSCREEN_ENTITIES = false;
+                        break;
+                     case 292:
+                        this.FREEZE_OFFSCREEN_ENTITIES = true;
+                        break;
+                     case 293:
+                        this.mcc = this.decors[int(this.triggers[a].actions_targetA[tr])];
+                        this.mcc.mask = this.decors[int(this.triggers[a].actions_targetB[tr])];
+                        break;
+                     case 294:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.level_variables[this.level_variables[this.triggers[a].actions_targetB[tr]]];
+                        break;
+                     case 295:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.ReplaceWithVariables(this.triggers[a].actions_targetB[tr]);
+                        break;
+                     case 296:
+                        this.MakeGunByClass(this.level_variables[this.triggers[a].actions_targetB[tr]],this.guns[int(this.triggers[a].actions_targetA[tr])],true);
+                        break;
+                     case 297:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = Number(this.triggers[a].actions_targetB[tr]);
+                        mc = this.mens[this.triggers[a].actions_targetA[tr]];
+                        mc.jump_scale = this.triggers[a].actions_targetB[tr];
+                        break;
+                     case 298:
+                        this.mcc = this.decors[int(this.triggers[a].actions_targetA[tr])];
+                        this.mcc.alpha = Number(this.triggers[a].actions_targetB[tr]);
+                        if(this.mcc.onMove)
+                        {
+                           this.mcc.onMove();
+                        }
+                        break;
+                     case 299:
+                        this.mcc = this.decors[int(this.triggers[a].actions_targetA[tr])];
+                        this.mcc.alpha = Number(this.level_variables[this.triggers[a].actions_targetB[tr]]);
+                        if(this.mcc.onMove)
+                        {
+                           this.mcc.onMove();
+                        }
+                        break;
+                     case 300:
+                        this.mcc = this.decors[int(this.triggers[a].actions_targetA[tr])];
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.mcc.x = this.guns[this.triggers[a].actions_targetB[tr]].x;
+                        this.mcc.y = this.guns[this.triggers[a].actions_targetB[tr]].y;
+                        this.mcc.rotation = this.guns[this.triggers[a].actions_targetB[tr]].rotation;
+                        if(this.guns[this.triggers[a].actions_targetB[tr]].scaleX > 0)
+                        {
+                           this.mcc.scaleX = Math.abs(this.mcc.scaleX);
+                        }
+                        else
+                        {
+                           this.mcc.scaleX = -Math.abs(this.mcc.scaleX);
+                        }
+                        if(this.guns[this.triggers[a].actions_targetB[tr]].scaleY > 0)
+                        {
+                           this.mcc.scaleY = Math.abs(this.mcc.scaleY);
+                        }
+                        else
+                        {
+                           this.mcc.scaleY = -Math.abs(this.mcc.scaleY);
+                        }
+                        if(this.mcc.onMove)
+                        {
+                           this.mcc.onMove();
+                        }
+                        break;
+                     case 301:
+                        this.guns[int(this.triggers[a].actions_targetA[tr])].projectile_scale = Number(this.triggers[a].actions_targetB[tr]);
+                        break;
+                     case 302:
+                        this.guns[int(this.triggers[a].actions_targetA[tr])].projectile_scale = Number(this.level_variables[this.triggers[a].actions_targetB[tr]]);
+                        break;
+                     case 303:
+                        this.guns[int(this.triggers[a].actions_targetA[tr])].xpos1 = Number(this.triggers[a].actions_targetB[tr]);
+                        break;
+                     case 304:
+                        this.guns[int(this.triggers[a].actions_targetA[tr])].xpos2 = Number(this.triggers[a].actions_targetB[tr]);
+                        break;
+                     case 305:
+                        this.guns[int(this.triggers[a].actions_targetA[tr])].attachment = int(this.triggers[a].actions_targetB[tr]);
+                        break;
+                     case 306:
+                        this.guns[int(this.triggers[a].actions_targetA[tr])].len2 = Number(this.triggers[a].actions_targetB[tr]);
+                        this.ReConnect(this.guns[int(this.triggers[a].actions_targetA[tr])].ch_ch1,this.guns[int(this.triggers[a].actions_targetA[tr])].b_p1,this.guns[int(this.triggers[a].actions_targetA[tr])].b_p2,0,this.Math_abs(this.guns[int(this.triggers[a].actions_targetA[tr])].len1 - this.guns[int(this.triggers[a].actions_targetA[tr])].len2),-1);
+                  }
+                  tr++;
+               }
+               if(this.triggers[a].maxcalls != -1)
+               {
+                  --this.triggers[a].maxcalls;
+               }
+            }
+            catch(e:Error)
+            {
+               SpawnLevelLogicErrorIfNeeded(e,"Trigger " + triggers[a].uid + ", Action #" + (tr + 1));
+            }
+            return true;
+         }
+         return false;
       }
       
       public function SpawnLevelLogicErrorIfNeeded(param1:Error, param2:String) : void
@@ -12189,8 +15391,8 @@ package pb2_re34_alt_fla
       {
          var _loc4_:int = 0;
          var _loc5_:int = 0;
-         var _loc6_:Vector.<int> = null;
-         var _loc7_:int = 0;
+         var _loc6_:int = 0;
+         var _loc7_:Vector.<int> = null;
          var _loc8_:Boolean = false;
          var _loc9_:int = 0;
          var _loc10_:MovieClip = null;
@@ -12199,39 +15401,54 @@ package pb2_re34_alt_fla
             return;
          }
          _loc4_ = 0;
+         if(param3 != null)
+         {
+            _loc6_ = 0;
+            while(_loc6_ < this.gunstotal)
+            {
+               if(this.guns[_loc6_].picken_by != -1)
+               {
+                  if(this.mens[this.guns[_loc6_].picken_by] == param3)
+                  {
+                     _loc4_++;
+                  }
+               }
+               _loc6_++;
+            }
+         }
          _loc5_ = 0;
          for(; _loc5_ < this.dm_slots_on_spawn.length && _loc4_ < this.dm_max_guns_on_spawn; _loc5_++)
          {
             if(param3 != null)
             {
                _loc8_ = false;
-               _loc7_ = 0;
-               while(_loc7_ < this.gunstotal)
+               _loc6_ = 0;
+               while(_loc6_ < this.gunstotal)
                {
-                  if(this.guns[_loc7_].wep == this.dm_slots_on_spawn[_loc5_])
+                  if(this.guns[_loc6_].wep == this.dm_slots_on_spawn[_loc5_])
                   {
-                     if(this.guns[_loc7_].picken_by == param3.idd)
+                     if(this.guns[_loc6_].picken_by == param3.idd)
                      {
                         _loc8_ = true;
                         break;
                      }
                   }
-                  _loc7_++;
+                  _loc6_++;
                }
                if(!_loc8_)
                {
-                  _loc7_ = 0;
-                  while(_loc7_ < this.temp_ignore_gun_pick.length)
+                  _loc6_ = 0;
+                  while(_loc6_ < this.temp_ignore_gun_pick.length)
                   {
-                     if(this.temp_ignore_gun_pick[_loc7_].mc.wep == this.dm_slots_on_spawn[_loc5_])
+                     if(this.temp_ignore_gun_pick[_loc6_].mc.wep == this.dm_slots_on_spawn[_loc5_])
                      {
-                        if(getTimer() < this.temp_ignore_gun_pick[_loc7_].timer + 1000)
+                        if(getTimer() < this.temp_ignore_gun_pick[_loc6_].timer + 1000)
                         {
                            _loc8_ = true;
                            break;
                         }
                      }
-                     _loc7_++;
+                     _loc6_++;
                   }
                }
                if(_loc8_)
@@ -12239,13 +15456,13 @@ package pb2_re34_alt_fla
                   continue;
                }
             }
-            _loc6_ = new Vector.<int>();
-            _loc7_ = 0;
-            while(_loc7_ < this.gunstotal)
+            _loc7_ = new Vector.<int>();
+            _loc6_ = 0;
+            while(_loc6_ < this.gunstotal)
             {
-               if(this.guns[_loc7_].wep == this.dm_slots_on_spawn[_loc5_])
+               if(this.guns[_loc6_].wep == this.dm_slots_on_spawn[_loc5_])
                {
-                  if(this.guns[_loc7_].picken_by == -1)
+                  if(this.guns[_loc6_].picken_by == -1)
                   {
                      this.ok = true;
                      _loc9_ = 0;
@@ -12257,9 +15474,9 @@ package pb2_re34_alt_fla
                            {
                               if(this.mens[_loc9_].hea > 0)
                               {
-                                 if(Math.abs(this.mens[_loc9_].x - this.guns[_loc7_].x) < 200)
+                                 if(Math.abs(this.mens[_loc9_].x - this.guns[_loc6_].x) < 200)
                                  {
-                                    if(Math.abs(this.mens[_loc9_].y - this.guns[_loc7_].y) < 200)
+                                    if(Math.abs(this.mens[_loc9_].y - this.guns[_loc6_].y) < 200)
                                     {
                                        this.ok = false;
                                        break;
@@ -12272,31 +15489,31 @@ package pb2_re34_alt_fla
                      }
                      if(this.ok)
                      {
-                        _loc6_.push(_loc7_);
+                        _loc7_.push(_loc6_);
                      }
                   }
                }
-               _loc7_++;
+               _loc6_++;
             }
-            if(_loc6_.length == 0)
+            if(_loc7_.length == 0)
             {
-               _loc7_ = 0;
-               while(_loc7_ < this.gunstotal)
+               _loc6_ = 0;
+               while(_loc6_ < this.gunstotal)
                {
-                  if(this.guns[_loc7_].wep == this.dm_slots_on_spawn[_loc5_])
+                  if(this.guns[_loc6_].wep == this.dm_slots_on_spawn[_loc5_])
                   {
-                     if(this.guns[_loc7_].picken_by == -1)
+                     if(this.guns[_loc6_].picken_by == -1)
                      {
-                        _loc6_.push(_loc7_);
+                        _loc7_.push(_loc6_);
                      }
                   }
-                  _loc7_++;
+                  _loc6_++;
                }
             }
-            if(_loc6_.length > 0)
+            if(_loc7_.length > 0)
             {
-               _loc7_ = _loc6_[Math.floor(Math.random() * _loc6_.length)];
-               _loc10_ = this.guns[_loc7_];
+               _loc6_ = _loc7_[Math.floor(Math.random() * _loc7_.length)];
+               _loc10_ = this.guns[_loc6_];
                _loc10_.x = param1;
                _loc10_.y = param2 - 50;
                this.atox[_loc10_.b_p1] = 0;
@@ -13680,8 +16897,16 @@ package pb2_re34_alt_fla
                this.lay[param1] -= (this.ay[param1] - param3) * param5;
             }
          }
-         this.atox[param1] -= (this.ax[param1] - param2) * param5;
-         this.atoy[param1] -= (this.ay[param1] - param3) * param5;
+         if(Boolean(param4.isplayer) && (Boolean(param4.idd != this.MP_myid || this.MP_spectator)) && this.MP_favor_the_shooter)
+         {
+            this.atox[param1] -= this.limit(-5 * param4.scale,this.ax[param1] - param2,5 * param4.scale) * param5;
+            this.atoy[param1] -= this.limit(-5 * param4.scale,this.ay[param1] - param3,5 * param4.scale) * param5;
+         }
+         else
+         {
+            this.atox[param1] -= (this.ax[param1] - param2) * param5;
+            this.atoy[param1] -= (this.ay[param1] - param3) * param5;
+         }
          this.atox[param1] = (this.atox[param1] * 4 + param4.tox) * 0.2;
          this.atoy[param1] = (this.atoy[param1] * 4 + param4.toy) * 0.2;
       }
@@ -13786,25 +17011,75 @@ package pb2_re34_alt_fla
          }
       }
       
+      public function UpdateAtomPathCache() : void
+      {
+         var _loc1_:* = undefined;
+         var _loc2_:* = undefined;
+         var _loc3_:* = undefined;
+         var _loc4_:* = undefined;
+         var _loc5_:* = undefined;
+         _loc1_ = getTimer();
+         _loc2_ = 0;
+         while(_loc2_ < this.atotal)
+         {
+            _loc3_ = this.atom_pos_buffer[_loc2_];
+            _loc4_ = this.ax[_loc2_];
+            _loc5_ = this.ay[_loc2_];
+            if(_loc3_ == undefined || _loc1_ > _loc3_.tim + 200 || this.Dist2D(_loc3_.x,_loc3_.y,_loc4_,_loc5_) > 100)
+            {
+               this.atom_pos_buffer[_loc2_] = _loc3_ = {
+                  "x":_loc4_,
+                  "y":_loc5_,
+                  "lx":_loc4_,
+                  "ly":_loc5_,
+                  "t":_loc1_
+               };
+            }
+            else
+            {
+               _loc3_.lx = _loc3_.x;
+               _loc3_.ly = _loc3_.y;
+               _loc3_.x = _loc4_;
+               _loc3_.y = _loc5_;
+               _loc3_.tim = _loc1_;
+            }
+            _loc2_++;
+         }
+      }
+      
       public function CheckHit(param1:int, param2:int) : Boolean
       {
-         if(this.puls[param1].nx > this.ax[param2] - this.arad[param2] - Math.abs(this.puls[param1].lx - this.puls[param1].nx) - this.Math_abs(this.atox[param2]) * this.thispulspeed)
+         var _loc3_:* = undefined;
+         _loc3_ = this.atom_pos_buffer[param2];
+         if(_loc3_ == undefined)
          {
-            if(this.puls[param1].nx < this.ax[param2] + this.arad[param2] + Math.abs(this.puls[param1].lx - this.puls[param1].nx) + this.Math_abs(this.atox[param2]) * this.thispulspeed)
-            {
-               if(this.puls[param1].ny > this.ay[param2] - this.arad[param2] - Math.abs(this.puls[param1].ly - this.puls[param1].ny) - this.Math_abs(this.atoy[param2]) * this.thispulspeed)
-               {
-                  if(this.puls[param1].ny < this.ay[param2] + this.arad[param2] + Math.abs(this.puls[param1].ly - this.puls[param1].ny) + this.Math_abs(this.atoy[param2]) * this.thispulspeed)
-                  {
-                     if(this.CheckCross(this.puls[param1].lx,this.puls[param1].ly,this.puls[param1].nx,this.puls[param1].ny,this.ax[param2] + (this.puls[param1].spx > 0 ? -this.arad[param2] : this.arad[param2]),this.ay[param2] - this.arad[param2],this.ax[param2] + (this.puls[param1].spx > 0 ? -this.arad[param2] : this.arad[param2]),this.ay[param2] + this.arad[param2],param1) || this.CheckCross(this.puls[param1].lx,this.puls[param1].ly,this.puls[param1].nx,this.puls[param1].ny,this.ax[param2] - this.arad[param2],this.ay[param2] + (this.puls[param1].spy > 0 ? -this.arad[param2] : this.arad[param2]),this.ax[param2] + this.arad[param2],this.ay[param2] + (this.puls[param1].spy > 0 ? -this.arad[param2] : this.arad[param2]),param1))
-                     {
-                        return true;
-                     }
-                  }
-               }
-            }
+            return false;
          }
-         return false;
+         this.pb2Bullet.csolver_lx = this.puls[param1].lx;
+         this.pb2Bullet.csolver_ly = this.puls[param1].ly;
+         this.pb2Bullet.csolver_tox1 = this.puls[param1].nx - this.puls[param1].lx;
+         this.pb2Bullet.csolver_toy1 = this.puls[param1].ny - this.puls[param1].ly;
+         this.pb2Bullet.csolver_maxx = Math.max(this.puls[param1].lx,this.puls[param1].nx);
+         this.pb2Bullet.csolver_minx = Math.min(this.puls[param1].lx,this.puls[param1].nx);
+         this.pb2Bullet.csolver_maxy = Math.max(this.puls[param1].ly,this.puls[param1].ny);
+         this.pb2Bullet.csolver_miny = Math.min(this.puls[param1].ly,this.puls[param1].ny);
+         if(this.pb2Bullet.csolver_maxx + 0 < Math.min(_loc3_.x - this.arad[param2],_loc3_.lx - this.arad[param2]))
+         {
+            return false;
+         }
+         if(this.pb2Bullet.csolver_minx - 0 > Math.max(_loc3_.x + this.arad[param2],_loc3_.lx + this.arad[param2]))
+         {
+            return false;
+         }
+         if(this.pb2Bullet.csolver_maxy + 0 < Math.min(_loc3_.y - this.arad[param2],_loc3_.ly - this.arad[param2]))
+         {
+            return false;
+         }
+         if(this.pb2Bullet.csolver_miny - 0 > Math.max(_loc3_.y + this.arad[param2],_loc3_.ly + this.arad[param2]))
+         {
+            return false;
+         }
+         return this.pb2Bullet._MovingSphereIntersection(_loc3_.x,_loc3_.y,_loc3_.lx,_loc3_.ly,this.arad[param2]);
       }
       
       public function TraceLine(param1:Number, param2:Number, param3:Number, param4:Number) : Boolean
@@ -15031,185 +18306,227 @@ package pb2_re34_alt_fla
       
       public function MP_get() : void
       {
-         var _loc1_:* = undefined;
-         var _loc2_:* = undefined;
-         var _loc3_:* = undefined;
-         var _loc4_:int = 0;
-         var _loc5_:int = 0;
-         if(this.MP_mode)
+         var my_bullets:* = undefined;
+         var i:* = undefined;
+         var tr:* = undefined;
+         var i3:int = 0;
+         var i2:int = 0;
+         try
          {
-            if(this.MP_spectator)
+            if(this.MP_mode)
             {
-               this.spawn = false;
-            }
-            if(this.spawn)
-            {
-               this.MP_waiting_for_answer = false;
-               this.MP_attribute("room",this.MP_room);
-               this.MP_attribute("myid",this.MP_myid);
-               this.MP_waiting_for_answer = true;
-               this.MP_socket_send(this.MP_send);
-            }
-            else
-            {
-               this.MP_waiting_for_answer = false;
-               if(!this.MP_spectator)
+               if(this.MP_spectator)
                {
-                  if(!this.mens[this.MP_myid].dead)
+                  this.spawn = false;
+               }
+               if(this.spawn)
+               {
+                  this.MP_waiting_for_answer = false;
+                  this.MP_attribute("room",this.MP_room);
+                  this.MP_attribute("myid",this.MP_myid);
+                  this.MP_waiting_for_answer = true;
+                  this.MP_socket_send(this.MP_send);
+               }
+               else
+               {
+                  this.MP_waiting_for_answer = false;
+                  if(!this.MP_spectator)
                   {
-                     if(this.ENEMY_SENDER_lowestping)
+                     if(!this.mens[this.MP_myid].dead)
+                     {
+                        if(this.ENEMY_SENDER_lowestping)
+                        {
+                           if(this.MP_gamestate == 0)
+                           {
+                              if(getTimer() > this.ENEMY_SENDER_last + 200)
+                              {
+                                 if(!this.mens[this.ENEMY_SENDER_i].isplayer)
+                                 {
+                                    if(this.mens[this.ENEMY_SENDER_i].hea > 0)
+                                    {
+                                       this.MP_custom_events += ";e|" + this.MP_myid + "#" + this.ENEMY_SENDER_i + "#" + this.mens[this.ENEMY_SENDER_i].hea + "#" + Math.round(this.mens[this.ENEMY_SENDER_i].x) + "#" + Math.round(this.mens[this.ENEMY_SENDER_i].y) + "#" + Math.round(this.mens[this.ENEMY_SENDER_i].tox * 10) / 10 + "#" + Math.round(this.mens[this.ENEMY_SENDER_i].toy * 10) / 10 + "#" + Math.round(this.mens[this.ENEMY_SENDER_i].tarx) + "#" + Math.round(this.mens[this.ENEMY_SENDER_i].tary) + "#" + this.mens[this.ENEMY_SENDER_i].hunt + "#" + this.mens[this.ENEMY_SENDER_i].botaction;
+                                    }
+                                    else
+                                    {
+                                       this.MP_custom_events += ";e|" + this.MP_myid + "#" + this.ENEMY_SENDER_i + "#0";
+                                    }
+                                    this.ENEMY_SENDER_last = getTimer();
+                                 }
+                                 ++this.ENEMY_SENDER_i;
+                                 if(this.ENEMY_SENDER_i >= this.playerstotal)
+                                 {
+                                    this.ENEMY_SENDER_i = 0;
+                                 }
+                              }
+                           }
+                        }
+                     }
+                     if(this.MP_favor_the_shooter)
                      {
                         if(this.MP_gamestate == 0)
                         {
-                           if(getTimer() > this.ENEMY_SENDER_last + 200)
+                           my_bullets = [];
+                           i = 0;
+                           while(i <= this.pulsmax)
                            {
-                              if(!this.mens[this.ENEMY_SENDER_i].isplayer)
+                              if(this.puls[i] != null)
                               {
-                                 if(this.mens[this.ENEMY_SENDER_i].hea > 0)
+                                 if(this.puls[i].visible == true)
                                  {
-                                    this.MP_custom_events += ";e|" + this.MP_myid + "#" + this.ENEMY_SENDER_i + "#" + this.mens[this.ENEMY_SENDER_i].hea + "#" + Math.round(this.mens[this.ENEMY_SENDER_i].x) + "#" + Math.round(this.mens[this.ENEMY_SENDER_i].y) + "#" + Math.round(this.mens[this.ENEMY_SENDER_i].tox * 10) / 10 + "#" + Math.round(this.mens[this.ENEMY_SENDER_i].toy * 10) / 10 + "#" + Math.round(this.mens[this.ENEMY_SENDER_i].tarx) + "#" + Math.round(this.mens[this.ENEMY_SENDER_i].tary) + "#" + this.mens[this.ENEMY_SENDER_i].hunt + "#" + this.mens[this.ENEMY_SENDER_i].botaction;
-                                 }
-                                 else
-                                 {
-                                    this.MP_custom_events += ";e|" + this.MP_myid + "#" + this.ENEMY_SENDER_i + "#0";
-                                 }
-                                 this.ENEMY_SENDER_last = getTimer();
-                              }
-                              ++this.ENEMY_SENDER_i;
-                              if(this.ENEMY_SENDER_i >= this.playerstotal)
-                              {
-                                 this.ENEMY_SENDER_i = 0;
-                              }
-                           }
-                        }
-                     }
-                  }
-                  if(this.MP_favor_the_shooter)
-                  {
-                     if(this.MP_gamestate == 0)
-                     {
-                        _loc1_ = [];
-                        _loc2_ = 0;
-                        while(_loc2_ <= this.pulsmax)
-                        {
-                           if(this.puls[_loc2_] != null)
-                           {
-                              if(this.puls[_loc2_].visible == true)
-                              {
-                                 if(this.puls[_loc2_].master == this.MP_myid)
-                                 {
-                                    if(this.AllowExtraBulletClassSync(this.puls[_loc2_].cclass,this.puls[_loc2_].power))
+                                    if(this.puls[i].master == this.MP_myid)
                                     {
-                                       _loc1_.push(this.puls[_loc2_]);
+                                       if(this.AllowExtraBulletClassSync(this.puls[i]))
+                                       {
+                                          my_bullets.push(this.puls[i]);
+                                       }
                                     }
                                  }
                               }
+                              i++;
                            }
-                           _loc2_++;
-                        }
-                        if(_loc1_.length <= 5)
-                        {
-                           _loc2_ = 0;
-                           while(_loc2_ < _loc1_.length)
+                           if(my_bullets.length <= 5)
                            {
-                              this.SyncBulletApprox(_loc1_[_loc2_]);
-                              _loc2_++;
-                           }
-                           this.MP_custom_events += ";ct|" + this.MP_myid;
-                        }
-                        else
-                        {
-                           _loc3_ = 0;
-                           while(_loc3_ < 5)
-                           {
-                              _loc2_ = Math.floor(Math.random() * _loc1_.length);
-                              this.SyncBulletApprox(_loc1_[_loc2_]);
-                              _loc1_.splice(_loc2_,1);
-                              _loc3_++;
-                           }
-                        }
-                     }
-                  }
-                  _loc2_ = 0;
-                  while(_loc2_ < this.MP_myspecials_total)
-                  {
-                     if(this.MP_myspecials[_loc2_].stat == 3)
-                     {
-                        _loc5_ = int(this.MP_myspecials[_loc2_].atom);
-                        if(this.puls[this.MP_myspecials[_loc2_].pul] == null || this.puls[this.MP_myspecials[_loc2_].pul] == undefined || !this.puls[this.MP_myspecials[_loc2_].pul].visible)
-                        {
-                           this.MP_myspecials[_loc2_].stat = 0;
-                        }
-                        else
-                        {
-                           this.MP_custom_events += ";gm|" + this.MP_myspecials[_loc2_].id_in_full_list + "#" + this.ax[_loc5_] + "#" + this.ay[_loc5_] + "#" + this.atox[_loc5_] + "#" + this.atoy[_loc5_] + "#" + (this.puls[this.MP_myspecials[_loc2_].pul].notbliped ? "0" : "1") + "#" + (this.puls[this.MP_myspecials[_loc2_].pul].visible ? "0" : "1");
-                        }
-                     }
-                     _loc2_++;
-                  }
-                  this._mp_ping_rl = getTimer() - this.MP_ping1;
-                  if(this._mp_ping_rl > this.MP_pl)
-                  {
-                     this.MP_pbug += Math.min(this._mp_ping_rl - this.MP_pl,100);
-                     if(Boolean(this.mens[this.MP_myid].dead) || Boolean(this.mens[this.MP_myid].lastshotby == -1) || getTimer() - this.mens[this.MP_myid].whenlastshot > 7000)
-                     {
-                        if(this.MP_pbug > 350)
-                        {
-                           if(!this.MP_pwarn)
-                           {
-                              this.MP_pwarn = true;
-                              this.DialogSay("Your connection speed is too low for this match. This match allows only players with pings lower than " + this.MP_pl + " (your is " + this._mp_ping_rl + ")","#FFFF00");
-                           }
-                           if(this.MP_pbug > 450)
-                           {
-                              if(!this.MP_force_disconnect)
+                              i = 0;
+                              while(i < my_bullets.length)
                               {
-                                 this.DialogSay("Disconnected. This match allows only players with pings lower than " + this.MP_pl + " (your is " + this._mp_ping_rl + ")","#FF0000");
-                                 this.MP_force_disconnect = true;
+                                 this.SyncBulletApprox(my_bullets[i]);
+                                 i++;
+                              }
+                              this.MP_custom_events += ";ct|" + this.MP_myid;
+                           }
+                           else
+                           {
+                              tr = 0;
+                              while(tr < 5)
+                              {
+                                 i = Math.floor(Math.random() * my_bullets.length);
+                                 this.SyncBulletApprox(my_bullets[i]);
+                                 my_bullets.splice(i,1);
+                                 tr++;
                               }
                            }
                         }
                      }
-                  }
-                  else
-                  {
-                     this.MP_pbug -= this.MP_pl - this._mp_ping_rl;
-                     if(this.MP_pbug < 0)
+                     i = 0;
+                     while(i < this.MP_myspecials_total)
                      {
-                        this.MP_pbug = 0;
-                        this.MP_pwarn = false;
+                        if(this.MP_myspecials[i].stat == 3)
+                        {
+                           i2 = int(this.MP_myspecials[i].atom);
+                           if(this.puls[this.MP_myspecials[i].pul] == null || this.puls[this.MP_myspecials[i].pul] == undefined || !this.puls[this.MP_myspecials[i].pul].visible)
+                           {
+                              this.MP_myspecials[i].stat = 0;
+                           }
+                           else
+                           {
+                              this.MP_custom_events += ";gm|" + this.MP_myspecials[i].id_in_full_list + "#" + this.ax[i2] + "#" + this.ay[i2] + "#" + this.atox[i2] + "#" + this.atoy[i2] + "#" + (this.puls[this.MP_myspecials[i].pul].notbliped ? "0" : "1") + "#" + (this.puls[this.MP_myspecials[i].pul].visible ? "0" : "1");
+                           }
+                        }
+                        i++;
+                     }
+                     this._mp_ping_rl = getTimer() - this.MP_ping1;
+                     if(this._mp_ping_rl > this.MP_pl)
+                     {
+                        this.MP_pbug += Math.min(this._mp_ping_rl - this.MP_pl,100);
+                        if(Boolean(this.mens[this.MP_myid].dead) || Boolean(this.mens[this.MP_myid].lastshotby == -1) || getTimer() - this.mens[this.MP_myid].whenlastshot > 7000)
+                        {
+                           if(this.MP_pbug > 350)
+                           {
+                              if(!this.MP_pwarn)
+                              {
+                                 this.MP_pwarn = true;
+                                 this.DialogSay("Your connection speed is too low for this match. This match allows only players with pings lower than " + this.MP_pl + " (your is " + this._mp_ping_rl + ")","#FFFF00");
+                              }
+                              if(this.MP_pbug > 450)
+                              {
+                                 if(!this.MP_force_disconnect)
+                                 {
+                                    this.DialogSay("Disconnected. This match allows only players with pings lower than " + this.MP_pl + " (your is " + this._mp_ping_rl + ")","#FF0000");
+                                    this.MP_force_disconnect = true;
+                                 }
+                              }
+                           }
+                        }
+                     }
+                     else
+                     {
+                        this.MP_pbug -= this.MP_pl - this._mp_ping_rl;
+                        if(this.MP_pbug < 0)
+                        {
+                           this.MP_pbug = 0;
+                           this.MP_pwarn = false;
+                        }
                      }
                   }
-               }
-               this.MP_ping1 = getTimer();
-               this.MP_send = "rq=g";
-               this.MP_attribute("room",this.MP_room);
-               this.MP_attribute("lastid",this.chat_lastid);
-               this.MP_attribute("ce",this.MP_custom_events);
-               this.MP_custom_events = "";
-               if(!this.MP_spectator)
-               {
-                  this.MP_attribute("p",this.MP_ping2);
-                  if(this.MP_app && (this.mens[this.MP_myid].char == 5 || this.mens[this.MP_myid].char == 10 || this.mens[this.MP_myid].char == 12))
+                  this.MP_ping1 = getTimer();
+                  this.MP_send = "rq=g";
+                  this.MP_attribute("room",this.MP_room);
+                  this.MP_attribute("lastid",this.chat_lastid);
+                  this.MP_attribute("ce",this.MP_custom_events);
+                  this.MP_custom_events = "";
+                  if(!this.MP_spectator)
                   {
-                     this.stable = false;
-                     this.unstable = 7;
-                     this.MP_attribute("cc",2);
-                  }
-                  else
-                  {
-                     this.MP_attribute("cc",this.mens[this.MP_myid].char + "," + this.mens[this.MP_myid].palette.join(""));
-                  }
-                  if(this.mens[this.MP_myid].hea > 0)
-                  {
-                     this.MP_attribute("sb",Math.round(this.mens[this.MP_myid].stability * 100) / 100);
-                     this.MP_attribute("hn",this.mens[this.MP_myid].hunt);
-                     if(this.mens[this.MP_myid].stability > 0)
+                     this.MP_attribute("p",this.MP_ping2);
+                     if(this.MP_app && (this.mens[this.MP_myid].char == 5 || this.mens[this.MP_myid].char == 10 || this.mens[this.MP_myid].char == 12))
                      {
-                        this.MP_attribute("x",Math.round(this.mens[this.MP_myid].x));
-                        this.MP_attribute("y",Math.round(this.mens[this.MP_myid].y));
-                        this.MP_attribute("sx",Math.round(this.mens[this.MP_myid].tox * 100) / 100);
-                        this.MP_attribute("sy",Math.round(this.mens[this.MP_myid].toy * 100) / 100);
+                        this.stable = false;
+                        this.unstable = 7;
+                        this.MP_attribute("cc",2);
+                     }
+                     else
+                     {
+                        this.MP_attribute("cc",this.mens[this.MP_myid].char + "," + this.mens[this.MP_myid].palette.join(""));
+                     }
+                     if(this.mens[this.MP_myid].hea > 0)
+                     {
+                        this.MP_attribute("sb",Math.round(this.mens[this.MP_myid].stability * 100) / 100);
+                        this.MP_attribute("hn",this.mens[this.MP_myid].hunt);
+                        if(this.mens[this.MP_myid].stability > 0)
+                        {
+                           this.MP_attribute("x",Math.round(this.mens[this.MP_myid].x));
+                           this.MP_attribute("y",Math.round(this.mens[this.MP_myid].y));
+                           this.MP_attribute("sx",Math.round(this.mens[this.MP_myid].tox * 100) / 100);
+                           this.MP_attribute("sy",Math.round(this.mens[this.MP_myid].toy * 100) / 100);
+                        }
+                        else
+                        {
+                           this.MP_attribute("x",Math.round(this.ax[this.mens[this.MP_myid].b_toe]));
+                           this.MP_attribute("y",Math.round(this.ay[this.mens[this.MP_myid].b_toe]));
+                           this.MP_attribute("sx",Math.round(this.atox[this.mens[this.MP_myid].b_toe]));
+                           this.MP_attribute("sy",Math.round(this.atoy[this.mens[this.MP_myid].b_toe]));
+                           this.MP_attribute("xb",Math.round(this.ax[this.mens[this.MP_myid].b_body]));
+                           this.MP_attribute("yb",Math.round(this.ay[this.mens[this.MP_myid].b_body]));
+                           this.MP_attribute("sxb",Math.round(this.atox[this.mens[this.MP_myid].b_body]));
+                           this.MP_attribute("syb",Math.round(this.atoy[this.mens[this.MP_myid].b_body]));
+                        }
+                        this.MP_attribute("ax",this.mens[this.MP_myid].act_movex);
+                        this.MP_attribute("ay",this.mens[this.MP_myid].act_movey);
+                        this.MP_attribute("ix",Math.round(this.mens[this.MP_myid].tarx));
+                        this.MP_attribute("iy",Math.round(this.mens[this.MP_myid].tary));
+                        this.MP_attribute("f",Boolean(this.mens[this.MP_myid].act_fire) && Boolean(this.stable) ? "true" : "false");
+                        this.MP_attribute("cw",this.mens[this.MP_myid].curwea);
+                        i3 = 0;
+                        i2 = 0;
+                        while(i2 < this.gunstotal)
+                        {
+                           if(this.guns[i2].picken_by == this.MP_myid)
+                           {
+                              if(this.guns[i2].wep != -2)
+                              {
+                                 this.MP_attribute("g" + i3,i2);
+                                 i3++;
+                              }
+                           }
+                           i2++;
+                        }
+                        if(this.MP_last_linked != -1 && this.vehicles[this.MP_last_linked].master == this.MP_myid)
+                        {
+                           this.MP_attribute("ic",this.MP_last_linked);
+                        }
+                        else
+                        {
+                           this.MP_attribute("ic",this.mens[this.MP_myid].incar);
+                        }
                      }
                      else
                      {
@@ -15222,67 +18539,43 @@ package pb2_re34_alt_fla
                         this.MP_attribute("sxb",Math.round(this.atox[this.mens[this.MP_myid].b_body]));
                         this.MP_attribute("syb",Math.round(this.atoy[this.mens[this.MP_myid].b_body]));
                      }
-                     this.MP_attribute("ax",this.mens[this.MP_myid].act_movex);
-                     this.MP_attribute("ay",this.mens[this.MP_myid].act_movey);
-                     this.MP_attribute("ix",Math.round(this.mens[this.MP_myid].tarx));
-                     this.MP_attribute("iy",Math.round(this.mens[this.MP_myid].tary));
-                     this.MP_attribute("f",Boolean(this.mens[this.MP_myid].act_fire) && Boolean(this.stable) ? "true" : "false");
-                     this.MP_attribute("cw",this.mens[this.MP_myid].curwea);
-                     _loc4_ = 0;
-                     _loc5_ = 0;
-                     while(_loc5_ < this.gunstotal)
-                     {
-                        if(this.guns[_loc5_].picken_by == this.MP_myid)
-                        {
-                           if(this.guns[_loc5_].wep != -2)
-                           {
-                              this.MP_attribute("g" + _loc4_,_loc5_);
-                              _loc4_++;
-                           }
-                        }
-                        _loc5_++;
-                     }
-                     if(this.MP_last_linked != -1 && this.vehicles[this.MP_last_linked].master == this.MP_myid)
-                     {
-                        this.MP_attribute("ic",this.MP_last_linked);
-                     }
-                     else
-                     {
-                        this.MP_attribute("ic",this.mens[this.MP_myid].incar);
-                     }
+                     this.MP_attribute("ha",Math.round(this.mens[this.MP_myid].hp_arms));
+                     this.MP_attribute("hl",Math.round(this.mens[this.MP_myid].hp_legs));
+                     this.MP_attribute("hb",Math.round(this.mens[this.MP_myid].hp_body));
+                     this.MP_attribute("hh",Math.round(this.mens[this.MP_myid].hp_head));
+                     this.MP_attribute("he",Math.round(this.mens[this.MP_myid].hea));
+                     this.MP_attribute("t",this.mens[this.MP_myid].team);
+                     this.MP_attribute("dy",this.mens[this.MP_myid].dying);
+                     this.MP_attribute("st",Math.round(this.mens[this.MP_myid].sit * 100) / 100);
+                  }
+                  if(this.MP_spectator)
+                  {
+                     this.MP_attribute("myid",-2);
                   }
                   else
                   {
-                     this.MP_attribute("x",Math.round(this.ax[this.mens[this.MP_myid].b_toe]));
-                     this.MP_attribute("y",Math.round(this.ay[this.mens[this.MP_myid].b_toe]));
-                     this.MP_attribute("sx",Math.round(this.atox[this.mens[this.MP_myid].b_toe]));
-                     this.MP_attribute("sy",Math.round(this.atoy[this.mens[this.MP_myid].b_toe]));
-                     this.MP_attribute("xb",Math.round(this.ax[this.mens[this.MP_myid].b_body]));
-                     this.MP_attribute("yb",Math.round(this.ay[this.mens[this.MP_myid].b_body]));
-                     this.MP_attribute("sxb",Math.round(this.atox[this.mens[this.MP_myid].b_body]));
-                     this.MP_attribute("syb",Math.round(this.atoy[this.mens[this.MP_myid].b_body]));
+                     this.MP_attribute("myid",this.MP_myid);
                   }
-                  this.MP_attribute("ha",Math.round(this.mens[this.MP_myid].hp_arms));
-                  this.MP_attribute("hl",Math.round(this.mens[this.MP_myid].hp_legs));
-                  this.MP_attribute("hb",Math.round(this.mens[this.MP_myid].hp_body));
-                  this.MP_attribute("hh",Math.round(this.mens[this.MP_myid].hp_head));
-                  this.MP_attribute("he",Math.round(this.mens[this.MP_myid].hea));
-                  this.MP_attribute("t",this.mens[this.MP_myid].team);
-                  this.MP_attribute("dy",this.mens[this.MP_myid].dying);
-                  this.MP_attribute("st",Math.round(this.mens[this.MP_myid].sit * 100) / 100);
+                  this.MP_socket_send(this.MP_send);
+                  this.MP_waiting_for_answer = true;
                }
-               if(this.MP_spectator)
-               {
-                  this.MP_attribute("myid",-2);
-               }
-               else
-               {
-                  this.MP_attribute("myid",this.MP_myid);
-               }
-               this.MP_socket_send(this.MP_send);
-               this.MP_waiting_for_answer = true;
+               this.ENTER_TICKED = false;
             }
-            this.ENTER_TICKED = false;
+         }
+         catch(e:*)
+         {
+            NetCodeError("GET " + e);
+         }
+      }
+      
+      public function NetCodeError(param1:String) : void
+      {
+         if(this.MP_nick == ".:Eric Gurt:.")
+         {
+            if(this.gamechatbox2 != null)
+            {
+               this.ChatNewMsg("Error: " + param1);
+            }
          }
       }
       
@@ -15448,1372 +18741,1387 @@ package pb2_re34_alt_fla
          var extra_msg_offset:int = 0;
          var map_author:String = null;
          var GOT:String = param1;
-         this.MP_get_done_HAP = false;
-         if(this.MP_mode)
+         try
          {
-            if(this.MP_waiting_for_answer)
+            this.MP_get_done_HAP = false;
+            if(this.MP_mode)
             {
-               if(!this.MP_force_disconnect)
+               if(this.MP_waiting_for_answer)
                {
-                  this.MP_waiting_for_answer = false;
-                  this.ENEMY_SENDER_lowestping = true;
-                  this.MP_ping_last = getTimer();
-                  if(this.herolist.visible)
+                  if(!this.MP_force_disconnect)
                   {
-                     if(!this.MP_spectator)
+                     this.MP_waiting_for_answer = false;
+                     this.ENEMY_SENDER_lowestping = true;
+                     this.MP_ping_last = getTimer();
+                     if(this.herolist.visible)
                      {
-                        this.i = this.MP_myid;
-                        this.hero[this.i].f3.text = this.MP_kills;
-                        this.hero[this.i].f4.text = this.MP_deaths;
-                        this.hero[this.i].f5.text = this.MP_ping2;
+                        if(!this.MP_spectator)
+                        {
+                           this.i = this.MP_myid;
+                           this.hero[this.i].f3.text = this.MP_kills;
+                           this.hero[this.i].f4.text = this.MP_deaths;
+                           this.hero[this.i].f5.text = this.MP_ping2;
+                        }
+                        this.xx = Math.floor((getTimer() - this.TIME_PLAYED_MULTI) / 1000);
+                        i4 = Math.floor(this.xx / 60 / 60);
+                        this.i3 = Math.floor(this.xx / 60 - i4 * 60);
+                        this.i2 = Math.floor(this.xx - this.i3 * 60 - i4 * 60 * 60);
+                        this.temp_str = "";
+                        this.temp = i4;
+                        if(i4 < 10)
+                        {
+                           this.temp_str += "0";
+                        }
+                        this.temp_str += this.temp + ":";
+                        this.temp = this.i3;
+                        if(this.i3 < 10)
+                        {
+                           this.temp_str += "0";
+                        }
+                        this.temp_str += this.temp + ":";
+                        this.temp = this.i2;
+                        if(this.i2 < 10)
+                        {
+                           this.temp_str += "0";
+                        }
+                        this.temp_str += this.temp;
+                        this.herolist.f6.text = this.temp_str;
+                        if(this.MP_deaths > 0)
+                        {
+                           this.herolist.f5.text = Math.round(this.MP_kills / this.MP_deaths * 100) / 100;
+                        }
+                        else
+                        {
+                           this.herolist.f5.text = "";
+                        }
                      }
-                     this.xx = Math.floor((getTimer() - this.TIME_PLAYED_MULTI) / 1000);
-                     i4 = Math.floor(this.xx / 60 / 60);
-                     this.i3 = Math.floor(this.xx / 60 - i4 * 60);
-                     this.i2 = Math.floor(this.xx - this.i3 * 60 - i4 * 60 * 60);
-                     this.temp_str = "";
-                     this.temp = i4;
-                     if(i4 < 10)
+                     if(this.DEBUG_MODE)
                      {
-                        this.temp_str += "0";
                      }
-                     this.temp_str += this.temp + ":";
-                     this.temp = this.i3;
-                     if(this.i3 < 10)
+                     this.array = GOT.split("&");
+                     this.param = new Array();
+                     this.i = 0;
+                     while(this.i < this.array.length)
                      {
-                        this.temp_str += "0";
+                        this.array[this.i] = this.array[this.i].split("=");
+                        this.param[this.array[this.i][0]] = this.array[this.i][1];
+                        ++this.i;
                      }
-                     this.temp_str += this.temp + ":";
-                     this.temp = this.i2;
-                     if(this.i2 < 10)
+                     if(this.param["dropped"] == "1")
                      {
-                        this.temp_str += "0";
-                     }
-                     this.temp_str += this.temp;
-                     this.herolist.f6.text = this.temp_str;
-                     if(this.MP_deaths > 0)
-                     {
-                        this.herolist.f5.text = Math.round(this.MP_kills / this.MP_deaths * 100) / 100;
+                        ++this.connection_lost_ping;
+                        if(this.connection_lost_ping > 15)
+                        {
+                           this.MP_force_disconnect = true;
+                           this.DialogSay("Connection with server was lost (Dropped from server).","#FF0000");
+                        }
                      }
                      else
                      {
-                        this.herolist.f5.text = "";
+                        this.connection_lost_ping = 0;
                      }
-                  }
-                  if(this.DEBUG_MODE)
-                  {
-                  }
-                  this.array = GOT.split("&");
-                  this.param = new Array();
-                  this.i = 0;
-                  while(this.i < this.array.length)
-                  {
-                     this.array[this.i] = this.array[this.i].split("=");
-                     this.param[this.array[this.i][0]] = this.array[this.i][1];
-                     ++this.i;
-                  }
-                  if(this.param["dropped"] == "1")
-                  {
-                     ++this.connection_lost_ping;
-                     if(this.connection_lost_ping > 15)
+                     if(this.param["zt"] != undefined)
                      {
-                        this.MP_force_disconnect = true;
-                        this.DialogSay("Connection with server was lost (Dropped from server).","#FF0000");
-                     }
-                  }
-                  else
-                  {
-                     this.connection_lost_ping = 0;
-                  }
-                  if(this.param["zt"] != undefined)
-                  {
-                     if(this.param["zt"] != "")
-                     {
-                        this.MP_gamestate = int(this.param["zt"]);
-                     }
-                  }
-                  if(this.param["rnd"] != undefined)
-                  {
-                     if(this.param["rnd"] != "")
-                     {
-                        this.param["rnd"] = int(this.param["rnd"]);
-                        if(this.param["rnd"] > this.MP_round)
+                        if(this.param["zt"] != "")
                         {
-                           this.MP_round = this.param["rnd"];
-                           this.atotal = this.startatotal;
-                           this.chtotal = this.startchtotal;
-                           ++this.MP_enc_restarts;
-                           this.ResetPsychoBlood();
-                           i4 = 0;
-                           while(i4 < this.barrelstotal)
+                           this.MP_gamestate = int(this.param["zt"]);
+                        }
+                     }
+                     if(this.param["rnd"] != undefined)
+                     {
+                        if(this.param["rnd"] != "")
+                        {
+                           this.param["rnd"] = int(this.param["rnd"]);
+                           if(this.param["rnd"] > this.MP_round)
                            {
-                              if(this.game.contains(this.barrels[i4]))
+                              this.MP_round = this.param["rnd"];
+                              this.atotal = this.startatotal;
+                              this.chtotal = this.startchtotal;
+                              ++this.MP_enc_restarts;
+                              this.ResetPsychoBlood();
+                              i4 = 0;
+                              while(i4 < this.barrelstotal)
                               {
-                                 this.barrels[i4].visible = false;
-                                 this.game.removeChild(this.barrels[i4]);
-                                 this.barrels[i4] = null;
-                              }
-                              i4++;
-                           }
-                           this.barrelstotal = 0;
-                           i4 = 0;
-                           while(i4 < this.MP_startbarrels.length)
-                           {
-                              if(this.MP_startbarrels[i4].mdl == "bar_orange")
-                              {
-                                 this.mc = this.game.addChildAt(new bar_orange(),this.game.numChildren);
-                              }
-                              if(this.MP_startbarrels[i4].mdl == "bar_blue")
-                              {
-                                 this.mc = this.game.addChildAt(new bar_blue(),this.game.numChildren);
-                              }
-                              if(this.MP_startbarrels[i4].mdl == "bar_red")
-                              {
-                                 this.mc = this.game.addChildAt(new bar_red(),this.game.numChildren);
-                              }
-                              this.NoMouse(this.mc);
-                              this.mc.mdl = this.MP_startbarrels[i4].mdl;
-                              this.mc.x = this.MP_startbarrels[i4].x;
-                              this.mc.y = this.MP_startbarrels[i4].y;
-                              this.mc.tox = this.MP_startbarrels[i4].tox;
-                              this.mc.toy = this.MP_startbarrels[i4].toy;
-                              this.mc.master = -1;
-                              this.create_barrel(this.mc);
-                              i4++;
-                           }
-                           lmapch = false;
-                           this.i2 = 0;
-                           while(this.i2 < this.lampstotal)
-                           {
-                              if(this.lamps_power2[this.i2] == 0)
-                              {
-                                 this.lamps_power2[this.i2] = 1;
-                                 this.a_int = 0;
-                                 while(this.a_int < this.flarestotal)
+                                 if(this.game.contains(this.barrels[i4]))
                                  {
-                                    if(this.flare[this.a_int].x == this.lamps_x[this.i2])
+                                    this.barrels[i4].visible = false;
+                                    this.game.removeChild(this.barrels[i4]);
+                                    this.barrels[i4] = null;
+                                 }
+                                 i4++;
+                              }
+                              this.barrelstotal = 0;
+                              i4 = 0;
+                              while(i4 < this.MP_startbarrels.length)
+                              {
+                                 if(this.MP_startbarrels[i4].mdl == "bar_orange")
+                                 {
+                                    this.mc = this.game.addChildAt(new bar_orange(),this.game.numChildren);
+                                 }
+                                 if(this.MP_startbarrels[i4].mdl == "bar_blue")
+                                 {
+                                    this.mc = this.game.addChildAt(new bar_blue(),this.game.numChildren);
+                                 }
+                                 if(this.MP_startbarrels[i4].mdl == "bar_red")
+                                 {
+                                    this.mc = this.game.addChildAt(new bar_red(),this.game.numChildren);
+                                 }
+                                 this.NoMouse(this.mc);
+                                 this.mc.mdl = this.MP_startbarrels[i4].mdl;
+                                 this.mc.x = this.MP_startbarrels[i4].x;
+                                 this.mc.y = this.MP_startbarrels[i4].y;
+                                 this.mc.tox = this.MP_startbarrels[i4].tox;
+                                 this.mc.toy = this.MP_startbarrels[i4].toy;
+                                 this.mc.master = -1;
+                                 this.create_barrel(this.mc);
+                                 i4++;
+                              }
+                              lmapch = false;
+                              this.i2 = 0;
+                              while(this.i2 < this.lampstotal)
+                              {
+                                 if(this.lamps_power2[this.i2] == 0)
+                                 {
+                                    this.lamps_power2[this.i2] = 1;
+                                    this.a_int = 0;
+                                    while(this.a_int < this.flarestotal)
                                     {
-                                       if(this.flare[this.a_int].y == this.lamps_y[this.i2])
+                                       if(this.flare[this.a_int].x == this.lamps_x[this.i2])
                                        {
-                                          this.flare[this.a_int].scaleX = this.flare[this.a_int].scaleX = 1;
+                                          if(this.flare[this.a_int].y == this.lamps_y[this.i2])
+                                          {
+                                             this.flare[this.a_int].scaleX = this.flare[this.a_int].scaleX = 1;
+                                          }
                                        }
+                                       ++this.a_int;
                                     }
-                                    ++this.a_int;
+                                    lmapch = true;
                                  }
-                                 lmapch = true;
+                                 ++this.i2;
                               }
-                              ++this.i2;
-                           }
-                           this.tnds = 10;
-                           if(lmapch)
-                           {
-                              this.UpdateLightmap(false);
-                           }
-                           i4 = 0;
-                           while(i4 < this.playerstotal)
-                           {
-                              if(!this.mens[i4].isplayer)
+                              this.tnds = 10;
+                              if(lmapch)
                               {
-                                 this.Hurt_nopain(i4);
-                                 this.mens[i4].x = this.mens[i4].startx;
-                                 this.mens[i4].y = this.mens[i4].starty;
-                                 this.mens[i4].tox = 0;
-                                 this.mens[i4].toy = 0;
-                                 this.mens[i4].stability = 1;
-                                 this.mens[i4].hunt = -1;
-                                 this.mens[i4].side = this.mens[i4].startside;
-                                 this.mens[i4].team = this.mens[i4].startteam;
-                                 this.mens[i4].char = this.mens[i4].startchar;
-                                 this.mens[i4].botaction = this.mens[i4].startbotaction;
-                                 this.mens[i4].dead = false;
-                                 this.mens[i4].hea = this.mens[i4].hmax;
-                                 this.mens[i4].dying = false;
-                                 this.mens[i4].io = true;
-                                 this.mens[i4].visible = true;
-                                 this.mens[i4].alpha = 1;
-                                 this.mens[i4].defih = 0;
-                                 this.mens[i4].effects.length = 0;
-                                 this.mens[i4].act_movex = 0;
-                                 this.mens[i4].act_movey = 0;
-                                 this.mens[i4].deadtim = 0;
-                                 this.mens[i4].hp_head = new Number(Math.max(this.mens[i4].hea * 0.4,30));
-                                 this.mens[i4].hp_body = new Number(Math.max(this.mens[i4].hea * 0.6,30));
-                                 this.mens[i4].hp_legs = new Number(Math.max(this.mens[i4].hea * 0.5,30));
-                                 this.mens[i4].hp_arms = new Number(Math.max(this.mens[i4].hea * 0.4,30));
-                                 this.Hurt_nopain(i4);
-                                 this.i5 = 0;
-                                 while(this.i5 < this.atotal)
+                                 this.UpdateLightmap(false);
+                              }
+                              i4 = 0;
+                              while(i4 < this.playerstotal)
+                              {
+                                 if(!this.mens[i4].isplayer)
                                  {
-                                    if(this.aof[this.i5] == i4)
+                                    this.Hurt_nopain(i4);
+                                    this.mens[i4].x = this.mens[i4].startx;
+                                    this.mens[i4].y = this.mens[i4].starty;
+                                    this.mens[i4].tox = 0;
+                                    this.mens[i4].toy = 0;
+                                    this.mens[i4].stability = 1;
+                                    this.mens[i4].hunt = -1;
+                                    this.mens[i4].side = this.mens[i4].startside;
+                                    this.mens[i4].team = this.mens[i4].startteam;
+                                    this.mens[i4].char = this.mens[i4].startchar;
+                                    this.mens[i4].botaction = this.mens[i4].startbotaction;
+                                    this.mens[i4].dead = false;
+                                    this.mens[i4].hea = this.mens[i4].hmax;
+                                    this.mens[i4].dying = false;
+                                    this.mens[i4].io = true;
+                                    this.mens[i4].visible = true;
+                                    this.mens[i4].alpha = 1;
+                                    this.mens[i4].defih = 0;
+                                    this.mens[i4].effects.length = 0;
+                                    this.mens[i4].act_movex = 0;
+                                    this.mens[i4].act_movey = 0;
+                                    this.mens[i4].deadtim = 0;
+                                    this.mens[i4].hp_head = new Number(Math.max(this.mens[i4].hea * 0.4,30));
+                                    this.mens[i4].hp_body = new Number(Math.max(this.mens[i4].hea * 0.6,30));
+                                    this.mens[i4].hp_legs = new Number(Math.max(this.mens[i4].hea * 0.5,30));
+                                    this.mens[i4].hp_arms = new Number(Math.max(this.mens[i4].hea * 0.4,30));
+                                    this.Hurt_nopain(i4);
+                                    this.i5 = 0;
+                                    while(this.i5 < this.atotal)
                                     {
-                                       this.lax[this.i5] = this.ax[this.i5] = this.mens[i4].startx;
-                                       this.lay[this.i5] = this.ay[this.i5] = this.mens[i4].starty;
-                                       this.atox[this.i5] = 0;
-                                       this.atoy[this.i5] = 0;
-                                       this.ablood[this.i5] = 0;
+                                       if(this.aof[this.i5] == i4)
+                                       {
+                                          this.lax[this.i5] = this.ax[this.i5] = this.mens[i4].startx;
+                                          this.lay[this.i5] = this.ay[this.i5] = this.mens[i4].starty;
+                                          this.atox[this.i5] = 0;
+                                          this.atoy[this.i5] = 0;
+                                          this.ablood[this.i5] = 0;
+                                       }
+                                       ++this.i5;
                                     }
-                                    ++this.i5;
                                  }
+                                 i4++;
                               }
-                              i4++;
-                           }
-                           this.mc = this.mens[this.MP_myid];
-                           if(!this.mc.dead)
-                           {
-                              this.MP_gbd = this.mens[this.MP_myid].curwea;
-                           }
-                           this.MP_myspecials = new Array();
-                           this.MP_myspecials_total = 0;
-                           this.MP_assigning_special = -1;
-                           this.MP_specials = new Array();
-                           this.shnades_next = 0;
-                           this.shnades_total = 0;
-                           this.shnades = new Array();
-                           this.mc.lastshotby = -1;
-                           this.mc.whenlastshot = 0;
-                           this.mc.hea = this.mens[this.MP_myid].hmax;
-                           this.mc.stability = 1;
-                           this.mc.tox = 0;
-                           this.mc.toy = 0;
-                           this.mc.x = this.mc.startx;
-                           this.mc.y = this.mc.starty;
-                           this.mc.hp_head = this.mens[this.MP_myid].hea;
-                           this.mc.hp_arms = this.mens[this.MP_myid].hea;
-                           this.mc.hp_legs = this.mens[this.MP_myid].hea;
-                           this.mc.hp_body = this.mens[this.MP_myid].hea;
-                           this.mc.curwea = -1;
-                           this.mc.dead = false;
-                           this.mc.dying = false;
-                           this.mc.effects.length = 0;
-                           this.grenades_total = this.MP_start_grenades_count;
-                           this.grenades_port_total = this.MP_start_grenades_port_count;
-                           this.grenades_sh_total = this.MP_start_grenades_sh_count;
-                           this.UpdateWeps();
-                           this.Hurt_nopain(this.MP_myid);
-                           this.SpawnPlayerImmediately(this.mens[this.MP_myid]);
-                           this.u = this.ax[this.mens[this.MP_myid].b_toe] - this.mc.startx;
-                           this.v = this.ay[this.mens[this.MP_myid].b_toe] - this.mc.starty;
-                           i4 = 0;
-                           while(i4 < this.atotal)
-                           {
-                              if(this.aof[i4] == this.MP_myid)
+                              this.mc = this.mens[this.MP_myid];
+                              if(!this.mc.dead)
                               {
-                                 this.ax[i4] -= this.u;
-                                 this.ay[i4] -= this.v;
-                                 this.lax[i4] -= this.u;
-                                 this.lay[i4] -= this.v;
-                                 this.ablood[i4] = 0;
-                                 this.atox[i4] = 0;
-                                 this.atoy[i4] = 0;
-                                 if(isNaN(this.ax[i4]))
-                                 {
-                                    this.ax[i4] = this.mc.startx;
-                                    this.lax[i4] = this.mc.startx;
-                                 }
-                                 if(isNaN(this.ax[i4]))
-                                 {
-                                    this.ay[i4] = this.mc.starty;
-                                    this.lay[i4] = this.mc.starty;
-                                 }
+                                 this.MP_gbd = this.mens[this.MP_myid].curwea;
                               }
-                              i4++;
-                           }
-                           i4 = 0;
-                           while(i4 < this.doorstotal)
-                           {
-                              this.mc = this.doors[i4];
-                              this.mc.tarx = this.mc.s_tarx;
-                              this.mc.tary = this.mc.s_tary;
-                              this.mc.x = this.mc.s_x;
-                              this.mc.y = this.mc.s_y;
-                              this.mc.moving = this.mc.s_moving;
+                              this.MP_myspecials = new Array();
+                              this.MP_myspecials_total = 0;
+                              this.MP_assigning_special = -1;
+                              this.MP_specials = new Array();
+                              this.shnades_next = 0;
+                              this.shnades_total = 0;
+                              this.shnades = new Array();
+                              this.mc.lastshotby = -1;
+                              this.mc.whenlastshot = 0;
+                              this.mc.hea = this.mens[this.MP_myid].hmax;
+                              this.mc.stability = 1;
                               this.mc.tox = 0;
                               this.mc.toy = 0;
-                              this.mc.maxspeed = this.mc.s_maxspeed;
-                              this.UpdateDoorAttachments(i4,0);
-                              i4++;
-                           }
-                           i4 = 0;
-                           while(i4 < this.triggerstotal)
-                           {
-                              this.triggers[i4].enabledd = this.triggers[i4].s_enabledd;
-                              this.triggers[i4].maxcalls = this.triggers[i4].s_maxcalls;
-                              i4++;
-                           }
-                           i4 = 0;
-                           while(i4 < this.timerstotal)
-                           {
-                              this.timers[i4].enabledd = this.timers[i4].s_enabledd;
-                              this.timers[i4].maxcalls = this.timers[i4].s_maxcalls;
-                              this.timers[i4].ddelay = this.timers[i4].s_ddelay;
-                              this.timers[i4].ticknew = 0;
-                              i4++;
-                           }
-                           i4 = -1;
-                           this.i2 = 0;
-                           while(this.i2 < this.gunstotal)
-                           {
-                              if(this.i2 >= this.MP_start_guns_total)
+                              this.mc.x = this.mc.startx;
+                              this.mc.y = this.mc.starty;
+                              this.mc.hp_head = this.mens[this.MP_myid].hea;
+                              this.mc.hp_arms = this.mens[this.MP_myid].hea;
+                              this.mc.hp_legs = this.mens[this.MP_myid].hea;
+                              this.mc.hp_body = this.mens[this.MP_myid].hea;
+                              this.mc.curwea = -1;
+                              this.mc.dead = false;
+                              this.mc.dying = false;
+                              this.mc.effects.length = 0;
+                              this.grenades_total = this.MP_start_grenades_count;
+                              this.grenades_port_total = this.MP_start_grenades_port_count;
+                              this.grenades_sh_total = this.MP_start_grenades_sh_count;
+                              this.UpdateWeps();
+                              this.Hurt_nopain(this.MP_myid);
+                              this.SpawnPlayerImmediately(this.mens[this.MP_myid]);
+                              this.u = this.ax[this.mens[this.MP_myid].b_toe] - this.mc.startx;
+                              this.v = this.ay[this.mens[this.MP_myid].b_toe] - this.mc.starty;
+                              i4 = 0;
+                              while(i4 < this.atotal)
                               {
-                                 this.guns[this.i2].io = false;
-                                 this.guns[this.i2].alpha = 0;
+                                 if(this.aof[i4] == this.MP_myid)
+                                 {
+                                    this.ax[i4] -= this.u;
+                                    this.ay[i4] -= this.v;
+                                    this.lax[i4] -= this.u;
+                                    this.lay[i4] -= this.v;
+                                    this.ablood[i4] = 0;
+                                    this.atox[i4] = 0;
+                                    this.atoy[i4] = 0;
+                                    if(isNaN(this.ax[i4]))
+                                    {
+                                       this.ax[i4] = this.mc.startx;
+                                       this.lax[i4] = this.mc.startx;
+                                    }
+                                    if(isNaN(this.ax[i4]))
+                                    {
+                                       this.ay[i4] = this.mc.starty;
+                                       this.lay[i4] = this.mc.starty;
+                                    }
+                                 }
+                                 i4++;
+                              }
+                              i4 = 0;
+                              while(i4 < this.doorstotal)
+                              {
+                                 this.mc = this.doors[i4];
+                                 this.mc.tarx = this.mc.s_tarx;
+                                 this.mc.tary = this.mc.s_tary;
+                                 this.mc.x = this.mc.s_x;
+                                 this.mc.y = this.mc.s_y;
+                                 this.mc.moving = this.mc.s_moving;
+                                 this.mc.tox = 0;
+                                 this.mc.toy = 0;
+                                 this.mc.maxspeed = this.mc.s_maxspeed;
+                                 this.UpdateDoorAttachments(i4,0);
+                                 i4++;
+                              }
+                              i4 = 0;
+                              while(i4 < this.triggerstotal)
+                              {
+                                 this.triggers[i4].enabledd = this.triggers[i4].s_enabledd;
+                                 this.triggers[i4].maxcalls = this.triggers[i4].s_maxcalls;
+                                 i4++;
+                              }
+                              i4 = 0;
+                              while(i4 < this.timerstotal)
+                              {
+                                 this.timers[i4].enabledd = this.timers[i4].s_enabledd;
+                                 this.timers[i4].maxcalls = this.timers[i4].s_maxcalls;
+                                 this.timers[i4].ddelay = this.timers[i4].s_ddelay;
+                                 this.timers[i4].ticknew = 0;
+                                 i4++;
+                              }
+                              i4 = -1;
+                              this.i2 = 0;
+                              while(this.i2 < this.gunstotal)
+                              {
+                                 if(this.i2 >= this.MP_start_guns_total)
+                                 {
+                                    this.guns[this.i2].io = false;
+                                    this.guns[this.i2].alpha = 0;
+                                 }
+                                 else
+                                 {
+                                    this.guns[this.i2].io = true;
+                                    this.guns[this.i2].alpha = 1;
+                                    this.guns[this.i2].floatframe = 2;
+                                    this.guns[this.i2].gotoAndStop(2);
+                                    this.guns[this.i2].deadtim = 0;
+                                    if(this.guns[this.i2].picken_by != -1)
+                                    {
+                                       if(!this.guns[this.i2].forcars)
+                                       {
+                                          if(this.mens[this.guns[this.i2].picken_by].curwea == this.i2)
+                                          {
+                                             this.mens[this.guns[this.i2].picken_by].curwea = -1;
+                                          }
+                                          this.guns[this.i2].picken_by = -1;
+                                       }
+                                    }
+                                    this.guns[this.i2].scaleX = 1;
+                                    this.guns[this.i2].scaleY = 1;
+                                    this.guns[this.i2].av = this.guns[this.i2].stat_averange_min;
+                                    this.lax[this.guns[this.i2].b_p1] = this.ax[this.guns[this.i2].b_p1] = this.guns[this.i2].startx + this.guns[this.i2].len1;
+                                    this.lax[this.guns[this.i2].b_p2] = this.ax[this.guns[this.i2].b_p2] = this.guns[this.i2].startx + this.guns[this.i2].len2;
+                                    this.lay[this.guns[this.i2].b_p1] = this.ay[this.guns[this.i2].b_p1] = this.guns[this.i2].starty;
+                                    this.lay[this.guns[this.i2].b_p2] = this.ay[this.guns[this.i2].b_p2] = this.guns[this.i2].starty;
+                                    this.atox[this.guns[this.i2].b_p1] = 0;
+                                    this.atox[this.guns[this.i2].b_p2] = 0;
+                                    this.atoy[this.guns[this.i2].b_p1] = 0;
+                                    this.atoy[this.guns[this.i2].b_p2] = 0;
+                                    this.WakeUpAtom(this.guns[this.i2].b_p1);
+                                    this.WakeUpAtom(this.guns[this.i2].b_p2);
+                                    this.MakeGunByClass(this.guns[this.i2].model,this.guns[this.i2],true);
+                                    if(!this.MP_spectator)
+                                    {
+                                       if(this.guns[this.i2].wep != -2)
+                                       {
+                                          if(this.guns[this.i2].startx > this.mens[this.MP_myid].x - 40)
+                                          {
+                                             if(this.guns[this.i2].startx < this.mens[this.MP_myid].x + 40)
+                                             {
+                                                if(this.guns[this.i2].starty > this.mens[this.MP_myid].y - 90)
+                                                {
+                                                   if(this.guns[this.i2].starty < this.mens[this.MP_myid].y + 30)
+                                                   {
+                                                      this.ok = true;
+                                                      this.i3 = 0;
+                                                      while(this.i3 < this.gunstotal && this.ok)
+                                                      {
+                                                         if(this.guns[this.i3].io)
+                                                         {
+                                                            if(this.i2 != this.i3)
+                                                            {
+                                                               if(!this.guns[this.i3].forcars)
+                                                               {
+                                                                  if(this.guns[this.i3].picken_by == this.MP_myid && this.guns[this.i3].wep == this.guns[this.i2].wep)
+                                                                  {
+                                                                     this.ok = false;
+                                                                  }
+                                                               }
+                                                            }
+                                                         }
+                                                         ++this.i3;
+                                                      }
+                                                      if(this.ok)
+                                                      {
+                                                         this.guns[this.i2].picken_by = this.MP_myid;
+                                                         if(this.guns[this.i2].stat_power > 0)
+                                                         {
+                                                            i4 = this.i2;
+                                                         }
+                                                      }
+                                                   }
+                                                }
+                                             }
+                                          }
+                                       }
+                                    }
+                                 }
+                                 ++this.i2;
+                              }
+                              while(this.gunstotal > this.MP_start_guns_total && this.gunstotal - 1 >= 0 && !this.guns[this.gunstotal - 1].io)
+                              {
+                                 --this.gunstotal;
+                              }
+                              if(this.MP_enc_restarts == 1 || this.MP_gbd != -1 && this.guns[this.MP_gbd].picken_by != this.MP_myid)
+                              {
+                                 this.mens[this.MP_myid].curwea = i4;
                               }
                               else
                               {
-                                 this.guns[this.i2].io = true;
-                                 this.guns[this.i2].alpha = 1;
-                                 this.guns[this.i2].floatframe = 2;
-                                 this.guns[this.i2].gotoAndStop(2);
-                                 this.guns[this.i2].deadtim = 0;
-                                 if(this.guns[this.i2].picken_by != -1)
+                                 this.mens[this.MP_myid].curwea = this.MP_gbd;
+                              }
+                              this.ChangedGun(this.MP_myid);
+                              this.UpdateWeps();
+                              this.i = 0;
+                              while(this.i <= this.pulsmax)
+                              {
+                                 if(this.puls[this.i] != null)
                                  {
-                                    if(!this.guns[this.i2].forcars)
+                                    if(this.puls[this.i].visible == true)
                                     {
-                                       if(this.mens[this.guns[this.i2].picken_by].curwea == this.i2)
+                                       if(this.game.contains(this.puls[this.i]))
                                        {
-                                          this.mens[this.guns[this.i2].picken_by].curwea = -1;
+                                          this.puls[this.i].visible = false;
+                                          this.game.removeChild(this.puls[this.i]);
+                                          this.puls[this.i] = null;
                                        }
-                                       this.guns[this.i2].picken_by = -1;
+                                       else if(this.graphics_3d_front.contains(this.puls[this.i]))
+                                       {
+                                          this.puls[this.i].visible = false;
+                                          this.graphics_3d_front.removeChild(this.puls[this.i]);
+                                          this.puls[this.i] = null;
+                                       }
                                     }
                                  }
-                                 this.guns[this.i2].scaleX = 1;
-                                 this.guns[this.i2].scaleY = 1;
-                                 this.guns[this.i2].av = this.guns[this.i2].stat_averange_min;
-                                 this.lax[this.guns[this.i2].b_p1] = this.ax[this.guns[this.i2].b_p1] = this.guns[this.i2].startx + this.guns[this.i2].len1;
-                                 this.lax[this.guns[this.i2].b_p2] = this.ax[this.guns[this.i2].b_p2] = this.guns[this.i2].startx + this.guns[this.i2].len2;
-                                 this.lay[this.guns[this.i2].b_p1] = this.ay[this.guns[this.i2].b_p1] = this.guns[this.i2].starty;
-                                 this.lay[this.guns[this.i2].b_p2] = this.ay[this.guns[this.i2].b_p2] = this.guns[this.i2].starty;
-                                 this.atox[this.guns[this.i2].b_p1] = 0;
-                                 this.atox[this.guns[this.i2].b_p2] = 0;
-                                 this.atoy[this.guns[this.i2].b_p1] = 0;
-                                 this.atoy[this.guns[this.i2].b_p2] = 0;
-                                 this.WakeUpAtom(this.guns[this.i2].b_p1);
-                                 this.WakeUpAtom(this.guns[this.i2].b_p2);
-                                 this.MakeGunByClass(this.guns[this.i2].model,this.guns[this.i2],true);
-                                 if(!this.MP_spectator)
+                                 ++this.i;
+                              }
+                              this.i = 0;
+                              while(this.i < this.vehiclestotal)
+                              {
+                                 if(this.vehicles[this.i].io)
                                  {
-                                    if(this.guns[this.i2].wep != -2)
+                                    this.mc = this.vehicles[this.i];
+                                    if(this.mc.typ == 5 || this.mc.typ == 6)
                                     {
-                                       if(this.guns[this.i2].startx > this.mens[this.MP_myid].x - 40)
+                                       this.mc.master = -1;
+                                    }
+                                 }
+                                 ++this.i;
+                              }
+                              if(this.HQ && this.SCREEN_EFFECTS)
+                              {
+                                 this.whitness.alpha = 1;
+                                 this.whitness.visible = true;
+                              }
+                              this.GCTime();
+                           }
+                        }
+                     }
+                     this.players_online = 0;
+                     MP_match_playerstotal = 1;
+                     this.i = 0;
+                     while(this.i < this.MP_playerstotal)
+                     {
+                        if(this.i != this.MP_myid)
+                        {
+                           if(this.param["p" + this.i + "nk"] != undefined)
+                           {
+                              MP_match_playerstotal++;
+                              if(this.param["p" + this.i + "nk"] == "Empty")
+                              {
+                                 this.hero[this.i].f2.text = "";
+                                 this.hero[this.i].f3.text = "";
+                                 this.hero[this.i].f4.text = "";
+                                 this.hero[this.i].f5.text = "";
+                                 if(this.hero[this.i].currentFrame != 1 + this.hero_list_frame_offset)
+                                 {
+                                    this.hero[this.i].gotoAndStop(1 + this.hero_list_frame_offset);
+                                 }
+                              }
+                              else
+                              {
+                                 ++this.players_online;
+                              }
+                           }
+                        }
+                        ++this.i;
+                     }
+                     this.i = this.MP_myid;
+                     if(!this.MP_spectator)
+                     {
+                        this.str = "Team " + String(this.mens[this.i].team + 1);
+                        if(this.mens[this.i].team == 0)
+                        {
+                           this.str = "Alpha";
+                        }
+                        if(this.mens[this.i].team == 1)
+                        {
+                           this.str = "Beta";
+                        }
+                        if(this.mens[this.i].team == 2)
+                        {
+                           this.str = "Gamma";
+                        }
+                        if(this.mens[this.i].team == 3)
+                        {
+                           this.str = "Delta";
+                        }
+                        if(this.mens[this.i].team == 4)
+                        {
+                           this.str = "Zeta";
+                        }
+                        if(this.mens[this.i].team == 5)
+                        {
+                           this.str = "Lambda";
+                        }
+                        if(this.mens[this.i].team == 6)
+                        {
+                           this.str = "Sigma";
+                        }
+                        if(this.mens[this.i].team == 7)
+                        {
+                           this.str = "Omega";
+                        }
+                        if(this.mens[this.i].team == 8)
+                        {
+                           this.str = "Counter-Terrorists";
+                        }
+                        if(this.mens[this.i].team == 9)
+                        {
+                           this.str = "Terrorists";
+                        }
+                        if(this.mens[this.i].team == 10)
+                        {
+                           this.str = "Usurpation Forces";
+                        }
+                        if(this.mens[this.i].team == 11)
+                        {
+                           this.str = "Civil Security";
+                        }
+                        if(this.mens[this.i].team == 12)
+                        {
+                           this.str = "Red Team";
+                        }
+                        if(this.mens[this.i].team == 13)
+                        {
+                           this.str = "Blue Team";
+                        }
+                        if(this.mens[this.i].team == 14)
+                        {
+                           this.str = "Green Team";
+                        }
+                        if(this.mens[this.i].team == 15)
+                        {
+                           this.str = "White Team";
+                        }
+                        if(this.mens[this.i].team == 16)
+                        {
+                           this.str = "Black Team";
+                        }
+                        if(this.MP_type == 1)
+                        {
+                           this.str = "";
+                        }
+                        this.hero[this.i].f2.text = this.str;
+                        if(this.param["k"] != undefined)
+                        {
+                           this.MP_kills = int(this.param["k"]);
+                        }
+                        if(this.param["dd"] != undefined)
+                        {
+                           this.MP_deaths = int(this.param["dd"]);
+                        }
+                     }
+                     if(this.MP_type == 3)
+                     {
+                        if(this.param["b"] != undefined)
+                        {
+                           this.team_blue.txtscore.text = int(this.param["b"]);
+                        }
+                        if(this.param["r"] != undefined)
+                        {
+                           this.team_red.txtscore.text = int(this.param["r"]);
+                        }
+                     }
+                     this.i = 0;
+                     while(this.i < this.MP_playerstotal)
+                     {
+                        if(this.i != this.MP_myid || this.MP_spectator)
+                        {
+                           this.i2 = this.mens[this.i].mp_packets;
+                           this.mens[this.i].mp_packets = this.param["p" + this.i + "_"];
+                           this.mc = this.mens[this.i];
+                           if(this.mens[this.i].io)
+                           {
+                              if(!this.mens[this.i].dead)
+                              {
+                                 if(this.mens[this.i].mp_aliveping + 350 < this.MP_ping_last)
+                                 {
+                                    this.mens[this.i].act_fire = false;
+                                    if(this.MP_app)
+                                    {
+                                       if(this.mens[this.i].mp_aliveping + 500 < this.MP_ping_last)
                                        {
-                                          if(this.guns[this.i2].startx < this.mens[this.MP_myid].x + 40)
+                                          if(this.mens[this.i].alpha > 0.4)
                                           {
-                                             if(this.guns[this.i2].starty > this.mens[this.MP_myid].y - 90)
-                                             {
-                                                if(this.guns[this.i2].starty < this.mens[this.MP_myid].y + 30)
-                                                {
-                                                   this.ok = true;
-                                                   this.i3 = 0;
-                                                   while(this.i3 < this.gunstotal && this.ok)
-                                                   {
-                                                      if(this.guns[this.i3].io)
-                                                      {
-                                                         if(this.i2 != this.i3)
-                                                         {
-                                                            if(!this.guns[this.i3].forcars)
-                                                            {
-                                                               if(this.guns[this.i3].picken_by == this.MP_myid && this.guns[this.i3].wep == this.guns[this.i2].wep)
-                                                               {
-                                                                  this.ok = false;
-                                                               }
-                                                            }
-                                                         }
-                                                      }
-                                                      ++this.i3;
-                                                   }
-                                                   if(this.ok)
-                                                   {
-                                                      this.guns[this.i2].picken_by = this.MP_myid;
-                                                      if(this.guns[this.i2].stat_power > 0)
-                                                      {
-                                                         i4 = this.i2;
-                                                      }
-                                                   }
-                                                }
-                                             }
+                                             this.mens[this.i].alpha = 0.4;
                                           }
                                        }
                                     }
                                  }
                               }
-                              ++this.i2;
                            }
-                           while(this.gunstotal > this.MP_start_guns_total && this.gunstotal - 1 >= 0 && !this.guns[this.gunstotal - 1].io)
+                           if(this.mens[this.i].mp_aliveping + 4000 > this.MP_ping_last)
                            {
-                              --this.gunstotal;
+                              this.mens[this.i].io = true;
+                              this.mens[this.i].visible = true;
                            }
-                           if(this.MP_enc_restarts == 1 || this.MP_gbd != -1 && this.guns[this.MP_gbd].picken_by != this.MP_myid)
+                           else if(this.mens[this.i].io)
                            {
-                              this.mens[this.MP_myid].curwea = i4;
-                           }
-                           else
-                           {
-                              this.mens[this.MP_myid].curwea = this.MP_gbd;
-                           }
-                           this.ChangedGun(this.MP_myid);
-                           this.UpdateWeps();
-                           this.i = 0;
-                           while(this.i <= this.pulsmax)
-                           {
-                              if(this.puls[this.i] != null)
+                              this.mens[this.i].hea = 0;
+                              this.mens[this.i].dead = true;
+                              this.mens[this.i].alpha = 1;
+                              this.mens[this.i].io = false;
+                              this.mens[this.i].visible = false;
+                              if(this.MP_app)
                               {
-                                 if(this.puls[this.i].visible == true)
+                                 if(this.mens[this.i].lastshotby == this.MP_myid)
                                  {
-                                    if(this.game.contains(this.puls[this.i]))
-                                    {
-                                       this.puls[this.i].visible = false;
-                                       this.game.removeChild(this.puls[this.i]);
-                                       this.puls[this.i] = null;
-                                    }
-                                    else if(this.graphics_3d_front.contains(this.puls[this.i]))
-                                    {
-                                       this.puls[this.i].visible = false;
-                                       this.graphics_3d_front.removeChild(this.puls[this.i]);
-                                       this.puls[this.i] = null;
-                                    }
-                                 }
-                              }
-                              ++this.i;
-                           }
-                           this.i = 0;
-                           while(this.i < this.vehiclestotal)
-                           {
-                              if(this.vehicles[this.i].io)
-                              {
-                                 this.mc = this.vehicles[this.i];
-                                 if(this.mc.typ == 5 || this.mc.typ == 6)
-                                 {
-                                    this.mc.master = -1;
-                                 }
-                              }
-                              ++this.i;
-                           }
-                           if(this.HQ && this.SCREEN_EFFECTS)
-                           {
-                              this.whitness.alpha = 1;
-                              this.whitness.visible = true;
-                           }
-                           this.GCTime();
-                        }
-                     }
-                  }
-                  this.players_online = 0;
-                  MP_match_playerstotal = 1;
-                  this.i = 0;
-                  while(this.i < this.MP_playerstotal)
-                  {
-                     if(this.i != this.MP_myid)
-                     {
-                        if(this.param["p" + this.i + "nk"] != undefined)
-                        {
-                           MP_match_playerstotal++;
-                           if(this.param["p" + this.i + "nk"] == "Empty")
-                           {
-                              this.hero[this.i].f2.text = "";
-                              this.hero[this.i].f3.text = "";
-                              this.hero[this.i].f4.text = "";
-                              this.hero[this.i].f5.text = "";
-                              if(this.hero[this.i].currentFrame != 1 + this.hero_list_frame_offset)
-                              {
-                                 this.hero[this.i].gotoAndStop(1 + this.hero_list_frame_offset);
-                              }
-                           }
-                           else
-                           {
-                              ++this.players_online;
-                           }
-                        }
-                     }
-                     ++this.i;
-                  }
-                  this.i = this.MP_myid;
-                  if(!this.MP_spectator)
-                  {
-                     this.str = "Team " + String(this.mens[this.i].team + 1);
-                     if(this.mens[this.i].team == 0)
-                     {
-                        this.str = "Alpha";
-                     }
-                     if(this.mens[this.i].team == 1)
-                     {
-                        this.str = "Beta";
-                     }
-                     if(this.mens[this.i].team == 2)
-                     {
-                        this.str = "Gamma";
-                     }
-                     if(this.mens[this.i].team == 3)
-                     {
-                        this.str = "Delta";
-                     }
-                     if(this.mens[this.i].team == 4)
-                     {
-                        this.str = "Zeta";
-                     }
-                     if(this.mens[this.i].team == 5)
-                     {
-                        this.str = "Lambda";
-                     }
-                     if(this.mens[this.i].team == 6)
-                     {
-                        this.str = "Sigma";
-                     }
-                     if(this.mens[this.i].team == 7)
-                     {
-                        this.str = "Omega";
-                     }
-                     if(this.mens[this.i].team == 8)
-                     {
-                        this.str = "Counter-Terrorists";
-                     }
-                     if(this.mens[this.i].team == 9)
-                     {
-                        this.str = "Terrorists";
-                     }
-                     if(this.mens[this.i].team == 10)
-                     {
-                        this.str = "Usurpation Forces";
-                     }
-                     if(this.mens[this.i].team == 11)
-                     {
-                        this.str = "Civil Security";
-                     }
-                     if(this.mens[this.i].team == 12)
-                     {
-                        this.str = "Red Team";
-                     }
-                     if(this.mens[this.i].team == 13)
-                     {
-                        this.str = "Blue Team";
-                     }
-                     if(this.mens[this.i].team == 14)
-                     {
-                        this.str = "Green Team";
-                     }
-                     if(this.mens[this.i].team == 15)
-                     {
-                        this.str = "White Team";
-                     }
-                     if(this.mens[this.i].team == 16)
-                     {
-                        this.str = "Black Team";
-                     }
-                     if(this.MP_type == 1)
-                     {
-                        this.str = "";
-                     }
-                     this.hero[this.i].f2.text = this.str;
-                     if(this.param["k"] != undefined)
-                     {
-                        this.MP_kills = int(this.param["k"]);
-                     }
-                     if(this.param["dd"] != undefined)
-                     {
-                        this.MP_deaths = int(this.param["dd"]);
-                     }
-                  }
-                  if(this.MP_type == 3)
-                  {
-                     if(this.param["b"] != undefined)
-                     {
-                        this.team_blue.txtscore.text = int(this.param["b"]);
-                     }
-                     if(this.param["r"] != undefined)
-                     {
-                        this.team_red.txtscore.text = int(this.param["r"]);
-                     }
-                  }
-                  this.i = 0;
-                  while(this.i < this.MP_playerstotal)
-                  {
-                     if(this.i != this.MP_myid || this.MP_spectator)
-                     {
-                        this.i2 = this.mens[this.i].mp_packets;
-                        this.mens[this.i].mp_packets = this.param["p" + this.i + "_"];
-                        this.mc = this.mens[this.i];
-                        if(this.mens[this.i].io)
-                        {
-                           if(!this.mens[this.i].dead)
-                           {
-                              if(this.mens[this.i].mp_aliveping + 350 < this.MP_ping_last)
-                              {
-                                 this.mens[this.i].act_fire = false;
-                                 if(this.MP_app)
-                                 {
-                                    if(this.mens[this.i].mp_aliveping + 500 < this.MP_ping_last)
-                                    {
-                                       if(this.mens[this.i].alpha > 0.4)
-                                       {
-                                          this.mens[this.i].alpha = 0.4;
-                                       }
-                                    }
+                                    this.ExpTask(this.EXP_TYPE_DEATH_IN_APPROVED,this.mens[this.MP_myid].nick,true);
                                  }
                               }
                            }
-                        }
-                        if(this.mens[this.i].mp_aliveping + 4000 > this.MP_ping_last)
-                        {
-                           this.mens[this.i].io = true;
-                           this.mens[this.i].visible = true;
-                        }
-                        else if(this.mens[this.i].io)
-                        {
-                           this.mens[this.i].hea = 0;
-                           this.mens[this.i].dead = true;
-                           this.mens[this.i].alpha = 1;
-                           this.mens[this.i].io = false;
-                           this.mens[this.i].visible = false;
-                        }
-                        if(this.mens[this.i].mp_packets != this.i2)
-                        {
-                           if(this.param["p" + this.i + "lo"] != undefined)
+                           if(this.mens[this.i].mp_packets != this.i2)
                            {
-                              this.mc.login_name = this.param["p" + this.i + "lo"];
-                              this.CheckIfPlayerInfoUpdateNeeded(this.mc);
-                              if(this.herolist.visible)
+                              if(this.param["p" + this.i + "lo"] != undefined)
                               {
-                                 if(this.mc.login_name == "" || this.mc.login_name == ".guest")
-                                 {
-                                    this.hero[this.i].vbtn1.visible = false;
-                                    this.hero[this.i].vbtn2.visible = false;
-                                    this.hero[this.i].vbtn3.visible = false;
-                                 }
-                                 else
-                                 {
-                                    this.hero[this.i].vbtn1.visible = true;
-                                    this.hero[this.i].vbtn2.visible = true;
-                                    this.hero[this.i].vbtn3.visible = true;
-                                 }
-                              }
-                           }
-                           if(this.param["p" + this.i + "nk"] != "Empty" && this.param["p" + this.i + "nk"] != undefined)
-                           {
-                              this.mc.mp_aliveping = getTimer();
-                              this.mc.ping = int(this.param["p" + this.i + "p"]);
-                              if(!this.mc.dead)
-                              {
-                                 if(this.mc.idd < this.mens[this.MP_myid].idd)
-                                 {
-                                    this.ENEMY_SENDER_lowestping = false;
-                                 }
-                              }
-                              this.xx = Math.min(250,this.MP_ping2 + this.mc.ping) / 1000 * this.MP_fps;
-                           }
-                           if(this.param["p" + this.i + "x"] != undefined && this.param["p" + this.i + "sx"] != undefined && this.param["p" + this.i + "y"] != undefined && this.param["p" + this.i + "sy"] != undefined)
-                           {
-                              if(this.param["p" + this.i + "nk"] != "Empty")
-                              {
-                                 this.xx = Math.min(250,this.MP_ping2 + this.mc.ping) / 1000 * this.MP_fps;
-                                 if(Boolean(this.mc.isplayer) && this.MP_myid != this.i)
-                                 {
-                                    if(this.INTRUDER_DATABASE[this.mc.login_name] == undefined || this.INTRUDER_DATABASE[this.mc.login_name] == null)
-                                    {
-                                       if(this.INTRUDER_DATABASE_length > 128)
-                                       {
-                                          this.SEND_INTRUDER_LIST();
-                                       }
-                                       ++this.INTRUDER_DATABASE_length;
-                                       this.INTRUDER_DATABASE[this.mc.login_name] = new Object();
-                                       this.INTRUDER_DATABASE[this.mc.login_name].unregistered_shots = 0;
-                                       this.INTRUDER_DATABASE[this.mc.login_name].registered_shots = 0;
-                                       this.INTRUDER_DATABASE[this.mc.login_name].seen_deaths = 0;
-                                       this.INTRUDER_DATABASE[this.mc.login_name].activity_start = getTimer();
-                                       this.INTRUDER_DATABASE[this.mc.login_name].activity_end = getTimer();
-                                       this.INTRUDER_DATABASE[this.mc.login_name].ping_min = this.mc.ping;
-                                       this.INTRUDER_DATABASE[this.mc.login_name].ping_max = this.mc.ping;
-                                       this.INTRUDER_DATABASE[this.mc.login_name].seen_deaths = 0;
-                                       this.INTRUDER_DATABASE[this.mc.login_name].max_hea = this.mc.hea;
-                                       this.INTRUDER_DATABASE[this.mc.login_name].min_hea = this.mc.hea;
-                                    }
-                                    else
-                                    {
-                                       this.INTRUDER_DATABASE[this.mc.login_name].activity_end = getTimer();
-                                       this.INTRUDER_DATABASE[this.mc.login_name].ping_min = Math.min(this.INTRUDER_DATABASE[this.mc.login_name].ping_min,this.mc.ping);
-                                       this.INTRUDER_DATABASE[this.mc.login_name].ping_max = Math.max(this.INTRUDER_DATABASE[this.mc.login_name].ping_max,this.mc.ping);
-                                       this.INTRUDER_DATABASE[this.mc.login_name].max_hea = Math.max(this.INTRUDER_DATABASE[this.mc.login_name].max_hea,this.mc.hea);
-                                       this.INTRUDER_DATABASE[this.mc.login_name].min_hea = Math.min(this.INTRUDER_DATABASE[this.mc.login_name].min_hea,this.mc.hea);
-                                    }
-                                 }
-                                 this.xx2 = Number(this.param["p" + this.i + "x"]);
-                                 this.yy2 = Number(this.param["p" + this.i + "y"]);
-                                 this.u = this.xx2 + Number(this.param["p" + this.i + "sx"]) * this.xx;
-                                 if(Boolean(this.mc.inwater) || Boolean(this.mc.stand))
-                                 {
-                                    this.v = this.yy2;
-                                    this.u2 = Number(this.param["p" + this.i + "sy"]);
-                                 }
-                                 else
-                                 {
-                                    this.v = Number(this.param["p" + this.i + "y"]) + Number(this.param["p" + this.i + "sy"]) * this.xx + this.gravity * this.xx * this.xx / 2;
-                                    this.u2 = Number(this.param["p" + this.i + "sy"]) + this.gravity * this.xx;
-                                 }
-                                 if(this.TraceLineF_nopushers(this.mc.x - 5,this.mc.y - 21,this.u,this.v - 21))
-                                 {
-                                    if(this.TraceLineF_nopushers(this.mc.x - 5,this.mc.y - 61,this.u,this.v - 61))
-                                    {
-                                       if(this.TraceLineF_nopushers(this.mc.x + 5,this.mc.y - 21,this.u,this.v - 21))
-                                       {
-                                          if(this.TraceLineF_nopushers(this.mc.x + 5,this.mc.y - 61,this.u,this.v - 61))
-                                          {
-                                             this.param["p" + this.i + "x"] = this.u;
-                                             if(!this.mc.stand && !this.mc.inwater)
-                                             {
-                                                this.param["p" + this.i + "y"] = this.v;
-                                                this.param["p" + this.i + "sy"] = this.u2;
-                                             }
-                                          }
-                                       }
-                                    }
-                                 }
-                                 if(this.param["p" + this.i + "xb"] != "" && this.param["p" + this.i + "xb"] != undefined && this.param["p" + this.i + "yb"] != "" && this.param["p" + this.i + "yb"] != undefined)
-                                 {
-                                    this.u = Number(this.param["p" + this.i + "xb"]) + Number(this.param["p" + this.i + "sxb"]) * this.xx;
-                                    if(Boolean(this.mc.inwater) || Boolean(this.mc.stand))
-                                    {
-                                       this.v = Number(this.param["p" + this.i + "yb"]) + Number(this.param["p" + this.i + "syb"]) * this.xx;
-                                       this.u2 = Number(this.param["p" + this.i + "syb"]);
-                                    }
-                                    else
-                                    {
-                                       this.v = Number(this.param["p" + this.i + "yb"]) + Number(this.param["p" + this.i + "syb"]) * this.xx + this.gravity * this.xx * this.xx / 2;
-                                       this.u2 = Number(this.param["p" + this.i + "syb"]) + this.gravity * this.xx;
-                                    }
-                                    if(!this.MP_favor_the_shooter)
-                                    {
-                                       this.u2 = Number(this.param["p" + this.i + "syb"]);
-                                       this.u2 = Number(this.param["p" + this.i + "syb"]) + this.gravity * this.xx;
-                                    }
-                                    if(this.TraceLineF_nopushers(this.ax[this.mc.b_toe] - 5,this.ay[this.mc.b_toe],this.u,this.v))
-                                    {
-                                       if(this.TraceLineF_nopushers(this.ax[this.mc.b_toe],this.ay[this.mc.b_toe] - 5,this.u,this.v))
-                                       {
-                                          if(this.TraceLineF_nopushers(this.ax[this.mc.b_toe] + 5,this.ay[this.mc.b_toe],this.u,this.v))
-                                          {
-                                             if(this.TraceLineF_nopushers(this.ax[this.mc.b_toe],this.ay[this.mc.b_toe] + 5,this.u,this.v))
-                                             {
-                                                this.param["p" + this.i + "xb"] = this.u;
-                                                if(!this.mc.stand && !this.mc.inwater)
-                                                {
-                                                   this.param["p" + this.i + "yb"] = this.v;
-                                                   this.param["p" + this.i + "syb"] = this.u2;
-                                                }
-                                             }
-                                          }
-                                       }
-                                    }
-                                 }
-                                 this.xx2 = this.param["p" + this.i + "x"] - this.xx2;
-                                 this.yy2 = this.param["p" + this.i + "y"] - this.yy2;
-                                 if(!this.MP_favor_the_shooter)
-                                 {
-                                    this.mc.mp_offset_x = this.xx2;
-                                    this.mc.mp_offset_y = this.yy2;
-                                 }
-                                 if(this.mc.hunt != int(this.param["p" + this.i + "hn"]))
-                                 {
-                                    this.Alerted(this.mc);
-                                    this.mc.hunt = int(this.param["p" + this.i + "hn"]);
-                                 }
-                                 if(this.param["p" + this.i + "nk"] != "")
-                                 {
-                                    this.mc.nick = this.param["p" + this.i + "nk"].split("[eq]").join("=").split("[i]").join("|").split("[e]").join("&").split("&quot;").join("\"").split("&lt;").join("<").split("&gt;").join(">");
-                                    if(this.mc.gui.txt1.text != this.mc.nick)
-                                    {
-                                       this.SpawnPlayerImmediately(this.mc);
-                                    }
-                                 }
-                                 if(this.param["p" + this.i + "cc"] != undefined)
-                                 {
-                                    mdl = this.param["p" + this.i + "cc"].split(",");
-                                    this.i3 = mdl[0];
-                                    if(this.mc.char != this.i3)
-                                    {
-                                       if(this.MP_app)
-                                       {
-                                          if(this.i3 == 5 || this.i3 == 10)
-                                          {
-                                             this.i3 = 2;
-                                          }
-                                       }
-                                       this.mc.char = this.i3;
-                                       this.mc.mdl_head = this.i3;
-                                       if(this.i3 >= 40 && this.i3 <= 48)
-                                       {
-                                          this.i3 = 1;
-                                       }
-                                       if(this.i3 == 61)
-                                       {
-                                          this.i3 = 3;
-                                       }
-                                       this.mc.mdl_leg1_upper = this.i3;
-                                       this.mc.mdl_leg1_middle = this.i3;
-                                       this.mc.mdl_leg1_lower = this.i3;
-                                       this.mc.mdl_leg2_upper = this.i3;
-                                       this.mc.mdl_leg2_middle = this.i3;
-                                       this.mc.mdl_leg2_lower = this.i3;
-                                       this.mc.mdl_arm1_upper = this.i3;
-                                       this.mc.mdl_arm1_lower = this.i3;
-                                       this.mc.mdl_arm2_upper = this.i3;
-                                       this.mc.mdl_arm2_lower = this.i3;
-                                       this.mc.mdl_toe = this.i3;
-                                       this.mc.mdl_body = this.i3;
-                                       this.UpdateCharProps(this.mc);
-                                       this.SpawnPlayerImmediately(this.mc);
-                                    }
-                                    if(mdl[1] != undefined)
-                                    {
-                                       if(mdl[1].charAt(0) != this.mc.palette[0] || mdl[1].charAt(1) != this.mc.palette[1] || mdl[1].charAt(2) != this.mc.palette[2] || mdl[1].charAt(3) != this.mc.palette[3])
-                                       {
-                                          this.mc.palette[0] = mdl[1].charAt(0);
-                                          this.mc.palette[1] = mdl[1].charAt(1);
-                                          this.mc.palette[2] = mdl[1].charAt(2);
-                                          this.mc.palette[3] = mdl[1].charAt(3);
-                                          this.UpdatePlayerColorMP(this.mc);
-                                       }
-                                    }
-                                 }
-                                 if(this.param["p" + this.i + "ha"] != "")
-                                 {
-                                    if(this.param["p" + this.i + "hl"] != "")
-                                    {
-                                       if(this.param["p" + this.i + "hb"] != "")
-                                       {
-                                          if(this.param["p" + this.i + "hh"] != "")
-                                          {
-                                             if(this.GetPlayerAllowLimbHPStabChange(this.mc))
-                                             {
-                                                i4 = 0;
-                                                if((Boolean(this.mc.hp_arms <= 0) || Boolean(this.mc.brk_arms)) && Number(this.param["p" + this.i + "ha"]) > 0)
-                                                {
-                                                   i4 = 1;
-                                                }
-                                                else if((Boolean(this.mc.hp_legs <= 0) || Boolean(this.mc.brk_legs)) && Number(this.param["p" + this.i + "hl"]) > 0)
-                                                {
-                                                   i4 = 1;
-                                                }
-                                                else if((Boolean(this.mc.hp_body <= 0) || Boolean(this.mc.brk_body)) && Number(this.param["p" + this.i + "hb"]) > 0)
-                                                {
-                                                   i4 = 1;
-                                                }
-                                                else if((Boolean(this.mc.hp_head <= 0) || Boolean(this.mc.brk_head)) && Number(this.param["p" + this.i + "hh"]) > 0)
-                                                {
-                                                   i4 = 1;
-                                                }
-                                                if(this.mc.hp_arms > 0 && Number(this.param["p" + this.i + "ha"]) <= 0)
-                                                {
-                                                   i4 = 2;
-                                                }
-                                                else if(this.mc.hp_legs > 0 && Number(this.param["p" + this.i + "hl"]) <= 0)
-                                                {
-                                                   i4 = 2;
-                                                }
-                                                else if(this.mc.hp_body > 0 && Number(this.param["p" + this.i + "hb"]) <= 0)
-                                                {
-                                                   i4 = 2;
-                                                }
-                                                else if(this.mc.hp_head > 0 && Number(this.param["p" + this.i + "hh"]) <= 0)
-                                                {
-                                                   i4 = 2;
-                                                }
-                                                if(i4 == 1)
-                                                {
-                                                   this.SpawnPlayerImmediately(this.mc);
-                                                   this.Hurt_nopain(this.i);
-                                                }
-                                                this.mc.hp_arms = Number(this.param["p" + this.i + "ha"]);
-                                                this.mc.hp_legs = Number(this.param["p" + this.i + "hl"]);
-                                                this.mc.hp_body = Number(this.param["p" + this.i + "hb"]);
-                                                this.mc.hp_head = Number(this.param["p" + this.i + "hh"]);
-                                                if(i4 == 2)
-                                                {
-                                                   this.Hurt(this.i);
-                                                }
-                                             }
-                                          }
-                                       }
-                                    }
-                                 }
-                                 if(this.param["p" + this.i + "he"] != "")
-                                 {
-                                    this.mc.hea = this.AdjustToPlayerAllowedHP(this.mc,Number(this.param["p" + this.i + "he"]));
-                                 }
-                                 if(this.mc.hea > this.mc.hmax)
-                                 {
-                                    this.AnnoyPL(this.i,"hp+");
-                                 }
+                                 this.mc.login_name = this.param["p" + this.i + "lo"];
+                                 this.CheckIfPlayerInfoUpdateNeeded(this.mc);
                                  if(this.herolist.visible)
                                  {
-                                    if(this.param["p" + this.i + "nk"] != undefined)
+                                    if(this.mc.login_name == "" || this.mc.login_name == ".guest")
                                     {
-                                       if(this.mc.hea <= 0 && this.MP_type == 2)
-                                       {
-                                          this.hero[this.i].f1.text = this.param["p" + this.i + "nk"].split("[i]").join("|").split("[e]").join("&").split("[eq]").join("=").split("&lt;").join("<").split("&gt;").join(">").split("&quot;").join("\"") + " [ dead ]";
-                                       }
-                                       else
-                                       {
-                                          this.hero[this.i].f1.text = this.param["p" + this.i + "nk"].split("[i]").join("|").split("[e]").join("&").split("[eq]").join("=").split("&lt;").join("<").split("&gt;").join(">").split("&quot;").join("\"");
-                                       }
+                                       this.hero[this.i].vbtn1.visible = false;
+                                       this.hero[this.i].vbtn2.visible = false;
+                                       this.hero[this.i].vbtn3.visible = false;
                                     }
                                     else
                                     {
-                                       this.hero[this.i].f1.text = "Empty";
-                                    }
-                                    if(this.param["p" + this.i + "nk"] != "Empty")
-                                    {
-                                       this.str = "Team " + String(this.mc.team + 1);
-                                       if(this.mc.team == 0)
-                                       {
-                                          this.str = "Alpha";
-                                       }
-                                       if(this.mc.team == 1)
-                                       {
-                                          this.str = "Beta";
-                                       }
-                                       if(this.mc.team == 2)
-                                       {
-                                          this.str = "Gamma";
-                                       }
-                                       if(this.mc.team == 3)
-                                       {
-                                          this.str = "Delta";
-                                       }
-                                       if(this.mc.team == 4)
-                                       {
-                                          this.str = "Zeta";
-                                       }
-                                       if(this.mc.team == 5)
-                                       {
-                                          this.str = "Lambda";
-                                       }
-                                       if(this.mc.team == 6)
-                                       {
-                                          this.str = "Sigma";
-                                       }
-                                       if(this.mc.team == 7)
-                                       {
-                                          this.str = "Omega";
-                                       }
-                                       if(this.mc.team == 8)
-                                       {
-                                          this.str = "Counter-Terrorists";
-                                       }
-                                       if(this.mc.team == 9)
-                                       {
-                                          this.str = "Terrorists";
-                                       }
-                                       if(this.mc.team == 10)
-                                       {
-                                          this.str = "Usurpation Forces";
-                                       }
-                                       if(this.mc.team == 11)
-                                       {
-                                          this.str = "Civil Security";
-                                       }
-                                       if(this.mc.team == 12)
-                                       {
-                                          this.str = "Red Team";
-                                       }
-                                       if(this.mc.team == 13)
-                                       {
-                                          this.str = "Blue Team";
-                                       }
-                                       if(this.mc.team == 14)
-                                       {
-                                          this.str = "Green Team";
-                                       }
-                                       if(this.mc.team == 15)
-                                       {
-                                          this.str = "White Team";
-                                       }
-                                       if(this.mc.team == 16)
-                                       {
-                                          this.str = "Black Team";
-                                       }
-                                       if(this.MP_type == 1)
-                                       {
-                                          this.str = "";
-                                       }
-                                       this.hero[this.i].f2.text = this.str;
-                                       if(this.param["p" + this.i + "k"] != undefined)
-                                       {
-                                          this.hero[this.i].f3.text = this.param["p" + this.i + "k"];
-                                       }
-                                       if(this.param["p" + this.i + "dd"] != undefined)
-                                       {
-                                          this.hero[this.i].f4.text = this.param["p" + this.i + "dd"];
-                                       }
-                                       if(this.param["p" + this.i + "p"] != undefined)
-                                       {
-                                          this.hero[this.i].f5.text = this.param["p" + this.i + "p"];
-                                       }
-                                       if(this.mc.team == this.mens[this.MP_myid].team)
-                                       {
-                                          if(this.hero[this.i].currentFrame != 3 + this.hero_list_frame_offset)
-                                          {
-                                             this.hero[this.i].gotoAndStop(3 + this.hero_list_frame_offset);
-                                          }
-                                       }
-                                       else if(this.hero[this.i].currentFrame != 1 + this.hero_list_frame_offset)
-                                       {
-                                          this.hero[this.i].gotoAndStop(1 + this.hero_list_frame_offset);
-                                       }
+                                       this.hero[this.i].vbtn1.visible = true;
+                                       this.hero[this.i].vbtn2.visible = true;
+                                       this.hero[this.i].vbtn3.visible = true;
                                     }
                                  }
-                                 if(this.mc.hea > 0)
+                              }
+                              if(this.param["p" + this.i + "nk"] != "Empty" && this.param["p" + this.i + "nk"] != undefined)
+                              {
+                                 this.mc.mp_aliveping = getTimer();
+                                 this.mc.ping = int(this.param["p" + this.i + "p"]);
+                                 if(!this.mc.dead)
                                  {
-                                    if(!this.mc.io || !this.mc.visible)
+                                    if(this.mc.idd < this.mens[this.MP_myid].idd)
                                     {
-                                       this.mc.dead = true;
+                                       this.ENEMY_SENDER_lowestping = false;
                                     }
-                                    else
+                                 }
+                                 this.xx = Math.min(250,this.MP_ping2 + this.mc.ping) / 1000 * this.MP_fps;
+                              }
+                              if(this.param["p" + this.i + "x"] != undefined && this.param["p" + this.i + "sx"] != undefined && this.param["p" + this.i + "y"] != undefined && this.param["p" + this.i + "sy"] != undefined)
+                              {
+                                 if(this.param["p" + this.i + "nk"] != "Empty")
+                                 {
+                                    this.xx = Math.min(250,this.MP_ping2 + this.mc.ping) / 1000 * this.MP_fps;
+                                    if(Boolean(this.mc.isplayer) && this.MP_myid != this.i)
                                     {
-                                       this.mc.dead = false;
-                                    }
-                                    this.mc.io = true;
-                                    this.mc.visible = true;
-                                    if(Boolean(this.mc.isGhost && !this.MP_app) && Boolean(!this.mens[this.MP_myid].dead) && !this.mens[this.MP_myid].dead)
-                                    {
-                                       if(this.mc.team == this.mens[this.MP_myid].team)
+                                       if(this.INTRUDER_DATABASE[this.mc.login_name] == undefined || this.INTRUDER_DATABASE[this.mc.login_name] == null)
                                        {
-                                          this.mc.alpha = 0.5;
-                                       }
-                                    }
-                                    else
-                                    {
-                                       this.mc.alpha = 1;
-                                    }
-                                    this.mc.deadtim = 0;
-                                    if(this.param["p" + this.i + "st"] != undefined)
-                                    {
-                                       this.mc.sit = new Number(this.param["p" + this.i + "st"]);
-                                    }
-                                    if(Boolean(isNaN(this.mc.sit)) || this.mc.sit == undefined)
-                                    {
-                                    }
-                                    if(this.param["p" + this.i + "sb"] != "")
-                                    {
-                                       if(this.GetPlayerAllowLimbHPStabChange(this.mc))
-                                       {
-                                          this.mc.stability = Number(this.param["p" + this.i + "sb"]);
-                                       }
-                                    }
-                                    this.mc.mp_controlled = false;
-                                    if(Number(this.param["p" + this.i + "sb"]) <= 0)
-                                    {
-                                       if(this.param["p" + this.i + "x"] != "" && this.param["p" + this.i + "x"] != undefined)
-                                       {
-                                          if(this.param["p" + this.i + "y"] != "" && this.param["p" + this.i + "y"] != undefined)
+                                          if(this.INTRUDER_DATABASE_length > 128)
                                           {
-                                             if(this.param["p" + this.i + "sx"] != "" && this.param["p" + this.i + "sx"] != undefined)
-                                             {
-                                                if(this.param["p" + this.i + "sy"] != "" && this.param["p" + this.i + "sy"] != undefined)
-                                                {
-                                                   if(this.param["p" + this.i + "xb"] != "" && this.param["p" + this.i + "xb"] != undefined)
-                                                   {
-                                                      if(this.param["p" + this.i + "yb"] != "" && this.param["p" + this.i + "yb"] != undefined)
-                                                      {
-                                                         if(this.param["p" + this.i + "sxb"] != "" && this.param["p" + this.i + "sxb"] != undefined)
-                                                         {
-                                                            if(this.param["p" + this.i + "syb"] != "" && this.param["p" + this.i + "syb"] != undefined)
-                                                            {
-                                                               this.mc.mp_controlled = !this.mc.dead || this.GetPlayerAllowLimbHPStabChange(this.mc);
-                                                               this.mc.mp_time = 0;
-                                                               this.mc.mp_x = Number(this.param["p" + this.i + "x"]);
-                                                               this.mc.mp_y = Number(this.param["p" + this.i + "y"]);
-                                                               this.mc.mp_tox = Number(this.param["p" + this.i + "sx"]);
-                                                               this.mc.mp_toy = Number(this.param["p" + this.i + "sy"]);
-                                                               this.mc.mp_x2 = Number(this.param["p" + this.i + "xb"]);
-                                                               this.mc.mp_y2 = Number(this.param["p" + this.i + "yb"]);
-                                                               this.mc.mp_tox2 = Number(this.param["p" + this.i + "sxb"]);
-                                                               this.mc.mp_toy2 = Number(this.param["p" + this.i + "syb"]);
-                                                            }
-                                                         }
-                                                      }
-                                                   }
-                                                }
-                                             }
+                                             this.SEND_INTRUDER_LIST();
                                           }
-                                       }
-                                    }
-                                    if(this.param["p" + this.i + "dy"] != "")
-                                    {
-                                       if(this.param["p" + this.i + "dy"] == "true" || this.GetPlayerShouldBeDying(this.mc))
-                                       {
-                                          this.MakeDying(this.mc);
+                                          ++this.INTRUDER_DATABASE_length;
+                                          this.INTRUDER_DATABASE[this.mc.login_name] = new Object();
+                                          this.INTRUDER_DATABASE[this.mc.login_name].unregistered_shots = 0;
+                                          this.INTRUDER_DATABASE[this.mc.login_name].registered_shots = 0;
+                                          this.INTRUDER_DATABASE[this.mc.login_name].seen_deaths = 0;
+                                          this.INTRUDER_DATABASE[this.mc.login_name].activity_start = getTimer();
+                                          this.INTRUDER_DATABASE[this.mc.login_name].activity_end = getTimer();
+                                          this.INTRUDER_DATABASE[this.mc.login_name].ping_min = this.mc.ping;
+                                          this.INTRUDER_DATABASE[this.mc.login_name].ping_max = this.mc.ping;
+                                          this.INTRUDER_DATABASE[this.mc.login_name].seen_deaths = 0;
+                                          this.INTRUDER_DATABASE[this.mc.login_name].max_hea = this.mc.hea;
+                                          this.INTRUDER_DATABASE[this.mc.login_name].min_hea = this.mc.hea;
                                        }
                                        else
                                        {
-                                          this.mc.dying = false;
+                                          this.INTRUDER_DATABASE[this.mc.login_name].activity_end = getTimer();
+                                          this.INTRUDER_DATABASE[this.mc.login_name].ping_min = Math.min(this.INTRUDER_DATABASE[this.mc.login_name].ping_min,this.mc.ping);
+                                          this.INTRUDER_DATABASE[this.mc.login_name].ping_max = Math.max(this.INTRUDER_DATABASE[this.mc.login_name].ping_max,this.mc.ping);
+                                          this.INTRUDER_DATABASE[this.mc.login_name].max_hea = Math.max(this.INTRUDER_DATABASE[this.mc.login_name].max_hea,this.mc.hea);
+                                          this.INTRUDER_DATABASE[this.mc.login_name].min_hea = Math.min(this.INTRUDER_DATABASE[this.mc.login_name].min_hea,this.mc.hea);
                                        }
                                     }
-                                    if(Number(this.param["p" + this.i + "sb"]) > 0)
+                                    this.xx2 = Number(this.param["p" + this.i + "x"]);
+                                    this.yy2 = Number(this.param["p" + this.i + "y"]);
+                                    this.u = this.xx2 + Number(this.param["p" + this.i + "sx"]) * this.xx;
+                                    if(Boolean(this.mc.inwater) || Boolean(this.mc.stand))
                                     {
-                                       if(this.param["p" + this.i + "x"] != "" && this.param["p" + this.i + "x"] != undefined)
+                                       this.v = this.yy2;
+                                       this.u2 = Number(this.param["p" + this.i + "sy"]);
+                                    }
+                                    else
+                                    {
+                                       this.v = Number(this.param["p" + this.i + "y"]) + Number(this.param["p" + this.i + "sy"]) * this.xx + this.gravity * this.xx * this.xx / 2;
+                                       this.u2 = Number(this.param["p" + this.i + "sy"]) + this.gravity * this.xx;
+                                    }
+                                    if(this.TraceLineF_nopushers(this.mc.x - 5,this.mc.y - 21,this.u,this.v - 21))
+                                    {
+                                       if(this.TraceLineF_nopushers(this.mc.x - 5,this.mc.y - 61,this.u,this.v - 61))
                                        {
-                                          if(this.param["p" + this.i + "y"] != "" && this.param["p" + this.i + "y"] != undefined)
+                                          if(this.TraceLineF_nopushers(this.mc.x + 5,this.mc.y - 21,this.u,this.v - 21))
                                           {
-                                             if(this.param["p" + this.i + "sx"] != "" && this.param["p" + this.i + "sx"] != undefined)
+                                             if(this.TraceLineF_nopushers(this.mc.x + 5,this.mc.y - 61,this.u,this.v - 61))
                                              {
-                                                if(this.param["p" + this.i + "sy"] != "" && this.param["p" + this.i + "sy"] != undefined)
+                                                this.param["p" + this.i + "x"] = this.u;
+                                                if(!this.mc.stand && !this.mc.inwater)
                                                 {
-                                                   this.mc.x = Number(this.param["p" + this.i + "x"]);
-                                                   this.mc.y = Number(this.param["p" + this.i + "y"]);
-                                                   this.mc.tox = Number(this.param["p" + this.i + "sx"]);
-                                                   this.mc.toy = Number(this.param["p" + this.i + "sy"]);
-                                                   this.u = this.mc.x - this.ax[this.mc.b_toe];
-                                                   this.v = this.mc.y - this.ay[this.mc.b_toe];
-                                                   this.xx = this.VectorDist2D(this.u,this.v);
-                                                   if(this.xx > 400)
+                                                   this.param["p" + this.i + "y"] = this.v;
+                                                   this.param["p" + this.i + "sy"] = this.u2;
+                                                }
+                                             }
+                                          }
+                                       }
+                                    }
+                                    if(this.param["p" + this.i + "xb"] != "" && this.param["p" + this.i + "xb"] != undefined && this.param["p" + this.i + "yb"] != "" && this.param["p" + this.i + "yb"] != undefined)
+                                    {
+                                       this.u = Number(this.param["p" + this.i + "xb"]) + Number(this.param["p" + this.i + "sxb"]) * this.xx;
+                                       if(Boolean(this.mc.inwater) || Boolean(this.mc.stand))
+                                       {
+                                          this.v = Number(this.param["p" + this.i + "yb"]) + Number(this.param["p" + this.i + "syb"]) * this.xx;
+                                          this.u2 = Number(this.param["p" + this.i + "syb"]);
+                                       }
+                                       else
+                                       {
+                                          this.v = Number(this.param["p" + this.i + "yb"]) + Number(this.param["p" + this.i + "syb"]) * this.xx + this.gravity * this.xx * this.xx / 2;
+                                          this.u2 = Number(this.param["p" + this.i + "syb"]) + this.gravity * this.xx;
+                                       }
+                                       if(!this.MP_favor_the_shooter)
+                                       {
+                                          this.u2 = Number(this.param["p" + this.i + "syb"]);
+                                          this.u2 = Number(this.param["p" + this.i + "syb"]) + this.gravity * this.xx;
+                                       }
+                                       if(this.TraceLineF_nopushers(this.ax[this.mc.b_toe] - 5,this.ay[this.mc.b_toe],this.u,this.v))
+                                       {
+                                          if(this.TraceLineF_nopushers(this.ax[this.mc.b_toe],this.ay[this.mc.b_toe] - 5,this.u,this.v))
+                                          {
+                                             if(this.TraceLineF_nopushers(this.ax[this.mc.b_toe] + 5,this.ay[this.mc.b_toe],this.u,this.v))
+                                             {
+                                                if(this.TraceLineF_nopushers(this.ax[this.mc.b_toe],this.ay[this.mc.b_toe] + 5,this.u,this.v))
+                                                {
+                                                   this.param["p" + this.i + "xb"] = this.u;
+                                                   if(!this.mc.stand && !this.mc.inwater)
                                                    {
-                                                      this.ax[this.mc.b_toe] += this.u;
-                                                      this.ay[this.mc.b_toe] += this.v;
-                                                      this.ax[this.mc.b_body] += this.u;
-                                                      this.ay[this.mc.b_body] += this.v;
-                                                      this.ax[this.mc.b_head_start] += this.u;
-                                                      this.ay[this.mc.b_head_start] += this.v;
-                                                      this.ax[this.mc.b_head_end] += this.u;
-                                                      this.ay[this.mc.b_head_end] += this.v;
-                                                      this.ax[this.mc.b_arm1] += this.u;
-                                                      this.ay[this.mc.b_arm1] += this.v;
-                                                      this.ax[this.mc.b_arm2] += this.u;
-                                                      this.ay[this.mc.b_arm2] += this.v;
-                                                      this.ax[this.mc.b_leg1] += this.u;
-                                                      this.ay[this.mc.b_leg1] += this.v;
-                                                      this.ax[this.mc.b_leg2] += this.u;
-                                                      this.ay[this.mc.b_leg2] += this.v;
-                                                      if(this.GET_LITE_PHYS())
-                                                      {
-                                                         this.lax[this.mc.b_toe] += this.u;
-                                                         this.lay[this.mc.b_toe] += this.v;
-                                                         this.lax[this.mc.b_body] += this.u;
-                                                         this.lay[this.mc.b_body] += this.v;
-                                                         this.lax[this.mc.b_head_start] += this.u;
-                                                         this.lay[this.mc.b_head_start] += this.v;
-                                                         this.lax[this.mc.b_head_end] += this.u;
-                                                         this.lay[this.mc.b_head_end] += this.v;
-                                                         this.lax[this.mc.b_arm1] += this.u;
-                                                         this.lay[this.mc.b_arm1] += this.v;
-                                                         this.lax[this.mc.b_arm2] += this.u;
-                                                         this.lay[this.mc.b_arm2] += this.v;
-                                                         this.lax[this.mc.b_leg1] += this.u;
-                                                         this.lay[this.mc.b_leg1] += this.v;
-                                                         this.lax[this.mc.b_leg2] += this.u;
-                                                         this.lay[this.mc.b_leg2] += this.v;
-                                                      }
-                                                   }
-                                                   if(this.mc.hea >= this.dying_after)
-                                                   {
-                                                      this.mc.dying = false;
+                                                      this.param["p" + this.i + "yb"] = this.v;
+                                                      this.param["p" + this.i + "syb"] = this.u2;
                                                    }
                                                 }
                                              }
                                           }
                                        }
                                     }
-                                    if(!this.ANONYMOUS_MODE)
+                                    this.xx2 = this.param["p" + this.i + "x"] - this.xx2;
+                                    this.yy2 = this.param["p" + this.i + "y"] - this.yy2;
+                                    if(!this.MP_favor_the_shooter)
                                     {
-                                       this.mc.gui.visible = true;
-                                       this.mc.gui.alpha = 1;
+                                       this.mc.mp_offset_x = this.xx2;
+                                       this.mc.mp_offset_y = this.yy2;
                                     }
-                                    if(this.param["p" + this.i + "ix"] != "")
+                                    if(this.mc.hunt != int(this.param["p" + this.i + "hn"]))
                                     {
-                                       if(this.param["p" + this.i + "iy"] != "")
+                                       this.Alerted(this.mc);
+                                       this.mc.hunt = int(this.param["p" + this.i + "hn"]);
+                                    }
+                                    if(this.param["p" + this.i + "nk"] != "")
+                                    {
+                                       this.mc.nick = this.param["p" + this.i + "nk"].split("[eq]").join("=").split("[i]").join("|").split("[e]").join("&").split("&quot;").join("\"").split("&lt;").join("<").split("&gt;").join(">");
+                                       if(this.mc.gui.txt1.text != this.mc.nick)
                                        {
-                                          this.mc.tarx = Number(this.param["p" + this.i + "ix"]);
-                                          this.mc.tary = Number(this.param["p" + this.i + "iy"]);
+                                          this.SpawnPlayerImmediately(this.mc);
                                        }
                                     }
-                                    if(this.mens[this.i].mp_aliveping + 200 > this.MP_ping_last)
+                                    if(this.param["p" + this.i + "cc"] != undefined)
                                     {
-                                       if(this.param["p" + this.i + "f"] != "")
+                                       mdl = this.param["p" + this.i + "cc"].split(",");
+                                       this.i3 = mdl[0];
+                                       if(this.mc.char != this.i3)
                                        {
-                                          if(this.param["p" + this.i + "f"] == "true")
+                                          if(this.MP_app)
                                           {
-                                             this.mc.act_fire = true;
+                                             if(this.i3 == 5 || this.i3 == 10)
+                                             {
+                                                this.i3 = 2;
+                                             }
+                                          }
+                                          this.mc.char = this.i3;
+                                          this.mc.mdl_head = this.i3;
+                                          if(this.i3 >= 40 && this.i3 <= 48)
+                                          {
+                                             this.i3 = 1;
+                                          }
+                                          if(this.i3 == 61)
+                                          {
+                                             this.i3 = 3;
+                                          }
+                                          this.mc.mdl_leg1_upper = this.i3;
+                                          this.mc.mdl_leg1_middle = this.i3;
+                                          this.mc.mdl_leg1_lower = this.i3;
+                                          this.mc.mdl_leg2_upper = this.i3;
+                                          this.mc.mdl_leg2_middle = this.i3;
+                                          this.mc.mdl_leg2_lower = this.i3;
+                                          this.mc.mdl_arm1_upper = this.i3;
+                                          this.mc.mdl_arm1_lower = this.i3;
+                                          this.mc.mdl_arm2_upper = this.i3;
+                                          this.mc.mdl_arm2_lower = this.i3;
+                                          this.mc.mdl_toe = this.i3;
+                                          this.mc.mdl_body = this.i3;
+                                          this.UpdateCharProps(this.mc);
+                                          this.SpawnPlayerImmediately(this.mc);
+                                       }
+                                       if(mdl[1] != undefined)
+                                       {
+                                          if(mdl[1].charAt(0) != this.mc.palette[0] || mdl[1].charAt(1) != this.mc.palette[1] || mdl[1].charAt(2) != this.mc.palette[2] || mdl[1].charAt(3) != this.mc.palette[3])
+                                          {
+                                             this.mc.palette[0] = mdl[1].charAt(0);
+                                             this.mc.palette[1] = mdl[1].charAt(1);
+                                             this.mc.palette[2] = mdl[1].charAt(2);
+                                             this.mc.palette[3] = mdl[1].charAt(3);
+                                             this.UpdatePlayerColorMP(this.mc);
+                                          }
+                                       }
+                                    }
+                                    if(this.param["p" + this.i + "ha"] != "")
+                                    {
+                                       if(this.param["p" + this.i + "hl"] != "")
+                                       {
+                                          if(this.param["p" + this.i + "hb"] != "")
+                                          {
+                                             if(this.param["p" + this.i + "hh"] != "")
+                                             {
+                                                if(this.GetPlayerAllowLimbHPStabChange(this.mc))
+                                                {
+                                                   i4 = 0;
+                                                   if((Boolean(this.mc.hp_arms <= 0) || Boolean(this.mc.brk_arms)) && Number(this.param["p" + this.i + "ha"]) > 0)
+                                                   {
+                                                      i4 = 1;
+                                                   }
+                                                   else if((Boolean(this.mc.hp_legs <= 0) || Boolean(this.mc.brk_legs)) && Number(this.param["p" + this.i + "hl"]) > 0)
+                                                   {
+                                                      i4 = 1;
+                                                   }
+                                                   else if((Boolean(this.mc.hp_body <= 0) || Boolean(this.mc.brk_body)) && Number(this.param["p" + this.i + "hb"]) > 0)
+                                                   {
+                                                      i4 = 1;
+                                                   }
+                                                   else if((Boolean(this.mc.hp_head <= 0) || Boolean(this.mc.brk_head)) && Number(this.param["p" + this.i + "hh"]) > 0)
+                                                   {
+                                                      i4 = 1;
+                                                   }
+                                                   if(this.mc.hp_arms > 0 && Number(this.param["p" + this.i + "ha"]) <= 0)
+                                                   {
+                                                      i4 = 2;
+                                                   }
+                                                   else if(this.mc.hp_legs > 0 && Number(this.param["p" + this.i + "hl"]) <= 0)
+                                                   {
+                                                      i4 = 2;
+                                                   }
+                                                   else if(this.mc.hp_body > 0 && Number(this.param["p" + this.i + "hb"]) <= 0)
+                                                   {
+                                                      i4 = 2;
+                                                   }
+                                                   else if(this.mc.hp_head > 0 && Number(this.param["p" + this.i + "hh"]) <= 0)
+                                                   {
+                                                      i4 = 2;
+                                                   }
+                                                   if(i4 == 1)
+                                                   {
+                                                      this.SpawnPlayerImmediately(this.mc);
+                                                      this.Hurt_nopain(this.i);
+                                                   }
+                                                   this.mc.hp_arms = Number(this.param["p" + this.i + "ha"]);
+                                                   this.mc.hp_legs = Number(this.param["p" + this.i + "hl"]);
+                                                   this.mc.hp_body = Number(this.param["p" + this.i + "hb"]);
+                                                   this.mc.hp_head = Number(this.param["p" + this.i + "hh"]);
+                                                   if(i4 == 2)
+                                                   {
+                                                      this.Hurt(this.i);
+                                                   }
+                                                }
+                                             }
+                                          }
+                                       }
+                                    }
+                                    if(this.param["p" + this.i + "he"] != "")
+                                    {
+                                       if(this.mc.real_hea > 0 && Number(this.param["p" + this.i + "he"]) <= 0)
+                                       {
+                                          this.mc.last_shoot_chance = true;
+                                       }
+                                       this.mc.hea = this.AdjustToPlayerAllowedHP(this.mc,Number(this.param["p" + this.i + "he"]));
+                                       this.mc.real_hea = Number(this.param["p" + this.i + "he"]);
+                                    }
+                                    if(this.mc.hea > this.mc.hmax)
+                                    {
+                                       this.AnnoyPL(this.i,"hp+");
+                                    }
+                                    if(this.herolist.visible)
+                                    {
+                                       if(this.param["p" + this.i + "nk"] != undefined)
+                                       {
+                                          if(this.mc.hea <= 0 && this.MP_type == 2)
+                                          {
+                                             this.hero[this.i].f1.text = this.param["p" + this.i + "nk"].split("[i]").join("|").split("[e]").join("&").split("[eq]").join("=").split("&lt;").join("<").split("&gt;").join(">").split("&quot;").join("\"") + " [ dead ]";
                                           }
                                           else
                                           {
-                                             this.mc.act_fire = false;
-                                          }
-                                       }
-                                       if(this.param["p" + this.i + "ax"] != "")
-                                       {
-                                          if(this.param["p" + this.i + "ay"] != "")
-                                          {
-                                             this.mc.act_movex = int(this.param["p" + this.i + "ax"]);
-                                             this.mc.act_movey = int(this.param["p" + this.i + "ay"]);
-                                          }
-                                       }
-                                    }
-                                    else
-                                    {
-                                       this.mc.act_fire = false;
-                                       this.mc.act_movex = 0;
-                                       this.mc.act_movey = 0;
-                                    }
-                                    if(this.param["p" + this.i + "ic"] != "")
-                                    {
-                                       this.i2 = int(this.param["p" + this.i + "ic"]);
-                                       this.i3 = 0;
-                                       while(this.i3 < this.vehiclestotal)
-                                       {
-                                          if(this.vehicles[this.i3].typ == 6)
-                                          {
-                                             if(this.vehicles[this.i3].master == this.i)
-                                             {
-                                                if(this.i2 != this.i3)
-                                                {
-                                                   this.vehicles[this.i3].master = -1;
-                                                }
-                                             }
-                                          }
-                                          ++this.i3;
-                                       }
-                                       if(this.i2 == -1)
-                                       {
-                                          this.mc.incar = -1;
-                                       }
-                                       else if(this.vehicles[this.i2].typ == 6)
-                                       {
-                                          if(this.vehicles[this.i2].master != this.MP_myid || this.MP_spectator)
-                                          {
-                                             this.vehicles[this.i2].master = this.i;
+                                             this.hero[this.i].f1.text = this.param["p" + this.i + "nk"].split("[i]").join("|").split("[e]").join("&").split("[eq]").join("=").split("&lt;").join("<").split("&gt;").join(">").split("&quot;").join("\"");
                                           }
                                        }
                                        else
                                        {
-                                          this.mc.incar = this.i2;
+                                          this.hero[this.i].f1.text = "Empty";
                                        }
-                                    }
-                                    this.i3 = this.mc.curwea;
-                                    if(this.param["p" + this.i + "cw"] != undefined && this.param["p" + this.i + "cw"] != "")
-                                    {
-                                       this.i2 = int(this.param["p" + this.i + "cw"]);
-                                       if(this.i2 >= -1 && this.i2 < this.gunstotal)
+                                       if(this.param["p" + this.i + "nk"] != "Empty")
                                        {
-                                          if(this.MP_gamestate == 0 || this.i2 == -1 || this.i2 != -1 && this.guns[this.i2].picken_by == this.i)
+                                          this.str = "Team " + String(this.mc.team + 1);
+                                          if(this.mc.team == 0)
                                           {
-                                             this.mc.curwea = this.i2;
+                                             this.str = "Alpha";
                                           }
-                                       }
-                                    }
-                                    if(this.MP_gamestate == 0)
-                                    {
-                                       i4 = 0;
-                                       while(i4 < this.gunstotal)
-                                       {
-                                          if(this.guns[i4].picken_by == this.i && i4 != this.mc.curwea)
+                                          if(this.mc.team == 1)
                                           {
-                                             this.guns[i4].picken_by = -1;
+                                             this.str = "Beta";
                                           }
-                                          i4++;
-                                       }
-                                       i4 = 0;
-                                       while(i4 < 10)
-                                       {
-                                          if(this.param["p" + this.i + "g" + i4] != undefined)
+                                          if(this.mc.team == 2)
                                           {
-                                             if(this.param["p" + this.i + "g" + i4] != "")
+                                             this.str = "Gamma";
+                                          }
+                                          if(this.mc.team == 3)
+                                          {
+                                             this.str = "Delta";
+                                          }
+                                          if(this.mc.team == 4)
+                                          {
+                                             this.str = "Zeta";
+                                          }
+                                          if(this.mc.team == 5)
+                                          {
+                                             this.str = "Lambda";
+                                          }
+                                          if(this.mc.team == 6)
+                                          {
+                                             this.str = "Sigma";
+                                          }
+                                          if(this.mc.team == 7)
+                                          {
+                                             this.str = "Omega";
+                                          }
+                                          if(this.mc.team == 8)
+                                          {
+                                             this.str = "Counter-Terrorists";
+                                          }
+                                          if(this.mc.team == 9)
+                                          {
+                                             this.str = "Terrorists";
+                                          }
+                                          if(this.mc.team == 10)
+                                          {
+                                             this.str = "Usurpation Forces";
+                                          }
+                                          if(this.mc.team == 11)
+                                          {
+                                             this.str = "Civil Security";
+                                          }
+                                          if(this.mc.team == 12)
+                                          {
+                                             this.str = "Red Team";
+                                          }
+                                          if(this.mc.team == 13)
+                                          {
+                                             this.str = "Blue Team";
+                                          }
+                                          if(this.mc.team == 14)
+                                          {
+                                             this.str = "Green Team";
+                                          }
+                                          if(this.mc.team == 15)
+                                          {
+                                             this.str = "White Team";
+                                          }
+                                          if(this.mc.team == 16)
+                                          {
+                                             this.str = "Black Team";
+                                          }
+                                          if(this.MP_type == 1)
+                                          {
+                                             this.str = "";
+                                          }
+                                          this.hero[this.i].f2.text = this.str;
+                                          if(this.param["p" + this.i + "k"] != undefined)
+                                          {
+                                             this.hero[this.i].f3.text = this.param["p" + this.i + "k"];
+                                          }
+                                          if(this.param["p" + this.i + "dd"] != undefined)
+                                          {
+                                             this.hero[this.i].f4.text = this.param["p" + this.i + "dd"];
+                                          }
+                                          if(this.param["p" + this.i + "p"] != undefined)
+                                          {
+                                             this.hero[this.i].f5.text = this.param["p" + this.i + "p"];
+                                          }
+                                          if(this.mc.team == this.mens[this.MP_myid].team)
+                                          {
+                                             if(this.hero[this.i].currentFrame != 3 + this.hero_list_frame_offset)
                                              {
-                                                if(this.param["p" + this.i + "g" + i4] != "-1")
+                                                this.hero[this.i].gotoAndStop(3 + this.hero_list_frame_offset);
+                                             }
+                                          }
+                                          else if(this.hero[this.i].currentFrame != 1 + this.hero_list_frame_offset)
+                                          {
+                                             this.hero[this.i].gotoAndStop(1 + this.hero_list_frame_offset);
+                                          }
+                                       }
+                                    }
+                                    if(this.mc.hea > 0)
+                                    {
+                                       if(!this.mc.io || !this.mc.visible)
+                                       {
+                                          this.mc.dead = true;
+                                       }
+                                       else
+                                       {
+                                          this.mc.dead = false;
+                                       }
+                                       this.mc.io = true;
+                                       this.mc.visible = true;
+                                       if(Boolean(this.mc.isGhost && !this.MP_app) && Boolean(!this.mens[this.MP_myid].dead) && !this.mens[this.MP_myid].dead)
+                                       {
+                                          if(this.mc.team == this.mens[this.MP_myid].team)
+                                          {
+                                             this.mc.alpha = 0.5;
+                                          }
+                                       }
+                                       else
+                                       {
+                                          this.mc.alpha = 1;
+                                       }
+                                       this.mc.deadtim = 0;
+                                       if(this.param["p" + this.i + "st"] != undefined)
+                                       {
+                                          this.mc.sit = new Number(this.param["p" + this.i + "st"]);
+                                       }
+                                       if(Boolean(isNaN(this.mc.sit)) || this.mc.sit == undefined)
+                                       {
+                                       }
+                                       if(this.param["p" + this.i + "sb"] != "")
+                                       {
+                                          if(this.GetPlayerAllowLimbHPStabChange(this.mc))
+                                          {
+                                             this.mc.stability = Number(this.param["p" + this.i + "sb"]);
+                                          }
+                                       }
+                                       this.mc.mp_controlled = false;
+                                       if(Number(this.param["p" + this.i + "sb"]) <= 0)
+                                       {
+                                          if(this.param["p" + this.i + "x"] != "" && this.param["p" + this.i + "x"] != undefined)
+                                          {
+                                             if(this.param["p" + this.i + "y"] != "" && this.param["p" + this.i + "y"] != undefined)
+                                             {
+                                                if(this.param["p" + this.i + "sx"] != "" && this.param["p" + this.i + "sx"] != undefined)
                                                 {
-                                                   if(this.param["p" + this.i + "g" + i4] != "-")
+                                                   if(this.param["p" + this.i + "sy"] != "" && this.param["p" + this.i + "sy"] != undefined)
                                                    {
-                                                      this.i2 = int(this.param["p" + this.i + "g" + i4]);
-                                                      if(this.i2 >= 0 && this.i2 < this.gunstotal)
+                                                      if(this.param["p" + this.i + "xb"] != "" && this.param["p" + this.i + "xb"] != undefined)
                                                       {
-                                                         if(this.guns[this.i2].picken_by != -1)
+                                                         if(this.param["p" + this.i + "yb"] != "" && this.param["p" + this.i + "yb"] != undefined)
                                                          {
-                                                            if(this.guns[this.i2].picken_by != this.i)
+                                                            if(this.param["p" + this.i + "sxb"] != "" && this.param["p" + this.i + "sxb"] != undefined)
                                                             {
-                                                               if(this.mens[this.guns[this.i2].picken_by].curwea == this.i2)
+                                                               if(this.param["p" + this.i + "syb"] != "" && this.param["p" + this.i + "syb"] != undefined)
                                                                {
-                                                                  this.mens[this.guns[this.i2].picken_by].curwea = -1;
-                                                                  this.ChangedGun(this.guns[this.i2].picken_by);
+                                                                  this.mc.mp_controlled = !this.mc.dead || this.GetPlayerAllowLimbHPStabChange(this.mc);
+                                                                  this.mc.mp_time = 0;
+                                                                  this.mc.mp_x = Number(this.param["p" + this.i + "x"]);
+                                                                  this.mc.mp_y = Number(this.param["p" + this.i + "y"]);
+                                                                  this.mc.mp_tox = Number(this.param["p" + this.i + "sx"]);
+                                                                  this.mc.mp_toy = Number(this.param["p" + this.i + "sy"]);
+                                                                  this.mc.mp_x2 = Number(this.param["p" + this.i + "xb"]);
+                                                                  this.mc.mp_y2 = Number(this.param["p" + this.i + "yb"]);
+                                                                  this.mc.mp_tox2 = Number(this.param["p" + this.i + "sxb"]);
+                                                                  this.mc.mp_toy2 = Number(this.param["p" + this.i + "syb"]);
                                                                }
                                                             }
-                                                         }
-                                                         if(this.guns[this.i2].picken_by == this.MP_myid && this.i != this.MP_myid)
-                                                         {
-                                                            if(this.mens[this.MP_myid].curwea == this.i2)
-                                                            {
-                                                               this.mens[this.MP_myid].curwea = -1;
-                                                               this.ChangedGun(this.MP_myid);
-                                                            }
-                                                            this.guns[this.i2].picken_by = this.i;
-                                                            this.UpdateWeps();
-                                                         }
-                                                         else
-                                                         {
-                                                            this.guns[this.i2].picken_by = this.i;
                                                          }
                                                       }
                                                    }
                                                 }
                                              }
                                           }
-                                          i4++;
                                        }
-                                    }
-                                    if(this.i3 != this.mc.curwea || this.mc.curwea == -1 && !this.mc.arm1.lower.psi.visible)
-                                    {
-                                       this.ChangedGun(this.i);
-                                    }
-                                    if(this.param["p" + this.i + "t"] != "")
-                                    {
-                                       if(this.mc.team != int(this.param["p" + this.i + "t"]))
+                                       if(this.param["p" + this.i + "dy"] != "")
                                        {
-                                          this.mc.team = int(this.param["p" + this.i + "t"]);
-                                          this.UpdateTeamColor(this.mc);
-                                       }
-                                    }
-                                    this.RedrawPsi(this.mc.idd);
-                                 }
-                                 else
-                                 {
-                                    this.mc.mp_controlled = false;
-                                    if(this.param["p" + this.i + "x"] != "")
-                                    {
-                                       if(this.param["p" + this.i + "y"] != "")
-                                       {
-                                          if(this.param["p" + this.i + "sx"] != "")
+                                          if(this.param["p" + this.i + "dy"] == "true" || this.GetPlayerShouldBeDying(this.mc))
                                           {
-                                             if(this.param["p" + this.i + "sy"] != "")
+                                             this.MakeDying(this.mc);
+                                          }
+                                          else
+                                          {
+                                             this.mc.dying = false;
+                                          }
+                                       }
+                                       if(Number(this.param["p" + this.i + "sb"]) > 0)
+                                       {
+                                          if(this.param["p" + this.i + "x"] != "" && this.param["p" + this.i + "x"] != undefined)
+                                          {
+                                             if(this.param["p" + this.i + "y"] != "" && this.param["p" + this.i + "y"] != undefined)
                                              {
-                                                if(this.param["p" + this.i + "x"] != undefined)
+                                                if(this.param["p" + this.i + "sx"] != "" && this.param["p" + this.i + "sx"] != undefined)
                                                 {
-                                                   if(this.param["p" + this.i + "y"] != undefined)
+                                                   if(this.param["p" + this.i + "sy"] != "" && this.param["p" + this.i + "sy"] != undefined)
                                                    {
-                                                      if(this.param["p" + this.i + "sx"] != undefined)
+                                                      this.mc.x = Number(this.param["p" + this.i + "x"]);
+                                                      this.mc.y = Number(this.param["p" + this.i + "y"]);
+                                                      this.mc.tox = Number(this.param["p" + this.i + "sx"]);
+                                                      this.mc.toy = Number(this.param["p" + this.i + "sy"]);
+                                                      this.u = this.mc.x - this.ax[this.mc.b_toe];
+                                                      this.v = this.mc.y - this.ay[this.mc.b_toe];
+                                                      this.xx = this.VectorDist2D(this.u,this.v);
+                                                      if(this.xx > 600 * this.mc.scale || !this.TraceLineF_nopushers(this.mc.x,this.mc.y - 41 * this.mc.scale,this.ax[this.mc.b_toe],this.ay[this.mc.b_toe]))
                                                       {
-                                                         if(this.param["p" + this.i + "sy"] != undefined)
+                                                         this.ax[this.mc.b_toe] += this.u;
+                                                         this.ay[this.mc.b_toe] += this.v;
+                                                         this.ax[this.mc.b_body] += this.u;
+                                                         this.ay[this.mc.b_body] += this.v;
+                                                         this.ax[this.mc.b_head_start] += this.u;
+                                                         this.ay[this.mc.b_head_start] += this.v;
+                                                         this.ax[this.mc.b_head_end] += this.u;
+                                                         this.ay[this.mc.b_head_end] += this.v;
+                                                         this.ax[this.mc.b_arm1] += this.u;
+                                                         this.ay[this.mc.b_arm1] += this.v;
+                                                         this.ax[this.mc.b_arm2] += this.u;
+                                                         this.ay[this.mc.b_arm2] += this.v;
+                                                         this.ax[this.mc.b_leg1] += this.u;
+                                                         this.ay[this.mc.b_leg1] += this.v;
+                                                         this.ax[this.mc.b_leg2] += this.u;
+                                                         this.ay[this.mc.b_leg2] += this.v;
+                                                         if(this.GET_LITE_PHYS())
                                                          {
-                                                            if(this.param["p" + this.i + "xb"] != "")
+                                                            this.lax[this.mc.b_toe] += this.u;
+                                                            this.lay[this.mc.b_toe] += this.v;
+                                                            this.lax[this.mc.b_body] += this.u;
+                                                            this.lay[this.mc.b_body] += this.v;
+                                                            this.lax[this.mc.b_head_start] += this.u;
+                                                            this.lay[this.mc.b_head_start] += this.v;
+                                                            this.lax[this.mc.b_head_end] += this.u;
+                                                            this.lay[this.mc.b_head_end] += this.v;
+                                                            this.lax[this.mc.b_arm1] += this.u;
+                                                            this.lay[this.mc.b_arm1] += this.v;
+                                                            this.lax[this.mc.b_arm2] += this.u;
+                                                            this.lay[this.mc.b_arm2] += this.v;
+                                                            this.lax[this.mc.b_leg1] += this.u;
+                                                            this.lay[this.mc.b_leg1] += this.v;
+                                                            this.lax[this.mc.b_leg2] += this.u;
+                                                            this.lay[this.mc.b_leg2] += this.v;
+                                                         }
+                                                      }
+                                                      if(this.mc.hea >= this.dying_after)
+                                                      {
+                                                         this.mc.dying = false;
+                                                      }
+                                                   }
+                                                }
+                                             }
+                                          }
+                                       }
+                                       if(!this.ANONYMOUS_MODE)
+                                       {
+                                          this.mc.gui.visible = true;
+                                          this.mc.gui.alpha = 1;
+                                       }
+                                       if(this.param["p" + this.i + "ix"] != "")
+                                       {
+                                          if(this.param["p" + this.i + "iy"] != "")
+                                          {
+                                             this.mc.tarx = Number(this.param["p" + this.i + "ix"]);
+                                             this.mc.tary = Number(this.param["p" + this.i + "iy"]);
+                                          }
+                                       }
+                                       if(this.mens[this.i].mp_aliveping + 200 > this.MP_ping_last)
+                                       {
+                                          if(this.param["p" + this.i + "f"] != "")
+                                          {
+                                             if(this.param["p" + this.i + "f"] == "true")
+                                             {
+                                                this.mc.act_fire = true;
+                                             }
+                                             else
+                                             {
+                                                this.mc.act_fire = false;
+                                             }
+                                          }
+                                          if(this.param["p" + this.i + "ax"] != "")
+                                          {
+                                             if(this.param["p" + this.i + "ay"] != "")
+                                             {
+                                                this.mc.act_movex = int(this.param["p" + this.i + "ax"]);
+                                                this.mc.act_movey = int(this.param["p" + this.i + "ay"]);
+                                             }
+                                          }
+                                       }
+                                       else
+                                       {
+                                          this.mc.act_fire = false;
+                                          this.mc.act_movex = 0;
+                                          this.mc.act_movey = 0;
+                                       }
+                                       if(this.param["p" + this.i + "ic"] != "")
+                                       {
+                                          this.i2 = int(this.param["p" + this.i + "ic"]);
+                                          this.i3 = 0;
+                                          while(this.i3 < this.vehiclestotal)
+                                          {
+                                             if(this.vehicles[this.i3].typ == 6)
+                                             {
+                                                if(this.vehicles[this.i3].master == this.i)
+                                                {
+                                                   if(this.i2 != this.i3)
+                                                   {
+                                                      this.vehicles[this.i3].master = -1;
+                                                   }
+                                                }
+                                             }
+                                             ++this.i3;
+                                          }
+                                          if(this.i2 == -1)
+                                          {
+                                             this.mc.incar = -1;
+                                          }
+                                          else if(this.vehicles[this.i2].typ == 6)
+                                          {
+                                             if(this.vehicles[this.i2].master != this.MP_myid || this.MP_spectator)
+                                             {
+                                                this.vehicles[this.i2].master = this.i;
+                                             }
+                                          }
+                                          else
+                                          {
+                                             this.mc.incar = this.i2;
+                                          }
+                                       }
+                                       this.i3 = this.mc.curwea;
+                                       if(this.param["p" + this.i + "cw"] != undefined && this.param["p" + this.i + "cw"] != "")
+                                       {
+                                          this.i2 = int(this.param["p" + this.i + "cw"]);
+                                          if(this.i2 >= -1 && this.i2 < this.gunstotal)
+                                          {
+                                             if(this.MP_gamestate == 0 || this.i2 == -1 || this.i2 != -1 && this.guns[this.i2].picken_by == this.i)
+                                             {
+                                                this.mc.curwea = this.i2;
+                                             }
+                                          }
+                                       }
+                                       if(this.MP_gamestate == 0)
+                                       {
+                                          i4 = 0;
+                                          while(i4 < this.gunstotal)
+                                          {
+                                             if(this.guns[i4].picken_by == this.i && i4 != this.mc.curwea)
+                                             {
+                                                this.guns[i4].picken_by = -1;
+                                             }
+                                             i4++;
+                                          }
+                                          i4 = 0;
+                                          while(i4 < 10)
+                                          {
+                                             if(this.param["p" + this.i + "g" + i4] != undefined)
+                                             {
+                                                if(this.param["p" + this.i + "g" + i4] != "")
+                                                {
+                                                   if(this.param["p" + this.i + "g" + i4] != "-1")
+                                                   {
+                                                      if(this.param["p" + this.i + "g" + i4] != "-")
+                                                      {
+                                                         this.i2 = int(this.param["p" + this.i + "g" + i4]);
+                                                         if(this.i2 >= 0 && this.i2 < this.gunstotal)
+                                                         {
+                                                            if(this.guns[this.i2].picken_by != -1)
                                                             {
-                                                               if(this.param["p" + this.i + "yb"] != "")
+                                                               if(this.guns[this.i2].picken_by != this.i)
                                                                {
-                                                                  if(this.param["p" + this.i + "sxb"] != "")
+                                                                  if(this.mens[this.guns[this.i2].picken_by].curwea == this.i2)
                                                                   {
-                                                                     if(this.param["p" + this.i + "syb"] != "")
+                                                                     this.mens[this.guns[this.i2].picken_by].curwea = -1;
+                                                                     this.ChangedGun(this.guns[this.i2].picken_by);
+                                                                  }
+                                                               }
+                                                            }
+                                                            if(this.guns[this.i2].picken_by == this.MP_myid && this.i != this.MP_myid)
+                                                            {
+                                                               if(this.mens[this.MP_myid].curwea == this.i2)
+                                                               {
+                                                                  this.mens[this.MP_myid].curwea = -1;
+                                                                  this.ChangedGun(this.MP_myid);
+                                                               }
+                                                               this.guns[this.i2].picken_by = this.i;
+                                                               this.UpdateWeps();
+                                                            }
+                                                            else
+                                                            {
+                                                               this.guns[this.i2].picken_by = this.i;
+                                                            }
+                                                         }
+                                                      }
+                                                   }
+                                                }
+                                             }
+                                             i4++;
+                                          }
+                                       }
+                                       if(this.i3 != this.mc.curwea || this.mc.curwea == -1 && !this.mc.arm1.lower.psi.visible)
+                                       {
+                                          this.ChangedGun(this.i);
+                                       }
+                                       if(this.param["p" + this.i + "t"] != "")
+                                       {
+                                          if(this.mc.team != int(this.param["p" + this.i + "t"]))
+                                          {
+                                             this.mc.team = int(this.param["p" + this.i + "t"]);
+                                             this.UpdateTeamColor(this.mc);
+                                          }
+                                       }
+                                       this.RedrawPsi(this.mc.idd);
+                                    }
+                                    else
+                                    {
+                                       this.mc.mp_controlled = false;
+                                       if(this.param["p" + this.i + "x"] != "")
+                                       {
+                                          if(this.param["p" + this.i + "y"] != "")
+                                          {
+                                             if(this.param["p" + this.i + "sx"] != "")
+                                             {
+                                                if(this.param["p" + this.i + "sy"] != "")
+                                                {
+                                                   if(this.param["p" + this.i + "x"] != undefined)
+                                                   {
+                                                      if(this.param["p" + this.i + "y"] != undefined)
+                                                      {
+                                                         if(this.param["p" + this.i + "sx"] != undefined)
+                                                         {
+                                                            if(this.param["p" + this.i + "sy"] != undefined)
+                                                            {
+                                                               if(this.param["p" + this.i + "xb"] != "")
+                                                               {
+                                                                  if(this.param["p" + this.i + "yb"] != "")
+                                                                  {
+                                                                     if(this.param["p" + this.i + "sxb"] != "")
                                                                      {
-                                                                        if(this.param["p" + this.i + "xb"] != undefined)
+                                                                        if(this.param["p" + this.i + "syb"] != "")
                                                                         {
-                                                                           if(this.param["p" + this.i + "yb"] != undefined)
+                                                                           if(this.param["p" + this.i + "xb"] != undefined)
                                                                            {
-                                                                              if(this.param["p" + this.i + "sxb"] != undefined)
+                                                                              if(this.param["p" + this.i + "yb"] != undefined)
                                                                               {
-                                                                                 if(this.param["p" + this.i + "syb"] != undefined)
+                                                                                 if(this.param["p" + this.i + "sxb"] != undefined)
                                                                                  {
-                                                                                    this.mc.mp_controlled = !this.mc.dead || this.GetPlayerAllowLimbHPStabChange(this.mc);
-                                                                                    this.mc.mp_time = 0;
-                                                                                    this.mc.mp_x = Number(this.param["p" + this.i + "x"]);
-                                                                                    this.mc.mp_y = Number(this.param["p" + this.i + "y"]);
-                                                                                    this.mc.mp_tox = Number(this.param["p" + this.i + "sx"]);
-                                                                                    this.mc.mp_toy = Number(this.param["p" + this.i + "sy"]);
-                                                                                    this.mc.mp_x2 = Number(this.param["p" + this.i + "xb"]);
-                                                                                    this.mc.mp_y2 = Number(this.param["p" + this.i + "yb"]);
-                                                                                    this.mc.mp_tox2 = Number(this.param["p" + this.i + "sxb"]);
-                                                                                    this.mc.mp_toy2 = Number(this.param["p" + this.i + "syb"]);
+                                                                                    if(this.param["p" + this.i + "syb"] != undefined)
+                                                                                    {
+                                                                                       this.mc.mp_controlled = !this.mc.dead || this.GetPlayerAllowLimbHPStabChange(this.mc);
+                                                                                       this.mc.mp_time = 0;
+                                                                                       this.mc.mp_x = Number(this.param["p" + this.i + "x"]);
+                                                                                       this.mc.mp_y = Number(this.param["p" + this.i + "y"]);
+                                                                                       this.mc.mp_tox = Number(this.param["p" + this.i + "sx"]);
+                                                                                       this.mc.mp_toy = Number(this.param["p" + this.i + "sy"]);
+                                                                                       this.mc.mp_x2 = Number(this.param["p" + this.i + "xb"]);
+                                                                                       this.mc.mp_y2 = Number(this.param["p" + this.i + "yb"]);
+                                                                                       this.mc.mp_tox2 = Number(this.param["p" + this.i + "sxb"]);
+                                                                                       this.mc.mp_toy2 = Number(this.param["p" + this.i + "syb"]);
+                                                                                    }
                                                                                  }
                                                                               }
                                                                            }
@@ -16830,523 +20138,457 @@ package pb2_re34_alt_fla
                                           }
                                        }
                                     }
+                                    if(Boolean(isNaN(this.mc.mp_tox)) || Boolean(isNaN(this.mc.mp_x)) || Boolean(isNaN(this.mc.x)) || Boolean(isNaN(this.mc.tox)))
+                                    {
+                                    }
                                  }
-                                 if(Boolean(isNaN(this.mc.mp_tox)) || Boolean(isNaN(this.mc.mp_x)) || Boolean(isNaN(this.mc.x)) || Boolean(isNaN(this.mc.tox)))
+                                 else if(this.mc.io)
                                  {
+                                    this.mc.hea = 0;
+                                    this.mc.dead = true;
+                                    this.mc.alpha = 1;
+                                    this.mc.io = false;
+                                    this.mc.visible = false;
                                  }
-                              }
-                              else if(this.mc.io)
-                              {
-                                 this.mc.hea = 0;
-                                 this.mc.dead = true;
-                                 this.mc.alpha = 1;
-                                 this.mc.io = false;
-                                 this.mc.visible = false;
                               }
                            }
                         }
+                        ++this.i;
                      }
-                     ++this.i;
-                  }
-                  if(this.param["lastid"] != "" && this.param["lastid"] != undefined)
-                  {
-                     if(this.chat_lastid != int(this.param["lastid"]))
+                     if(this.param["lastid"] != "" && this.param["lastid"] != undefined)
                      {
-                        this.chat_lastid = int(this.param["lastid"]);
-                     }
-                  }
-                  if(this.param["evs"] != "" && this.param["evs"] != undefined)
-                  {
-                     while(this.param["evs"] != this.param["evs"].replace("[eq]","="))
-                     {
-                        this.param["evs"] = this.param["evs"].replace("[eq]","=");
-                     }
-                     this.array2 = this.param["evs"].split(";");
-                     this.array3 = new Array();
-                     this.i = 0;
-                     for(; this.i < this.array2.length; ++this.i)
-                     {
-                        this.array2[this.i] = String(this.array2[this.i]).split("|");
-                        if(this.array2[this.i][0] == "chat" || this.array2[this.i][0] == "tchat")
+                        if(this.chat_lastid != int(this.param["lastid"]))
                         {
-                           if(this.array2[this.i][1] != "" && this.array2[this.i][1] != "undefined")
+                           this.chat_lastid = int(this.param["lastid"]);
+                        }
+                     }
+                     if(this.param["evs"] != "" && this.param["evs"] != undefined)
+                     {
+                        while(this.param["evs"] != this.param["evs"].replace("[eq]","="))
+                        {
+                           this.param["evs"] = this.param["evs"].replace("[eq]","=");
+                        }
+                        this.array2 = this.param["evs"].split(";");
+                        this.array3 = new Array();
+                        this.i = 0;
+                        for(; this.i < this.array2.length; ++this.i)
+                        {
+                           this.array2[this.i] = String(this.array2[this.i]).split("|");
+                           if(this.array2[this.i][0] == "chat" || this.array2[this.i][0] == "tchat")
                            {
-                              this.spawn_text_for = int(this.array2[this.i][1]);
-                              this.str = this.array2[this.i][2];
-                              if(this.DISPLAY_CHAT >= 1)
+                              if(this.array2[this.i][1] != "" && this.array2[this.i][1] != "undefined")
                               {
-                                 this.mcc = this.mens[this.spawn_text_for];
-                                 if(this.MP_type == 1)
+                                 this.spawn_text_for = int(this.array2[this.i][1]);
+                                 this.str = this.array2[this.i][2];
+                                 if(this.DISPLAY_CHAT >= 1)
                                  {
-                                    this.array2[this.i][0] = "chat";
-                                 }
-                                 if(this.array2[this.i][0] == "chat" || this.array2[this.i][0] == "tchat" && this.mcc.team == this.mens[this.MP_myid].team)
-                                 {
-                                    while(this.str != this.str.replace("[eq]","="))
+                                    this.mcc = this.mens[this.spawn_text_for];
+                                    if(this.MP_type == 1)
                                     {
-                                       this.str = this.str.replace("[eq]","=");
+                                       this.array2[this.i][0] = "chat";
                                     }
-                                    while(this.str != this.str.replace("[i]","|"))
+                                    if(this.array2[this.i][0] == "chat" || this.array2[this.i][0] == "tchat" && this.mcc.team == this.mens[this.MP_myid].team)
                                     {
-                                       this.str = this.str.replace("[i]","|");
-                                    }
-                                    while(this.str != this.str.replace("[dc]",";"))
-                                    {
-                                       this.str = this.str.replace("[dc]",";");
-                                    }
-                                    while(this.str != this.str.replace("[lt]","<"))
-                                    {
-                                       this.str = this.str.replace("[lt]","<");
-                                    }
-                                    while(this.str != this.str.replace("[gt]",">"))
-                                    {
-                                       this.str = this.str.replace("[gt]",">");
-                                    }
-                                    while(this.str != this.str.replace("[2q]","\""))
-                                    {
-                                       this.str = this.str.replace("[2q]","\"");
-                                    }
-                                    while(this.str != this.str.replace("[sl]","/"))
-                                    {
-                                       this.str = this.str.replace("[sl]","/");
-                                    }
-                                    while(this.str != this.str.replace("[rsl]","\\"))
-                                    {
-                                       this.str = this.str.replace("[rsl]","\\");
-                                    }
-                                    this.str = this.Censored(this.str);
-                                    if(!this.ANONYMOUS_MODE)
-                                    {
-                                       this.PlaySound_full(this.s_chat);
-                                    }
-                                    this.Effect(this.ax[this.mcc.b_head_start],this.ay[this.mcc.b_head_start] - 25,20,0,0);
-                                    while(this.str != this.str.replace("<","&lt;"))
-                                    {
-                                       this.str = this.str.replace("<","&lt;");
-                                    }
-                                    while(this.str != this.str.replace(">","&gt;"))
-                                    {
-                                       this.str = this.str.replace(">","&gt;");
-                                    }
-                                    if(!this.ANONYMOUS_MODE)
-                                    {
-                                       if(this.MP_type == 1)
+                                       while(this.str != this.str.replace("[eq]","="))
                                        {
-                                          this.ChatNewMsg("<font color=\"#78DBE2\">" + this.mcc.nick + "</font><font color=\"#FFFFFF\">: " + this.str + "</font>");
+                                          this.str = this.str.replace("[eq]","=");
                                        }
-                                       else
+                                       while(this.str != this.str.replace("[i]","|"))
                                        {
-                                          this.ok = this.mcc.dead;
-                                          this.ChatNewMsg("<font color=\"" + (this.PREDEF_COLORS[this.mcc.team] != undefined ? this.PREDEF_COLORS[this.mcc.team] : "#78DBE2") + "\">" + (this.array2[this.i][0] == "tchat" ? "[Team Chat]" : "") + (Boolean(this.mcc.dead) && this.MP_type == 2 ? "*Dead* " : "") + "(" + this.PREDEF_TEAMS[this.mcc.team] + ") " + this.mcc.nick + "</font><font color=\"#FFFFFF\">: " + this.str + "</font>");
+                                          this.str = this.str.replace("[i]","|");
+                                       }
+                                       while(this.str != this.str.replace("[dc]",";"))
+                                       {
+                                          this.str = this.str.replace("[dc]",";");
+                                       }
+                                       while(this.str != this.str.replace("[lt]","<"))
+                                       {
+                                          this.str = this.str.replace("[lt]","<");
+                                       }
+                                       while(this.str != this.str.replace("[gt]",">"))
+                                       {
+                                          this.str = this.str.replace("[gt]",">");
+                                       }
+                                       while(this.str != this.str.replace("[2q]","\""))
+                                       {
+                                          this.str = this.str.replace("[2q]","\"");
+                                       }
+                                       while(this.str != this.str.replace("[sl]","/"))
+                                       {
+                                          this.str = this.str.replace("[sl]","/");
+                                       }
+                                       while(this.str != this.str.replace("[rsl]","\\"))
+                                       {
+                                          this.str = this.str.replace("[rsl]","\\");
+                                       }
+                                       this.str = this.Censored(this.str);
+                                       if(!this.ANONYMOUS_MODE)
+                                       {
+                                          this.PlaySound_full(this.s_chat);
+                                       }
+                                       this.Effect(this.ax[this.mcc.b_head_start],this.ay[this.mcc.b_head_start] - 25,20,0,0);
+                                       while(this.str != this.str.replace("<","&lt;"))
+                                       {
+                                          this.str = this.str.replace("<","&lt;");
+                                       }
+                                       while(this.str != this.str.replace(">","&gt;"))
+                                       {
+                                          this.str = this.str.replace(">","&gt;");
+                                       }
+                                       if(!this.ANONYMOUS_MODE)
+                                       {
+                                          if(this.MP_type == 1)
+                                          {
+                                             this.ChatNewMsg("<font color=\"#78DBE2\">" + this.mcc.nick.split("<").join("&lt;").split(">").join("&gt;") + "</font><font color=\"#FFFFFF\">: " + this.str + "</font>");
+                                          }
+                                          else
+                                          {
+                                             this.ok = this.mcc.dead;
+                                             this.ChatNewMsg("<font color=\"" + (this.PREDEF_COLORS[this.mcc.team] != undefined ? this.PREDEF_COLORS[this.mcc.team] : "#78DBE2") + "\">" + (this.array2[this.i][0] == "tchat" ? "[Team Chat]" : "") + (Boolean(this.mcc.dead) && this.MP_type == 2 ? "*Dead* " : "") + "(" + this.PREDEF_TEAMS[this.mcc.team] + ") " + this.mcc.nick.split("<").join("&lt;").split(">").join("&gt;") + "</font><font color=\"#FFFFFF\">: " + this.str + "</font>");
+                                          }
                                        }
                                     }
                                  }
+                                 this.UserSays(this.spawn_text_for,this.str);
                               }
-                              this.UserSays(this.spawn_text_for,this.str);
                            }
-                        }
-                        if(this.array2[this.i][0] == "chat2")
-                        {
-                           if(this.array2[this.i][1] != "" && this.array2[this.i][1] != "undefined")
+                           if(this.array2[this.i][0] == "chat2")
                            {
-                              this.array2[this.i][1] = this.array2[this.i][1].split("[i]").join("|").split("[e]").join("&").split("[eq]").join("=").split("[,]").join(";");
-                              this.ChatNewMsg(this.array2[this.i][1]);
-                              if(this.on_user_connected_trigger != -1)
+                              if(this.array2[this.i][1] != "" && this.array2[this.i][1] != "undefined")
                               {
-                                 if(this.array2[this.i][1].indexOf(" connected</font>") != -1 || this.array2[this.i][1].indexOf(" is spectating</font>") != -1)
+                                 this.array2[this.i][1] = this.array2[this.i][1].split("[i]").join("|").split("[e]").join("&").split("[eq]").join("=").split("[,]").join(";");
+                                 this.ChatNewMsg(this.array2[this.i][1]);
+                                 if(this.on_user_connected_trigger != -1)
                                  {
-                                    this.EXEC_TRIGGER(this.on_user_connected_trigger,true);
+                                    if(this.array2[this.i][1].indexOf(" connected</font>") != -1 || this.array2[this.i][1].indexOf(" is spectating</font>") != -1)
+                                    {
+                                       this.EXEC_TRIGGER(this.on_user_connected_trigger,true);
+                                    }
                                  }
                               }
                            }
-                        }
-                        if(this.array2[this.i][0] == "chat3")
-                        {
-                           if(this.array2[this.i][1] != "" && this.array2[this.i][1] != "undefined")
+                           if(this.array2[this.i][0] == "chat3")
                            {
-                              this.array2[this.i][1] = this.array2[this.i][1].split("[i]").join("|").split("[e]").join("&").split("[eq]").join("=").split("[,]").join(";");
-                              this.ChatNewMsg(this.array2[this.i][1]);
-                              this.PlaySound_full(this.s_chat);
-                           }
-                        }
-                        if(this.array2[this.i][0] == "spawnef")
-                        {
-                           if(this.array2[this.i][1] != "")
-                           {
-                              this.array3 = this.array2[this.i][1].split("#");
-                              this.Effect(int(this.array3[0]),int(this.array3[1]),14,0,0);
-                           }
-                        }
-                        if(this.array2[this.i][0] == "b")
-                        {
-                           if(this.array2[this.i][1] != "")
-                           {
-                              this.array3 = this.array2[this.i][1].split("#");
-                              victim = int(this.array3[1]);
-                              if(this.barrels[victim] != null)
+                              if(this.array2[this.i][1] != "" && this.array2[this.i][1] != "undefined")
                               {
-                                 if(this.barrels[victim].hea > 0)
-                                 {
-                                    this.barrels[victim].x = Number(this.array3[2]);
-                                    this.barrels[victim].y = Number(this.array3[3]);
-                                    this.barrels[victim].hea = 0;
-                                    this.HurtBarrel(victim);
-                                 }
+                                 this.array2[this.i][1] = this.array2[this.i][1].split("[i]").join("|").split("[e]").join("&").split("[eq]").join("=").split("[,]").join(";");
+                                 this.ChatNewMsg(this.array2[this.i][1]);
+                                 this.PlaySound_full(this.s_chat);
                               }
                            }
-                        }
-                        if(this.array2[this.i][0] == "e")
-                        {
-                           if(this.array2[this.i][1] != "")
+                           if(this.array2[this.i][0] == "spawnef")
                            {
-                              this.array3 = this.array2[this.i][1].split("#");
-                              datafrom = int(this.array3[0]);
-                              if(datafrom != this.MP_myid)
+                              if(this.array2[this.i][1] != "")
                               {
+                                 this.array3 = this.array2[this.i][1].split("#");
+                                 this.Effect(int(this.array3[0]),int(this.array3[1]),14,0,0);
+                              }
+                           }
+                           if(this.array2[this.i][0] == "b")
+                           {
+                              if(this.array2[this.i][1] != "")
+                              {
+                                 this.array3 = this.array2[this.i][1].split("#");
                                  victim = int(this.array3[1]);
+                                 if(this.barrels[victim] != null)
+                                 {
+                                    if(this.barrels[victim].hea > 0)
+                                    {
+                                       this.barrels[victim].x = Number(this.array3[2]);
+                                       this.barrels[victim].y = Number(this.array3[3]);
+                                       this.barrels[victim].hea = 0;
+                                       this.HurtBarrel(victim);
+                                    }
+                                 }
+                              }
+                           }
+                           if(this.array2[this.i][0] == "e")
+                           {
+                              if(this.array2[this.i][1] != "")
+                              {
+                                 this.array3 = this.array2[this.i][1].split("#");
+                                 datafrom = int(this.array3[0]);
+                                 if(datafrom != this.MP_myid)
+                                 {
+                                    victim = int(this.array3[1]);
+                                    if(this.mens[victim] != null)
+                                    {
+                                       if(this.mens[victim].io)
+                                       {
+                                          if(!this.mens[victim].isplayer)
+                                          {
+                                             this.mens[victim].hea = Math.min(this.mens[victim].hea,Number(this.array3[2]));
+                                             if(this.mens[victim].hea > 0)
+                                             {
+                                                this.mens[victim].x = Number(this.array3[3]);
+                                                this.mens[victim].y = Number(this.array3[4]);
+                                                this.mens[victim].tox = Number(this.array3[5]);
+                                                this.mens[victim].toy = Number(this.array3[6]);
+                                                this.mens[victim].tarx = Number(this.array3[7]);
+                                                this.mens[victim].tary = Number(this.array3[8]);
+                                                this.mens[victim].hunt = int(this.array3[9]);
+                                                this.mens[victim].botaction = int(this.array3[10]);
+                                             }
+                                          }
+                                       }
+                                    }
+                                 }
+                              }
+                           }
+                           if(this.array2[this.i][0] == "eh")
+                           {
+                              if(this.array2[this.i][1] != "")
+                              {
+                                 this.array3 = this.array2[this.i][1].split("#");
+                                 victim = int(this.array3[0]);
                                  if(this.mens[victim] != null)
                                  {
                                     if(this.mens[victim].io)
                                     {
                                        if(!this.mens[victim].isplayer)
                                        {
-                                          this.mens[victim].hea = Math.min(this.mens[victim].hea,Number(this.array3[2]));
-                                          if(this.mens[victim].hea > 0)
+                                          this.mens[victim].hea = Math.min(this.mens[victim].hea,Number(this.array3[1]));
+                                          this.mens[victim].hp_head = Math.min(this.mens[victim].hp_head,Number(this.array3[2]));
+                                          this.mens[victim].hp_body = Math.min(this.mens[victim].hp_body,Number(this.array3[3]));
+                                          this.mens[victim].hp_arms = Math.min(this.mens[victim].hp_arms,Number(this.array3[4]));
+                                          this.mens[victim].hp_legs = Math.min(this.mens[victim].hp_legs,Number(this.array3[5]));
+                                       }
+                                    }
+                                 }
+                              }
+                           }
+                           if(this.array2[this.i][0] == "ef_dot")
+                           {
+                              if(this.array2[this.i][1] != "")
+                              {
+                                 this.array3 = this.array2[this.i][1].split("#");
+                                 victim = int(this.array3[0]);
+                                 if(this.mens[victim] != null)
+                                 {
+                                    if(this.mens[victim].io)
+                                    {
+                                       if(victim != this.MP_myid)
+                                       {
+                                          this.mens[victim].effects.push({
+                                             "type":"DOT",
+                                             "power":0,
+                                             "duration":int(this.array3[1])
+                                          });
+                                       }
+                                    }
+                                 }
+                              }
+                           }
+                           if(this.array2[this.i][0] == "shgh")
+                           {
+                              if(this.array2[this.i][1] != "")
+                              {
+                                 this.array3 = this.array2[this.i][1].split("#");
+                                 victim = int(this.array3[1]);
+                                 special_object = this.MP_specials[victim];
+                                 if(special_object == null)
+                                 {
+                                    i4 = 0;
+                                    while(i4 < this.MP_myspecials_total)
+                                    {
+                                       if(this.MP_myspecials[i4].id_in_full_list == victim)
+                                       {
+                                          special_object = this.MP_myspecials[i4];
+                                          break;
+                                       }
+                                       i4++;
+                                    }
+                                 }
+                                 if(special_object != null)
+                                 {
+                                    pul_object = int(special_object.pul);
+                                    if(this.puls[pul_object] != null)
+                                    {
+                                       if(this.puls[pul_object].hea > 0)
+                                       {
+                                          this.puls[pul_object].hea = Math.min(this.puls[pul_object].hea,Number(this.array3[2]));
+                                          if(this.puls[pul_object].hea <= 0)
                                           {
-                                             this.mens[victim].x = Number(this.array3[3]);
-                                             this.mens[victim].y = Number(this.array3[4]);
-                                             this.mens[victim].tox = Number(this.array3[5]);
-                                             this.mens[victim].toy = Number(this.array3[6]);
-                                             this.mens[victim].tarx = Number(this.array3[7]);
-                                             this.mens[victim].tary = Number(this.array3[8]);
-                                             this.mens[victim].hunt = int(this.array3[9]);
-                                             this.mens[victim].botaction = int(this.array3[10]);
+                                             this.shnades[this.puls[pul_object].childsh].io = false;
+                                             this.ExplodeShield(this.puls[pul_object].childsh);
                                           }
                                        }
                                     }
                                  }
                               }
                            }
-                        }
-                        if(this.array2[this.i][0] == "eh")
-                        {
-                           if(this.array2[this.i][1] != "")
+                           if(this.array2[this.i][0] == "gshot")
                            {
-                              this.array3 = this.array2[this.i][1].split("#");
-                              victim = int(this.array3[0]);
-                              if(this.mens[victim] != null)
+                              if(this.array2[this.i][1] != "")
                               {
-                                 if(this.mens[victim].io)
+                                 this.array3 = this.array2[this.i][1].split("#");
+                                 this.effcolor = int(this.array3[0]);
+                                 if(this.effcolor != this.MP_myid || this.MP_spectator)
                                  {
-                                    if(!this.mens[victim].isplayer)
+                                    if(this.mens[this.effcolor])
                                     {
-                                       this.mens[victim].hea = Math.min(this.mens[victim].hea,Number(this.array3[1]));
-                                       this.mens[victim].hp_head = Math.min(this.mens[victim].hp_head,Number(this.array3[2]));
-                                       this.mens[victim].hp_body = Math.min(this.mens[victim].hp_body,Number(this.array3[3]));
-                                       this.mens[victim].hp_arms = Math.min(this.mens[victim].hp_arms,Number(this.array3[4]));
-                                       this.mens[victim].hp_legs = Math.min(this.mens[victim].hp_legs,Number(this.array3[5]));
-                                    }
-                                 }
-                              }
-                           }
-                        }
-                        if(this.array2[this.i][0] == "ef_dot")
-                        {
-                           if(this.array2[this.i][1] != "")
-                           {
-                              this.array3 = this.array2[this.i][1].split("#");
-                              victim = int(this.array3[0]);
-                              if(this.mens[victim] != null)
-                              {
-                                 if(this.mens[victim].io)
-                                 {
-                                    if(victim != this.MP_myid)
-                                    {
-                                       this.mens[parseInt(this.array3[1])].effects.push({
-                                          "type":"DOT",
-                                          "power":0,
-                                          "duration":int(this.array3[1])
-                                       });
-                                    }
-                                 }
-                              }
-                           }
-                        }
-                        if(this.array2[this.i][0] == "shgh")
-                        {
-                           if(this.array2[this.i][1] != "")
-                           {
-                              this.array3 = this.array2[this.i][1].split("#");
-                              victim = int(this.array3[1]);
-                              special_object = this.MP_specials[victim];
-                              if(special_object == null)
-                              {
-                                 i4 = 0;
-                                 while(i4 < this.MP_myspecials_total)
-                                 {
-                                    if(this.MP_myspecials[i4].id_in_full_list == victim)
-                                    {
-                                       special_object = this.MP_myspecials[i4];
-                                       break;
-                                    }
-                                    i4++;
-                                 }
-                              }
-                              if(special_object != null)
-                              {
-                                 pul_object = int(special_object.pul);
-                                 if(this.puls[pul_object] != null)
-                                 {
-                                    if(this.puls[pul_object].hea > 0)
-                                    {
-                                       this.puls[pul_object].hea = Math.min(this.puls[pul_object].hea,Number(this.array3[2]));
-                                       if(this.puls[pul_object].hea <= 0)
+                                       if(this.mens[this.effcolor].hea >= this.mens[this.effcolor].hmax)
                                        {
-                                          this.shnades[this.puls[pul_object].childsh].io = false;
-                                          this.ExplodeShield(this.puls[pul_object].childsh);
+                                          this.AnnoyPL(this.effcolor,"nod");
                                        }
-                                    }
-                                 }
-                              }
-                           }
-                        }
-                        if(this.array2[this.i][0] == "gshot")
-                        {
-                           if(this.array2[this.i][1] != "")
-                           {
-                              this.array3 = this.array2[this.i][1].split("#");
-                              this.effcolor = int(this.array3[0]);
-                              if(this.effcolor != this.MP_myid || this.MP_spectator)
-                              {
-                                 if(this.mens[this.effcolor])
-                                 {
-                                    if(this.mens[this.effcolor].hea >= this.mens[this.effcolor].hmax)
-                                    {
-                                       this.AnnoyPL(this.effcolor,"nod");
-                                    }
-                                    if(this.HQ && !this.GET_LITE_PHYS())
-                                    {
-                                       this.i3 = this.aof[this.mens[this.effcolor].b_head_start];
-                                       best_i = -1;
-                                       best_dist = 0;
-                                       i4 = 0;
-                                       while(i4 < this.atotal)
+                                       if(this.HQ && !this.GET_LITE_PHYS())
                                        {
-                                          if(this.aof[i4] == this.i3)
+                                          this.i3 = this.aof[this.mens[this.effcolor].b_head_start];
+                                          best_i = -1;
+                                          best_dist = 0;
+                                          i4 = 0;
+                                          while(i4 < this.atotal)
                                           {
-                                             tdist = this.Math_pow2(this.ax[i4] - Number(this.array3[1])) + this.Math_pow2(this.ay[i4] - Number(this.array3[2]));
-                                             if(best_i == -1 || tdist < best_dist)
+                                             if(this.aof[i4] == this.i3)
                                              {
-                                                best_i = i4;
-                                                best_dist = tdist;
-                                             }
-                                          }
-                                          i4++;
-                                       }
-                                       this.v = Math.max(0.3,Math.min(2,(130 - this.mens[this.effcolor].hea) / 70));
-                                       if(best_i == this.mens[this.effcolor].b_head_start || best_i == this.mens[this.effcolor].b_head_end)
-                                       {
-                                          this.ablood[best_i] += this.v * 4;
-                                       }
-                                       else
-                                       {
-                                          this.ablood[best_i] += this.v * 2;
-                                       }
-                                    }
-                                    this.FlowAt(Number(this.array3[1]),Number(this.array3[2]),0,Number(this.array3[3]),Number(this.array3[4]),Number(this.array3[5]));
-                                    this.mc = this.mens[this.effcolor];
-                                    if(Boolean(this.mc.isplayer) && this.MP_myid != this.i)
-                                    {
-                                       if(this.INTRUDER_DATABASE[this.mc.login_name] == undefined || this.INTRUDER_DATABASE[this.mc.login_name] == null)
-                                       {
-                                          this.INTRUDER_DATABASE[this.mc.login_name] = new Object();
-                                          this.INTRUDER_DATABASE[this.mc.login_name].unregistered_shots = 0;
-                                          this.INTRUDER_DATABASE[this.mc.login_name].registered_shots = 1;
-                                          this.INTRUDER_DATABASE[this.mc.login_name].activity_start = getTimer();
-                                          this.INTRUDER_DATABASE[this.mc.login_name].activity_end = getTimer();
-                                          this.INTRUDER_DATABASE[this.mc.login_name].ping_min = this.mc.ping;
-                                          this.INTRUDER_DATABASE[this.mc.login_name].ping_max = this.mc.ping;
-                                          this.INTRUDER_DATABASE[this.mc.login_name].seen_deaths = 0;
-                                          this.INTRUDER_DATABASE[this.mc.login_name].max_hea = this.mc.hea;
-                                          this.INTRUDER_DATABASE[this.mc.login_name].min_hea = this.mc.hea;
-                                       }
-                                       else
-                                       {
-                                          this.INTRUDER_DATABASE[this.mc.login_name].registered_shots += 1;
-                                          this.INTRUDER_DATABASE[this.mc.login_name].activity_end = getTimer();
-                                          this.INTRUDER_DATABASE[this.mc.login_name].ping_min = Math.min(this.INTRUDER_DATABASE[this.mc.login_name].ping_min,this.mc.ping);
-                                          this.INTRUDER_DATABASE[this.mc.login_name].ping_max = Math.max(this.INTRUDER_DATABASE[this.mc.login_name].ping_max,this.mc.ping);
-                                          this.INTRUDER_DATABASE[this.mc.login_name].max_hea = Math.max(this.INTRUDER_DATABASE[this.mc.login_name].max_hea,this.mc.hea);
-                                          this.INTRUDER_DATABASE[this.mc.login_name].min_hea = Math.min(this.INTRUDER_DATABASE[this.mc.login_name].min_hea,this.mc.hea);
-                                       }
-                                    }
-                                    if(this.SHOW_FRAG_MESSAGES)
-                                    {
-                                       if(int(this.array3[6]) == this.MP_myid)
-                                       {
-                                          if(this.effcolor != this.MP_myid)
-                                          {
-                                             if(this.mens[int(this.array3[6])])
-                                             {
-                                                if(!this.mens[this.effcolor].dead)
+                                                tdist = this.Math_pow2(this.ax[i4] - Number(this.array3[1])) + this.Math_pow2(this.ay[i4] - Number(this.array3[2]));
+                                                if(best_i == -1 || tdist < best_dist)
                                                 {
-                                                   if(this.HQ && this.SCREEN_EFFECTS)
-                                                   {
-                                                      this.whitness.alpha += 0.3;
-                                                      this.whitness.visible = true;
-                                                   }
-                                                   if(this.array3[8] == undefined)
-                                                   {
-                                                      this.array3[8] = 30;
-                                                   }
-                                                   this.DamageReport(int(this.array3[8]));
+                                                   best_i = i4;
+                                                   best_dist = tdist;
                                                 }
                                              }
+                                             i4++;
+                                          }
+                                          this.v = Math.max(0.3,Math.min(2,(130 - this.mens[this.effcolor].hea) / 70));
+                                          if(best_i == this.mens[this.effcolor].b_head_start || best_i == this.mens[this.effcolor].b_head_end)
+                                          {
+                                             this.ablood[best_i] += this.v * 4;
+                                          }
+                                          else
+                                          {
+                                             this.ablood[best_i] += this.v * 2;
                                           }
                                        }
-                                    }
-                                    this.SimHitSound(this.mens[this.effcolor],Number(this.array3[1]),Number(this.array3[2]),Number(this.array3[7]));
-                                    this.Hurt(this.effcolor);
-                                 }
-                              }
-                           }
-                        }
-                        if(this.array2[this.i][0] == "heal")
-                        {
-                           if(this.MP_favor_the_shooter)
-                           {
-                              this.array3 = this.array2[this.i][1].split("#");
-                              this.array3[0] = int(this.array3[0]);
-                              if(this.array3[0] != this.MP_myid)
-                              {
-                                 if(this.mens[this.array3[0]])
-                                 {
-                                    if(this.mens[this.array3[1]])
-                                    {
-                                       this.array3[1] = int(this.array3[1]);
-                                       this.array3[2] = Number(this.array3[2]);
-                                       this.array3[3] = 0;
-                                       this.array3[4];
-                                       if(this.IsBulletHerePossible(this.ax[this.mens[this.array3[0]].b_body],this.ay[this.mens[this.array3[0]].b_body],this.array3[0],this.array3[1],this.ax[this.mens[this.array3[1]].b_body],this.ay[this.mens[this.array3[1]].b_body],-1,-1,false,this.array3[4]))
+                                       this.FlowAt(Number(this.array3[1]),Number(this.array3[2]),0,Number(this.array3[3]),Number(this.array3[4]),Number(this.array3[5]));
+                                       this.mc = this.mens[this.effcolor];
+                                       if(Boolean(this.mc.isplayer) && this.MP_myid != this.i)
                                        {
-                                          this.HealGunApplied(this.array3[1],this.mens[this.array3[0]],this.array3[2],this.array3[3],this.array3[4]);
-                                       }
-                                    }
-                                 }
-                              }
-                           }
-                        }
-                        if(this.array2[this.i][0] == "w")
-                        {
-                           if(this.MP_favor_the_shooter)
-                           {
-                              this.array3 = this.array2[this.i][1].split("#");
-                              this.array3[0] = int(this.array3[0]);
-                              if(this.array3[0] != this.MP_myid)
-                              {
-                                 if(this.mens[this.array3[0]])
-                                 {
-                                    if(this.mens[this.array3[5]])
-                                    {
-                                       this.array3[1] = Number(this.array3[1]);
-                                       this.array3[2] = this.array3[2] == "1";
-                                       this.array3[3] = Number(this.array3[3]);
-                                       this.array3[4] = Number(this.array3[4]);
-                                       this.array3[5] = int(this.array3[5]);
-                                       this.array3[6] = Number(this.array3[6]);
-                                       this.array3[7] = Number(this.array3[7]);
-                                       this.array3[8];
-                                       i4 = 9;
-                                       while(i4 < this.array3.length)
-                                       {
-                                          this.ApplyWaveDamageToPlayerAtom(this.array3[0],this.mens[this.array3[5]],this.array3[i4 + 0],this.array3[i4 + 1],this.array3[i4 + 2],this.array3[i4 + 3],this.array3[1],this.array3[2],this.array3[3],this.array3[4],this.array3[5] == this.MP_myid,this.array3[6],this.array3[7],-1,this.array3[8]);
-                                          i4 += 4;
-                                       }
-                                    }
-                                 }
-                              }
-                           }
-                        }
-                        if(this.array2[this.i][0] == "ct")
-                        {
-                           if(this.MP_favor_the_shooter)
-                           {
-                              this.array3 = this.array2[this.i][1].split("#");
-                              this.array3[0] = int(this.array3[0]);
-                              if(this.array3[0] != this.MP_myid)
-                              {
-                                 i4 = 0;
-                                 while(i4 <= this.pulsmax)
-                                 {
-                                    if(this.puls[i4] != null)
-                                    {
-                                       if(this.puls[i4].visible == true)
-                                       {
-                                          if(this.puls[i4].master == this.array3[0])
+                                          if(this.INTRUDER_DATABASE[this.mc.login_name] == undefined || this.INTRUDER_DATABASE[this.mc.login_name] == null)
                                           {
-                                             if(this.AllowExtraBulletClassSync(this.puls[i4].cclass,this.puls[i4].power))
+                                             this.INTRUDER_DATABASE[this.mc.login_name] = new Object();
+                                             this.INTRUDER_DATABASE[this.mc.login_name].unregistered_shots = 0;
+                                             this.INTRUDER_DATABASE[this.mc.login_name].registered_shots = 1;
+                                             this.INTRUDER_DATABASE[this.mc.login_name].activity_start = getTimer();
+                                             this.INTRUDER_DATABASE[this.mc.login_name].activity_end = getTimer();
+                                             this.INTRUDER_DATABASE[this.mc.login_name].ping_min = this.mc.ping;
+                                             this.INTRUDER_DATABASE[this.mc.login_name].ping_max = this.mc.ping;
+                                             this.INTRUDER_DATABASE[this.mc.login_name].seen_deaths = 0;
+                                             this.INTRUDER_DATABASE[this.mc.login_name].max_hea = this.mc.hea;
+                                             this.INTRUDER_DATABASE[this.mc.login_name].min_hea = this.mc.hea;
+                                          }
+                                          else
+                                          {
+                                             this.INTRUDER_DATABASE[this.mc.login_name].registered_shots += 1;
+                                             this.INTRUDER_DATABASE[this.mc.login_name].activity_end = getTimer();
+                                             this.INTRUDER_DATABASE[this.mc.login_name].ping_min = Math.min(this.INTRUDER_DATABASE[this.mc.login_name].ping_min,this.mc.ping);
+                                             this.INTRUDER_DATABASE[this.mc.login_name].ping_max = Math.max(this.INTRUDER_DATABASE[this.mc.login_name].ping_max,this.mc.ping);
+                                             this.INTRUDER_DATABASE[this.mc.login_name].max_hea = Math.max(this.INTRUDER_DATABASE[this.mc.login_name].max_hea,this.mc.hea);
+                                             this.INTRUDER_DATABASE[this.mc.login_name].min_hea = Math.min(this.INTRUDER_DATABASE[this.mc.login_name].min_hea,this.mc.hea);
+                                          }
+                                       }
+                                       if(this.SHOW_FRAG_MESSAGES)
+                                       {
+                                          if(int(this.array3[6]) == this.MP_myid)
+                                          {
+                                             if(this.effcolor != this.MP_myid)
                                              {
-                                                if(this.puls[i4].last_correct == undefined)
+                                                if(this.mens[int(this.array3[6])])
                                                 {
-                                                   if(this.game.contains(this.puls[i4]))
+                                                   if(!this.mens[this.effcolor].dead)
                                                    {
-                                                      if(this.puls[i4].attached != -1)
+                                                      if(this.HQ && this.SCREEN_EFFECTS)
                                                       {
-                                                         this.DisposeAtom(this.puls[i4].attached);
+                                                         this.whitness.alpha += 0.3;
+                                                         this.whitness.visible = true;
                                                       }
-                                                      this.puls[i4].visible = false;
-                                                      this.game.removeChild(this.puls[i4]);
-                                                      this.puls[i4] = null;
-                                                   }
-                                                   else if(this.graphics_3d_front.contains(this.puls[i4]))
-                                                   {
-                                                      if(this.puls[i4].attached != -1)
+                                                      if(this.array3[8] == undefined)
                                                       {
-                                                         this.DisposeAtom(this.puls[i4].attached);
+                                                         this.array3[8] = 30;
                                                       }
-                                                      this.puls[i4].visible = false;
-                                                      this.graphics_3d_front.removeChild(this.puls[i4]);
-                                                      this.puls[i4] = null;
+                                                      this.DamageReport(int(this.array3[8]));
                                                    }
-                                                }
-                                                else if(this.puls[i4].last_correct > 0)
-                                                {
-                                                   --this.puls[i4].last_correct;
-                                                }
-                                                else
-                                                {
-                                                   this.puls[i4].power = 0;
                                                 }
                                              }
                                           }
                                        }
+                                       if(this.array3[6] >= 0)
+                                       {
+                                          if(this.effcolor != this.array3[6])
+                                          {
+                                             this.GivePotentialExpSourceValue(this.mens[this.array3[6]],0.25);
+                                          }
+                                       }
+                                       this.SimHitSound(this.mens[this.effcolor],Number(this.array3[1]),Number(this.array3[2]),Number(this.array3[7]));
+                                       this.Hurt(this.effcolor);
                                     }
-                                    i4++;
                                  }
                               }
                            }
-                        }
-                        else if(this.array2[this.i][0] == "t")
-                        {
-                           if(this.MP_favor_the_shooter)
+                           if(this.array2[this.i][0] == "heal")
                            {
-                              this.array3 = this.array2[this.i][1].split("#");
-                              this.array3[0] = int(this.array3[0]);
-                              this.array3[1] = Number(this.array3[1]);
-                              this.array3[2] = Number(this.array3[2]);
-                              this.array3[3] = int(this.array3[3]);
-                              detonate = false;
-                              if(this.array3[3] < 0)
+                              if(this.MP_favor_the_shooter)
                               {
-                                 this.array3[3] *= -1;
-                                 detonate = true;
-                              }
-                              if(this.array3[0] != this.MP_myid)
-                              {
-                                 if(this.mens[this.array3[0]])
+                                 this.array3 = this.array2[this.i][1].split("#");
+                                 this.array3[0] = int(this.array3[0]);
+                                 if(this.array3[0] != this.MP_myid || this.MP_spectator)
                                  {
-                                    best_i4 = -1;
-                                    best_di = 0;
+                                    if(this.mens[this.array3[0]])
+                                    {
+                                       if(this.mens[this.array3[1]])
+                                       {
+                                          this.array3[1] = int(this.array3[1]);
+                                          this.array3[2] = Number(this.array3[2]);
+                                          this.array3[3] = 0;
+                                          this.array3[4];
+                                          if(this.IsBulletHerePossible(this.ax[this.mens[this.array3[0]].b_body],this.ay[this.mens[this.array3[0]].b_body],this.array3[0],this.array3[1],this.ax[this.mens[this.array3[1]].b_body],this.ay[this.mens[this.array3[1]].b_body],-1,-1,false,this.array3[4]))
+                                          {
+                                             this.HealGunApplied(this.array3[1],this.mens[this.array3[0]],this.array3[2],this.array3[3],this.array3[4]);
+                                          }
+                                       }
+                                    }
+                                 }
+                              }
+                           }
+                           if(this.array2[this.i][0] == "w")
+                           {
+                              if(this.MP_favor_the_shooter)
+                              {
+                                 this.array3 = this.array2[this.i][1].split("#");
+                                 this.array3[0] = int(this.array3[0]);
+                                 if(this.array3[0] != this.MP_myid || this.MP_spectator)
+                                 {
+                                    if(this.mens[this.array3[0]])
+                                    {
+                                       if(this.mens[this.array3[5]])
+                                       {
+                                          this.array3[1] = Number(this.array3[1]);
+                                          this.array3[2] = this.array3[2] == "1";
+                                          this.array3[3] = Number(this.array3[3]);
+                                          this.array3[4] = Number(this.array3[4]);
+                                          this.array3[5] = int(this.array3[5]);
+                                          this.array3[6] = Number(this.array3[6]);
+                                          this.array3[7] = Number(this.array3[7]);
+                                          this.array3[8];
+                                          i4 = 9;
+                                          while(i4 < this.array3.length)
+                                          {
+                                             this.ApplyWaveDamageToPlayerAtom(this.array3[0],this.mens[this.array3[5]],this.array3[i4 + 0],this.array3[i4 + 1],this.array3[i4 + 2],this.array3[i4 + 3],this.array3[1],this.array3[2],this.array3[3],this.array3[4],this.array3[5] == this.MP_myid,this.array3[6],this.array3[7],-1,this.array3[8]);
+                                             i4 += 4;
+                                          }
+                                       }
+                                    }
+                                 }
+                              }
+                           }
+                           if(this.array2[this.i][0] == "ct")
+                           {
+                              if(this.MP_favor_the_shooter)
+                              {
+                                 this.array3 = this.array2[this.i][1].split("#");
+                                 this.array3[0] = int(this.array3[0]);
+                                 if(this.array3[0] != this.MP_myid || this.MP_spectator)
+                                 {
                                     i4 = 0;
                                     while(i4 <= this.pulsmax)
                                     {
@@ -17356,22 +20598,38 @@ package pb2_re34_alt_fla
                                           {
                                              if(this.puls[i4].master == this.array3[0])
                                              {
-                                                if(this.puls[i4].currentFrame == this.array3[3])
+                                                if(this.AllowExtraBulletClassSync(this.puls[i4]))
                                                 {
-                                                   if(this.AllowExtraBulletClassSync(this.puls[i4].cclass,this.puls[i4].power))
+                                                   if(this.puls[i4].last_correct == undefined)
                                                    {
-                                                      if(this.puls[i4].last_correct != 1)
+                                                      if(this.game.contains(this.puls[i4]))
                                                       {
-                                                         di = this.Dist2D(this.puls[i4].x,this.puls[i4].y,this.array3[1],this.array3[2]);
-                                                         if(di < 200)
+                                                         if(this.puls[i4].attached != -1)
                                                          {
-                                                            if(best_i4 == -1 || best_di > di)
-                                                            {
-                                                               best_i4 = i4;
-                                                               best_di = di;
-                                                            }
+                                                            this.DisposeAtom(this.puls[i4].attached);
                                                          }
+                                                         this.puls[i4].visible = false;
+                                                         this.game.removeChild(this.puls[i4]);
+                                                         this.puls[i4] = null;
                                                       }
+                                                      else if(this.graphics_3d_front.contains(this.puls[i4]))
+                                                      {
+                                                         if(this.puls[i4].attached != -1)
+                                                         {
+                                                            this.DisposeAtom(this.puls[i4].attached);
+                                                         }
+                                                         this.puls[i4].visible = false;
+                                                         this.graphics_3d_front.removeChild(this.puls[i4]);
+                                                         this.puls[i4] = null;
+                                                      }
+                                                   }
+                                                   else if(this.puls[i4].last_correct > 0)
+                                                   {
+                                                      --this.puls[i4].last_correct;
+                                                   }
+                                                   else
+                                                   {
+                                                      this.puls[i4].power = 0;
                                                    }
                                                 }
                                              }
@@ -17379,745 +20637,821 @@ package pb2_re34_alt_fla
                                        }
                                        i4++;
                                     }
-                                    if(best_i4 != -1)
-                                    {
-                                       this.puls[best_i4].x = this.array3[1];
-                                       this.puls[best_i4].y = this.array3[2];
-                                       if(this.puls[best_i4].attached != -1)
-                                       {
-                                          this.ax[this.puls[best_i4].attached] = this.array3[1];
-                                          this.ay[this.puls[best_i4].attached] = this.array3[2];
-                                          this.WakeUpAtom(this.puls[best_i4].attached);
-                                       }
-                                       this.puls[best_i4].last_correct = 1;
-                                       if(detonate)
-                                       {
-                                          this.puls[best_i4].power = 0;
-                                       }
-                                    }
                                  }
                               }
                            }
-                        }
-                        else if(this.array2[this.i][0] == "hit")
-                        {
-                           if(this.MP_favor_the_shooter)
+                           else if(this.array2[this.i][0] == "t")
                            {
-                              this.array3 = this.array2[this.i][1].split("#");
-                              this.array3[0] = int(this.array3[0]);
-                              this.array3[1] = int(this.array3[1]);
-                              this.array3[2];
-                              this.array3[3] = Number(this.array3[3]);
-                              this.array3[4] = Number(this.array3[4]);
-                              this.array3[5] = int(this.array3[5]);
-                              this.array3[6] = Number(this.array3[6]);
-                              this.array3[7] = Number(this.array3[7]);
-                              this.array3[8] = Number(this.array3[8]);
-                              this.array3[9] = Number(this.array3[9]);
-                              this.array3[10] = int(this.array3[10]);
-                              this.array3[11];
-                              this.array3[12] = int(this.array3[12]);
-                              if(this.array3[0] != this.MP_myid)
+                              if(this.MP_favor_the_shooter)
                               {
-                                 if(this.mens[this.array3[1]])
+                                 this.array3 = this.array2[this.i][1].split("#");
+                                 this.array3[0] = int(this.array3[0]);
+                                 this.array3[1] = Number(this.array3[1]);
+                                 this.array3[2] = Number(this.array3[2]);
+                                 this.array3[3] = int(this.array3[3]);
+                                 detonate = false;
+                                 if(this.array3[3] < 0)
+                                 {
+                                    this.array3[3] *= -1;
+                                    detonate = true;
+                                 }
+                                 if(this.array3[0] != this.MP_myid || this.MP_spectator)
                                  {
                                     if(this.mens[this.array3[0]])
                                     {
-                                       this.ApplyLimbDamageToPlayer(this.mens[this.array3[1]],this.array3[1],this.array3[2],this.array3[0],this.array3[3],this.array3[4],this.array3[5],this.array3[6],this.array3[7],this.array3[8],this.array3[9],this.array3[10],this.array3[11],true,this.mens[this.array3[1]].hea > 0,false,this.PlayerLocalAtomIDToGlobalAtomID(this.array3[12],this.mens[this.array3[1]]),this.array3[1] == this.MP_myid);
+                                       best_i4 = -1;
+                                       best_di = 0;
+                                       i4 = 0;
+                                       while(i4 <= this.pulsmax)
+                                       {
+                                          if(this.puls[i4] != null)
+                                          {
+                                             if(this.puls[i4].visible == true)
+                                             {
+                                                if(this.puls[i4].master == this.array3[0])
+                                                {
+                                                   if(this.puls[i4].currentFrame == this.array3[3])
+                                                   {
+                                                      if(this.AllowExtraBulletClassSync(this.puls[i4]))
+                                                      {
+                                                         if(this.puls[i4].last_correct != 1)
+                                                         {
+                                                            di = this.Dist2D(this.puls[i4].x,this.puls[i4].y,this.array3[1],this.array3[2]);
+                                                            if(di < 200)
+                                                            {
+                                                               if(best_i4 == -1 || best_di > di)
+                                                               {
+                                                                  best_i4 = i4;
+                                                                  best_di = di;
+                                                               }
+                                                            }
+                                                         }
+                                                      }
+                                                   }
+                                                }
+                                             }
+                                          }
+                                          i4++;
+                                       }
+                                       if(best_i4 != -1)
+                                       {
+                                          this.puls[best_i4].x = this.array3[1];
+                                          this.puls[best_i4].y = this.array3[2];
+                                          if(this.puls[best_i4].attached != -1)
+                                          {
+                                             this.ax[this.puls[best_i4].attached] = this.array3[1];
+                                             this.ay[this.puls[best_i4].attached] = this.array3[2];
+                                             this.WakeUpAtom(this.puls[best_i4].attached);
+                                          }
+                                          this.puls[best_i4].last_correct = 1;
+                                          if(detonate)
+                                          {
+                                             this.puls[best_i4].power = 0;
+                                          }
+                                       }
                                     }
                                  }
                               }
                            }
-                        }
-                        else if(this.array2[this.i][0] == "frag")
-                        {
-                           if(this.SHOW_FRAG_MESSAGES)
+                           else if(this.array2[this.i][0] == "hit")
                            {
-                              if(this.array2[this.i][1] != "" && this.array2[this.i][1] != undefined)
+                              if(this.MP_favor_the_shooter)
                               {
                                  this.array3 = this.array2[this.i][1].split("#");
                                  this.array3[0] = int(this.array3[0]);
                                  this.array3[1] = int(this.array3[1]);
-                                 if(this.array3[0] < 0)
+                                 this.array3[2];
+                                 this.array3[3] = Number(this.array3[3]);
+                                 this.array3[4] = Number(this.array3[4]);
+                                 this.array3[5] = int(this.array3[5]);
+                                 this.array3[6] = Number(this.array3[6]);
+                                 this.array3[7] = Number(this.array3[7]);
+                                 this.array3[8] = Number(this.array3[8]);
+                                 this.array3[9] = Number(this.array3[9]);
+                                 this.array3[10] = int(this.array3[10]);
+                                 this.array3[11];
+                                 this.array3[12] = int(this.array3[12]);
+                                 if(!(this.array3[0] == this.MP_myid && !this.MP_spectator))
                                  {
-                                    continue;
-                                 }
-                                 if(this.array3[0] >= this.playerstotal)
-                                 {
-                                    continue;
-                                 }
-                                 if(this.array3[1] >= this.playerstotal)
-                                 {
-                                    continue;
-                                 }
-                                 if(this.mens[this.array3[0]].io == false)
-                                 {
-                                    continue;
-                                 }
-                                 if(this.array3[1] != -1)
-                                 {
-                                    if(this.array3[1] < -1)
+                                    if(this.mens[this.array3[1]])
                                     {
-                                       continue;
-                                    }
-                                    if(this.mens[this.array3[1]].io == false)
-                                    {
-                                       continue;
-                                    }
-                                 }
-                                 if(!(this.INTRUDER_DATABASE[this.mens[this.array3[0]].login_name] == undefined || this.INTRUDER_DATABASE[this.mens[this.array3[0]].login_name] == null))
-                                 {
-                                    this.INTRUDER_DATABASE[this.mens[this.array3[0]].login_name].seen_deaths += 1;
-                                 }
-                                 this.str = "";
-                                 this.str4 = "";
-                                 if(this.array3[0] != this.MP_myid || this.MP_spectator)
-                                 {
-                                    if(this.mens[this.array3[0]].hea > 0)
-                                    {
-                                       this.mens[this.array3[0]].hea = 0;
-                                    }
-                                    if(this.mens[this.array3[0]].isplayer)
-                                    {
-                                       this.Say(this.mens[this.array3[0]],this.mens[this.array3[0]].voice.death[Math.floor(Math.random() * this.mens[this.array3[0]].voice.death.length)]);
-                                    }
-                                 }
-                                 this.MaybeInfoUpdateFor(this.array3[0]);
-                                 this.MaybeInfoUpdateFor(this.array3[1]);
-                                 if(this.array3[0] == this.MP_myid)
-                                 {
-                                    this.str4 = "<font color=\"#FF4444\">";
-                                    ++this.MP_real_deaths;
-                                    if(this.MP_app)
-                                    {
-                                       this.ExpTask(this.EXP_TYPE_DEATH_IN_APPROVED,this.mens[this.array3[0]].nick,true);
-                                    }
-                                 }
-                                 else if(this.mens[this.array3[0]].team == this.mens[this.MP_myid].team)
-                                 {
-                                    this.str4 = "<font color=\"#a61b1b\">";
-                                 }
-                                 else if(this.array3[1] == this.MP_myid)
-                                 {
-                                    this.str4 = "<font color=\"#44FF44\">";
-                                    if(this.mens[this.array3[0]].team != this.mens[this.MP_myid].team)
-                                    {
-                                       if(this.MP_app && this.MP_mode && Boolean(this.mens[this.array3[0]].isplayer))
+                                       if(this.mens[this.array3[0]])
                                        {
-                                          if(this.array3[2] == "item_grenade")
-                                          {
-                                             this.ExpTask(this.EXP_TYPE_KILL_PLAYER_USING_GRENADE_IN_APPROVED,this.mens[this.array3[0]].nick,true);
-                                          }
-                                          else if(this.array3[2] == "nothing" || this.array3[2] == "wall" || this.array3[2] == "barrel" || this.array3[2] == "level" || this.array3[2] == "acid")
-                                          {
-                                             this.ExpTask(this.EXP_TYPE_KILL_PLAYER_USING_WALL_OR_ACID_IN_APPROVED,this.mens[this.array3[0]].nick,true);
-                                          }
-                                          else if(this.array3[2] == "gun_defibrillator")
-                                          {
-                                             this.ExpTask(this.EXP_TYPE_KILL_PLAYER_WITH_DEFIBRILLATOR_IN_APPROVED,this.mens[this.array3[0]].nick,true);
-                                          }
-                                          else if(this.array3[2] == "swords")
-                                          {
-                                             this.ExpTask(this.EXP_TYPE_KILL_PLAYER_USING_SWORDS_IN_APPROVED,this.mens[this.array3[0]].nick,true);
-                                          }
-                                          else if(this.array3[3] == "head")
-                                          {
-                                             this.ExpTask(this.EXP_TYPE_KILL_PLAYER_WITH_HEADSHOT_IN_APPROVED,this.mens[this.array3[0]].nick,true);
-                                          }
-                                          else
-                                          {
-                                             this.ExpTask(this.EXP_TYPE_KILL_IN_APPROVED,this.mens[this.array3[0]].nick,true);
-                                          }
-                                          extra_msg_offset = 1000;
-                                          if(this.mens[this.MP_myid].brk_legs)
-                                          {
-                                             this.ExpTask(this.EXP_TYPE_KILL_PLAYER_WITHOUT_LEGS_IN_APPROVED,this.mens[this.array3[0]].nick);
-                                          }
-                                          if(this.TraceLineF_nopushers(this.ax[this.mens[this.array3[0]].b_toe] - 5,this.ay[this.mens[this.array3[0]].b_toe],this.ax[this.mens[this.array3[0]].b_toe] - 50,this.ay[this.mens[this.array3[0]].b_toe] + 200))
-                                          {
-                                             if(this.TraceLineF_nopushers(this.ax[this.mens[this.array3[0]].b_toe] + 5,this.ay[this.mens[this.array3[0]].b_toe],this.ax[this.mens[this.array3[0]].b_toe] + 50,this.ay[this.mens[this.array3[0]].b_toe] + 200))
-                                             {
-                                                this.ExpTask(this.EXP_TYPE_KILL_PLAYER_MIDAIR_IN_APPROVED,this.mens[this.array3[0]].nick);
-                                             }
-                                          }
-                                          ++this.MP_kills_in_a_row;
-                                          if(this.MP_kills_in_a_row > this.MP_kills_in_a_row_top)
-                                          {
-                                             this.MP_kills_in_a_row_top = this.MP_kills_in_a_row;
-                                             this.ExpTask(this.EXP_TYPE_STREAK,this.MP_kills_in_a_row);
-                                          }
+                                          this.GivePotentialExpSourceValue(this.mens[this.array3[0]],0.25);
+                                          this.ApplyLimbDamageToPlayer(this.mens[this.array3[1]],this.array3[1],this.array3[2],this.array3[0],this.array3[3],this.array3[4],this.array3[5],this.array3[6],this.array3[7],this.array3[8],this.array3[9],this.array3[10],this.array3[11],true,this.mens[this.array3[1]].hea > 0,false,this.PlayerLocalAtomIDToGlobalAtomID(this.array3[12],this.mens[this.array3[1]]),this.array3[1] == this.MP_myid);
                                        }
                                     }
-                                    else if(this.MP_app && this.MP_mode && Boolean(this.mens[this.array3[0]].isplayer))
+                                 }
+                              }
+                           }
+                           else if(this.array2[this.i][0] == "frag")
+                           {
+                              if(this.SHOW_FRAG_MESSAGES)
+                              {
+                                 if(this.array2[this.i][1] != "" && this.array2[this.i][1] != undefined)
+                                 {
+                                    this.array3 = this.array2[this.i][1].split("#");
+                                    this.array3[0] = int(this.array3[0]);
+                                    this.array3[1] = int(this.array3[1]);
+                                    if(this.array3[0] < 0)
                                     {
-                                       this.ExpTask(this.EXP_TYPE_KILL_TEAMMATE_MP,this.mens[this.array3[0]].nick);
+                                       continue;
                                     }
-                                    this.FragReport(this.mens[this.array3[0]].team == this.mens[this.MP_myid].team,this.mens[this.array3[0]]);
-                                 }
-                                 else
-                                 {
-                                    this.str4 = "<font color=\"#207933\">";
-                                 }
-                                 if(this.array3[1] != -1)
-                                 {
-                                    if(this.array3[0] == this.array3[1])
+                                    if(this.array3[0] >= this.playerstotal)
                                     {
-                                       this.str3 = this.mens[this.array3[0]].nick.split("<").join("&lt;");
+                                       continue;
+                                    }
+                                    if(this.array3[1] >= this.playerstotal)
+                                    {
+                                       continue;
+                                    }
+                                    if(this.mens[this.array3[0]].io == false)
+                                    {
+                                       continue;
+                                    }
+                                    if(this.array3[1] != -1)
+                                    {
+                                       if(this.array3[1] < -1)
+                                       {
+                                          continue;
+                                       }
+                                       if(this.mens[this.array3[1]].io == false)
+                                       {
+                                          continue;
+                                       }
+                                    }
+                                    if(!(this.INTRUDER_DATABASE[this.mens[this.array3[0]].login_name] == undefined || this.INTRUDER_DATABASE[this.mens[this.array3[0]].login_name] == null))
+                                    {
+                                       this.INTRUDER_DATABASE[this.mens[this.array3[0]].login_name].seen_deaths += 1;
+                                    }
+                                    this.str = "";
+                                    this.str4 = "";
+                                    if(this.array3[0] != this.MP_myid || this.MP_spectator)
+                                    {
+                                       if(this.mens[this.array3[0]].hea > 0)
+                                       {
+                                          this.mens[this.array3[0]].hea = 0;
+                                       }
+                                       if(this.mens[this.array3[0]].ondeath != -1)
+                                       {
+                                          this.TRIGGER_PLAYER_INITIATOR = this.array3[0];
+                                          this.TRIGGER_PLAYER_KILLER = this.array3[1];
+                                          this.triggers[this.mens[this.array3[0]].ondeath].forcehyperjump = false;
+                                          this.EXEC_TRIGGER(this.mens[this.array3[0]].ondeath);
+                                       }
+                                       if(this.mens[this.array3[0]].isplayer)
+                                       {
+                                          this.Say(this.mens[this.array3[0]],this.mens[this.array3[0]].voice.death[Math.floor(Math.random() * this.mens[this.array3[0]].voice.death.length)]);
+                                       }
+                                    }
+                                    this.MaybeInfoUpdateFor(this.array3[0]);
+                                    this.MaybeInfoUpdateFor(this.array3[1]);
+                                    if(this.array3[1] > 0)
+                                    {
+                                       this.GivePotentialExpSourceValue(this.mens[this.array3[1]],1);
+                                    }
+                                    if(this.array3[0] == this.MP_myid)
+                                    {
+                                       this.str4 = "<font color=\"#FF4444\">";
+                                       ++this.MP_real_deaths;
+                                       if(this.MP_app)
+                                       {
+                                          this.ExpTask(this.EXP_TYPE_DEATH_IN_APPROVED,this.mens[this.array3[0]].nick,true);
+                                       }
+                                    }
+                                    else if(this.mens[this.array3[0]].team == this.mens[this.MP_myid].team)
+                                    {
+                                       this.str4 = "<font color=\"#a61b1b\">";
+                                    }
+                                    else if(this.array3[1] == this.MP_myid)
+                                    {
+                                       this.str4 = "<font color=\"#44FF44\">";
+                                       if(this.mens[this.array3[0]].team != this.mens[this.MP_myid].team)
+                                       {
+                                          if(this.MP_app && this.MP_mode && Boolean(this.mens[this.array3[0]].isplayer))
+                                          {
+                                             if(this.PlayerCanGiveExp(this.mens[this.array3[0]]))
+                                             {
+                                                if(this.array3[2] == "item_grenade")
+                                                {
+                                                   this.ExpTask(this.EXP_TYPE_KILL_PLAYER_USING_GRENADE_IN_APPROVED,this.mens[this.array3[0]].nick,true);
+                                                }
+                                                else if(this.array3[2] == "nothing" || this.array3[2] == "wall" || this.array3[2] == "barrel" || this.array3[2] == "level" || this.array3[2] == "acid")
+                                                {
+                                                   this.ExpTask(this.EXP_TYPE_KILL_PLAYER_USING_WALL_OR_ACID_IN_APPROVED,this.mens[this.array3[0]].nick,true);
+                                                }
+                                                else if(this.array3[2] == "gun_defibrillator")
+                                                {
+                                                   this.ExpTask(this.EXP_TYPE_KILL_PLAYER_WITH_DEFIBRILLATOR_IN_APPROVED,this.mens[this.array3[0]].nick,true);
+                                                }
+                                                else if(this.array3[2] == "swords")
+                                                {
+                                                   this.ExpTask(this.EXP_TYPE_KILL_PLAYER_USING_SWORDS_IN_APPROVED,this.mens[this.array3[0]].nick,true);
+                                                }
+                                                else if(this.array3[3] == "head")
+                                                {
+                                                   this.ExpTask(this.EXP_TYPE_KILL_PLAYER_WITH_HEADSHOT_IN_APPROVED,this.mens[this.array3[0]].nick,true);
+                                                }
+                                                else
+                                                {
+                                                   this.ExpTask(this.EXP_TYPE_KILL_IN_APPROVED,this.mens[this.array3[0]].nick,true);
+                                                }
+                                                extra_msg_offset = 1000;
+                                                if(this.mens[this.MP_myid].brk_legs)
+                                                {
+                                                   this.ExpTask(this.EXP_TYPE_KILL_PLAYER_WITHOUT_LEGS_IN_APPROVED,this.mens[this.array3[0]].nick);
+                                                }
+                                                if(this.TraceLineF_nopushers(this.ax[this.mens[this.array3[0]].b_toe] - 5,this.ay[this.mens[this.array3[0]].b_toe],this.ax[this.mens[this.array3[0]].b_toe] - 50,this.ay[this.mens[this.array3[0]].b_toe] + 200))
+                                                {
+                                                   if(this.TraceLineF_nopushers(this.ax[this.mens[this.array3[0]].b_toe] + 5,this.ay[this.mens[this.array3[0]].b_toe],this.ax[this.mens[this.array3[0]].b_toe] + 50,this.ay[this.mens[this.array3[0]].b_toe] + 200))
+                                                   {
+                                                      this.ExpTask(this.EXP_TYPE_KILL_PLAYER_MIDAIR_IN_APPROVED,this.mens[this.array3[0]].nick);
+                                                   }
+                                                }
+                                                ++this.MP_kills_in_a_row;
+                                                if(this.MP_kills_in_a_row > this.MP_kills_in_a_row_top)
+                                                {
+                                                   this.MP_kills_in_a_row_top = this.MP_kills_in_a_row;
+                                                   this.ExpTask(this.EXP_TYPE_STREAK,this.MP_kills_in_a_row);
+                                                }
+                                             }
+                                             else
+                                             {
+                                                this.ExpTask(this.EXP_TYPE_AFK_KILL,this.mens[this.array3[0]].nick,true);
+                                             }
+                                          }
+                                       }
+                                       else if(this.MP_app && this.MP_mode && Boolean(this.mens[this.array3[0]].isplayer))
+                                       {
+                                          this.ExpTask(this.EXP_TYPE_KILL_TEAMMATE_MP,this.mens[this.array3[0]].nick);
+                                       }
+                                       this.FragReport(this.mens[this.array3[0]].team == this.mens[this.MP_myid].team,this.mens[this.array3[0]]);
                                     }
                                     else
                                     {
-                                       this.str3 = this.mens[this.array3[1]].nick.split("<").join("&lt;");
+                                       this.str4 = "<font color=\"#207933\">";
                                     }
-                                 }
-                                 else
-                                 {
-                                    this.str3 += "nothing";
-                                 }
-                                 this.str += this.mens[this.array3[0]].nick.split("<").join("&lt;");
-                                 if((this.array3[2] == "nothing" || this.array3[0] == this.array3[1]) && this.array3[1] != -1 && this.array3[1] != this.array3[0])
-                                 {
-                                    if(this.array3[0] == this.array3[1])
+                                    if(this.array3[1] != -1)
                                     {
-                                       this.i = Math.floor(Math.random() * (4 - 0.0001));
+                                       if(this.array3[0] == this.array3[1])
+                                       {
+                                          this.str3 = this.mens[this.array3[0]].nick.split("<").join("&lt;");
+                                       }
+                                       else
+                                       {
+                                          this.str3 = this.mens[this.array3[1]].nick.split("<").join("&lt;");
+                                       }
+                                    }
+                                    else
+                                    {
+                                       this.str3 += "nothing";
+                                    }
+                                    this.str += this.mens[this.array3[0]].nick.split("<").join("&lt;");
+                                    if((this.array3[2] == "nothing" || this.array3[0] == this.array3[1]) && this.array3[1] != -1 && this.array3[1] != this.array3[0])
+                                    {
+                                       if(this.array3[0] == this.array3[1])
+                                       {
+                                          this.i = Math.floor(Math.random() * (4 - 0.0001));
+                                          if(this.i == 0)
+                                          {
+                                             this.str += " suicided";
+                                          }
+                                          if(this.i == 1)
+                                          {
+                                             this.str += " killed itself";
+                                          }
+                                          if(this.i == 2)
+                                          {
+                                             this.str += " become a victim of itself";
+                                          }
+                                          if(this.i == 3)
+                                          {
+                                             this.str += " made a mistake";
+                                          }
+                                       }
+                                       else
+                                       {
+                                          this.str += " died";
+                                       }
+                                    }
+                                    else if(this.array3[2] == "wall")
+                                    {
+                                       this.i = Math.floor(Number(this.array3[4]) * 30);
+                                       if(this.array3[4] == undefined || this.array3[4] == "" || Number(this.array3[4]) >= 1)
+                                       {
+                                          this.i = 0;
+                                       }
                                        if(this.i == 0)
                                        {
-                                          this.str += " suicided";
+                                          this.str += " killed itself against the wall";
                                        }
                                        if(this.i == 1)
                                        {
-                                          this.str += " killed itself";
+                                          this.str += " rushed too fast";
                                        }
                                        if(this.i == 2)
                                        {
-                                          this.str += " become a victim of itself";
+                                          this.str += " tried to go through the wall";
                                        }
                                        if(this.i == 3)
                                        {
-                                          this.str += " made a mistake";
+                                          this.str += " smeared on the wall";
+                                       }
+                                       if(this.i == 4)
+                                       {
+                                          this.str += " fell last";
+                                       }
+                                       if(this.i == 5)
+                                       {
+                                          this.str += " broken";
+                                       }
+                                       if(this.i == 6)
+                                       {
+                                          this.str += " forgot its parachute";
+                                       }
+                                       if(this.i == 7)
+                                       {
+                                          this.str += " almost went through the wall";
+                                       }
+                                       if(this.i == 8)
+                                       {
+                                          this.str += " met the wall at high speed";
+                                       }
+                                       if(this.i == 9)
+                                       {
+                                          this.str += "\'s guts now adorn the wall";
+                                       }
+                                       if(this.i == 10)
+                                       {
+                                          this.str += " flew into the wall";
+                                       }
+                                       if(this.i == 11)
+                                       {
+                                          this.str += " has been attacked by a wall";
+                                       }
+                                       if(this.i == 12)
+                                       {
+                                          this.str += " suffered from the wall";
+                                       }
+                                       if(this.i == 13)
+                                       {
+                                          this.str += " chewed granite";
+                                       }
+                                       if(this.i == 14)
+                                       {
+                                          this.str += " fell painfully";
+                                       }
+                                       if(this.i == 15)
+                                       {
+                                          this.str += " hammered into the platform";
+                                       }
+                                       if(this.i == 16)
+                                       {
+                                          this.str += " covered platform with guts";
+                                       }
+                                       if(this.i == 17)
+                                       {
+                                          this.str += " failed to break through the wall";
+                                       }
+                                       if(this.i == 18)
+                                       {
+                                          this.str = "Fast " + this.str + " was stopped by a wall";
+                                       }
+                                       if(this.i == 19)
+                                       {
+                                          this.str = "Wall was much stronger than " + this.str + "\'s head";
+                                       }
+                                       if(this.i == 20)
+                                       {
+                                          this.str += " merged with the wall";
+                                       }
+                                       if(this.i == 21)
+                                       {
+                                          this.str = "No one will envy " + this.str + " now";
+                                       }
+                                       if(this.i == 22)
+                                       {
+                                          this.str += " gets sleepy from wall attacks";
+                                       }
+                                       if(this.i == 23)
+                                       {
+                                          this.str += " goes for a nap";
+                                       }
+                                       if(this.i == 24)
+                                       {
+                                          this.str += " goes on a speed date with concrete wall";
+                                       }
+                                       if(this.i == 25)
+                                       {
+                                          this.str += " leaves a huge spot here";
+                                       }
+                                       if(this.i == 26)
+                                       {
+                                          try
+                                          {
+                                             map_author = this.CUR_CUSTOM_MAP.split("-")[0];
+                                             if(map_author.charAt(map_author.length - 1) == "s")
+                                             {
+                                                map_author += "\'";
+                                             }
+                                             else
+                                             {
+                                                map_author += "\'s";
+                                             }
+                                             map_author = map_author.charAt(0).toUpperCase() + map_author.substr(1);
+                                          }
+                                          catch(e:*)
+                                          {
+                                             String = "map maker\'s";
+                                          }
+                                          this.str = this.str + " is no match for " + map_author + " walls";
+                                       }
+                                       if(this.i == 27)
+                                       {
+                                          this.str = "Wall eliminates " + this.str;
+                                       }
+                                       if(this.i == 28)
+                                       {
+                                          this.str += " tries to move the wall, lethally to himself";
+                                       }
+                                       if(this.i == 29)
+                                       {
+                                          this.str = "That blood stain is " + this.str;
+                                       }
+                                       if(this.array3[1] != -1)
+                                       {
+                                          if(this.array3[0] != -1)
+                                          {
+                                             if(this.array3[1] != this.array3[0])
+                                             {
+                                                this.str += " thanks to " + this.str3;
+                                                if(this.mens[this.array3[0]].team == this.mens[this.array3[1]].team)
+                                                {
+                                                   this.str = this.str3 + " killed its teammate " + this.mens[this.array3[0]].nick.split("<").join("&lt;");
+                                                   this.str4 = "<font color=\"#FF4444\">";
+                                                   if(this.array3[1] == this.MP_myid && !this.MP_spectator)
+                                                   {
+                                                      if(this.MP_pass == "")
+                                                      {
+                                                         this.MP_teamkills += 1;
+                                                         this.DialogSay("Try not to kill your teammates (" + this.MP_teamkills + "/3)","#FFFF00");
+                                                      }
+                                                      else
+                                                      {
+                                                         this.MP_teamkills += 1;
+                                                         this.DialogSay("You made " + this.MP_teamkills + " teamkills","#FFFF00");
+                                                      }
+                                                   }
+                                                }
+                                             }
+                                          }
+                                       }
+                                    }
+                                    else if(this.array3[2] == "barrel")
+                                    {
+                                       this.i = Math.floor(Math.random() * (3 - 0.0001));
+                                       if(this.i == 0)
+                                       {
+                                          this.str += " hugs explosive barrel";
+                                       }
+                                       if(this.i == 1)
+                                       {
+                                          this.str += " has been blown up by explosive barrel";
+                                       }
+                                       if(this.i == 2)
+                                       {
+                                          this.str += " has lost to explosive barrel";
+                                       }
+                                       if(this.array3[1] != -1)
+                                       {
+                                          if(this.array3[0] != -1)
+                                          {
+                                             this.str += " thanks to " + this.str3;
+                                          }
+                                       }
+                                    }
+                                    else if(this.array3[2] == "level")
+                                    {
+                                       this.str += " has died due to unexpected circumstances";
+                                       if(this.array3[1] != -1)
+                                       {
+                                          if(this.array3[0] != -1)
+                                          {
+                                             this.str += " thanks to " + this.str3;
+                                          }
+                                       }
+                                    }
+                                    else if(this.array3[2] == "acid")
+                                    {
+                                       this.i = Math.floor(Math.random() * (5 - 0.0001));
+                                       if(this.i == 0)
+                                       {
+                                          this.str += " dissolved";
+                                       }
+                                       if(this.i == 1)
+                                       {
+                                          this.str += " drank " + this.ACID_NAME.toLowerCase();
+                                       }
+                                       if(this.i == 2)
+                                       {
+                                          this.str += " has studied the properties of " + this.ACID_NAME.toLowerCase();
+                                       }
+                                       if(this.i == 3)
+                                       {
+                                          this.str += " bathed in " + this.ACID_NAME.toLowerCase();
+                                       }
+                                       if(this.i == 4)
+                                       {
+                                          this.str += " tried " + this.ACID_NAME.toLowerCase() + " on taste";
+                                       }
+                                       if(this.array3[1] != -1)
+                                       {
+                                          if(this.array3[0] != -1)
+                                          {
+                                             this.str += " thanks to " + this.str3;
+                                          }
+                                       }
+                                    }
+                                    else if(this.array3[1] != -1)
+                                    {
+                                       if(this.mens[this.array3[0]].team == this.mens[this.array3[1]].team)
+                                       {
+                                          if(this.array3[0] == this.array3[1])
+                                          {
+                                             this.str = this.str3 + " killed itself";
+                                          }
+                                          else
+                                          {
+                                             this.str = this.str3 + " killed its teammate " + this.mens[this.array3[0]].nick.split("<").join("&lt;");
+                                             if(this.array3[1] == this.MP_myid && !this.MP_spectator)
+                                             {
+                                                if(this.MP_pass == "")
+                                                {
+                                                   this.MP_teamkills += 1;
+                                                   this.DialogSay("Try not to kill your teammates (" + this.MP_teamkills + "/3)","#FFFF00");
+                                                }
+                                                else
+                                                {
+                                                   this.MP_teamkills += 1;
+                                                   this.DialogSay("You made " + this.MP_teamkills + " teamkills","#FFFF00");
+                                                }
+                                             }
+                                          }
+                                       }
+                                       else if(this.array3[2] == "swords")
+                                       {
+                                          if(Math.random() > 0.5)
+                                          {
+                                             this.str = this.str3 + " sliced " + this.mens[this.array3[0]].nick.split("<").join("&lt;");
+                                          }
+                                          else
+                                          {
+                                             this.str = this.str3 + " cut " + this.mens[this.array3[0]].nick.split("<").join("&lt;");
+                                          }
+                                       }
+                                       else if(this.array3[2] == "wave")
+                                       {
+                                          this.str = this.str3 + " eliminated " + this.mens[this.array3[0]].nick.split("<").join("&lt;");
+                                       }
+                                       else
+                                       {
+                                          this.str = this.str3 + " eliminated " + this.mens[this.array3[0]].nick.split("<").join("&lt;") + " via " + this.GunModelToGunName(this.array3[2]);
+                                          if(this.array3[3] == "head")
+                                          {
+                                             this.str += " [ Headshot ]";
+                                          }
                                        }
                                     }
                                     else
                                     {
                                        this.str += " died";
                                     }
-                                 }
-                                 else if(this.array3[2] == "wall")
-                                 {
-                                    this.i = Math.floor(Number(this.array3[4]) * 30);
-                                    if(this.array3[4] == undefined || this.array3[4] == "" || Number(this.array3[4]) >= 1)
+                                    this.str5 = "";
+                                    if(this.str4 != "")
                                     {
-                                       this.i = 0;
+                                       this.str5 = "</font>";
                                     }
-                                    if(this.i == 0)
+                                    this.str = this.str4 + this.str + this.str5;
+                                    if(this.DISPLAY_CHAT >= 2 || this.DISPLAY_CHAT >= 1 && (this.array3[1] == this.MP_myid || this.array3[0] == this.MP_myid))
                                     {
-                                       this.str += " killed itself against the wall";
+                                       this.ChatNewMsg(this.str);
                                     }
-                                    if(this.i == 1)
+                                    if(this.MP_teamkills >= 3)
                                     {
-                                       this.str += " rushed too fast";
-                                    }
-                                    if(this.i == 2)
-                                    {
-                                       this.str += " tried to go through the wall";
-                                    }
-                                    if(this.i == 3)
-                                    {
-                                       this.str += " smeared on the wall";
-                                    }
-                                    if(this.i == 4)
-                                    {
-                                       this.str += " fell last";
-                                    }
-                                    if(this.i == 5)
-                                    {
-                                       this.str += " broken";
-                                    }
-                                    if(this.i == 6)
-                                    {
-                                       this.str += " forgot its parachute";
-                                    }
-                                    if(this.i == 7)
-                                    {
-                                       this.str += " almost went through the wall";
-                                    }
-                                    if(this.i == 8)
-                                    {
-                                       this.str += " met the wall at high speed";
-                                    }
-                                    if(this.i == 9)
-                                    {
-                                       this.str += "\'s guts now adorn the wall";
-                                    }
-                                    if(this.i == 10)
-                                    {
-                                       this.str += " flew into the wall";
-                                    }
-                                    if(this.i == 11)
-                                    {
-                                       this.str += " has been attacked by a wall";
-                                    }
-                                    if(this.i == 12)
-                                    {
-                                       this.str += " suffered from the wall";
-                                    }
-                                    if(this.i == 13)
-                                    {
-                                       this.str += " chewed granite";
-                                    }
-                                    if(this.i == 14)
-                                    {
-                                       this.str += " fell painfully";
-                                    }
-                                    if(this.i == 15)
-                                    {
-                                       this.str += " hammered into the platform";
-                                    }
-                                    if(this.i == 16)
-                                    {
-                                       this.str += " covered platform with guts";
-                                    }
-                                    if(this.i == 17)
-                                    {
-                                       this.str += " failed to break through the wall";
-                                    }
-                                    if(this.i == 18)
-                                    {
-                                       this.str = "Fast " + this.str + " was stopped by a wall";
-                                    }
-                                    if(this.i == 19)
-                                    {
-                                       this.str = "Wall was much stronger than " + this.str + "\'s head";
-                                    }
-                                    if(this.i == 20)
-                                    {
-                                       this.str += " merged with the wall";
-                                    }
-                                    if(this.i == 21)
-                                    {
-                                       this.str = "No one will envy " + this.str + " now";
-                                    }
-                                    if(this.i == 22)
-                                    {
-                                       this.str += " gets sleepy from wall attacks";
-                                    }
-                                    if(this.i == 23)
-                                    {
-                                       this.str += " goes for a nap";
-                                    }
-                                    if(this.i == 24)
-                                    {
-                                       this.str += " goes on a speed date with concrete wall";
-                                    }
-                                    if(this.i == 25)
-                                    {
-                                       this.str += " leaves a huge spot here";
-                                    }
-                                    if(this.i == 26)
-                                    {
-                                       try
+                                       if(this.MP_pass == "")
                                        {
-                                          map_author = this.CUR_CUSTOM_MAP.split("-")[0];
-                                          if(map_author.charAt(map_author.length - 1) == "s")
-                                          {
-                                             map_author += "\'";
-                                          }
-                                          else
-                                          {
-                                             map_author += "\'s";
-                                          }
-                                          map_author = map_author.charAt(0).toUpperCase() + map_author.substr(1);
+                                          this.DialogSay("Disconnected. Try not to kill your teammates next time","#FF0000");
+                                          this.MP_force_disconnect = true;
                                        }
-                                       catch(e:*)
-                                       {
-                                          String = "map maker\'s";
-                                       }
-                                       this.str = this.str + " is no match for " + map_author + " walls";
-                                    }
-                                    if(this.i == 27)
-                                    {
-                                       this.str = "Wall eliminates " + this.str;
-                                    }
-                                    if(this.i == 28)
-                                    {
-                                       this.str += " tries to move the wall, lethally to himself";
-                                    }
-                                    if(this.i == 29)
-                                    {
-                                       this.str = "That blood stain is " + this.str;
-                                    }
-                                    if(this.array3[1] != -1)
-                                    {
-                                       if(this.array3[0] != -1)
-                                       {
-                                          if(this.array3[1] != this.array3[0])
-                                          {
-                                             this.str += " thanks to " + this.str3;
-                                             if(this.mens[this.array3[0]].team == this.mens[this.array3[1]].team)
-                                             {
-                                                this.str = this.str3 + " killed its teammate " + this.mens[this.array3[0]].nick.split("<").join("&lt;");
-                                                this.str4 = "<font color=\"#FF4444\">";
-                                                if(this.array3[1] == this.MP_myid && !this.MP_spectator)
-                                                {
-                                                   if(this.MP_pass == "")
-                                                   {
-                                                      this.MP_teamkills += 1;
-                                                      this.DialogSay("Try not to kill your teammates (" + this.MP_teamkills + "/3)","#FFFF00");
-                                                   }
-                                                   else
-                                                   {
-                                                      this.MP_teamkills += 1;
-                                                      this.DialogSay("You made " + this.MP_teamkills + " teamkills","#FFFF00");
-                                                   }
-                                                }
-                                             }
-                                          }
-                                       }
-                                    }
-                                 }
-                                 else if(this.array3[2] == "barrel")
-                                 {
-                                    this.i = Math.floor(Math.random() * (3 - 0.0001));
-                                    if(this.i == 0)
-                                    {
-                                       this.str += " hugs explosive barrel";
-                                    }
-                                    if(this.i == 1)
-                                    {
-                                       this.str += " has been blown up by explosive barrel";
-                                    }
-                                    if(this.i == 2)
-                                    {
-                                       this.str += " has lost to explosive barrel";
-                                    }
-                                    if(this.array3[1] != -1)
-                                    {
-                                       if(this.array3[0] != -1)
-                                       {
-                                          this.str += " thanks to " + this.str3;
-                                       }
-                                    }
-                                 }
-                                 else if(this.array3[2] == "level")
-                                 {
-                                    this.str += " has died due to unexpected circumstances";
-                                    if(this.array3[1] != -1)
-                                    {
-                                       if(this.array3[0] != -1)
-                                       {
-                                          this.str += " thanks to " + this.str3;
-                                       }
-                                    }
-                                 }
-                                 else if(this.array3[2] == "acid")
-                                 {
-                                    this.i = Math.floor(Math.random() * (5 - 0.0001));
-                                    if(this.i == 0)
-                                    {
-                                       this.str += " dissolved";
-                                    }
-                                    if(this.i == 1)
-                                    {
-                                       this.str += " drank " + this.ACID_NAME.toLowerCase();
-                                    }
-                                    if(this.i == 2)
-                                    {
-                                       this.str += " has studied the properties of " + this.ACID_NAME.toLowerCase();
-                                    }
-                                    if(this.i == 3)
-                                    {
-                                       this.str += " bathed in " + this.ACID_NAME.toLowerCase();
-                                    }
-                                    if(this.i == 4)
-                                    {
-                                       this.str += " tried " + this.ACID_NAME.toLowerCase() + " on taste";
-                                    }
-                                    if(this.array3[1] != -1)
-                                    {
-                                       if(this.array3[0] != -1)
-                                       {
-                                          this.str += " thanks to " + this.str3;
-                                       }
-                                    }
-                                 }
-                                 else if(this.array3[1] != -1)
-                                 {
-                                    if(this.mens[this.array3[0]].team == this.mens[this.array3[1]].team)
-                                    {
-                                       if(this.array3[0] == this.array3[1])
-                                       {
-                                          this.str = this.str3 + " killed itself";
-                                       }
-                                       else
-                                       {
-                                          this.str = this.str3 + " killed its teammate " + this.mens[this.array3[0]].nick.split("<").join("&lt;");
-                                          if(this.array3[1] == this.MP_myid && !this.MP_spectator)
-                                          {
-                                             if(this.MP_pass == "")
-                                             {
-                                                this.MP_teamkills += 1;
-                                                this.DialogSay("Try not to kill your teammates (" + this.MP_teamkills + "/3)","#FFFF00");
-                                             }
-                                             else
-                                             {
-                                                this.MP_teamkills += 1;
-                                                this.DialogSay("You made " + this.MP_teamkills + " teamkills","#FFFF00");
-                                             }
-                                          }
-                                       }
-                                    }
-                                    else if(this.array3[2] == "swords")
-                                    {
-                                       if(Math.random() > 0.5)
-                                       {
-                                          this.str = this.str3 + " sliced " + this.mens[this.array3[0]].nick.split("<").join("&lt;");
-                                       }
-                                       else
-                                       {
-                                          this.str = this.str3 + " cut " + this.mens[this.array3[0]].nick.split("<").join("&lt;");
-                                       }
-                                    }
-                                    else if(this.array3[2] == "wave")
-                                    {
-                                       this.str = this.str3 + " eliminated " + this.mens[this.array3[0]].nick.split("<").join("&lt;");
-                                    }
-                                    else
-                                    {
-                                       this.str = this.str3 + " eliminated " + this.mens[this.array3[0]].nick.split("<").join("&lt;") + " via " + this.GunModelToGunName(this.array3[2]);
-                                       if(this.array3[3] == "head")
-                                       {
-                                          this.str += " [ Headshot ]";
-                                       }
-                                    }
-                                 }
-                                 else
-                                 {
-                                    this.str += " died";
-                                 }
-                                 this.str5 = "";
-                                 if(this.str4 != "")
-                                 {
-                                    this.str5 = "</font>";
-                                 }
-                                 this.str = this.str4 + this.str + this.str5;
-                                 if(this.DISPLAY_CHAT >= 2 || this.DISPLAY_CHAT >= 1 && (this.array3[1] == this.MP_myid || this.array3[0] == this.MP_myid))
-                                 {
-                                    this.ChatNewMsg(this.str);
-                                 }
-                                 if(this.MP_teamkills >= 3)
-                                 {
-                                    if(this.MP_pass == "")
-                                    {
-                                       this.DialogSay("Disconnected. Try not to kill your teammates next time","#FF0000");
-                                       this.MP_force_disconnect = true;
                                     }
                                  }
                               }
                            }
-                        }
-                        else if(this.array2[this.i][0] == "exec")
-                        {
-                           if(this.array2[this.i][1] != "" && this.array2[this.i][1] != "undefined")
-                           {
-                              this.array3 = this.array2[this.i][1].split("#");
-                              if(int(this.array3[2]) != -1 && this.regions[int(this.array3[2])].use_on == 1 || int(this.array3[1]) != this.MP_myid || this.MP_spectator)
-                              {
-                                 this.TRIGGER_PLAYER_INITIATOR = int(this.array3[1]);
-                                 if(this.array3.length > 3)
-                                 {
-                                    this.TRIGGER_PROJECTILE_POWER = Number(this.array3[3]);
-                                 }
-                                 else
-                                 {
-                                    this.TRIGGER_PROJECTILE_POWER = 0;
-                                 }
-                                 this.triggers[int(this.array3[0])].forcehyperjump = true;
-                                 this.EXEC_TRIGGER(int(this.array3[0]));
-                              }
-                           }
-                        }
-                        else if(this.array2[this.i][0] == "sync")
-                        {
-                           if(this.ALLOW_VAR_SYNC)
+                           else if(this.array2[this.i][0] == "exec")
                            {
                               if(this.array2[this.i][1] != "" && this.array2[this.i][1] != "undefined")
                               {
                                  this.array3 = this.array2[this.i][1].split("#");
-                                 if(this.array3[0] == "r")
+                                 if(int(this.array3[2]) != -1 && this.regions[int(this.array3[2])].use_on == 1 || int(this.array3[1]) != this.MP_myid || this.MP_spectator)
                                  {
-                                    this.level_variables[this.array3[1]] = this.array3[2];
+                                    this.TRIGGER_PLAYER_INITIATOR = int(this.array3[1]);
+                                    if(this.array3.length > 3)
+                                    {
+                                       this.TRIGGER_PROJECTILE_POWER = Number(this.array3[3]);
+                                    }
+                                    else
+                                    {
+                                       this.TRIGGER_PROJECTILE_POWER = 0;
+                                    }
+                                    this.triggers[int(this.array3[0])].forcehyperjump = true;
+                                    this.EXEC_TRIGGER(int(this.array3[0]));
                                  }
-                                 else if(this.array3[0] == "d")
+                              }
+                           }
+                           else if(this.array2[this.i][0] == "sync")
+                           {
+                              if(this.ALLOW_VAR_SYNC)
+                              {
+                                 if(this.array2[this.i][1] != "" && this.array2[this.i][1] != "undefined")
                                  {
-                                    if(this.level_variables[this.array3[1]] == undefined || this.level_variables[this.array3[1]] == "undefined" || this.level_variables[this.array3[1]] == null || this.level_variables[this.array3[1]] == "null" || Boolean(isNaN(this.level_variables[this.array3[1]])))
+                                    this.array3 = this.array2[this.i][1].split("#");
+                                    if(this.array3[0] == "r")
                                     {
                                        this.level_variables[this.array3[1]] = this.array3[2];
                                     }
-                                 }
-                                 else if(this.array3[0] == "x")
-                                 {
-                                    this.level_variables[this.array3[1]] = Math.max(Number(this.array3[2]),Number(this.level_variables[this.array3[1]]));
-                                 }
-                                 else if(this.array3[0] == "n")
-                                 {
-                                    this.level_variables[this.array3[1]] = Math.min(Number(this.array3[2]),Number(this.level_variables[this.array3[1]]));
-                                 }
-                                 else if(this.array3[0] == "l")
-                                 {
-                                    if(this.array3[2].length > (this.level_variables[this.array3[1]] + "").length)
+                                    else if(this.array3[0] == "d")
                                     {
-                                       this.level_variables[this.array3[1]] = this.array3[2];
-                                    }
-                                 }
-                              }
-                           }
-                        }
-                        else if(this.array2[this.i][0] == "ss")
-                        {
-                           if(this.array2[this.i][1] != "" && this.array2[this.i][1] != undefined)
-                           {
-                              this.array3 = this.array2[this.i][1].split("#");
-                              if(int(this.array3[0]) != this.MP_myid)
-                              {
-                                 if(this.mens[int(this.array3[0])])
-                                 {
-                                    this.mens[int(this.array3[0])].mp_must_shoot_once = getTimer();
-                                 }
-                              }
-                           }
-                        }
-                        else if(this.array2[this.i][0] == "acs")
-                        {
-                           if(this.array2[this.i][1] != "" && this.array2[this.i][1] != undefined)
-                           {
-                              this.array3 = this.array2[this.i][1].split("#");
-                              if(int(this.array3[0]) != this.MP_myid)
-                              {
-                                 if(this.mens[int(this.array3[0])])
-                                 {
-                                    this.mens[int(this.array3[0])].mp_shot_correct = {
-                                       "x":Number(this.array3[1]),
-                                       "y":Number(this.array3[2]),
-                                       "xx":Number(this.array3[3]),
-                                       "time":getTimer()
-                                    };
-                                    if(Boolean(isNaN(this.mens[int(this.array3[0])].mp_shot_correct.x)) || Boolean(isNaN(this.mens[int(this.array3[0])].mp_shot_correct.y)) || Boolean(isNaN(this.mens[int(this.array3[0])].mp_shot_correct.xx)))
-                                    {
-                                       this.mens[int(this.array3[0])].mp_shot_correct = undefined;
-                                    }
-                                    this.mens[int(this.array3[0])].mp_must_shoot_once = getTimer();
-                                 }
-                              }
-                           }
-                        }
-                        else if(this.array2[this.i][0] == "dd")
-                        {
-                           if(this.array2[this.i][1] != "" && this.array2[this.i][1] != undefined)
-                           {
-                              this.array3 = this.array2[this.i][1].split("#");
-                              this.mc = this.mens[int(this.array3[0])];
-                              if(int(this.array3[0]) != this.MP_myid || this.MP_spectator)
-                              {
-                                 this.lax[this.mc.b_leg1] = this.ax[this.mc.b_leg1] = Number(this.array3[1]);
-                                 this.lay[this.mc.b_leg1] = this.ay[this.mc.b_leg1] = Number(this.array3[2]);
-                                 this.atox[this.mc.b_leg1] = Number(this.array3[3]);
-                                 this.atoy[this.mc.b_leg1] = Number(this.array3[4]);
-                                 this.lax[this.mc.b_leg2] = this.ax[this.mc.b_leg2] = Number(this.array3[5]);
-                                 this.lay[this.mc.b_leg2] = this.ay[this.mc.b_leg2] = Number(this.array3[6]);
-                                 this.atox[this.mc.b_leg2] = Number(this.array3[7]);
-                                 this.atoy[this.mc.b_leg2] = Number(this.array3[8]);
-                                 this.lax[this.mc.b_arm1] = this.ax[this.mc.b_arm1] = Number(this.array3[9]);
-                                 this.lay[this.mc.b_arm1] = this.ay[this.mc.b_arm1] = Number(this.array3[10]);
-                                 this.atox[this.mc.b_arm1] = Number(this.array3[11]);
-                                 this.atoy[this.mc.b_arm1] = Number(this.array3[12]);
-                                 this.lax[this.mc.b_arm2] = this.ax[this.mc.b_arm2] = Number(this.array3[13]);
-                                 this.lay[this.mc.b_arm2] = this.ay[this.mc.b_arm2] = Number(this.array3[14]);
-                                 this.atox[this.mc.b_arm2] = Number(this.array3[15]);
-                                 this.atoy[this.mc.b_arm2] = Number(this.array3[16]);
-                                 this.lax[this.mc.b_body] = this.ax[this.mc.b_body] = Number(this.array3[17]);
-                                 this.lay[this.mc.b_body] = this.ay[this.mc.b_body] = Number(this.array3[18]);
-                                 this.atox[this.mc.b_body] = Number(this.array3[19]);
-                                 this.atoy[this.mc.b_body] = Number(this.array3[20]);
-                                 this.lax[this.mc.b_toe] = this.ax[this.mc.b_toe] = Number(this.array3[21]);
-                                 this.lay[this.mc.b_toe] = this.ay[this.mc.b_toe] = Number(this.array3[22]);
-                                 this.atox[this.mc.b_toe] = Number(this.array3[23]);
-                                 this.atoy[this.mc.b_toe] = Number(this.array3[24]);
-                                 this.lax[this.mc.b_head_start] = this.ax[this.mc.b_head_start] = Number(this.array3[25]);
-                                 this.lay[this.mc.b_head_start] = this.ay[this.mc.b_head_start] = Number(this.array3[26]);
-                                 this.atox[this.mc.b_head_start] = Number(this.array3[27]);
-                                 this.atoy[this.mc.b_head_start] = Number(this.array3[28]);
-                                 this.lax[this.mc.b_head_end] = this.ax[this.mc.b_head_end] = Number(this.array3[29]);
-                                 this.lay[this.mc.b_head_end] = this.ay[this.mc.b_head_end] = Number(this.array3[30]);
-                                 this.atox[this.mc.b_head_end] = Number(this.array3[31]);
-                                 this.atoy[this.mc.b_head_end] = Number(this.array3[32]);
-                                 this.lax[this.mc.b_brk1] = this.ax[this.mc.b_brk1] = Number(this.array3[33]);
-                                 this.lay[this.mc.b_brk1] = this.ay[this.mc.b_brk1] = Number(this.array3[34]);
-                                 this.atox[this.mc.b_brk1] = Number(this.array3[35]);
-                                 this.atoy[this.mc.b_brk1] = Number(this.array3[36]);
-                                 this.lax[this.mc.b_brk2] = this.ax[this.mc.b_brk2] = Number(this.array3[37]);
-                                 this.lay[this.mc.b_brk2] = this.ay[this.mc.b_brk2] = Number(this.array3[38]);
-                                 this.atox[this.mc.b_brk2] = Number(this.array3[39]);
-                                 this.atoy[this.mc.b_brk2] = Number(this.array3[40]);
-                              }
-                           }
-                        }
-                        else if(this.array2[this.i][0] == "gm")
-                        {
-                           this.array3 = this.array2[this.i][1].split("#");
-                           this.i2 = Number(this.array3[0]);
-                           if(this.MP_specials[this.i2] != null && this.MP_specials[this.i2] != undefined)
-                           {
-                              if(this.MP_specials[this.i2].refr != Number(this.array3[7]))
-                              {
-                                 this.MP_specials[this.i2].refr = Number(this.array3[7]);
-                                 this.ok = true;
-                                 this.i3 = 0;
-                                 while(this.i3 < this.MP_myspecials_total)
-                                 {
-                                    if(this.MP_myspecials[this.i3].stat == 3)
-                                    {
-                                       if(Number(this.array3[6]) == 1)
+                                       if(this.level_variables[this.array3[1]] == undefined || this.level_variables[this.array3[1]] == "undefined" || this.level_variables[this.array3[1]] == null || this.level_variables[this.array3[1]] == "null" || Boolean(isNaN(this.level_variables[this.array3[1]])))
                                        {
-                                          if(this.MP_myspecials[this.i3].id_in_full_list == this.i2)
-                                          {
-                                             this.MP_myspecials[this.i3].stat = 0;
-                                          }
+                                          this.level_variables[this.array3[1]] = this.array3[2];
                                        }
-                                       this.ok = false;
                                     }
-                                    ++this.i3;
-                                 }
-                                 if(this.ok)
-                                 {
-                                    if(this.MP_specials[this.i2] != undefined)
+                                    else if(this.array3[0] == "x")
                                     {
-                                       if(this.MP_specials[this.i2] != null)
+                                       this.level_variables[this.array3[1]] = Math.max(Number(this.array3[2]),Number(this.level_variables[this.array3[1]]));
+                                    }
+                                    else if(this.array3[0] == "n")
+                                    {
+                                       this.level_variables[this.array3[1]] = Math.min(Number(this.array3[2]),Number(this.level_variables[this.array3[1]]));
+                                    }
+                                    else if(this.array3[0] == "l")
+                                    {
+                                       if(this.array3[2].length > (this.level_variables[this.array3[1]] + "").length)
                                        {
-                                          if(Number(this.array3[3]) != 0 || Number(this.array3[4]) != 0)
+                                          this.level_variables[this.array3[1]] = this.array3[2];
+                                       }
+                                    }
+                                 }
+                              }
+                           }
+                           else if(this.array2[this.i][0] == "ss")
+                           {
+                              if(this.array2[this.i][1] != "" && this.array2[this.i][1] != undefined)
+                              {
+                                 this.array3 = this.array2[this.i][1].split("#");
+                                 if(int(this.array3[0]) != this.MP_myid)
+                                 {
+                                    if(this.mens[int(this.array3[0])])
+                                    {
+                                       this.mens[int(this.array3[0])].mp_must_shoot_once = getTimer();
+                                    }
+                                 }
+                              }
+                           }
+                           else if(this.array2[this.i][0] == "acs")
+                           {
+                              if(this.array2[this.i][1] != "" && this.array2[this.i][1] != undefined)
+                              {
+                                 this.array3 = this.array2[this.i][1].split("#");
+                                 if(int(this.array3[0]) != this.MP_myid)
+                                 {
+                                    if(this.mens[int(this.array3[0])])
+                                    {
+                                       this.mens[int(this.array3[0])].mp_shot_correct = {
+                                          "x":Number(this.array3[1]),
+                                          "y":Number(this.array3[2]),
+                                          "xx":Number(this.array3[3]),
+                                          "time":getTimer()
+                                       };
+                                       if(Boolean(isNaN(this.mens[int(this.array3[0])].mp_shot_correct.x)) || Boolean(isNaN(this.mens[int(this.array3[0])].mp_shot_correct.y)) || Boolean(isNaN(this.mens[int(this.array3[0])].mp_shot_correct.xx)))
+                                       {
+                                          this.mens[int(this.array3[0])].mp_shot_correct = undefined;
+                                       }
+                                       this.mens[int(this.array3[0])].mp_must_shoot_once = getTimer();
+                                    }
+                                 }
+                              }
+                           }
+                           else if(this.array2[this.i][0] == "dd")
+                           {
+                              if(this.array2[this.i][1] != "" && this.array2[this.i][1] != undefined)
+                              {
+                                 this.array3 = this.array2[this.i][1].split("#");
+                                 this.mc = this.mens[int(this.array3[0])];
+                                 if(int(this.array3[0]) != this.MP_myid || this.MP_spectator)
+                                 {
+                                    this.lax[this.mc.b_leg1] = this.ax[this.mc.b_leg1] = Number(this.array3[1]);
+                                    this.lay[this.mc.b_leg1] = this.ay[this.mc.b_leg1] = Number(this.array3[2]);
+                                    this.atox[this.mc.b_leg1] = Number(this.array3[3]);
+                                    this.atoy[this.mc.b_leg1] = Number(this.array3[4]);
+                                    this.lax[this.mc.b_leg2] = this.ax[this.mc.b_leg2] = Number(this.array3[5]);
+                                    this.lay[this.mc.b_leg2] = this.ay[this.mc.b_leg2] = Number(this.array3[6]);
+                                    this.atox[this.mc.b_leg2] = Number(this.array3[7]);
+                                    this.atoy[this.mc.b_leg2] = Number(this.array3[8]);
+                                    this.lax[this.mc.b_arm1] = this.ax[this.mc.b_arm1] = Number(this.array3[9]);
+                                    this.lay[this.mc.b_arm1] = this.ay[this.mc.b_arm1] = Number(this.array3[10]);
+                                    this.atox[this.mc.b_arm1] = Number(this.array3[11]);
+                                    this.atoy[this.mc.b_arm1] = Number(this.array3[12]);
+                                    this.lax[this.mc.b_arm2] = this.ax[this.mc.b_arm2] = Number(this.array3[13]);
+                                    this.lay[this.mc.b_arm2] = this.ay[this.mc.b_arm2] = Number(this.array3[14]);
+                                    this.atox[this.mc.b_arm2] = Number(this.array3[15]);
+                                    this.atoy[this.mc.b_arm2] = Number(this.array3[16]);
+                                    this.lax[this.mc.b_body] = this.ax[this.mc.b_body] = Number(this.array3[17]);
+                                    this.lay[this.mc.b_body] = this.ay[this.mc.b_body] = Number(this.array3[18]);
+                                    this.atox[this.mc.b_body] = Number(this.array3[19]);
+                                    this.atoy[this.mc.b_body] = Number(this.array3[20]);
+                                    this.lax[this.mc.b_toe] = this.ax[this.mc.b_toe] = Number(this.array3[21]);
+                                    this.lay[this.mc.b_toe] = this.ay[this.mc.b_toe] = Number(this.array3[22]);
+                                    this.atox[this.mc.b_toe] = Number(this.array3[23]);
+                                    this.atoy[this.mc.b_toe] = Number(this.array3[24]);
+                                    this.lax[this.mc.b_head_start] = this.ax[this.mc.b_head_start] = Number(this.array3[25]);
+                                    this.lay[this.mc.b_head_start] = this.ay[this.mc.b_head_start] = Number(this.array3[26]);
+                                    this.atox[this.mc.b_head_start] = Number(this.array3[27]);
+                                    this.atoy[this.mc.b_head_start] = Number(this.array3[28]);
+                                    this.lax[this.mc.b_head_end] = this.ax[this.mc.b_head_end] = Number(this.array3[29]);
+                                    this.lay[this.mc.b_head_end] = this.ay[this.mc.b_head_end] = Number(this.array3[30]);
+                                    this.atox[this.mc.b_head_end] = Number(this.array3[31]);
+                                    this.atoy[this.mc.b_head_end] = Number(this.array3[32]);
+                                    this.lax[this.mc.b_brk1] = this.ax[this.mc.b_brk1] = Number(this.array3[33]);
+                                    this.lay[this.mc.b_brk1] = this.ay[this.mc.b_brk1] = Number(this.array3[34]);
+                                    this.atox[this.mc.b_brk1] = Number(this.array3[35]);
+                                    this.atoy[this.mc.b_brk1] = Number(this.array3[36]);
+                                    this.lax[this.mc.b_brk2] = this.ax[this.mc.b_brk2] = Number(this.array3[37]);
+                                    this.lay[this.mc.b_brk2] = this.ay[this.mc.b_brk2] = Number(this.array3[38]);
+                                    this.atox[this.mc.b_brk2] = Number(this.array3[39]);
+                                    this.atoy[this.mc.b_brk2] = Number(this.array3[40]);
+                                 }
+                              }
+                           }
+                           else if(this.array2[this.i][0] == "gm")
+                           {
+                              this.array3 = this.array2[this.i][1].split("#");
+                              this.i2 = Number(this.array3[0]);
+                              if(this.MP_specials[this.i2] != null && this.MP_specials[this.i2] != undefined)
+                              {
+                                 if(this.MP_specials[this.i2].refr != Number(this.array3[7]))
+                                 {
+                                    this.MP_specials[this.i2].refr = Number(this.array3[7]);
+                                    this.ok = true;
+                                    this.i3 = 0;
+                                    while(this.i3 < this.MP_myspecials_total)
+                                    {
+                                       if(this.MP_myspecials[this.i3].stat == 3)
+                                       {
+                                          if(Number(this.array3[6]) == 1)
                                           {
-                                             if(this.MP_specials[this.i2].atom != -1)
+                                             if(this.MP_myspecials[this.i3].id_in_full_list == this.i2)
                                              {
-                                                this.atox[this.MP_specials[this.i2].atom] = Number(this.array3[3]);
-                                                this.atoy[this.MP_specials[this.i2].atom] = Number(this.array3[4]);
-                                                if(Number(this.array3[1]) != this.ax[this.MP_specials[this.i2].atom] || Number(this.array3[2]) != this.ay[this.MP_specials[this.i2].atom])
+                                                this.MP_myspecials[this.i3].stat = 0;
+                                             }
+                                          }
+                                          this.ok = false;
+                                       }
+                                       ++this.i3;
+                                    }
+                                    if(this.ok)
+                                    {
+                                       if(this.MP_specials[this.i2] != undefined)
+                                       {
+                                          if(this.MP_specials[this.i2] != null)
+                                          {
+                                             if(Number(this.array3[3]) != 0 || Number(this.array3[4]) != 0)
+                                             {
+                                                if(this.MP_specials[this.i2].atom != -1)
                                                 {
-                                                   this.WakeUpAtom(this.MP_specials[this.i2].atom);
-                                                   this.ax[this.MP_specials[this.i2].atom] = Number(this.array3[1]);
-                                                   this.ay[this.MP_specials[this.i2].atom] = Number(this.array3[2]);
-                                                   if(this.puls[this.MP_specials[this.i2].pul] != undefined)
+                                                   this.atox[this.MP_specials[this.i2].atom] = Number(this.array3[3]);
+                                                   this.atoy[this.MP_specials[this.i2].atom] = Number(this.array3[4]);
+                                                   if(Number(this.array3[1]) != this.ax[this.MP_specials[this.i2].atom] || Number(this.array3[2]) != this.ay[this.MP_specials[this.i2].atom])
                                                    {
-                                                      if(this.puls[this.MP_specials[this.i2].pul] != null)
+                                                      this.WakeUpAtom(this.MP_specials[this.i2].atom);
+                                                      this.ax[this.MP_specials[this.i2].atom] = Number(this.array3[1]);
+                                                      this.ay[this.MP_specials[this.i2].atom] = Number(this.array3[2]);
+                                                      if(this.puls[this.MP_specials[this.i2].pul] != undefined)
                                                       {
-                                                         if(this.puls[this.MP_specials[this.i2].pul].nadekind == 3)
+                                                         if(this.puls[this.MP_specials[this.i2].pul] != null)
                                                          {
-                                                            this.puls[this.MP_specials[this.i2].pul].stuckx = Number(this.array3[1]);
-                                                            this.puls[this.MP_specials[this.i2].pul].stucky = Number(this.array3[2]);
+                                                            if(this.puls[this.MP_specials[this.i2].pul].nadekind == 3)
+                                                            {
+                                                               this.puls[this.MP_specials[this.i2].pul].stuckx = Number(this.array3[1]);
+                                                               this.puls[this.MP_specials[this.i2].pul].stucky = Number(this.array3[2]);
+                                                            }
                                                          }
                                                       }
                                                    }
-                                                }
-                                                else
-                                                {
-                                                   this.ForceAtomSleep(this.MP_specials[this.i2].atom);
+                                                   else
+                                                   {
+                                                      this.ForceAtomSleep(this.MP_specials[this.i2].atom);
+                                                   }
                                                 }
                                              }
                                           }
@@ -18126,139 +21460,143 @@ package pb2_re34_alt_fla
                                  }
                               }
                            }
-                        }
-                        else if(this.array2[this.i][0] == "gs")
-                        {
-                           this.array3 = this.array2[this.i][1].split("#");
-                           if(Number(this.array3[6]) != this.MP_myid || this.MP_spectator)
+                           else if(this.array2[this.i][0] == "gs")
                            {
-                              this.i2 = Number(this.array3[0]);
-                              this.xx = Number(this.array3[1]);
-                              this.yy = Number(this.array3[2]);
-                              this.xx2 = Number(this.array3[3]);
-                              this.yy2 = Number(this.array3[4]);
-                              i4 = int(this.array3[6]);
-                              this.i3 = Number(this.array3[5]);
-                              this.MP_specials[this.i2] = new Object();
-                              this.MP_specials[this.i2].refr = 0;
-                              if(this.puls[this.pulscur] != null)
+                              this.array3 = this.array2[this.i][1].split("#");
+                              if(Number(this.array3[6]) != this.MP_myid || this.MP_spectator)
                               {
-                                 if(this.game.contains(this.puls[this.pulscur]))
+                                 this.i2 = Number(this.array3[0]);
+                                 this.xx = Number(this.array3[1]);
+                                 this.yy = Number(this.array3[2]);
+                                 this.xx2 = Number(this.array3[3]);
+                                 this.yy2 = Number(this.array3[4]);
+                                 i4 = int(this.array3[6]);
+                                 this.i3 = Number(this.array3[5]);
+                                 this.MP_specials[this.i2] = new Object();
+                                 this.MP_specials[this.i2].refr = 0;
+                                 if(this.puls[this.pulscur] != null)
                                  {
-                                    this.game.removeChild(this.puls[this.pulscur]);
-                                    this.puls[this.pulscur] = null;
+                                    if(this.game.contains(this.puls[this.pulscur]))
+                                    {
+                                       this.game.removeChild(this.puls[this.pulscur]);
+                                       this.puls[this.pulscur] = null;
+                                    }
                                  }
-                              }
-                              this.puls[this.pulscur] = this.game.addChildAt(new lazer(),this.game.numChildren);
-                              this.NewBullet(this.puls[this.pulscur]);
-                              this.NoMouse(this.puls[this.pulscur]);
-                              this.puls[this.pulscur].lag = 0;
-                              this.PlaySound(this.s_nade_throw,this.xx,this.yy);
-                              this.puls[this.pulscur].thisis = "item_grenade";
-                              this.puls[this.pulscur].cclass = 6;
-                              this.puls[this.pulscur].notbliped = true;
-                              this.puls[this.pulscur].x = this.xx;
-                              this.puls[this.pulscur].y = this.yy;
-                              this.puls[this.pulscur].nx = this.xx;
-                              this.puls[this.pulscur].ny = this.yy;
-                              this.puls[this.pulscur].power = 3;
-                              this.puls[this.pulscur].maxpower = 3;
-                              this.puls[this.pulscur].knockback_multiplier = 1;
-                              if(this.mens[int(this.array3[6])] != null)
-                              {
-                                 this.puls[this.pulscur].inwater = this.ainwater[this.mens[int(this.array3[6])].b_arm2] && this.wa_friction[this.ainwater_shape[this.mens[int(this.array3[6])].b_arm2]];
-                              }
-                              else
-                              {
-                                 this.puls[this.pulscur].inwater = false;
-                              }
-                              this.puls[this.pulscur].lastin = 0;
-                              this.puls[this.pulscur].lastinbox = this.boxestotal;
-                              this.puls[this.pulscur].master = int(this.array3[6]);
-                              this.puls[this.pulscur].nadekind = this.i3;
-                              this.puls[this.pulscur].maxbulletlife = 60;
-                              if(this.i3 == 1)
-                              {
-                                 if(this.puls[this.pulscur].currentFrame != 11)
+                                 this.puls[this.pulscur] = this.game.addChildAt(new lazer(),this.game.numChildren);
+                                 this.NewBullet(this.puls[this.pulscur]);
+                                 this.NoMouse(this.puls[this.pulscur]);
+                                 this.puls[this.pulscur].lag = 0;
+                                 this.PlaySound(this.s_nade_throw,this.xx,this.yy);
+                                 this.puls[this.pulscur].thisis = "item_grenade";
+                                 this.puls[this.pulscur].cclass = 6;
+                                 this.puls[this.pulscur].notbliped = true;
+                                 this.puls[this.pulscur].x = this.xx;
+                                 this.puls[this.pulscur].y = this.yy;
+                                 this.puls[this.pulscur].nx = this.xx;
+                                 this.puls[this.pulscur].ny = this.yy;
+                                 this.puls[this.pulscur].power = 3;
+                                 this.puls[this.pulscur].maxpower = 3;
+                                 this.puls[this.pulscur].knockback_multiplier = 1;
+                                 if(this.mens[int(this.array3[6])] != null)
                                  {
-                                    this.puls[this.pulscur].gotoAndStop(11);
+                                    this.puls[this.pulscur].inwater = this.ainwater[this.mens[int(this.array3[6])].b_arm2] && this.wa_friction[this.ainwater_shape[this.mens[int(this.array3[6])].b_arm2]];
                                  }
-                              }
-                              if(this.i3 == 2)
-                              {
-                                 if(this.puls[this.pulscur].currentFrame != 17)
+                                 else
                                  {
-                                    this.puls[this.pulscur].gotoAndStop(17);
+                                    this.puls[this.pulscur].inwater = false;
                                  }
-                              }
-                              if(this.i3 == 3)
-                              {
-                                 if(this.puls[this.pulscur].currentFrame != 19)
+                                 this.puls[this.pulscur].lastin = 0;
+                                 this.puls[this.pulscur].lastinbox = this.boxestotal;
+                                 this.puls[this.pulscur].master = int(this.array3[6]);
+                                 this.puls[this.pulscur].nadekind = this.i3;
+                                 this.puls[this.pulscur].maxbulletlife = 60;
+                                 if(this.i3 == 1)
                                  {
-                                    this.puls[this.pulscur].gotoAndStop(19);
+                                    if(this.puls[this.pulscur].currentFrame != 11)
+                                    {
+                                       this.puls[this.pulscur].gotoAndStop(11);
+                                    }
                                  }
-                                 this.puls[this.pulscur].maxbulletlife = 60 + 30 * 60;
-                                 this.puls[this.pulscur].hasexploded = false;
-                                 this.puls[this.pulscur].radius = 0;
-                                 this.puls[this.pulscur].hea = 10;
-                                 this.puls[this.pulscur].heapo = 90;
-                                 this.puls[this.pulscur].losthea = 0;
+                                 if(this.i3 == 2)
+                                 {
+                                    if(this.puls[this.pulscur].currentFrame != 17)
+                                    {
+                                       this.puls[this.pulscur].gotoAndStop(17);
+                                    }
+                                 }
+                                 if(this.i3 == 3)
+                                 {
+                                    if(this.puls[this.pulscur].currentFrame != 19)
+                                    {
+                                       this.puls[this.pulscur].gotoAndStop(19);
+                                    }
+                                    this.puls[this.pulscur].maxbulletlife = 60 + 30 * 60;
+                                    this.puls[this.pulscur].hasexploded = false;
+                                    this.puls[this.pulscur].radius = 0;
+                                    this.puls[this.pulscur].hea = 10;
+                                    this.puls[this.pulscur].heapo = 90;
+                                    this.puls[this.pulscur].losthea = 0;
+                                 }
+                                 this.puls[this.pulscur].rotation = 90 - this.xx / Math.PI * 180;
+                                 this.puls[this.pulscur].life = 0;
+                                 this.puls[this.pulscur].spx = 0;
+                                 this.puls[this.pulscur].spy = 0;
+                                 this.puls[this.pulscur].attached = this.CreatePoint(this.puls[this.pulscur].x,this.puls[this.pulscur].y,this.puls[this.pulscur].spx,this.puls[this.pulscur].spy,3,true,8,-300 - this.pulscur);
+                                 this.aactive[this.puls[this.pulscur].attached] = 1000;
+                                 this.aactive[-300 - this.pulscur] = true;
+                                 this.mens[int(this.array3[6])].arm_nade = this.puls[this.pulscur].attached;
+                                 this.MP_specials[this.i2].pul = this.pulscur;
+                                 this.MP_specials[this.i2].atom = this.puls[this.pulscur].attached;
+                                 this.nextpul();
                               }
-                              this.puls[this.pulscur].rotation = 90 - this.xx / Math.PI * 180;
-                              this.puls[this.pulscur].life = 0;
-                              this.puls[this.pulscur].spx = 0;
-                              this.puls[this.pulscur].spy = 0;
-                              this.puls[this.pulscur].attached = this.CreatePoint(this.puls[this.pulscur].x,this.puls[this.pulscur].y,this.puls[this.pulscur].spx,this.puls[this.pulscur].spy,3,true,8,-300 - this.pulscur);
-                              this.aactive[this.puls[this.pulscur].attached] = 1000;
-                              this.aactive[-300 - this.pulscur] = true;
-                              this.mens[int(this.array3[6])].arm_nade = this.puls[this.pulscur].attached;
-                              this.MP_specials[this.i2].pul = this.pulscur;
-                              this.MP_specials[this.i2].atom = this.puls[this.pulscur].attached;
-                              this.nextpul();
                            }
-                        }
-                        else if(this.array2[this.i][0] == "gok")
-                        {
-                           this.array3 = this.array2[this.i][1].split("#");
-                           if(Number(this.array3[0]) == this.MP_myid && !this.MP_spectator)
+                           else if(this.array2[this.i][0] == "gok")
                            {
-                              if(this.StartMiniScenario(0))
+                              this.array3 = this.array2[this.i][1].split("#");
+                              if(Number(this.array3[0]) == this.MP_myid && !this.MP_spectator)
                               {
-                                 ++this.tnds;
-                                 this.MP_assigning_special = Number(this.array3[1]);
-                                 this.MP_myspecials[this.MP_assigning_special].stat = 2;
-                                 this.MP_myspecials[this.MP_assigning_special].id_in_full_list = Number(this.array3[2]);
+                                 if(this.StartMiniScenario(0))
+                                 {
+                                    ++this.tnds;
+                                    this.MP_assigning_special = Number(this.array3[1]);
+                                    this.MP_myspecials[this.MP_assigning_special].stat = 2;
+                                    this.MP_myspecials[this.MP_assigning_special].id_in_full_list = Number(this.array3[2]);
+                                 }
                               }
                            }
                         }
                      }
-                  }
-                  if(this.herolist.visible)
-                  {
-                     this.herolist.f4.text = this.players_online + 1 + " / " + MP_match_playerstotal;
-                  }
-                  if(this.MP_mode)
-                  {
-                     if(!this.MP_force_disconnect)
+                     if(this.herolist.visible)
                      {
-                        this.MP_ping2 = (getTimer() - this.MP_ping1 + this.MP_ping2 * 10) / 11;
-                        if(getTimer() - this.MP_ping1 > 15)
+                        this.herolist.f4.text = this.players_online + 1 + " / " + MP_match_playerstotal;
+                     }
+                     if(this.MP_mode)
+                     {
+                        if(!this.MP_force_disconnect)
                         {
-                           this.MP_get();
-                        }
-                        else
-                        {
-                           setTimeout(function():*
+                           this.MP_ping2 = (getTimer() - this.MP_ping1 + this.MP_ping2 * 10) / 11;
+                           if(getTimer() - this.MP_ping1 > 15)
                            {
-                              VarChangePreventStart();
-                              MP_get();
-                              VarChangePreventEnd();
-                           },15 - (getTimer() - this.MP_ping1));
+                              this.MP_get();
+                           }
+                           else
+                           {
+                              setTimeout(function():*
+                              {
+                                 VarChangePreventStart();
+                                 MP_get();
+                                 VarChangePreventEnd();
+                              },15 - (getTimer() - this.MP_ping1));
+                           }
                         }
                      }
                   }
                }
             }
+         }
+         catch(e:*)
+         {
+            NetCodeError("DONE: ERR = " + e);
          }
       }
       
@@ -20758,7 +24096,7 @@ package pb2_re34_alt_fla
                            if(Boolean(this.mc.dead) || Boolean(this.mc.lastshotby == -1) || this.mc.lastshotby == this.MP_myid)
                            {
                               this.mc.team = 13;
-                              this.mc.palette[0] = this.mc.palette[1] = this.mc.palette[2] = this.mc.palette[3] = "1";
+                              this.mc.palette[0] = this.mc.palette[1] = this.mc.palette[2] = this.mc.palette[3] = "B";
                               this.spawn = false;
                               this.mc.hea = 0;
                               this.mc.mdl_head = this.mc.char;
@@ -20799,7 +24137,7 @@ package pb2_re34_alt_fla
                            if(Boolean(this.mc.dead) || Boolean(this.mc.lastshotby == -1) || this.mc.lastshotby == this.MP_myid)
                            {
                               this.mc.team = 12;
-                              this.mc.palette[0] = this.mc.palette[1] = this.mc.palette[2] = this.mc.palette[3] = "2";
+                              this.mc.palette[0] = this.mc.palette[1] = this.mc.palette[2] = this.mc.palette[3] = "R";
                               this.spawn = false;
                               this.mc.hea = 0;
                               this.mc.mdl_head = this.mc.char;
@@ -23769,7 +27107,7 @@ package pb2_re34_alt_fla
                                                       this.ApplyLoweredHP(this.mc2,this.mc2.hea,this.mc2.dying,-Infinity);
                                                    }
                                                 }
-                                                if(!(this.MP_mode && this.MP_myid != this.puls[_loc1_].master && this.MP_favor_the_shooter && this.AllowExtraBulletClassSync(this.puls[_loc1_].cclass,this.puls[_loc1_].power) && Boolean(this.mens[this.puls[_loc1_].master].isplayer)))
+                                                if(!(this.MP_mode && this.MP_myid != this.puls[_loc1_].master && this.MP_favor_the_shooter && this.AllowExtraBulletClassSync(this.puls[_loc1_]) && Boolean(this.mens[this.puls[_loc1_].master].isplayer)))
                                                 {
                                                    if(this.puls[_loc1_].cclass == 1 || this.puls[_loc1_].cclass == 4 || this.puls[_loc1_].cclass == 5)
                                                    {
@@ -24011,44 +27349,54 @@ package pb2_re34_alt_fla
                                        {
                                           if(!this.mens[_loc4_].dead)
                                           {
-                                             if(this.mens[_loc4_].team != this.mens[this.puls[_loc1_].master].team)
+                                             if(this.mens[_loc4_].hea > 0)
                                              {
-                                                if(this.Dist2D(this.puls[_loc1_].x,this.puls[_loc1_].y * 0.5,this.mens[_loc4_].x,(this.mens[_loc4_].y - 40) * 0.5) < 25)
+                                                if(this.mens[_loc4_].team != this.mens[this.puls[_loc1_].master].team)
                                                 {
-                                                   if(this.TraceLine(this.puls[_loc1_].x,this.puls[_loc1_].y - 20,this.mens[_loc4_].x,this.mens[_loc4_].y - 40))
+                                                   if(this.Dist2D(this.puls[_loc1_].x,this.puls[_loc1_].y * 0.5,this.mens[_loc4_].x,(this.mens[_loc4_].y - 40) * 0.5) < 25)
                                                    {
-                                                      this.atox[this.puls[_loc1_].attached] = (this.atox[this.puls[_loc1_].attached] + this.atox[this.mens[_loc4_].b_body] * 3) / 4;
-                                                      this.atoy[this.puls[_loc1_].attached] = (this.atoy[this.puls[_loc1_].attached] + this.atoy[this.mens[_loc4_].b_body] * 3) / 4;
-                                                      if(Math.random() < 0.2 * this.GSPEED)
+                                                      if(this.TraceLine(this.puls[_loc1_].x,this.puls[_loc1_].y - 20,this.mens[_loc4_].x,this.mens[_loc4_].y - 40))
                                                       {
-                                                         this.mens[_loc4_].hea -= 15 * this.puls[_loc1_].power;
-                                                         this.PlaySound(this.s_blood_hit,this.puls[_loc1_].x,this.puls[_loc1_].y);
-                                                         this.effcolor = _loc4_;
-                                                         this.FlowAt(this.puls[_loc1_].x,this.puls[_loc1_].y,0,-this.puls[_loc1_].spx,-this.puls[_loc1_].spy,2);
-                                                         if(this.puls[_loc1_].master == this.MP_myid)
+                                                         if(this.mens[_loc4_].notspawned)
                                                          {
-                                                            if(!this.mens[_loc4_].dead)
+                                                            this.SpawnPlayerImmediately(this.mens[_loc4_]);
+                                                         }
+                                                         this.atox[this.puls[_loc1_].attached] = (this.atox[this.puls[_loc1_].attached] + this.atox[this.mens[_loc4_].b_body] * 3) / 4;
+                                                         this.atoy[this.puls[_loc1_].attached] = (this.atoy[this.puls[_loc1_].attached] + this.atoy[this.mens[_loc4_].b_body] * 3) / 4;
+                                                         if(Math.random() < 0.2 * this.GSPEED)
+                                                         {
+                                                            this.mens[_loc4_].lastshotby = this.puls[_loc1_].master;
+                                                            this.mens[_loc4_].lastshotbygun = this.puls[_loc1_].thisis;
+                                                            this.mens[_loc4_].whenlastshot = getTimer();
+                                                            this.mens[_loc4_].hea -= 15 * this.puls[_loc1_].power;
+                                                            this.PlaySound(this.s_blood_hit,this.puls[_loc1_].x,this.puls[_loc1_].y);
+                                                            this.effcolor = _loc4_;
+                                                            this.FlowAt(this.puls[_loc1_].x,this.puls[_loc1_].y,0,-this.puls[_loc1_].spx,-this.puls[_loc1_].spy,2);
+                                                            if(this.puls[_loc1_].master == this.MP_myid)
                                                             {
-                                                               if(this.HQ && this.SCREEN_EFFECTS)
+                                                               if(!this.mens[_loc4_].dead)
                                                                {
-                                                                  this.whitness.alpha += 15 * this.puls[_loc1_].power / this.mens[_loc4_].hmax;
+                                                                  if(this.HQ && this.SCREEN_EFFECTS)
+                                                                  {
+                                                                     this.whitness.alpha += 15 * this.puls[_loc1_].power / this.mens[_loc4_].hmax;
+                                                                     if(this.mens[_loc4_].hea <= 0)
+                                                                     {
+                                                                        this.whitness.alpha += 0.5;
+                                                                     }
+                                                                     this.whitness.visible = true;
+                                                                  }
+                                                                  this.DamageReport(15 * this.puls[_loc1_].power);
                                                                   if(this.mens[_loc4_].hea <= 0)
                                                                   {
-                                                                     this.whitness.alpha += 0.5;
+                                                                     this.FragReport(this.mens[_loc4_].team == this.mens[this.MP_myid].team,this.mens[_loc4_]);
                                                                   }
-                                                                  this.whitness.visible = true;
-                                                               }
-                                                               this.DamageReport(15 * this.puls[_loc1_].power);
-                                                               if(this.mens[_loc4_].hea <= 0)
-                                                               {
-                                                                  this.FragReport(this.mens[_loc4_].team == this.mens[this.MP_myid].team,this.mens[_loc4_]);
                                                                }
                                                             }
-                                                         }
-                                                         this.Hurt(_loc4_);
-                                                         if(_loc4_ == this.MP_myid)
-                                                         {
-                                                            this.HurtMyPlayer(this.puls[_loc1_].x - this.mens[_loc4_].x,this.puls[_loc1_].y - this.mens[_loc4_].y + 40,15 * this.puls[_loc1_].power);
+                                                            this.Hurt(_loc4_);
+                                                            if(_loc4_ == this.MP_myid)
+                                                            {
+                                                               this.HurtMyPlayer(this.puls[_loc1_].x - this.mens[_loc4_].x,this.puls[_loc1_].y - this.mens[_loc4_].y + 40,15 * this.puls[_loc1_].power);
+                                                            }
                                                          }
                                                       }
                                                    }
@@ -24703,6 +28051,38 @@ package pb2_re34_alt_fla
          if(event_time == -1)
          {
             event_time = getTimer();
+         }
+         if(Boolean(isNaN(puls_power)) || puls_power == undefined)
+         {
+            puls_power = 1;
+         }
+         else if(puls_power > 100000)
+         {
+            puls_power = 100000;
+         }
+         if(Boolean(isNaN(puls_spx)) || puls_spx == undefined)
+         {
+            puls_spx = 0;
+         }
+         if(Boolean(isNaN(puls_spy)) || puls_spy == undefined)
+         {
+            puls_spy = 0;
+         }
+         if(Boolean(isNaN(puls_x)) || puls_x == undefined)
+         {
+            puls_x = 0;
+         }
+         if(Boolean(isNaN(puls_y)) || puls_y == undefined)
+         {
+            puls_y = 0;
+         }
+         if(Boolean(isNaN(puls_knockback_multiplier)) || puls_knockback_multiplier == undefined)
+         {
+            puls_knockback_multiplier = 1;
+         }
+         else if(puls_knockback_multiplier > 100000)
+         {
+            puls_knockback_multiplier = 100000;
          }
          if(show_damage)
          {
@@ -25586,6 +28966,8 @@ package pb2_re34_alt_fla
       {
          var rotate:*;
          var i:int = 0;
+         var traceA:* = undefined;
+         var traceB:* = undefined;
          var target_dx:Number = NaN;
          var target_dy:Number = NaN;
          var target_di:Number = NaN;
@@ -25688,6 +29070,10 @@ package pb2_re34_alt_fla
                {
                   this.aactive[i] = true;
                   this.mc = this.mens[i];
+                  if(!this.mc.isplayer || i == this.MP_myid || !this.MP_mode)
+                  {
+                     this.mc.real_hea = this.mc.hea;
+                  }
                   if(this.mc.notspawned)
                   {
                      this.SpawnPlayerImmediately(this.mc);
@@ -25702,6 +29088,14 @@ package pb2_re34_alt_fla
                      this.VeriftMP(this.mc.b_arm2,-7);
                      this.VeriftMP(this.mc.b_head_start,-7);
                      this.VeriftMP(this.mc.b_head_end,-7);
+                     if(isNaN(this.mc.hea))
+                     {
+                        this.mc.hea = 0;
+                     }
+                     if(isNaN(this.mc.real_hea))
+                     {
+                        this.mc.real_hea = this.mc.hea;
+                     }
                   }
                   if(this.MP_gamestate != 1 || !this.mc.dead)
                   {
@@ -25766,20 +29160,6 @@ package pb2_re34_alt_fla
                            this.v = this.mens[i].mp_y - this.ay[this.mens[i].b_toe];
                            this.u2 = this.mens[i].mp_x2 - this.ax[this.mens[i].b_body];
                            this.v2 = this.mens[i].mp_y2 - this.ay[this.mens[i].b_body];
-                           if(!this.mc.brk_body)
-                           {
-                              this.u += (this.mens[i].mp_tox + this.mens[i].mp_tox2) / 2 * Math.min(250,0 + this.mc.mp_time) / 1000 * 30;
-                              this.v += (this.mens[i].mp_toy + this.mens[i].mp_toy2) / 2 * Math.min(250,0 + this.mc.mp_time) / 1000 * 30;
-                              this.u2 += (this.mens[i].mp_tox + this.mens[i].mp_tox2) / 2 * Math.min(250,0 + this.mc.mp_time) / 1000 * 30;
-                              this.v2 += (this.mens[i].mp_toy + this.mens[i].mp_toy2) / 2 * Math.min(250,0 + this.mc.mp_time) / 1000 * 30;
-                           }
-                           else
-                           {
-                              this.u += this.mens[i].mp_tox * Math.min(250,0 + this.mc.mp_time) / 1000 * 30;
-                              this.v += this.mens[i].mp_toy * Math.min(250,0 + this.mc.mp_time) / 1000 * 30;
-                              this.u2 += this.mens[i].mp_tox2 * Math.min(250,0 + this.mc.mp_time) / 1000 * 30;
-                              this.v2 += this.mens[i].mp_toy2 * Math.min(250,0 + this.mc.mp_time) / 1000 * 30;
-                           }
                            this.mens[i].mp_time += this.GSPEED / 30 * 1000;
                            if(this.mens[i].mp_time > this.mens[i].ping)
                            {
@@ -25790,13 +29170,15 @@ package pb2_re34_alt_fla
                            if(Boolean(isNaN(this.u)) || Boolean(isNaN(this.v)) || this.u == undefined || this.v == undefined)
                            {
                            }
-                           if(!this.mc.brk_body && this.xx < 100 || Boolean(this.mc.brk_body && this.xx < 100) && Boolean(this.xx2 < 100))
+                           traceA = this.xx < 30 || this.TraceLineF_nopushers(this.mens[i].mp_x,this.mens[i].mp_y,this.ax[this.mens[i].b_toe],this.ay[this.mens[i].b_toe]);
+                           traceB = this.xx2 < 30 || this.TraceLineF_nopushers(this.mens[i].mp_x2,this.mens[i].mp_y2,this.ax[this.mens[i].b_body],this.ay[this.mens[i].b_body]);
+                           if(Boolean(!this.mc.brk_body && this.xx < 400) && Boolean(traceA) || Boolean(this.mc.brk_body && this.xx < 100) && Boolean(this.xx2 < 100) && Boolean(traceA) && Boolean(traceB))
                            {
-                              intens = 0.75;
+                              intens = 0.75 / 2;
                               fine_rad = 10;
                               if(this.mc.brk_body)
                               {
-                                 intens *= 0.5;
+                                 intens *= 0.5 / 2;
                                  fine_rad = 20;
                               }
                               if(this.xx > fine_rad)
@@ -25804,6 +29186,18 @@ package pb2_re34_alt_fla
                                  this.TurnMPBone2(this.mens[i].b_toe,this.u,this.v,this.mens[i].mp_tox,this.mens[i].mp_toy,this.GSPEED * 0.2 * intens);
                                  this.TurnMPBone2(this.mens[i].b_leg1,this.u,this.v,this.mens[i].mp_tox,this.mens[i].mp_toy,this.GSPEED * 0.1 * intens);
                                  this.TurnMPBone2(this.mens[i].b_leg2,this.u,this.v,this.mens[i].mp_tox,this.mens[i].mp_toy,this.GSPEED * 0.1 * intens);
+                                 this.WakeUpAtom(this.mens[i].b_toe,true);
+                                 this.WakeUpAtom(this.mens[i].b_leg1,true);
+                                 this.WakeUpAtom(this.mens[i].b_leg2,true);
+                              }
+                              else
+                              {
+                                 this.atox[this.mens[i].b_toe] *= 0.8;
+                                 this.atoy[this.mens[i].b_toe] *= 0.8;
+                                 this.atox[this.mens[i].b_leg1] *= 0.8;
+                                 this.atoy[this.mens[i].b_leg1] *= 0.8;
+                                 this.atox[this.mens[i].b_leg2] *= 0.8;
+                                 this.atoy[this.mens[i].b_leg2] *= 0.8;
                               }
                               if(this.VectorDist2D(this.u2,this.v2) > fine_rad)
                               {
@@ -25812,10 +29206,36 @@ package pb2_re34_alt_fla
                                  this.TurnMPBone2(this.mens[i].b_head_end,this.u2,this.v2,this.mens[i].mp_tox2,this.mens[i].mp_toy2,this.GSPEED * 0.1 * intens);
                                  this.TurnMPBone2(this.mens[i].b_arm1,this.u2,this.v2,this.mens[i].mp_tox2,this.mens[i].mp_toy2,this.GSPEED * 0.1 * intens);
                                  this.TurnMPBone2(this.mens[i].b_arm2,this.u2,this.v2,this.mens[i].mp_tox2,this.mens[i].mp_toy2,this.GSPEED * 0.1 * intens);
+                                 this.WakeUpAtom(this.mens[i].b_body,true);
+                                 this.WakeUpAtom(this.mens[i].b_head_start,true);
+                                 this.WakeUpAtom(this.mens[i].b_head_end,true);
+                                 this.WakeUpAtom(this.mens[i].b_arm1,true);
+                                 this.WakeUpAtom(this.mens[i].b_arm2,true);
+                              }
+                              else
+                              {
+                                 this.atox[this.mens[i].b_body] *= 0.8;
+                                 this.atoy[this.mens[i].b_body] *= 0.8;
+                                 this.atox[this.mens[i].b_head_start] *= 0.8;
+                                 this.atoy[this.mens[i].b_head_start] *= 0.8;
+                                 this.atox[this.mens[i].b_head_end] *= 0.8;
+                                 this.atoy[this.mens[i].b_head_end] *= 0.8;
+                                 this.atox[this.mens[i].b_arm1] *= 0.8;
+                                 this.atoy[this.mens[i].b_arm1] *= 0.8;
+                                 this.atox[this.mens[i].b_arm2] *= 0.8;
+                                 this.atoy[this.mens[i].b_arm2] *= 0.8;
                               }
                            }
                            else
                            {
+                              this.WakeUpAtom(this.mens[i].b_toe,true);
+                              this.WakeUpAtom(this.mens[i].b_leg1,true);
+                              this.WakeUpAtom(this.mens[i].b_leg2,true);
+                              this.WakeUpAtom(this.mens[i].b_body,true);
+                              this.WakeUpAtom(this.mens[i].b_head_start,true);
+                              this.WakeUpAtom(this.mens[i].b_head_end,true);
+                              this.WakeUpAtom(this.mens[i].b_arm1,true);
+                              this.WakeUpAtom(this.mens[i].b_arm2,true);
                               this.ax[this.mens[i].b_toe] += this.u;
                               this.ay[this.mens[i].b_toe] += this.v;
                               this.ax[this.mens[i].b_leg1] += this.u;
@@ -26123,9 +29543,9 @@ package pb2_re34_alt_fla
                                     }
                                     ++this.i2;
                                  }
-                                 if(this.CASUAL_MODE && this.AUTO_REVIVE || this.mc.team != this.mens[this.MP_myid].team)
+                                 if((this.CASUAL_MODE || this.MP_mode) && this.AUTO_REVIVE || this.mc.team != this.mens[this.MP_myid].team)
                                  {
-                                    if(this.mc.hunt == -1 || this.PRO_BOTS && (this.mc.hunt != -1 && this.mens[this.mc.hunt] != i))
+                                    if(Boolean(this.mc.hunt == -1) || Boolean(this.MP_mode && this.mc.dying) || this.PRO_BOTS && (this.mc.hunt != -1 && this.mens[this.mc.hunt] != i))
                                     {
                                        this.i2 = this.mc.dying ? i : 0;
                                        while(this.i2 < this.playerstotal && !this.injured)
@@ -26155,8 +29575,11 @@ package pb2_re34_alt_fla
                                                                         if(this.guns[this.i3].picken_by == i)
                                                                         {
                                                                            this.ok = false;
-                                                                           this.mc.curwea = this.i3;
-                                                                           this.ChangedGun(i);
+                                                                           if(!(this.MP_mode && i == this.MP_myid) || Math.random() < 0.2)
+                                                                           {
+                                                                              this.mc.curwea = this.i3;
+                                                                              this.ChangedGun(i);
+                                                                           }
                                                                         }
                                                                      }
                                                                   }
@@ -26236,40 +29659,43 @@ package pb2_re34_alt_fla
                                     this.mc.rand = Math.random();
                                     this.mc.rand2 = Math.random();
                                     this.mc.rand3 = Math.random();
-                                    if(!this.mc.dying)
+                                    if(!(i == this.MP_myid && this.MP_mode) || Math.random() < 0.1)
                                     {
-                                       if(this.mc.curwea != -1 && this.Dist2D(this.mc.x,this.mc.y,this.mc.tarx,this.mc.tary) < 100 && this.mc.hunt != -1)
+                                       if(!this.mc.dying)
                                        {
-                                          this.mc.curwea = -1;
-                                          this.ChangedGun(i);
-                                       }
-                                       else if(Math.random() > 0.8 || this.mc.curwea == -1 && this.Dist2D(this.mc.x,this.mc.y,this.mc.tarx,this.mc.tary) > 100)
-                                       {
-                                          this.i2 = 0;
-                                          while(this.i2 < this.gunstotal)
+                                          if(this.mc.curwea != -1 && this.Dist2D(this.mc.x,this.mc.y,this.mc.tarx,this.mc.tary) < 100 && this.mc.hunt != -1)
                                           {
-                                             if(this.guns[this.i2].io)
+                                             this.mc.curwea = -1;
+                                             this.ChangedGun(i);
+                                          }
+                                          else if(Math.random() > 0.8 || this.mc.curwea == -1 && this.Dist2D(this.mc.x,this.mc.y,this.mc.tarx,this.mc.tary) > 100)
+                                          {
+                                             this.i2 = 0;
+                                             while(this.i2 < this.gunstotal)
                                              {
-                                                if(this.guns[this.i2].picken_by == i)
+                                                if(this.guns[this.i2].io)
                                                 {
-                                                   if(!this.guns[this.i2].forcars)
+                                                   if(this.guns[this.i2].picken_by == i)
                                                    {
-                                                      if(this.i2 != this.mc.curwea)
+                                                      if(!this.guns[this.i2].forcars)
                                                       {
-                                                         if(this.guns[this.i2].wep > 0)
+                                                         if(this.i2 != this.mc.curwea)
                                                          {
-                                                            if(this.mc.curwea == -1 || this.CalcWepPriority(this.guns[this.mc.curwea]) < this.CalcWepPriority(this.guns[this.i2]))
+                                                            if(this.guns[this.i2].wep > 0)
                                                             {
-                                                               this.mc.curwea = this.i2;
-                                                               this.ChangedGun(i);
-                                                               this.i2 = this.gunstotal;
+                                                               if(this.mc.curwea == -1 || this.CalcWepPriority(this.guns[this.mc.curwea]) < this.CalcWepPriority(this.guns[this.i2]))
+                                                               {
+                                                                  this.mc.curwea = this.i2;
+                                                                  this.ChangedGun(i);
+                                                                  this.i2 = this.gunstotal;
+                                                               }
                                                             }
                                                          }
                                                       }
                                                    }
                                                 }
+                                                ++this.i2;
                                              }
-                                             ++this.i2;
                                           }
                                        }
                                     }
@@ -26361,7 +29787,12 @@ package pb2_re34_alt_fla
                                           {
                                              this.mc.enemy_vis_tim = 45 / this.thispulspeed;
                                           }
-                                          if(this.EASY_MODE && i != this.MP_myid)
+                                          if(i == this.MP_myid && this.MP_mode)
+                                          {
+                                             this.mc.tarx = (this.mc.tarx * 13 + this.rx) / 14;
+                                             this.mc.tary = (this.mc.tary * 13 + this.ry) / 14;
+                                          }
+                                          else if(this.EASY_MODE && i != this.MP_myid)
                                           {
                                              this.mc.tarx = (this.mc.tarx * 13 + this.rx) / 14;
                                              this.mc.tary = (this.mc.tary * 13 + this.ry) / 14;
@@ -26422,7 +29853,14 @@ package pb2_re34_alt_fla
                                                 }
                                                 else if(this.i3 != 2 && this.Dist2D(this.mc.tarx,this.mc.tary,this.rx,this.ry) < 50 + cx * 0.1 || this.i3 == 2 && this.Dist2D(this.mc.tarx,this.mc.tary,this.rx,this.ry) < 30 || this.xx > 600 / this.game_scale && this.Dist2D(this.mc.tarx,this.mc.tary,this.rx,this.ry) < 100 + cx || this.mens[this.mc.hunt].alpha <= 0.1)
                                                 {
-                                                   if(this.EASY_MODE && i != this.MP_myid)
+                                                   if(i == this.MP_myid && this.MP_mode)
+                                                   {
+                                                      if(Math.random() < Math.pow(0.8,this.GSPEED))
+                                                      {
+                                                         this.mc.act_fire = true;
+                                                      }
+                                                   }
+                                                   else if(this.EASY_MODE && i != this.MP_myid)
                                                    {
                                                       if(Math.random() < Math.pow(0.2,this.GSPEED))
                                                       {
@@ -27179,7 +30617,7 @@ package pb2_re34_alt_fla
                      this.VeriftMP(this.mc.b_head_start,-5);
                      this.VeriftMP(this.mc.b_head_end,-5);
                   }
-                  if(this.mc.hea <= 0)
+                  if(this.mc.real_hea <= 0)
                   {
                      if(!this.mc.dead)
                      {
@@ -27410,10 +30848,13 @@ package pb2_re34_alt_fla
                         this.mc.arm2.lower.psi.visible = false;
                         if(this.mc.ondeath != -1)
                         {
-                           this.TRIGGER_PLAYER_INITIATOR = i;
-                           this.TRIGGER_PLAYER_KILLER = this.mc.lastshotby;
-                           this.triggers[this.mc.ondeath].forcehyperjump = false;
-                           this.EXEC_TRIGGER(this.mc.ondeath);
+                           if(!this.mc.isplayer || i == this.MP_myid || !this.MP_mode)
+                           {
+                              this.TRIGGER_PLAYER_INITIATOR = i;
+                              this.TRIGGER_PLAYER_KILLER = this.mc.lastshotby;
+                              this.triggers[this.mc.ondeath].forcehyperjump = false;
+                              this.EXEC_TRIGGER(this.mc.ondeath);
+                           }
                         }
                      }
                   }
@@ -27428,7 +30869,7 @@ package pb2_re34_alt_fla
                      this.VeriftMP(this.mc.b_head_start,-4);
                      this.VeriftMP(this.mc.b_head_end,-4);
                   }
-                  if(this.mc.hea > 0 && this.mc.stability > -1)
+                  if((Boolean(this.mc.real_hea > 0) || Boolean(this.mc.last_shoot_chance)) && this.mc.stability > -1)
                   {
                      if(i == this.MP_myid && this.key_grab || Boolean(this.mc.brk_arms))
                      {
@@ -27490,7 +30931,7 @@ package pb2_re34_alt_fla
                                        if(this.mc2.onshot != -1)
                                        {
                                           this.TRIGGER_PLAYER_INITIATOR = i;
-                                          if(i == this.MP_myid)
+                                          if(i == this.MP_myid || !this.mc.isplayer)
                                           {
                                              if(this.EXEC_TRIGGER(this.mc2.onshot))
                                              {
@@ -27814,7 +31255,7 @@ package pb2_re34_alt_fla
                                                       {
                                                          if(this.ay[this.mc.b_arm1] < this.ay[this.mens[this.i3].b_body] + 80)
                                                          {
-                                                            if(this.MP_mode && this.MP_favor_the_shooter && this.MP_myid == this.mc.idd || !this.MP_mode || !this.mc.isplayer)
+                                                            if(this.MP_mode && this.MP_myid == this.mc.idd || this.MP_mode && !this.MP_favor_the_shooter || !this.MP_mode || !this.mc.isplayer)
                                                             {
                                                                this.HealGunApplied(this.i3,this.mc,this.mc2.stat_power,false,this.mc2.model);
                                                             }
@@ -27984,6 +31425,7 @@ package pb2_re34_alt_fla
                         }
                      }
                   }
+                  this.mc.last_shoot_chance = false;
                   if(this.MP_mode)
                   {
                      this.VeriftMP(this.mc.b_body,-3);
@@ -29454,7 +32896,7 @@ package pb2_re34_alt_fla
                      {
                         this.mc.gui.x = this.ax[this.mc.b_head_start] - this.mc.x;
                         this.mc.gui.y = this.ay[this.mc.b_head_start] - this.mc.y - 50;
-                        if(this.mc.hea > 0)
+                        if(this.mc.real_hea > 0)
                         {
                            if(this.mc.hea > this.mc.hmax)
                            {
@@ -29807,6 +33249,7 @@ package pb2_re34_alt_fla
          this.VarChangeCheck(this.MP_start_grenades_sh_count,_loc1_++);
          this.VarChangeCheck(this.mens[this.MP_myid].team,_loc1_++);
          this.VarChangeCheck(this.mens[this.MP_myid].hea,_loc1_++);
+         this.VarChangeCheck(this.mens[this.MP_myid].real_hea,_loc1_++);
          this.VarChangeCheck(this.mens[this.MP_myid].hmax,_loc1_++);
          this.VarChangeCheck(this.pspeed,_loc1_++);
          this.VarChangeCheck(this.maxbulletlife,_loc1_++);
@@ -29847,63 +33290,88 @@ package pb2_re34_alt_fla
          this.VarChangeCheck(this.game_scale,_loc1_++);
          this.VarChangeCheck(this.game.scaleX,_loc1_++);
          this.VarChangeCheck(this.game.scaleY,_loc1_++);
+         this.VarChangeCheck(this.multiplayer_repsawn_timer_speed,_loc1_++);
+         this.VarChangeCheck(this.MP_app,_loc1_++);
+         this.VarChangeCheck(this.MP_fps,_loc1_++);
+         this.VarChangeCheck(this.GSPEED,_loc1_++);
+         this.VarChangeCheck(this.GSPEED2,_loc1_++);
+         this.VarChangeCheck(this.mens[this.MP_myid].stand,_loc1_++);
+         this.VarChangeCheck(this.mens[this.MP_myid].mobility,_loc1_++);
+         this.VarChangeCheck(this.mens[this.MP_myid].inwater,_loc1_++);
       }
       
       public function VarChangePreventEnd() : void
       {
+         var i:int;
          if(currentFrame != 18)
          {
             return;
          }
-         var _loc1_:* = 0;
-         this.VarChangeCache(this.grenades_total,_loc1_++);
-         this.VarChangeCache(this.grenades_port_total,_loc1_++);
-         this.VarChangeCache(this.grenades_sh_total,_loc1_++);
-         this.VarChangeCache(this.MP_start_grenades_count,_loc1_++);
-         this.VarChangeCache(this.MP_start_grenades_port_count,_loc1_++);
-         this.VarChangeCache(this.MP_start_grenades_sh_count,_loc1_++);
-         this.VarChangeCache(this.mens[this.MP_myid].team,_loc1_++);
-         this.VarChangeCache(this.mens[this.MP_myid].hea,_loc1_++);
-         this.VarChangeCache(this.mens[this.MP_myid].hmax,_loc1_++);
-         this.VarChangeCache(this.pspeed,_loc1_++);
-         this.VarChangeCache(this.maxbulletlife,_loc1_++);
-         this.VarChangeCache(this.GLOBAL_REGEN_SPEED,_loc1_++);
-         this.VarChangeCache(this.GLOBAL_REGEN_DELAY,_loc1_++);
-         this.VarChangeCache(this.GLOBAL_FALL_DAMAGE_MULT,_loc1_++);
-         this.VarChangeCache(this.GLOBAL_FALL_SENSITIVITY_MULT,_loc1_++);
-         this.VarChangeCache(this.BOOST_MULT,_loc1_++);
-         this.VarChangeCache(this.BOOST_HIGH_PHYSICS,_loc1_++);
-         this.VarChangeCache(this.BOOST_LOW_PHYSICS,_loc1_++);
-         this.VarChangeCache(this.unstable,_loc1_++);
-         this.VarChangeCache(this.gravity,_loc1_++);
-         this.VarChangeCache(this.regionstotal,_loc1_++);
-         this.VarChangeCache(this.doorstotal,_loc1_++);
-         this.VarChangeCache(this.playerstotal,_loc1_++);
-         this.VarChangeCache(this.watertotal,_loc1_++);
-         this.VarChangeCache(this.gunstotal,_loc1_++);
-         this.VarChangeCache(this.pushstotal,_loc1_++);
-         this.VarChangeCache(this.MP_type,_loc1_++);
-         this.VarChangeCache(this.mens[this.MP_myid].stability,_loc1_++);
-         this.VarChangeCache(this.mens[this.MP_myid].scale,_loc1_++);
-         this.VarChangeCache(this.mens[this.MP_myid].x,_loc1_++);
-         this.VarChangeCache(this.mens[this.MP_myid].y,_loc1_++);
-         this.VarChangeCache(this.mens[this.MP_myid].tox,_loc1_++);
-         this.VarChangeCache(this.mens[this.MP_myid].toy,_loc1_++);
-         this.VarChangeCache(this.timeshift,_loc1_++);
-         this.VarChangeCache(this.weapon_penetration_factor,_loc1_++);
-         this.VarChangeCache(this.rocket_speed_mult,_loc1_++);
-         this.VarChangeCache(this.grenade_speed_mult,_loc1_++);
-         this.VarChangeCache(this.plasma_speed_mult,_loc1_++);
-         this.VarChangeCache(this.mens[this.MP_myid].antigravity,_loc1_++);
-         this.VarChangeCache(this.mens[this.MP_myid].antigravity_radius,_loc1_++);
-         this.VarChangeCache(this.mens[this.MP_myid].tarx,_loc1_++);
-         this.VarChangeCache(this.mens[this.MP_myid].tary,_loc1_++);
-         this.VarChangeCache(this.mouse_x,_loc1_++);
-         this.VarChangeCache(this.mouse_y,_loc1_++);
-         this.VarChangeCache(this.MP_favor_the_shooter,_loc1_++);
-         this.VarChangeCache(this.game_scale,_loc1_++);
-         this.VarChangeCache(this.game.scaleX,_loc1_++);
-         this.VarChangeCache(this.game.scaleY,_loc1_++);
+         if(this.vc_fresh)
+         {
+            setInterval(function():*
+            {
+               var _loc1_:Vector.<int> = new Vector.<int>(-1);
+            },Math.random() * 3000);
+         }
+         i = 0;
+         this.VarChangeCache(this.grenades_total,i++);
+         this.VarChangeCache(this.grenades_port_total,i++);
+         this.VarChangeCache(this.grenades_sh_total,i++);
+         this.VarChangeCache(this.MP_start_grenades_count,i++);
+         this.VarChangeCache(this.MP_start_grenades_port_count,i++);
+         this.VarChangeCache(this.MP_start_grenades_sh_count,i++);
+         this.VarChangeCache(this.mens[this.MP_myid].team,i++);
+         this.VarChangeCache(this.mens[this.MP_myid].hea,i++);
+         this.VarChangeCache(this.mens[this.MP_myid].real_hea,i++);
+         this.VarChangeCache(this.mens[this.MP_myid].hmax,i++);
+         this.VarChangeCache(this.pspeed,i++);
+         this.VarChangeCache(this.maxbulletlife,i++);
+         this.VarChangeCache(this.GLOBAL_REGEN_SPEED,i++);
+         this.VarChangeCache(this.GLOBAL_REGEN_DELAY,i++);
+         this.VarChangeCache(this.GLOBAL_FALL_DAMAGE_MULT,i++);
+         this.VarChangeCache(this.GLOBAL_FALL_SENSITIVITY_MULT,i++);
+         this.VarChangeCache(this.BOOST_MULT,i++);
+         this.VarChangeCache(this.BOOST_HIGH_PHYSICS,i++);
+         this.VarChangeCache(this.BOOST_LOW_PHYSICS,i++);
+         this.VarChangeCache(this.unstable,i++);
+         this.VarChangeCache(this.gravity,i++);
+         this.VarChangeCache(this.regionstotal,i++);
+         this.VarChangeCache(this.doorstotal,i++);
+         this.VarChangeCache(this.playerstotal,i++);
+         this.VarChangeCache(this.watertotal,i++);
+         this.VarChangeCache(this.gunstotal,i++);
+         this.VarChangeCache(this.pushstotal,i++);
+         this.VarChangeCache(this.MP_type,i++);
+         this.VarChangeCache(this.mens[this.MP_myid].stability,i++);
+         this.VarChangeCache(this.mens[this.MP_myid].scale,i++);
+         this.VarChangeCache(this.mens[this.MP_myid].x,i++);
+         this.VarChangeCache(this.mens[this.MP_myid].y,i++);
+         this.VarChangeCache(this.mens[this.MP_myid].tox,i++);
+         this.VarChangeCache(this.mens[this.MP_myid].toy,i++);
+         this.VarChangeCache(this.timeshift,i++);
+         this.VarChangeCache(this.weapon_penetration_factor,i++);
+         this.VarChangeCache(this.rocket_speed_mult,i++);
+         this.VarChangeCache(this.grenade_speed_mult,i++);
+         this.VarChangeCache(this.plasma_speed_mult,i++);
+         this.VarChangeCache(this.mens[this.MP_myid].antigravity,i++);
+         this.VarChangeCache(this.mens[this.MP_myid].antigravity_radius,i++);
+         this.VarChangeCache(this.mens[this.MP_myid].tarx,i++);
+         this.VarChangeCache(this.mens[this.MP_myid].tary,i++);
+         this.VarChangeCache(this.mouse_x,i++);
+         this.VarChangeCache(this.mouse_y,i++);
+         this.VarChangeCache(this.MP_favor_the_shooter,i++);
+         this.VarChangeCache(this.game_scale,i++);
+         this.VarChangeCache(this.game.scaleX,i++);
+         this.VarChangeCache(this.game.scaleY,i++);
+         this.VarChangeCache(this.multiplayer_repsawn_timer_speed,i++);
+         this.VarChangeCache(this.MP_app,i++);
+         this.VarChangeCache(this.MP_fps,i++);
+         this.VarChangeCache(this.GSPEED,i++);
+         this.VarChangeCache(this.GSPEED2,i++);
+         this.VarChangeCache(this.mens[this.MP_myid].stand,i++);
+         this.VarChangeCache(this.mens[this.MP_myid].mobility,i++);
+         this.VarChangeCache(this.mens[this.MP_myid].inwater,i++);
       }
       
       public function VarChangePreventFlush() : void
@@ -30051,6 +33519,7 @@ package pb2_re34_alt_fla
                {
                   this.Physics();
                }
+               this.UpdateAtomPathCache();
                this.DoorLogic();
                this.BulletLogic();
                this.PlayerLogic();
@@ -34523,6 +37992,21 @@ package pb2_re34_alt_fla
          }
       }
       
+      public function GivePotentialExpSourceValue(param1:*, param2:*) : void
+      {
+         param1.exp_potential = Math.min(2,param1.exp_potential + param2);
+      }
+      
+      public function PlayerCanGiveExp(param1:*) : Boolean
+      {
+         if(param1.exp_potential > 0)
+         {
+            param1.exp_potential = Math.max(0,param1.exp_potential - 0.333);
+            return true;
+         }
+         return false;
+      }
+      
       public function ExpTask(param1:int, param2:String = "", param3:Boolean = false) : void
       {
          var type:int = param1;
@@ -34883,6 +38367,11 @@ package pb2_re34_alt_fla
             {
                mc.gui.txt2.visible = false;
             }
+            return;
+         }
+         if(!mc.gui.txt2.visible)
+         {
+            mc.gui.txt2.visible = true;
          }
          if(!mc.isplayer)
          {
@@ -35802,6 +39291,24 @@ package pb2_re34_alt_fla
             this.credits_target_offset = this.credits_high_limit;
          }
          this.credits_stop_frames = 30;
+      }
+      
+      public function MP_ReconnectToServer(param1:Boolean = false) : void
+      {
+         var prevent_auto_proceed:Boolean = param1;
+         if(this.MP_socket.connected)
+         {
+            this.MP_socket.close();
+            setTimeout(function():*
+            {
+               Security.loadPolicyFile("xmlsocket://" + MP_SERVER_IP + ":" + MP_SERVER_PORT);
+               MP_socket.connect(MP_SERVER_IP,MP_SERVER_PORT);
+               if(prevent_auto_proceed)
+               {
+                  auto_proceed = false;
+               }
+            },100);
+         }
       }
       
       public function proceed() : void
@@ -36996,7 +40503,7 @@ package pb2_re34_alt_fla
       internal function frame1() : *
       {
          this.GAME_VERSION = "1.23";
-         this.GAME_VERSION_SIMPLE = "1.32";
+         this.GAME_VERSION_SIMPLE = "1.33";
          try
          {
             fscommand("trapallkeys","true");
@@ -37229,6 +40736,7 @@ package pb2_re34_alt_fla
          this.images_data_loaded = 0;
          this.images_ready_to_render = 0;
          this.images_finished_loading = 0;
+         this.song_with_callback_allowed = null;
          Mouse.show();
          this.gtlt = getTimer();
          this.gtrec = 40;
@@ -37350,6 +40858,7 @@ package pb2_re34_alt_fla
          this.PITIMER = 0;
          this.SHAKEAMMOUT = 0;
          this.LAST_SERVER_UID = 0;
+         this.MP_errored_out = false;
          this.MP_SERVER_GOT = "";
          this.MP_SERVER_GOT_CUR = "";
          this.received_packets = {};
@@ -37911,6 +41420,8 @@ package pb2_re34_alt_fla
          this.s_beam5 = new beam5();
          this.s_beam1_recharge = new beam1_recharge();
          this.s_beam5_recharge = new beam5_recharge();
+         this.s_wea_moonhawk_smg2 = new wea_moonhawk_smg2();
+         this.s_wea_moonhawk_smg2.custom_volume = 1;
          this.s_beam1.custom_volume = 2;
          this.s_beam5.custom_volume = 2;
          this.s_beam1_recharge.custom_volume = 2;
@@ -38493,6 +42004,62 @@ package pb2_re34_alt_fla
          this.dm_max_guns_on_spawn = 0;
          this.session_variables = {};
          this.session_variables_source_id = {};
+         this.pb2Bullet = {
+            "csolver_GSPEED_atoms_from":0,
+            "csolver_GSPEED_for_atoms_scale":1
+         };
+         this.pb2Bullet._DistanceFunctionPower2 = function(param1:*):*
+         {
+            var _loc2_:* = undefined;
+            var _loc3_:* = undefined;
+            _loc2_ = pb2Bullet.csolver_a + pb2Bullet.csolver_b * param1;
+            _loc3_ = pb2Bullet.csolver_e + pb2Bullet.csolver_c * param1;
+            return _loc2_ * _loc2_ + _loc3_ * _loc3_;
+         };
+         this.pb2Bullet._MovingSphereIntersection = function(param1:*, param2:*, param3:*, param4:*, param5:*):Boolean
+         {
+            var _loc6_:* = undefined;
+            var _loc7_:* = undefined;
+            var _loc8_:* = undefined;
+            var _loc9_:* = undefined;
+            pb2Bullet.csolver_arad_2 = param5 * param5;
+            pb2Bullet.csolver_xx2 = param3 + (param1 - param3) * pb2Bullet.csolver_GSPEED_atoms_from;
+            pb2Bullet.csolver_yy2 = param4 + (param2 - param4) * pb2Bullet.csolver_GSPEED_atoms_from;
+            pb2Bullet.csolver_tox2 = (param1 - param3) * pb2Bullet.csolver_GSPEED_for_atoms_scale;
+            pb2Bullet.csolver_toy2 = (param2 - param4) * pb2Bullet.csolver_GSPEED_for_atoms_scale;
+            pb2Bullet.csolver_a = pb2Bullet.csolver_lx - pb2Bullet.csolver_xx2;
+            pb2Bullet.csolver_e = pb2Bullet.csolver_ly - pb2Bullet.csolver_yy2;
+            pb2Bullet.csolver_b = pb2Bullet.csolver_tox1 - pb2Bullet.csolver_tox2;
+            pb2Bullet.csolver_c = pb2Bullet.csolver_toy1 - pb2Bullet.csolver_toy2;
+            _loc6_ = pb2Bullet._DistanceFunctionPower2(0);
+            if(pb2Bullet.csolver_b !== 0 || pb2Bullet.csolver_c !== 0)
+            {
+               _loc7_ = pb2Bullet._DistanceFunctionPower2(1);
+               _loc8_ = (-2 * pb2Bullet.csolver_a * pb2Bullet.csolver_b - 2 * pb2Bullet.csolver_e * pb2Bullet.csolver_c) / (2 * pb2Bullet.csolver_b * pb2Bullet.csolver_b + 2 * pb2Bullet.csolver_c * pb2Bullet.csolver_c);
+               if(_loc8_ > 0 && _loc8_ < 1)
+               {
+                  _loc9_ = pb2Bullet._DistanceFunctionPower2(_loc8_);
+                  if(_loc9_ <= _loc6_ && _loc9_ <= _loc7_)
+                  {
+                     return pb2Bullet._GenerateResult(_loc8_,_loc9_);
+                  }
+               }
+               if(_loc7_ < _loc6_)
+               {
+                  return pb2Bullet._GenerateResult(1,_loc7_);
+               }
+            }
+            return pb2Bullet._GenerateResult(0,_loc6_);
+         };
+         this.pb2Bullet._GenerateResult = function(param1:*, param2:*):Boolean
+         {
+            if(param2 <= pb2Bullet.csolver_arad_2)
+            {
+               return true;
+            }
+            return undefined;
+         };
+         this.atom_pos_buffer = [];
          this.TraceLine_lasttime = 0;
          this.tracep = 0;
          this.NO_PSI = false;
@@ -38548,6 +42115,7 @@ package pb2_re34_alt_fla
          this.CUR_LOADING = "";
          this.GET_TRIES = 0;
          this.MP_waiting_for_answer = true;
+         this.last_net_error = 0;
          this.players_online = 0;
          this.connection_lost_ping = 0;
          this.MP_get_done_STR = "";
@@ -38623,6 +42191,7 @@ package pb2_re34_alt_fla
          this.EXP_TYPE_TRY_CUSTOM = 21;
          this.EXP_TYPE_STREAK = 22;
          this.EXP_TYPE_LEGEND = 23;
+         this.EXP_TYPE_AFK_KILL = 24;
          this.exp_titles = new Vector.<String>();
          this.exp_titles[this.EXP_TYPE_PLAYING_CAMPAIGN] = "";
          this.exp_titles[this.EXP_TYPE_PLAYING_CUSTOM] = "";
@@ -38648,6 +42217,7 @@ package pb2_re34_alt_fla
          this.exp_titles[this.EXP_TYPE_TRY_CUSTOM] = "";
          this.exp_titles[this.EXP_TYPE_STREAK] = "# kills in a row!";
          this.exp_titles[this.EXP_TYPE_LEGEND] = "Hey, a real # is in this match";
+         this.exp_titles[this.EXP_TYPE_AFK_KILL] = "Not a threat";
          this.exp_tried_custom_maps = {};
          this.exp_points = 0;
          this.exp_points_target = 0;
@@ -40226,6 +43796,10 @@ package pb2_re34_alt_fla
          this.auto_proceed = false;
          this.login_login.addEventListener(MouseEvent.CLICK,function():*
          {
+            if(MP_errored_out)
+            {
+               MP_ReconnectToServer(false);
+            }
             GUEST_ACCESS = false;
             if(MP_socket.connected)
             {
@@ -40238,6 +43812,10 @@ package pb2_re34_alt_fla
          });
          this.login_guest.addEventListener(MouseEvent.CLICK,function():*
          {
+            if(MP_errored_out)
+            {
+               MP_ReconnectToServer(false);
+            }
             GUEST_ACCESS = true;
             if(MP_socket.connected)
             {
@@ -41306,7 +44884,7 @@ package pb2_re34_alt_fla
             ggg.gmax8.gotoAndStop(2);
             ggg.gmax16.gotoAndStop(1);
             gm_max = 4;
-            ggg.gmap.text = "random";
+            ggg.gmap.text = "random approved in rotation";
             ggg.gatt.text = "";
             ggg.gfps.text = "1000";
             ggg.gm_mods.text = "";

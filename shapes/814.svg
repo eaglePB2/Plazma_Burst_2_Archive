@@ -5,7 +5,7 @@
     <path d="M7.05 -0.15 Q11.45 1.5 10.95 6.55 L1.6 6.25 Q0.5 5.65 0.6 4.45 L0.15 2.65 Q3.15 3.2 7.05 -0.15" fill="url(#gradient0)" fill-rule="evenodd" stroke="none"/>
     <path d="M3.75 -2.4 L7.05 -0.15 Q3.15 3.2 0.15 2.65 L0.65 0.4 Q0.95 -2.65 3.75 -2.4" fill="#959595" fill-rule="evenodd" stroke="none"/>
     <path d="M0.6 4.45 L-0.5 5.55 -4.3 5.55 -4.8 4.7 Q-3.85 0.45 -2.15 0.2 L0.65 0.4 0.15 2.65 0.6 4.45" fill="#888888" fill-rule="evenodd" stroke="none"/>
-    <path d="M-2.15 0.2 Q-0.5 -5.25 3.75 -2.4 M-2.15 0.2 L0.65 0.4" fill="none" stroke="#222222" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.0"/>
+    <path d="M-2.15 0.2 Q-0.5 -5.25 3.75 -2.4 M0.65 0.4 L-2.15 0.2" fill="none" stroke="#222222" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.0"/>
     <path d="M10.95 6.55 L1.6 6.25 Q0.5 5.65 0.6 4.45 L-0.5 5.55 -4.3 5.55 -4.8 4.7 Q-3.85 0.45 -2.15 0.2 M0.15 2.65 L0.6 4.45" fill="none" stroke="#4d4d4d" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.0"/>
     <path d="M3.75 -2.4 L7.05 -0.15 Q3.15 3.2 0.15 2.65 L0.65 0.4 Q0.95 -2.65 3.75 -2.4" fill="none" stroke="#484848" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.0"/>
     <path d="M7.05 -0.15 Q11.45 1.5 10.95 6.55" fill="none" stroke="#6a6a6a" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.0"/>

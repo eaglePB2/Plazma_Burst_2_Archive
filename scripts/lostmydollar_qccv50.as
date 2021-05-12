@@ -26,7 +26,7 @@ package
    use namespace namespace8;
    use namespace namespace9;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol1345")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol1346")]
    public dynamic class lostmydollar_qccv50 extends MovieClip
    {
       
@@ -48,8 +48,8 @@ package
          this.stat_count = 1;
          this.stat_averange = 0.025;
          this.stat_averange_min = 0;
-         this.stat_averange_max = 0.4;
-         this.stat_averange_add = 0.2;
+         this.stat_averange_max = 0.3;
+         this.stat_averange_add = 0.15;
          this.stat_averange_substract = 0.03;
          this.stat_bullets = 5;
          this.stat_class = 0;

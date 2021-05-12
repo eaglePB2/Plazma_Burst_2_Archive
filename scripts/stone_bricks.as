@@ -2,7 +2,7 @@ package
 {
    import flash.display.BitmapData;
    
-   [Embed(source="/_assets/388_stone_bricks.png")]
+   [Embed(source="/_assets/389_stone_bricks.png")]
    public dynamic class stone_bricks extends BitmapData
    {
       

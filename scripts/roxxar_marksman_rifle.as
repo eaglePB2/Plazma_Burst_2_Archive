@@ -26,7 +26,7 @@ package
    use namespace namespace8;
    use namespace namespace9;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol564")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol565")]
    public dynamic class roxxar_marksman_rifle extends MovieClip
    {
       

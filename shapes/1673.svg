@@ -7,11 +7,11 @@
   </g>
   <defs>
     <radialGradient cx="0" cy="0" gradientTransform="matrix(0.0357, 0.0, 0.0, 0.0357, -0.1, 0.0)" gradientUnits="userSpaceOnUse" id="gradient0" r="819.2" spreadMethod="pad">
-      <stop offset="0.0" stop-color="#ffffff" stop-opacity="0.3019608"/>
+      <stop offset="0.0" stop-color="#ffffff" stop-opacity="0.6"/>
       <stop offset="1.0" stop-color="#ffffff" stop-opacity="0.0"/>
     </radialGradient>
     <radialGradient cx="0" cy="0" gradientTransform="matrix(0.1127, 0.0, 0.0, 0.0166, 33.7, 0.5)" gradientUnits="userSpaceOnUse" id="gradient1" r="819.2" spreadMethod="pad">
-      <stop offset="0.0" stop-color="#ffffff" stop-opacity="0.2509804"/>
+      <stop offset="0.0" stop-color="#ffffff" stop-opacity="0.5019608"/>
       <stop offset="1.0" stop-color="#ffffff" stop-opacity="0.0"/>
     </radialGradient>
     <linearGradient gradientTransform="matrix(0.1221, 0.0, 0.0, 0.0012, 100.0, 0.0)" gradientUnits="userSpaceOnUse" id="gradient2" spreadMethod="pad" x1="-819.2" x2="819.2">

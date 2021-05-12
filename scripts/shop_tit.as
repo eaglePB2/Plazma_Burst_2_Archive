@@ -3,7 +3,7 @@ package
    import flash.display.MovieClip;
    import flash.text.TextField;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol2046")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol2047")]
    public dynamic class shop_tit extends MovieClip
    {
       

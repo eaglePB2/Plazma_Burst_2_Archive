@@ -2,7 +2,7 @@ package
 {
    import flash.display.BitmapData;
    
-   [Embed(source="/_assets/421_ground_tile.jpg")]
+   [Embed(source="/_assets/422_ground_tile.jpg")]
    public dynamic class ground_tile extends BitmapData
    {
       
