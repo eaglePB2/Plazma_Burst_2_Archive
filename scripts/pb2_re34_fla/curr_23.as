@@ -26,7 +26,7 @@ package pb2_re34_fla
    use namespace namespace8;
    use namespace namespace9;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol1173")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol1172")]
    public dynamic class curr_23 extends MovieClip
    {
       

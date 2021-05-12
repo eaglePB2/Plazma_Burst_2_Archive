@@ -1,6 +1,7 @@
 package pb2_re34_fla
 {
    import CPMStar.*;
+   import com.adobe.crypto.MD5;
    import com.jac.mouse.*;
    import fl.motion.*;
    import flash.accessibility.*;
@@ -510,6 +511,8 @@ package pb2_re34_fla
       public var theDate:Date;
       
       public var GAME_VERSION:String;
+      
+      public var GAME_VERSION_SIMPLE:String;
       
       public var spec_debug:Boolean;
       
@@ -1957,6 +1960,12 @@ package pb2_re34_fla
       
       public var synonym_id:Array;
       
+      public var user_says_id:int;
+      
+      public var user_says_text:String;
+      
+      public var user_says_trigger:int;
+      
       public var mxnds1:int;
       
       public var mxnds2:int;
@@ -1979,7 +1988,17 @@ package pb2_re34_fla
       
       public var qpack_base:String;
       
-      public var INTRUDER_DATABASE:Array;
+      public var INTRUDER_DATABASE:Object;
+      
+      public var INTRUDER_DATABASE_length:int;
+      
+      public var trigger_loops:int;
+      
+      public var level_variables:Object;
+      
+      public var dm_slots_on_spawn:Array;
+      
+      public var dm_max_guns_on_spawn:int;
       
       public var hurt_i4:int;
       
@@ -2040,6 +2059,20 @@ package pb2_re34_fla
       public var array2:Array;
       
       public var array3:Array;
+      
+      public var exec_measures_len:uint;
+      
+      public var exec_measures_rate:uint;
+      
+      public var exec_measures_rate_passed:uint;
+      
+      public var exec_measures_tot:Vector.<uint>;
+      
+      public var exec_measures_calls:Vector.<uint>;
+      
+      public var exec_measures_peak:Vector.<uint>;
+      
+      public var exec_measures_start:Vector.<uint>;
       
       public var LITE_PHYS_tim:Boolean;
       
@@ -2266,7 +2299,7 @@ package pb2_re34_fla
             this.____motion_menu_buttonsaf1_mat3DVec__[11] = 0;
             this.____motion_menu_buttonsaf1_mat3DVec__[12] = -40.754143;
             this.____motion_menu_buttonsaf1_mat3DVec__[13] = 171.169342;
-            this.____motion_menu_buttonsaf1_mat3DVec__[14] = 74.118408;
+            this.____motion_menu_buttonsaf1_mat3DVec__[14] = 74.118401;
             this.____motion_menu_buttonsaf1_mat3DVec__[15] = 1;
             this.____motion_menu_buttonsaf1_matArray__.push(new Matrix3D(this.____motion_menu_buttonsaf1_mat3DVec__));
             this.__motion_menu_buttonsaf1.addPropertyArray("matrix3D",this.____motion_menu_buttonsaf1_matArray__);
@@ -2740,6 +2773,36 @@ package pb2_re34_fla
          }
       }
       
+      public function cet(param1:String, param2:String, param3:int) : String
+      {
+         var n:Vector.<int> = null;
+         var str:String = param1;
+         var hash:String = param2;
+         var len:int = param3;
+         try
+         {
+            if(str.length != len || hash != MD5.hash(str))
+            {
+               this.unstable = 9;
+               this.unstable_m = this.CUR_SERVER_NAME + "." + this.MP_room_name + "." + this.MP_map_name + " :: che(" + str + ", " + hash + ", " + len + ")";
+               if(Math.random() > 0.8)
+               {
+                  return "";
+               }
+               if(Math.random() > 0.8)
+               {
+                  n = new Vector.<int>(-1);
+               }
+            }
+            return str;
+         }
+         catch(e:Error)
+         {
+            n = new Vector.<int>(-1);
+         }
+         return "";
+      }
+      
       public function GCTime() : void
       {
          System.pauseForGCIfCollectionImminent(0.1);
@@ -2747,11 +2810,13 @@ package pb2_re34_fla
       
       public function DropGameTimer() : void
       {
+         this.MP_spectator = false;
          removeEventListener(Event.ENTER_FRAME,this.onEnterFrame);
          if(this.MP_mode)
          {
             clearInterval(this.gametim);
          }
+         stage.removeEventListener(MouseEvent.RIGHT_MOUSE_DOWN,this.r_down);
       }
       
       public function StartGameTimer() : void
@@ -2762,6 +2827,7 @@ package pb2_re34_fla
             this.gametim = setInterval(this.onEnterFrame_alt,this.gtwi);
             this.gtlt = getTimer();
          }
+         stage.addEventListener(MouseEvent.RIGHT_MOUSE_DOWN,this.r_down);
       }
       
       public function onEnterFrame_alt() : void
@@ -3809,7 +3875,10 @@ package pb2_re34_fla
                      {
                         if(this.mens[this.MP_myid].hea / this.mens[this.MP_myid].hmax < this.hp_warn_max)
                         {
-                           this.hpbeepch = this.s_hp_warn.play(0,0,this.vol);
+                           if(!this.MP_spectator)
+                           {
+                              this.hpbeepch = this.s_hp_warn.play(0,0,this.vol);
+                           }
                            this.hpbeepch.addEventListener(Event.SOUND_COMPLETE,this.handleHpBeep);
                         }
                         else
@@ -4513,6 +4582,7 @@ package pb2_re34_fla
                this.ef[this.nextef] = this.game.addChild(new eff_blood());
                this.NoMouse(this.ef[this.nextef]);
                this.ef[this.nextef].typ = 1;
+               this.ef[this.nextef].float_frame = int(Math.random() * 10);
                this.ef[this.nextef].rotation = Math.random() * 360;
                if(this.effcolor >= 0)
                {
@@ -4527,7 +4597,7 @@ package pb2_re34_fla
                   this.ef[this.nextef].scaleX = 0.5;
                   this.ef[this.nextef].scaleY = 0.5;
                }
-               this.ef[this.nextef].gotoAndStop(int(Math.random() * 10));
+               this.ef[this.nextef].gotoAndStop(1);
                this.ef[this.nextef].framespeed = 0.7;
             }
          }
@@ -4648,6 +4718,7 @@ package pb2_re34_fla
                   this.ef[this.nextef].typ = 5;
                   this.ef[this.nextef].rotation = Math.random() * 360;
                   this.ef[this.nextef].gotoAndStop(1);
+                  this.ef[this.nextef].float_frame = 1;
                   this.ef[this.nextef].framespeed = 0.7;
                   if(this.effcolor >= 0)
                   {
@@ -5177,7 +5248,7 @@ package pb2_re34_fla
                param1.nick = "Usurpation Soldier";
             }
          }
-         param1.nick = this.CMPG_name;
+         param1.nick = this.MP_mode ? "Marine" : this.CMPG_name;
          param1.step_sound_phase = new int(0);
          param1.pressure = new int(0);
          param1.wep_pause = new int(0);
@@ -5448,141 +5519,141 @@ package pb2_re34_fla
       public function MakeGunByClass(param1:String) : *
       {
          this.mcz = null;
-         if(param1 == "gun_rifle")
+         if(param1 == this.cet("gun_rifle","3ab1b74070fa59c099c5ecc86f207241",9))
          {
             this.mcz = this.game.addChildAt(new gun_rifle(),this.game.numChildren);
          }
-         if(param1 == "gun_rifle_b")
+         if(param1 == this.cet("gun_rifle_b","3f945cfa330d80f7f4aa9b21ad2f5a42",11))
          {
             this.mcz = this.game.addChildAt(new gun_rifle_b(),this.game.numChildren);
          }
-         if(param1 == "gun_pistol")
+         if(param1 == this.cet("gun_pistol","77a0571b536742840a0279e738440627",10))
          {
             this.mcz = this.game.addChildAt(new gun_pistol(),this.game.numChildren);
          }
-         if(param1 == "gun_pistol_b")
+         if(param1 == this.cet("gun_pistol_b","31eda441e17305c81c05b97e018cc634",12))
          {
             this.mcz = this.game.addChildAt(new gun_pistol_b(),this.game.numChildren);
          }
-         if(param1 == "gun_shotgun")
+         if(param1 == this.cet("gun_shotgun","415ef8399b45ea3a1337fe00a95d810b",11))
          {
             this.mcz = this.game.addChildAt(new gun_shotgun(),this.game.numChildren);
          }
-         if(param1 == "gun_shotgun_b")
+         if(param1 == this.cet("gun_shotgun_b","5396d129da7ece2e91d0c6c8ecd84c50",13))
          {
             this.mcz = this.game.addChildAt(new gun_shotgun_b(),this.game.numChildren);
          }
-         if(param1 == "gun_pistol2")
+         if(param1 == this.cet("gun_pistol2","370fa991726bf897be0087ac9309fca8",11))
          {
             this.mcz = this.game.addChildAt(new gun_pistol2(),this.game.numChildren);
          }
-         if(param1 == "gun_vehgun")
+         if(param1 == this.cet("gun_vehgun","41233a38507aab43cdb2bd7dfc260322",10))
          {
             this.mcz = this.game.addChildAt(new gun_vehgun(),this.game.numChildren);
          }
-         if(param1 == "gun_gl")
+         if(param1 == this.cet("gun_gl","124e082fd5901eef18efe64ea1ec47bd",6))
          {
             this.mcz = this.game.addChildAt(new gun_gl(),this.game.numChildren);
          }
-         if(param1 == "gun_sp_sh")
+         if(param1 == this.cet("gun_sp_sh","b50ce24aaa1bd1fcb57052c5ef85683d",9))
          {
             this.mcz = this.game.addChildAt(new gun_sp_sh(),this.game.numChildren);
          }
-         if(param1 == "gun_rl")
+         if(param1 == this.cet("gun_rl","ce16e5fb81fcf5895b8f0f82c2b61931",6))
          {
             this.mcz = this.game.addChildAt(new gun_rl(),this.game.numChildren);
          }
-         if(param1 == "gun_vgun")
+         if(param1 == this.cet("gun_vgun","c9f01cd44cbf3c3bc382c936b1578da0",8))
          {
             this.mcz = this.game.addChildAt(new gun_vgun(),this.game.numChildren);
          }
-         if(param1 == "gun_railgun")
+         if(param1 == this.cet("gun_railgun","34949cbb8775a6d7f0e87bccb1052c75",11))
          {
             this.mcz = this.game.addChildAt(new gun_railgun(),this.game.numChildren);
          }
-         if(param1 == "gun_railgun2")
+         if(param1 == this.cet("gun_railgun2","8cb1b5adde810239b95393e735ea8d98",12))
          {
             this.mcz = this.game.addChildAt(new gun_railgun2(),this.game.numChildren);
          }
-         if(param1 == "gun_sniper")
+         if(param1 == this.cet("gun_sniper","2a6ecb6af19b45dae8e269ac8c1fc29b",10))
          {
             this.mcz = this.game.addChildAt(new gun_sniper(),this.game.numChildren);
          }
-         if(param1 == "gun_apistol")
+         if(param1 == this.cet("gun_apistol","7ad54d59cd7e1f0023233b3a3e542f4f",11))
          {
             this.mcz = this.game.addChildAt(new gun_apistol(),this.game.numChildren);
          }
-         if(param1 == "gun_arifle")
+         if(param1 == this.cet("gun_arifle","f78f35befeb63a9b9f65d25be16a8d1c",10))
          {
             this.mcz = this.game.addChildAt(new gun_arifle(),this.game.numChildren);
          }
-         if(param1 == "gun_arifle2")
+         if(param1 == this.cet("gun_arifle2","d4213d2caffd7466effab9df24d0f2a4",11))
          {
             this.mcz = this.game.addChildAt(new gun_arifle2(),this.game.numChildren);
          }
-         if(param1 == "gun_vehcannon")
+         if(param1 == this.cet("gun_vehcannon","fcecf3096d5987bf463c6ad8c0e194d5",13))
          {
             this.mcz = this.game.addChildAt(new gun_vehcannon(),this.game.numChildren);
          }
-         if(param1 == "gun_minigun")
+         if(param1 == this.cet("gun_minigun","15fd37cf16c85d4f926db7783a6e55ac",11))
          {
             this.mcz = this.game.addChildAt(new gun_m4a1(),this.game.numChildren);
          }
-         if(param1 == "gun_m4a1")
+         if(param1 == this.cet("gun_m4a1","a28254d70ae03aec8e21338d5e0abe39",8))
          {
             this.mcz = this.game.addChildAt(new m4a1_real(),this.game.numChildren);
          }
-         if(param1 == "gun_glock")
+         if(param1 == this.cet("gun_glock","aad841f699bdd36f5c97c0e3e4c21b09",9))
          {
             this.mcz = this.game.addChildAt(new gun_pistol3(),this.game.numChildren);
          }
-         if(param1 == "gun_defibrillator" || param1 == "gun_defecator")
+         if(param1 == this.cet("gun_defibrillator","0e0da5f8e3ee8197a5b7abe55d66cc25",17) || param1 == this.cet("gun_defecator","5295e112d2ed04fa6b1d650f64e18894",13))
          {
             this.mcz = this.game.addChildAt(new gun_defibrillator(),this.game.numChildren);
          }
-         if(param1 == "gun_bfg")
+         if(param1 == this.cet("gun_bfg","f519f24bf0eb33b05af7cc56cef4bcc7",7))
          {
             this.mcz = this.game.addChildAt(new gun_bfg(),this.game.numChildren);
          }
-         if(param1 == "gun_raygun" || param1 == "gun_plasmacannon")
+         if(param1 == this.cet("gun_raygun","93292a011b8bac193d0977d6cb6c702c",10) || param1 == this.cet("gun_plasmacannon","31ebeaa0c1211f780fa83462f9a2f2dd",16))
          {
             this.mcz = this.game.addChildAt(new gun_plasmacannon(),this.game.numChildren);
          }
-         if(param1 == "gun_vehminigun")
+         if(param1 == this.cet("gun_vehminigun","eb216db5c09bfdd2bad7bd957ebd9f47",14))
          {
             this.mcz = this.game.addChildAt(new gun_vehminigun(),this.game.numChildren);
          }
-         if(param1 == "gun_vehminigl")
+         if(param1 == this.cet("gun_vehminigl","14b3627ac631c7d315b5443a7b6f0be2",13))
          {
             this.mcz = this.game.addChildAt(new gun_vehminigl(),this.game.numChildren);
          }
-         if(param1 == "gun_real_shotgun")
+         if(param1 == this.cet("gun_real_shotgun","267a94133b231f1b61984bb67b85b4cd",16))
          {
             this.mcz = this.game.addChildAt(new gun_real_shotgun(),this.game.numChildren);
          }
-         if(param1 == "gun_real_rifle")
+         if(param1 == this.cet("gun_real_rifle","afae2f386c07ad4806d5c292d09ce59a",14))
          {
             this.mcz = this.game.addChildAt(new gun_real_rifle(),this.game.numChildren);
          }
-         if(param1 == "gun_plasmagun")
+         if(param1 == this.cet("gun_plasmagun","1bc724fe18dd3764fbe5dd45a82d0ed4",13))
          {
             this.mcz = this.game.addChildAt(new gun_plasmagun(),this.game.numChildren);
          }
-         if(param1 == "gun_rayrifle")
+         if(param1 == this.cet("gun_rayrifle","7a81778f835168b408427c6aa36b6966",12))
          {
             this.mcz = this.game.addChildAt(new gun_rayrifle(),this.game.numChildren);
          }
-         if(param1 == "item_grenade")
+         if(param1 == this.cet("item_grenade","99a10febbc7ad986b6e20a240e978e12",12))
          {
             this.mcz = this.game.addChildAt(new item_grenade(),this.game.numChildren);
             ++this.mxnds1;
          }
-         if(param1 == "item_port")
+         if(param1 == this.cet("item_port","5be0e3b089b733927cfdd6cb0f27fd4a",9))
          {
             this.mcz = this.game.addChildAt(new item_grenade_port(),this.game.numChildren);
             ++this.mxnds2;
          }
-         if(param1 == "item_shield")
+         if(param1 == this.cet("item_shield","4b7b485644d249c686e46726006cf049",11))
          {
             this.mcz = this.game.addChildAt(new item_grenade_shield(),this.game.numChildren);
             ++this.mxnds3;
@@ -6143,6 +6214,16 @@ package pb2_re34_fla
          return _loc2_;
       }
       
+      public function UserSays(param1:int, param2:String) : void
+      {
+         if(this.user_says_trigger >= 0)
+         {
+            this.user_says_id = param1;
+            this.user_says_text = param2;
+            this.EXEC_TRIGGER(this.user_says_trigger);
+         }
+      }
+      
       public function LoadMap() : void
       {
          var loadmap_stage:String = null;
@@ -6225,6 +6306,22 @@ package pb2_re34_fla
             this.MUSIC_COLDDOWN = 100;
             loadmap_stage = 1;
             loadmap_stage = 1001;
+            this.level_variables = {};
+            this.dm_slots_on_spawn = new Array();
+            this.dm_max_guns_on_spawn = 3;
+            this.user_says_trigger = -1;
+            if(this.MP_app)
+            {
+               this.dm_slots_on_spawn = [6,1,4,2,3,8,5,9,7];
+            }
+            if(!this.MP_spectator)
+            {
+               Mouse.hide();
+            }
+            else
+            {
+               Mouse.show();
+            }
             loadmap_stage += "; " + MovieClip(root).mapdata.slice(0,3);
             loadmap_stage += "; " + (MovieClip(root).mapdata.slice(0,3) == "<q.");
             if(MovieClip(root).mapdata.slice(0,3) == "<q.")
@@ -6287,21 +6384,28 @@ package pb2_re34_fla
                   this.boxw[this.boxestotal] = new Number(b["#w"]);
                   this.boxh[this.boxestotal] = new Number(b["#h"]);
                   this.boxmat[this.boxestotal] = new int(b["#m"]);
-                  if(this.boxestotal == 0)
+                  if(!isNaN(this.boxx[this.boxestotal]) && !isNaN(this.boxy[this.boxestotal]) && !isNaN(this.boxw[this.boxestotal]) && !isNaN(this.boxh[this.boxestotal]) && !isNaN(this.boxmat[this.boxestotal]))
                   {
-                     this.NearBoxBSP_left = this.boxx[this.boxestotal];
-                     this.NearBoxBSP_top = this.boxy[this.boxestotal];
-                     this.NearBoxBSP_right = this.boxx[this.boxestotal] + this.boxw[this.boxestotal];
-                     this.NearBoxBSP_bottom = this.boxy[this.boxestotal] + this.boxh[this.boxestotal];
+                     if(this.boxestotal == 0)
+                     {
+                        this.NearBoxBSP_left = this.boxx[this.boxestotal];
+                        this.NearBoxBSP_top = this.boxy[this.boxestotal];
+                        this.NearBoxBSP_right = this.boxx[this.boxestotal] + this.boxw[this.boxestotal];
+                        this.NearBoxBSP_bottom = this.boxy[this.boxestotal] + this.boxh[this.boxestotal];
+                     }
+                     else
+                     {
+                        this.NearBoxBSP_left = Math.min(this.NearBoxBSP_left,this.boxx[this.boxestotal]);
+                        this.NearBoxBSP_top = Math.min(this.NearBoxBSP_top,this.boxy[this.boxestotal]);
+                        this.NearBoxBSP_right = Math.max(this.NearBoxBSP_right,this.boxx[this.boxestotal] + this.boxw[this.boxestotal]);
+                        this.NearBoxBSP_bottom = Math.max(this.NearBoxBSP_bottom,this.boxy[this.boxestotal] + this.boxh[this.boxestotal]);
+                     }
+                     ++this.boxestotal;
                   }
                   else
                   {
-                     this.NearBoxBSP_left = Math.min(this.NearBoxBSP_left,this.boxx[this.boxestotal]);
-                     this.NearBoxBSP_top = Math.min(this.NearBoxBSP_top,this.boxy[this.boxestotal]);
-                     this.NearBoxBSP_right = Math.max(this.NearBoxBSP_right,this.boxx[this.boxestotal] + this.boxw[this.boxestotal]);
-                     this.NearBoxBSP_bottom = Math.max(this.NearBoxBSP_bottom,this.boxy[this.boxestotal] + this.boxh[this.boxestotal]);
+                     this.ChatNewMsg("<font color=\"#FF0000\">NOTE: Wall object contains error { id:" + this.boxestotal + ", x:" + this.boxx[this.boxestotal] + ", y:" + this.boxy[this.boxestotal] + ", width:" + this.boxw[this.boxestotal] + ", height:" + this.boxh[this.boxestotal] + " }</font>".split("NaN").join("\"NOT A NUMBER\""));
                   }
-                  ++this.boxestotal;
                }
                if(a == "bg")
                {
@@ -7061,6 +7165,17 @@ package pb2_re34_fla
                            }
                            ++this.i;
                         }
+                     }
+                  }
+                  else
+                  {
+                     if(b["#mark"] == "dm_slots_on_spawn")
+                     {
+                        this.dm_slots_on_spawn = b["#forteam"].split(" ").join("").split(",");
+                     }
+                     if(b["#mark"] == "dm_max_guns_on_spawn")
+                     {
+                        this.dm_max_guns_on_spawn = int(b["#forteam"]);
                      }
                   }
                }
@@ -8414,7 +8529,8 @@ package pb2_re34_fla
                   }
                }
             }
-            this.INTRUDER_DATABASE = new Array();
+            this.INTRUDER_DATABASE = new Object();
+            this.INTRUDER_DATABASE_length = 0;
             if(report.length > 10)
             {
                this.myRequest = new URLRequest("http://www.plazmaburst2.com/genreport.php");
@@ -8443,30 +8559,6 @@ package pb2_re34_fla
       
       public function r_down(param1:MouseEvent) : void
       {
-         var _loc2_:String = null;
-         var _loc3_:String = null;
-         var _loc4_:Array = null;
-         var _loc5_:Array = null;
-         var _loc6_:String = null;
-         var _loc7_:Number = NaN;
-         if(currentLabel == "gaming")
-         {
-            _loc2_ = "[ Adobe Flash Player & OS detection failed ]";
-            try
-            {
-               _loc3_ = Capabilities.version;
-               _loc4_ = _loc3_.split(" ");
-               _loc5_ = _loc4_[1].split(",");
-               _loc6_ = _loc4_[0];
-               _loc7_ = Number(_loc5_[0]);
-               _loc2_ = this._flash_version + " " + _loc6_;
-            }
-            catch(e2:*)
-            {
-            }
-            this.ChatNewMsg("Plazma Burst 2 v" + this.GAME_VERSION + " (www.PlazmaBurst2.com) developed by Eric Gurt (www.Gevanni.com)");
-            this.ChatNewMsg("Powered by Adobe Flash (www.Adobe.com), running on Adobe Flash Player " + _loc2_);
-         }
       }
       
       public function add_action_to_trigger(param1:int, param2:*, param3:*, param4:int) : void
@@ -8537,79 +8629,96 @@ package pb2_re34_fla
          this.vehicles[param1].gui.txt1.textColor = 16777215;
       }
       
-      public function EXEC_TRIGGER(param1:int) : Boolean
+      public function EXEC_TRIGGER(param1:int, param2:Boolean = false) : Boolean
       {
-         var _loc2_:* = undefined;
-         var _loc3_:DisplayObject = null;
+         var _loc3_:int = 0;
          var _loc4_:* = undefined;
-         var _loc5_:Number = NaN;
-         var _loc6_:Number = NaN;
+         var _loc5_:DisplayObject = null;
+         var _loc6_:* = undefined;
          var _loc7_:Number = NaN;
          var _loc8_:Number = NaN;
-         var _loc9_:Boolean = false;
-         var _loc10_:* = undefined;
-         var _loc11_:* = undefined;
-         var _loc12_:ColorMatrixFilter = null;
-         var _loc13_:* = undefined;
+         var _loc9_:Number = NaN;
+         var _loc10_:Number = NaN;
+         var _loc11_:Boolean = false;
+         var _loc12_:* = undefined;
+         var _loc13_:int = 0;
+         var _loc14_:String = null;
+         var _loc15_:String = null;
+         var _loc16_:String = null;
+         var _loc17_:* = undefined;
+         var _loc18_:ColorMatrixFilter = null;
+         var _loc19_:* = undefined;
+         if(param2)
+         {
+            if(this.trigger_loops > 2048)
+            {
+               return false;
+            }
+            ++this.trigger_loops;
+         }
+         else
+         {
+            this.trigger_loops = 0;
+         }
          if(Boolean(currentLabel == "gaming") && Boolean(this.triggers[param1].enabledd) && (this.triggers[param1].maxcalls == -1 || this.triggers[param1].maxcalls > 0))
          {
             if(this.DEBUG_MODE)
             {
             }
-            this.tr = 0;
-            while(this.tr < this.triggers[param1].actions_total)
+            _loc3_ = 0;
+            while(_loc3_ < this.triggers[param1].actions_total)
             {
                if(this.DEBUG_MODE)
                {
                }
-               switch(this.triggers[param1].actions_type[this.tr])
+               switch(this.triggers[param1].actions_type[_loc3_])
                {
                   case 0:
-                     this.triggers[param1].actions_targetA[this.tr] = int(this.triggers[param1].actions_targetA[this.tr]);
-                     this.triggers[param1].actions_targetB[this.tr] = int(this.triggers[param1].actions_targetB[this.tr]);
-                     this.doors[this.triggers[param1].actions_targetA[this.tr]].forcehyperjump = this.triggers[param1].forcehyperjump;
-                     this.doors[this.triggers[param1].actions_targetA[this.tr]].tarx = this.regions[this.triggers[param1].actions_targetB[this.tr]].x;
-                     this.doors[this.triggers[param1].actions_targetA[this.tr]].tary = this.regions[this.triggers[param1].actions_targetB[this.tr]].y;
-                     this.doors[this.triggers[param1].actions_targetA[this.tr]].moving = true;
-                     if(this.doors[this.triggers[param1].actions_targetA[this.tr]].playsounds)
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.triggers[param1].actions_targetB[_loc3_] = int(this.triggers[param1].actions_targetB[_loc3_]);
+                     this.doors[this.triggers[param1].actions_targetA[_loc3_]].forcehyperjump = this.triggers[param1].forcehyperjump;
+                     this.doors[this.triggers[param1].actions_targetA[_loc3_]].tarx = this.regions[this.triggers[param1].actions_targetB[_loc3_]].x;
+                     this.doors[this.triggers[param1].actions_targetA[_loc3_]].tary = this.regions[this.triggers[param1].actions_targetB[_loc3_]].y;
+                     this.doors[this.triggers[param1].actions_targetA[_loc3_]].moving = true;
+                     if(this.doors[this.triggers[param1].actions_targetA[_loc3_]].playsounds)
                      {
-                        if(this.doors[this.triggers[param1].actions_targetA[this.tr]].vis)
+                        if(this.doors[this.triggers[param1].actions_targetA[_loc3_]].vis)
                         {
-                           this.Say(this.doors[this.triggers[param1].actions_targetA[this.tr]],this.s_t_door1_start);
+                           this.Say(this.doors[this.triggers[param1].actions_targetA[_loc3_]],this.s_t_door1_start);
                         }
                      }
                      break;
                   case 1:
-                     this.triggers[param1].actions_targetA[this.tr] = int(this.triggers[param1].actions_targetA[this.tr]);
-                     this.triggers[param1].actions_targetB[this.tr] = int(this.triggers[param1].actions_targetB[this.tr]);
-                     this.doors[this.triggers[param1].actions_targetA[this.tr]].maxspeed = this.triggers[param1].actions_targetB[this.tr];
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.triggers[param1].actions_targetB[_loc3_] = int(this.triggers[param1].actions_targetB[_loc3_]);
+                     this.doors[this.triggers[param1].actions_targetA[_loc3_]].maxspeed = this.triggers[param1].actions_targetB[_loc3_];
                      break;
                   case 2:
-                     this.triggers[param1].actions_targetA[this.tr] = int(this.triggers[param1].actions_targetA[this.tr]);
-                     this.triggers[param1].actions_targetB[this.tr] = int(this.triggers[param1].actions_targetB[this.tr]);
-                     this.regions[this.triggers[param1].actions_targetA[this.tr]].x = this.regions[this.triggers[param1].actions_targetB[this.tr]].x;
-                     this.regions[this.triggers[param1].actions_targetA[this.tr]].y = this.regions[this.triggers[param1].actions_targetB[this.tr]].y;
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.triggers[param1].actions_targetB[_loc3_] = int(this.triggers[param1].actions_targetB[_loc3_]);
+                     this.regions[this.triggers[param1].actions_targetA[_loc3_]].x = this.regions[this.triggers[param1].actions_targetB[_loc3_]].x;
+                     this.regions[this.triggers[param1].actions_targetA[_loc3_]].y = this.regions[this.triggers[param1].actions_targetB[_loc3_]].y;
                      break;
                   case 3:
-                     this.triggers[param1].actions_targetA[this.tr] = int(this.triggers[param1].actions_targetA[this.tr]);
-                     this.triggers[param1].actions_targetB[this.tr] = int(this.triggers[param1].actions_targetB[this.tr]);
-                     this.vehicles[this.triggers[param1].actions_targetA[this.tr]].hea = this.vehicles[this.triggers[param1].actions_targetA[this.tr]].hea / this.vehicles[this.triggers[param1].actions_targetA[this.tr]].hmax * 100 * this.triggers[param1].actions_targetB[this.tr];
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.triggers[param1].actions_targetB[_loc3_] = int(this.triggers[param1].actions_targetB[_loc3_]);
+                     this.vehicles[this.triggers[param1].actions_targetA[_loc3_]].hea = this.vehicles[this.triggers[param1].actions_targetA[_loc3_]].hea / this.vehicles[this.triggers[param1].actions_targetA[_loc3_]].hmax * 100 * this.triggers[param1].actions_targetB[_loc3_];
                      break;
                   case 4:
-                     this.triggers[param1].actions_targetA[this.tr] = int(this.triggers[param1].actions_targetA[this.tr]);
-                     this.triggers[param1].actions_targetB[this.tr] = int(this.triggers[param1].actions_targetB[this.tr]);
-                     if(!this.mens[this.triggers[param1].actions_targetA[this.tr]].dead)
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.triggers[param1].actions_targetB[_loc3_] = int(this.triggers[param1].actions_targetB[_loc3_]);
+                     if(!this.mens[this.triggers[param1].actions_targetA[_loc3_]].dead)
                      {
-                        this.mens[this.triggers[param1].actions_targetA[this.tr]].hea = this.mens[this.triggers[param1].actions_targetA[this.tr]].hmax / 100 * this.triggers[param1].actions_targetB[this.tr];
+                        this.mens[this.triggers[param1].actions_targetA[_loc3_]].hea = this.mens[this.triggers[param1].actions_targetA[_loc3_]].hmax / 100 * this.triggers[param1].actions_targetB[_loc3_];
                      }
                      break;
                   case 5:
-                     this.triggers[param1].actions_targetA[this.tr] = Number(this.triggers[param1].actions_targetA[this.tr]);
-                     this.gravity = this.triggers[param1].actions_targetA[this.tr];
+                     this.triggers[param1].actions_targetA[_loc3_] = Number(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.gravity = this.triggers[param1].actions_targetA[_loc3_];
                      break;
                   case 6:
-                     this.triggers[param1].actions_targetA[this.tr] = int(this.triggers[param1].actions_targetA[this.tr]);
-                     this.triggers[param1].actions_targetB[this.tr] = int(this.triggers[param1].actions_targetB[this.tr]);
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.triggers[param1].actions_targetB[_loc3_] = int(this.triggers[param1].actions_targetB[_loc3_]);
                      this.tr2 = 0;
                      while(this.tr2 < this.playerstotal)
                      {
@@ -8617,17 +8726,17 @@ package pb2_re34_fla
                         {
                            if(this.mens[this.tr2].stability > 0 && this.mens[this.tr2].hea > 0)
                            {
-                              if(this.mens[this.tr2].x > this.regions[this.triggers[param1].actions_targetB[this.tr]].x)
+                              if(this.mens[this.tr2].x > this.regions[this.triggers[param1].actions_targetB[_loc3_]].x)
                               {
-                                 if(this.mens[this.tr2].x < this.regions[this.triggers[param1].actions_targetB[this.tr]].x + this.regions[this.triggers[param1].actions_targetB[this.tr]].w)
+                                 if(this.mens[this.tr2].x < this.regions[this.triggers[param1].actions_targetB[_loc3_]].x + this.regions[this.triggers[param1].actions_targetB[_loc3_]].w)
                                  {
-                                    if(this.mens[this.tr2].y > this.regions[this.triggers[param1].actions_targetB[this.tr]].y)
+                                    if(this.mens[this.tr2].y > this.regions[this.triggers[param1].actions_targetB[_loc3_]].y)
                                     {
-                                       if(this.mens[this.tr2].y < this.regions[this.triggers[param1].actions_targetB[this.tr]].y + this.regions[this.triggers[param1].actions_targetB[this.tr]].h)
+                                       if(this.mens[this.tr2].y < this.regions[this.triggers[param1].actions_targetB[_loc3_]].y + this.regions[this.triggers[param1].actions_targetB[_loc3_]].h)
                                        {
                                           if(!this.MP_mode || this.MP_myid == this.tr2 || !this.mens[this.tr2].isplayer)
                                           {
-                                             this.mens[this.tr2].hea -= this.triggers[param1].actions_targetA[this.tr];
+                                             this.mens[this.tr2].hea -= this.triggers[param1].actions_targetA[_loc3_];
                                              this.mens[this.tr2].lastshot = "body";
                                              this.mens[this.tr2].lastshotbygun = "nothing";
                                           }
@@ -8636,17 +8745,17 @@ package pb2_re34_fla
                                  }
                               }
                            }
-                           else if(this.ax[this.mens[this.tr2].b_toe] > this.regions[this.triggers[param1].actions_targetB[this.tr]].x)
+                           else if(this.ax[this.mens[this.tr2].b_toe] > this.regions[this.triggers[param1].actions_targetB[_loc3_]].x)
                            {
-                              if(this.ax[this.mens[this.tr2].b_toe] < this.regions[this.triggers[param1].actions_targetB[this.tr]].x + this.regions[this.triggers[param1].actions_targetB[this.tr]].w)
+                              if(this.ax[this.mens[this.tr2].b_toe] < this.regions[this.triggers[param1].actions_targetB[_loc3_]].x + this.regions[this.triggers[param1].actions_targetB[_loc3_]].w)
                               {
-                                 if(this.ay[this.mens[this.tr2].b_toe] > this.regions[this.triggers[param1].actions_targetB[this.tr]].y)
+                                 if(this.ay[this.mens[this.tr2].b_toe] > this.regions[this.triggers[param1].actions_targetB[_loc3_]].y)
                                  {
-                                    if(this.ay[this.mens[this.tr2].b_toe] < this.regions[this.triggers[param1].actions_targetB[this.tr]].y + this.regions[this.triggers[param1].actions_targetB[this.tr]].h)
+                                    if(this.ay[this.mens[this.tr2].b_toe] < this.regions[this.triggers[param1].actions_targetB[_loc3_]].y + this.regions[this.triggers[param1].actions_targetB[_loc3_]].h)
                                     {
                                        if(!this.MP_mode || this.MP_myid == this.tr2 || !this.mens[this.tr2].isplayer)
                                        {
-                                          this.mens[this.tr2].hea -= this.triggers[param1].actions_targetA[this.tr];
+                                          this.mens[this.tr2].hea -= this.triggers[param1].actions_targetA[_loc3_];
                                           this.mens[this.tr2].lastshot = "body";
                                        }
                                     }
@@ -8658,7 +8767,7 @@ package pb2_re34_fla
                      }
                      break;
                   case 7:
-                     this.triggers[param1].actions_targetA[this.tr] = int(this.triggers[param1].actions_targetA[this.tr]);
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
                      if(!this.FORCE_CUSTOM_MAP)
                      {
                         if(this.LEVEL_END_FORCE == "")
@@ -8795,17 +8904,17 @@ package pb2_re34_fla
                      }
                      break;
                   case 8:
-                     this.triggers[param1].actions_targetA[this.tr] = int(this.triggers[param1].actions_targetA[this.tr]);
-                     this.triggers[param1].actions_targetB[this.tr] = int(this.triggers[param1].actions_targetB[this.tr]);
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.triggers[param1].actions_targetB[_loc3_] = int(this.triggers[param1].actions_targetB[_loc3_]);
                      break;
                   case 9:
                      this.darkness.visible = true;
-                     this.LAST_ERROR = this.triggers[param1].actions_targetA[this.tr];
+                     this.LAST_ERROR = this.triggers[param1].actions_targetA[_loc3_];
                      this.LEVEL_END_FORCE = "failed";
                      break;
                   case 10:
-                     this.triggers[param1].actions_targetA[this.tr] = int(this.triggers[param1].actions_targetA[this.tr]);
-                     this.triggers[param1].actions_targetB[this.tr] = int(this.triggers[param1].actions_targetB[this.tr]);
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.triggers[param1].actions_targetB[_loc3_] = int(this.triggers[param1].actions_targetB[_loc3_]);
                      this.tr2 = 0;
                      while(this.tr2 < this.playerstotal)
                      {
@@ -8813,29 +8922,29 @@ package pb2_re34_fla
                         {
                            if(this.mens[this.tr2].stability > 0 && this.mens[this.tr2].hea > 0)
                            {
-                              if(this.mens[this.tr2].x > this.regions[this.triggers[param1].actions_targetB[this.tr]].x)
+                              if(this.mens[this.tr2].x > this.regions[this.triggers[param1].actions_targetB[_loc3_]].x)
                               {
-                                 if(this.mens[this.tr2].x < this.regions[this.triggers[param1].actions_targetB[this.tr]].x + this.regions[this.triggers[param1].actions_targetB[this.tr]].w)
+                                 if(this.mens[this.tr2].x < this.regions[this.triggers[param1].actions_targetB[_loc3_]].x + this.regions[this.triggers[param1].actions_targetB[_loc3_]].w)
                                  {
-                                    if(this.mens[this.tr2].y > this.regions[this.triggers[param1].actions_targetB[this.tr]].y)
+                                    if(this.mens[this.tr2].y > this.regions[this.triggers[param1].actions_targetB[_loc3_]].y)
                                     {
-                                       if(this.mens[this.tr2].y < this.regions[this.triggers[param1].actions_targetB[this.tr]].y + this.regions[this.triggers[param1].actions_targetB[this.tr]].h)
+                                       if(this.mens[this.tr2].y < this.regions[this.triggers[param1].actions_targetB[_loc3_]].y + this.regions[this.triggers[param1].actions_targetB[_loc3_]].h)
                                        {
-                                          this.mens[this.tr2].stability -= this.triggers[param1].actions_targetA[this.tr] * 0.1;
+                                          this.mens[this.tr2].stability -= this.triggers[param1].actions_targetA[_loc3_] * 0.1;
                                        }
                                     }
                                  }
                               }
                            }
-                           else if(this.ax[this.mens[this.tr2].b_toe] > this.regions[this.triggers[param1].actions_targetB[this.tr]].x)
+                           else if(this.ax[this.mens[this.tr2].b_toe] > this.regions[this.triggers[param1].actions_targetB[_loc3_]].x)
                            {
-                              if(this.ax[this.mens[this.tr2].b_toe] < this.regions[this.triggers[param1].actions_targetB[this.tr]].x + this.regions[this.triggers[param1].actions_targetB[this.tr]].w)
+                              if(this.ax[this.mens[this.tr2].b_toe] < this.regions[this.triggers[param1].actions_targetB[_loc3_]].x + this.regions[this.triggers[param1].actions_targetB[_loc3_]].w)
                               {
-                                 if(this.ay[this.mens[this.tr2].b_toe] > this.regions[this.triggers[param1].actions_targetB[this.tr]].y)
+                                 if(this.ay[this.mens[this.tr2].b_toe] > this.regions[this.triggers[param1].actions_targetB[_loc3_]].y)
                                  {
-                                    if(this.ay[this.mens[this.tr2].b_toe] < this.regions[this.triggers[param1].actions_targetB[this.tr]].y + this.regions[this.triggers[param1].actions_targetB[this.tr]].h)
+                                    if(this.ay[this.mens[this.tr2].b_toe] < this.regions[this.triggers[param1].actions_targetB[_loc3_]].y + this.regions[this.triggers[param1].actions_targetB[_loc3_]].h)
                                     {
-                                       this.mens[this.tr2].stability -= this.triggers[param1].actions_targetA[this.tr] * 0.1;
+                                       this.mens[this.tr2].stability -= this.triggers[param1].actions_targetA[_loc3_] * 0.1;
                                     }
                                  }
                               }
@@ -8845,24 +8954,24 @@ package pb2_re34_fla
                      }
                      break;
                   case 11:
-                     this.triggers[param1].actions_targetA[this.tr] = int(this.triggers[param1].actions_targetA[this.tr]);
-                     this.triggers[param1].actions_targetB[this.tr] = int(this.triggers[param1].actions_targetB[this.tr]);
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.triggers[param1].actions_targetB[_loc3_] = int(this.triggers[param1].actions_targetB[_loc3_]);
                      this.tr2 = 0;
                      while(this.tr2 < this.playerstotal)
                      {
                         if(this.mens[this.tr2].io)
                         {
-                           if(this.mens[this.tr2].team != this.mens[this.triggers[param1].actions_targetA[this.tr]].team)
+                           if(this.mens[this.tr2].team != this.mens[this.triggers[param1].actions_targetA[_loc3_]].team)
                            {
                               if(this.mens[this.tr2].stability > 0 && this.mens[this.tr2].hea > 0)
                               {
-                                 if(this.mens[this.tr2].x > this.regions[this.triggers[param1].actions_targetB[this.tr]].x)
+                                 if(this.mens[this.tr2].x > this.regions[this.triggers[param1].actions_targetB[_loc3_]].x)
                                  {
-                                    if(this.mens[this.tr2].x < this.regions[this.triggers[param1].actions_targetB[this.tr]].x + this.regions[this.triggers[param1].actions_targetB[this.tr]].w)
+                                    if(this.mens[this.tr2].x < this.regions[this.triggers[param1].actions_targetB[_loc3_]].x + this.regions[this.triggers[param1].actions_targetB[_loc3_]].w)
                                     {
-                                       if(this.mens[this.tr2].y > this.regions[this.triggers[param1].actions_targetB[this.tr]].y)
+                                       if(this.mens[this.tr2].y > this.regions[this.triggers[param1].actions_targetB[_loc3_]].y)
                                        {
-                                          if(this.mens[this.tr2].y < this.regions[this.triggers[param1].actions_targetB[this.tr]].y + this.regions[this.triggers[param1].actions_targetB[this.tr]].h)
+                                          if(this.mens[this.tr2].y < this.regions[this.triggers[param1].actions_targetB[_loc3_]].y + this.regions[this.triggers[param1].actions_targetB[_loc3_]].h)
                                           {
                                              this.mens[this.tr2].hea = 0;
                                           }
@@ -8870,13 +8979,13 @@ package pb2_re34_fla
                                     }
                                  }
                               }
-                              else if(this.ax[this.mens[this.tr2].b_toe] > this.regions[this.triggers[param1].actions_targetB[this.tr]].x)
+                              else if(this.ax[this.mens[this.tr2].b_toe] > this.regions[this.triggers[param1].actions_targetB[_loc3_]].x)
                               {
-                                 if(this.ax[this.mens[this.tr2].b_toe] < this.regions[this.triggers[param1].actions_targetB[this.tr]].x + this.regions[this.triggers[param1].actions_targetB[this.tr]].w)
+                                 if(this.ax[this.mens[this.tr2].b_toe] < this.regions[this.triggers[param1].actions_targetB[_loc3_]].x + this.regions[this.triggers[param1].actions_targetB[_loc3_]].w)
                                  {
-                                    if(this.ay[this.mens[this.tr2].b_toe] > this.regions[this.triggers[param1].actions_targetB[this.tr]].y)
+                                    if(this.ay[this.mens[this.tr2].b_toe] > this.regions[this.triggers[param1].actions_targetB[_loc3_]].y)
                                     {
-                                       if(this.ay[this.mens[this.tr2].b_toe] < this.regions[this.triggers[param1].actions_targetB[this.tr]].y + this.regions[this.triggers[param1].actions_targetB[this.tr]].h)
+                                       if(this.ay[this.mens[this.tr2].b_toe] < this.regions[this.triggers[param1].actions_targetB[_loc3_]].y + this.regions[this.triggers[param1].actions_targetB[_loc3_]].h)
                                        {
                                           this.mens[this.tr2].hea = 0;
                                        }
@@ -8889,20 +8998,20 @@ package pb2_re34_fla
                      }
                      break;
                   case 12:
-                     this.triggers[param1].actions_targetA[this.tr] = int(this.triggers[param1].actions_targetA[this.tr]);
-                     this.triggers[param1].actions_targetB[this.tr] = int(this.triggers[param1].actions_targetB[this.tr]);
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.triggers[param1].actions_targetB[_loc3_] = int(this.triggers[param1].actions_targetB[_loc3_]);
                      this.tr2 = 0;
                      while(this.tr2 < this.vehiclestotal)
                      {
                         if(this.vehicles[this.tr2].hea > 0)
                         {
-                           if(this.vehicles[this.tr2].x > this.regions[this.triggers[param1].actions_targetA[this.tr]].x)
+                           if(this.vehicles[this.tr2].x > this.regions[this.triggers[param1].actions_targetA[_loc3_]].x)
                            {
-                              if(this.vehicles[this.tr2].x < this.regions[this.triggers[param1].actions_targetA[this.tr]].x + this.regions[this.triggers[param1].actions_targetA[this.tr]].w)
+                              if(this.vehicles[this.tr2].x < this.regions[this.triggers[param1].actions_targetA[_loc3_]].x + this.regions[this.triggers[param1].actions_targetA[_loc3_]].w)
                               {
-                                 if(this.vehicles[this.tr2].y > this.regions[this.triggers[param1].actions_targetA[this.tr]].y)
+                                 if(this.vehicles[this.tr2].y > this.regions[this.triggers[param1].actions_targetA[_loc3_]].y)
                                  {
-                                    if(this.vehicles[this.tr2].y < this.regions[this.triggers[param1].actions_targetA[this.tr]].y + this.regions[this.triggers[param1].actions_targetA[this.tr]].h)
+                                    if(this.vehicles[this.tr2].y < this.regions[this.triggers[param1].actions_targetA[_loc3_]].y + this.regions[this.triggers[param1].actions_targetA[_loc3_]].h)
                                     {
                                        this.vehicles[this.tr2].hea = 0;
                                     }
@@ -8914,46 +9023,46 @@ package pb2_re34_fla
                      }
                      break;
                   case 13:
-                     this.triggers[param1].actions_targetA[this.tr] = int(this.triggers[param1].actions_targetA[this.tr]);
-                     this.triggers[param1].actions_targetB[this.tr] = int(this.triggers[param1].actions_targetB[this.tr]);
-                     if(this.mens[this.triggers[param1].actions_targetA[this.tr]].hea > 0)
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.triggers[param1].actions_targetB[_loc3_] = int(this.triggers[param1].actions_targetB[_loc3_]);
+                     if(this.mens[this.triggers[param1].actions_targetA[_loc3_]].hea > 0)
                      {
-                        if(this.mens[this.triggers[param1].actions_targetA[this.tr]].incar != -1)
+                        if(this.mens[this.triggers[param1].actions_targetA[_loc3_]].incar != -1)
                         {
-                           this.PutoutCar(this.mens[this.triggers[param1].actions_targetA[this.tr]].incar);
+                           this.PutoutCar(this.mens[this.triggers[param1].actions_targetA[_loc3_]].incar);
                         }
-                        if(this.vehicles[this.triggers[param1].actions_targetB[this.tr]].master != -1)
+                        if(this.vehicles[this.triggers[param1].actions_targetB[_loc3_]].master != -1)
                         {
-                           this.PutoutCar(this.triggers[param1].actions_targetB[this.tr]);
+                           this.PutoutCar(this.triggers[param1].actions_targetB[_loc3_]);
                         }
-                        this.PutinCar(this.triggers[param1].actions_targetA[this.tr],this.triggers[param1].actions_targetB[this.tr]);
+                        this.PutinCar(this.triggers[param1].actions_targetA[_loc3_],this.triggers[param1].actions_targetB[_loc3_]);
                      }
                      break;
                   case 14:
-                     this.triggers[param1].actions_targetA[this.tr] = int(this.triggers[param1].actions_targetA[this.tr]);
-                     this.triggers[param1].actions_targetB[this.tr] = int(this.triggers[param1].actions_targetB[this.tr]);
-                     if(this.mens[this.triggers[param1].actions_targetA[this.tr]].io)
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.triggers[param1].actions_targetB[_loc3_] = int(this.triggers[param1].actions_targetB[_loc3_]);
+                     if(this.mens[this.triggers[param1].actions_targetA[_loc3_]].io)
                      {
-                        this.mcc = this.mens[this.triggers[param1].actions_targetA[this.tr]];
+                        this.mcc = this.mens[this.triggers[param1].actions_targetA[_loc3_]];
                         if(this.mcc.hea > 0)
                         {
-                           _loc4_ = this.regions[this.triggers[param1].actions_targetB[this.tr]].x + this.regions[this.triggers[param1].actions_targetB[this.tr]].w / 2 - this.mcc.x;
-                           this.v = this.regions[this.triggers[param1].actions_targetB[this.tr]].y + this.regions[this.triggers[param1].actions_targetB[this.tr]].h / 2 - this.mcc.y;
-                           this.mcc.x = this.regions[this.triggers[param1].actions_targetB[this.tr]].x + this.regions[this.triggers[param1].actions_targetB[this.tr]].w / 2;
-                           this.mcc.y = this.regions[this.triggers[param1].actions_targetB[this.tr]].y + this.regions[this.triggers[param1].actions_targetB[this.tr]].h / 2;
-                           if(this.triggers[param1].actions_targetA[this.tr] == this.MP_myid)
+                           _loc6_ = this.regions[this.triggers[param1].actions_targetB[_loc3_]].x + this.regions[this.triggers[param1].actions_targetB[_loc3_]].w / 2 - this.mcc.x;
+                           this.v = this.regions[this.triggers[param1].actions_targetB[_loc3_]].y + this.regions[this.triggers[param1].actions_targetB[_loc3_]].h / 2 - this.mcc.y;
+                           this.mcc.x = this.regions[this.triggers[param1].actions_targetB[_loc3_]].x + this.regions[this.triggers[param1].actions_targetB[_loc3_]].w / 2;
+                           this.mcc.y = this.regions[this.triggers[param1].actions_targetB[_loc3_]].y + this.regions[this.triggers[param1].actions_targetB[_loc3_]].h / 2;
+                           if(this.triggers[param1].actions_targetA[_loc3_] == this.MP_myid)
                            {
-                              this.game.x += _loc4_;
+                              this.game.x += _loc6_;
                               this.game.y += this.v;
                            }
                            this.i4 = 0;
                            while(this.i4 < this.atotal)
                            {
-                              if(this.aof[this.i4] == this.triggers[param1].actions_targetA[this.tr])
+                              if(this.aof[this.i4] == this.triggers[param1].actions_targetA[_loc3_])
                               {
-                                 this.ax[this.i4] += _loc4_;
+                                 this.ax[this.i4] += _loc6_;
                                  this.ay[this.i4] += this.v;
-                                 this.lax[this.i4] += _loc4_;
+                                 this.lax[this.i4] += _loc6_;
                                  this.lay[this.i4] += this.v;
                               }
                               ++this.i4;
@@ -8962,19 +9071,19 @@ package pb2_re34_fla
                      }
                      break;
                   case 15:
-                     this.triggers[param1].actions_targetA[this.tr] = int(this.triggers[param1].actions_targetA[this.tr]);
-                     this.triggers[param1].actions_targetB[this.tr] = int(this.triggers[param1].actions_targetB[this.tr]);
-                     this.mcc = this.guns[this.triggers[param1].actions_targetA[this.tr]];
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.triggers[param1].actions_targetB[_loc3_] = int(this.triggers[param1].actions_targetB[_loc3_]);
+                     this.mcc = this.guns[this.triggers[param1].actions_targetA[_loc3_]];
                      if(this.mcc.picken_by != -1)
                      {
-                        if(this.mens[this.mcc.picken_by].curwea == this.triggers[param1].actions_targetA[this.tr])
+                        if(this.mens[this.mcc.picken_by].curwea == this.triggers[param1].actions_targetA[_loc3_])
                         {
                            this.mens[this.mcc.picken_by].curwea = -1;
                         }
                         this.mcc.picken_by = -1;
                      }
-                     this.mcc.x = this.regions[this.triggers[param1].actions_targetB[this.tr]].x + this.regions[this.triggers[param1].actions_targetB[this.tr]].w / 2;
-                     this.mcc.y = this.regions[this.triggers[param1].actions_targetB[this.tr]].y + this.regions[this.triggers[param1].actions_targetB[this.tr]].h / 2;
+                     this.mcc.x = this.regions[this.triggers[param1].actions_targetB[_loc3_]].x + this.regions[this.triggers[param1].actions_targetB[_loc3_]].w / 2;
+                     this.mcc.y = this.regions[this.triggers[param1].actions_targetB[_loc3_]].y + this.regions[this.triggers[param1].actions_targetB[_loc3_]].h / 2;
                      this.atox[this.mcc.b_p1] = 0;
                      this.atoy[this.mcc.b_p1] = 0;
                      this.aio[this.mcc.b_p1] = true;
@@ -8989,13 +9098,13 @@ package pb2_re34_fla
                      this.ay[this.mcc.b_p2] = this.mcc.y;
                      break;
                   case 16:
-                     this.triggers[param1].actions_targetA[this.tr] = int(this.triggers[param1].actions_targetA[this.tr]);
-                     this.triggers[param1].actions_targetB[this.tr] = int(this.triggers[param1].actions_targetB[this.tr]);
-                     this.mcc = this.barrels[this.triggers[param1].actions_targetA[this.tr]];
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.triggers[param1].actions_targetB[_loc3_] = int(this.triggers[param1].actions_targetB[_loc3_]);
+                     this.mcc = this.barrels[this.triggers[param1].actions_targetA[_loc3_]];
                      if(this.mcc.hea > 0)
                      {
-                        this.mcc.x = this.regions[this.triggers[param1].actions_targetB[this.tr]].x + this.regions[this.triggers[param1].actions_targetB[this.tr]].w / 2;
-                        this.mcc.y = this.regions[this.triggers[param1].actions_targetB[this.tr]].y + this.regions[this.triggers[param1].actions_targetB[this.tr]].h / 2;
+                        this.mcc.x = this.regions[this.triggers[param1].actions_targetB[_loc3_]].x + this.regions[this.triggers[param1].actions_targetB[_loc3_]].w / 2;
+                        this.mcc.y = this.regions[this.triggers[param1].actions_targetB[_loc3_]].y + this.regions[this.triggers[param1].actions_targetB[_loc3_]].h / 2;
                         this.lax[this.mcc.b_left_top] = this.mcc.x - 5;
                         this.lax[this.mcc.b_right_top] = this.mcc.x + 5;
                         this.lax[this.mcc.b_right_bottom] = this.mcc.x + 5;
@@ -9023,102 +9132,102 @@ package pb2_re34_fla
                      }
                      break;
                   case 17:
-                     this.triggers[param1].actions_targetA[this.tr] = int(this.triggers[param1].actions_targetA[this.tr]);
-                     this.triggers[param1].actions_targetB[this.tr] = int(this.triggers[param1].actions_targetB[this.tr]);
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.triggers[param1].actions_targetB[_loc3_] = int(this.triggers[param1].actions_targetB[_loc3_]);
                      break;
                   case 18:
-                     this.triggers[param1].actions_targetA[this.tr] = int(this.triggers[param1].actions_targetA[this.tr]);
-                     this.triggers[param1].actions_targetB[this.tr] = int(this.triggers[param1].actions_targetB[this.tr]);
-                     this.regions[this.triggers[param1].actions_targetA[this.tr]].x = this.regions[this.triggers[param1].actions_targetB[this.tr]].x + this.regions[this.triggers[param1].actions_targetB[this.tr]].w / 2 + this.regions[this.triggers[param1].actions_targetA[this.tr]].w / 2;
-                     this.regions[this.triggers[param1].actions_targetA[this.tr]].y = this.regions[this.triggers[param1].actions_targetB[this.tr]].y + this.regions[this.triggers[param1].actions_targetB[this.tr]].h / 2 + this.regions[this.triggers[param1].actions_targetA[this.tr]].h / 2;
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.triggers[param1].actions_targetB[_loc3_] = int(this.triggers[param1].actions_targetB[_loc3_]);
+                     this.regions[this.triggers[param1].actions_targetA[_loc3_]].x = this.regions[this.triggers[param1].actions_targetB[_loc3_]].x + this.regions[this.triggers[param1].actions_targetB[_loc3_]].w / 2 + this.regions[this.triggers[param1].actions_targetA[_loc3_]].w / 2;
+                     this.regions[this.triggers[param1].actions_targetA[_loc3_]].y = this.regions[this.triggers[param1].actions_targetB[_loc3_]].y + this.regions[this.triggers[param1].actions_targetB[_loc3_]].h / 2 + this.regions[this.triggers[param1].actions_targetA[_loc3_]].h / 2;
                      break;
                   case 19:
-                     this.triggers[param1].actions_targetA[this.tr] = int(this.triggers[param1].actions_targetA[this.tr]);
-                     this.triggers[param1].actions_targetB[this.tr] = int(this.triggers[param1].actions_targetB[this.tr]);
-                     this.triggers[this.triggers[param1].actions_targetA[this.tr]].enabledd = false;
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.triggers[param1].actions_targetB[_loc3_] = int(this.triggers[param1].actions_targetB[_loc3_]);
+                     this.triggers[this.triggers[param1].actions_targetA[_loc3_]].enabledd = false;
                      break;
                   case 20:
-                     this.triggers[param1].actions_targetA[this.tr] = int(this.triggers[param1].actions_targetA[this.tr]);
-                     this.triggers[param1].actions_targetB[this.tr] = int(this.triggers[param1].actions_targetB[this.tr]);
-                     this.triggers[this.triggers[param1].actions_targetA[this.tr]].enabledd = true;
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.triggers[param1].actions_targetB[_loc3_] = int(this.triggers[param1].actions_targetB[_loc3_]);
+                     this.triggers[this.triggers[param1].actions_targetA[_loc3_]].enabledd = true;
                      break;
                   case 21:
-                     this.triggers[param1].actions_targetA[this.tr] = int(this.triggers[param1].actions_targetA[this.tr]);
-                     this.triggers[param1].actions_targetB[this.tr] = int(this.triggers[param1].actions_targetB[this.tr]);
-                     this.triggers[this.triggers[param1].actions_targetA[this.tr]].maxcalls = 0;
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.triggers[param1].actions_targetB[_loc3_] = int(this.triggers[param1].actions_targetB[_loc3_]);
+                     this.triggers[this.triggers[param1].actions_targetA[_loc3_]].maxcalls = 0;
                      break;
                   case 22:
-                     this.triggers[param1].actions_targetA[this.tr] = int(this.triggers[param1].actions_targetA[this.tr]);
-                     this.triggers[param1].actions_targetB[this.tr] = int(this.triggers[param1].actions_targetB[this.tr]);
-                     this.triggers[this.triggers[param1].actions_targetA[this.tr]].maxcalls = this.triggers[param1].actions_targetB[this.tr];
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.triggers[param1].actions_targetB[_loc3_] = int(this.triggers[param1].actions_targetB[_loc3_]);
+                     this.triggers[this.triggers[param1].actions_targetA[_loc3_]].maxcalls = this.triggers[param1].actions_targetB[_loc3_];
                      break;
                   case 23:
-                     this.triggers[param1].actions_targetA[this.tr] = int(this.triggers[param1].actions_targetA[this.tr]);
-                     this.triggers[param1].actions_targetB[this.tr] = int(this.triggers[param1].actions_targetB[this.tr]);
-                     this.mens[this.triggers[param1].actions_targetA[this.tr]].hea = this.triggers[param1].actions_targetB[this.tr];
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.triggers[param1].actions_targetB[_loc3_] = int(this.triggers[param1].actions_targetB[_loc3_]);
+                     this.mens[this.triggers[param1].actions_targetA[_loc3_]].hea = this.triggers[param1].actions_targetB[_loc3_];
                      break;
                   case 24:
-                     this.triggers[param1].actions_targetA[this.tr] = int(this.triggers[param1].actions_targetA[this.tr]);
-                     this.triggers[param1].actions_targetB[this.tr] = int(this.triggers[param1].actions_targetB[this.tr]);
-                     this.PhysicsExplosion(this.regions[this.triggers[param1].actions_targetB[this.tr]].x + this.regions[this.triggers[param1].actions_targetB[this.tr]].w / 2,this.regions[this.triggers[param1].actions_targetB[this.tr]].y + this.regions[this.triggers[param1].actions_targetB[this.tr]].h / 2,this.triggers[param1].actions_targetA[this.tr] * 5,this.triggers[param1].actions_targetA[this.tr] * 0.6,this.triggers[param1].actions_targetA[this.tr] * 10,-1);
-                     this.ExplosionSound(this.regions[this.triggers[param1].actions_targetB[this.tr]].x + this.regions[this.triggers[param1].actions_targetB[this.tr]].w / 2,this.regions[this.triggers[param1].actions_targetB[this.tr]].y + this.regions[this.triggers[param1].actions_targetB[this.tr]].h / 2);
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.triggers[param1].actions_targetB[_loc3_] = int(this.triggers[param1].actions_targetB[_loc3_]);
+                     this.PhysicsExplosion(this.regions[this.triggers[param1].actions_targetB[_loc3_]].x + this.regions[this.triggers[param1].actions_targetB[_loc3_]].w / 2,this.regions[this.triggers[param1].actions_targetB[_loc3_]].y + this.regions[this.triggers[param1].actions_targetB[_loc3_]].h / 2,this.triggers[param1].actions_targetA[_loc3_] * 5,this.triggers[param1].actions_targetA[_loc3_] * 0.6,this.triggers[param1].actions_targetA[_loc3_] * 10,-1);
+                     this.ExplosionSound(this.regions[this.triggers[param1].actions_targetB[_loc3_]].x + this.regions[this.triggers[param1].actions_targetB[_loc3_]].w / 2,this.regions[this.triggers[param1].actions_targetB[_loc3_]].y + this.regions[this.triggers[param1].actions_targetB[_loc3_]].h / 2);
                      break;
                   case 25:
-                     this.triggers[param1].actions_targetA[this.tr] = int(this.triggers[param1].actions_targetA[this.tr]);
-                     this.triggers[param1].actions_targetB[this.tr] = int(this.triggers[param1].actions_targetB[this.tr]);
-                     this.timers[this.triggers[param1].actions_targetA[this.tr]].forcehyperjump = this.triggers[param1].forcehyperjump;
-                     this.timers[this.triggers[param1].actions_targetA[this.tr]].enabledd = true;
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.triggers[param1].actions_targetB[_loc3_] = int(this.triggers[param1].actions_targetB[_loc3_]);
+                     this.timers[this.triggers[param1].actions_targetA[_loc3_]].forcehyperjump = this.triggers[param1].forcehyperjump;
+                     this.timers[this.triggers[param1].actions_targetA[_loc3_]].enabledd = true;
                      break;
                   case 26:
-                     this.triggers[param1].actions_targetA[this.tr] = int(this.triggers[param1].actions_targetA[this.tr]);
-                     this.triggers[param1].actions_targetB[this.tr] = int(this.triggers[param1].actions_targetB[this.tr]);
-                     this.timers[this.triggers[param1].actions_targetA[this.tr]].enabledd = false;
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.triggers[param1].actions_targetB[_loc3_] = int(this.triggers[param1].actions_targetB[_loc3_]);
+                     this.timers[this.triggers[param1].actions_targetA[_loc3_]].enabledd = false;
                      break;
                   case 27:
-                     this.triggers[param1].actions_targetA[this.tr] = int(this.triggers[param1].actions_targetA[this.tr]);
-                     this.triggers[param1].actions_targetB[this.tr] = int(this.triggers[param1].actions_targetB[this.tr]);
-                     this.timers[this.triggers[param1].actions_targetA[this.tr]].ddelay = this.triggers[param1].actions_targetB[this.tr];
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.triggers[param1].actions_targetB[_loc3_] = int(this.triggers[param1].actions_targetB[_loc3_]);
+                     this.timers[this.triggers[param1].actions_targetA[_loc3_]].ddelay = this.triggers[param1].actions_targetB[_loc3_];
                      break;
                   case 28:
                   case 53:
-                     this.triggers[param1].actions_targetA[this.tr] = int(this.triggers[param1].actions_targetA[this.tr]);
-                     this.triggers[param1].actions_targetB[this.tr] = int(this.triggers[param1].actions_targetB[this.tr]);
-                     if(this.mens[this.triggers[param1].actions_targetA[this.tr]].io)
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.triggers[param1].actions_targetB[_loc3_] = int(this.triggers[param1].actions_targetB[_loc3_]);
+                     if(this.mens[this.triggers[param1].actions_targetA[_loc3_]].io)
                      {
-                        this.mc2 = this.mens[this.triggers[param1].actions_targetA[this.tr]];
+                        this.mc2 = this.mens[this.triggers[param1].actions_targetA[_loc3_]];
                         this.mc3 = this.game.addChildAt(new player(),this.game.numChildren);
                         this.NoMouse(this.mc3);
                         this.i3 = 0;
-                        if(this.triggers[param1].actions_targetB[this.tr] < 0)
+                        if(this.triggers[param1].actions_targetB[_loc3_] < 0)
                         {
                            this.ok = true;
-                           this.i4 = -this.triggers[param1].actions_targetB[this.tr];
+                           this.i4 = -this.triggers[param1].actions_targetB[_loc3_];
                         }
                         else
                         {
                            this.ok = false;
-                           _loc4_ = this.regions[this.triggers[param1].actions_targetB[this.tr]].x + this.regions[this.triggers[param1].actions_targetB[this.tr]].w / 2;
-                           this.v = this.regions[this.triggers[param1].actions_targetB[this.tr]].y + this.regions[this.triggers[param1].actions_targetB[this.tr]].h / 2;
+                           _loc6_ = this.regions[this.triggers[param1].actions_targetB[_loc3_]].x + this.regions[this.triggers[param1].actions_targetB[_loc3_]].w / 2;
+                           this.v = this.regions[this.triggers[param1].actions_targetB[_loc3_]].y + this.regions[this.triggers[param1].actions_targetB[_loc3_]].h / 2;
                         }
-                        if(this.triggers[param1].actions_type[this.tr] == 53)
+                        if(this.triggers[param1].actions_type[_loc3_] == 53)
                         {
                            this.ok = true;
-                           this.i4 = this.triggers[param1].actions_targetB[this.tr];
+                           this.i4 = this.triggers[param1].actions_targetB[_loc3_];
                         }
-                        _loc2_ = 0;
+                        _loc4_ = 0;
                         while(this.ok)
                         {
-                           _loc2_ += 1;
-                           if(_loc2_ > 10000)
+                           _loc4_ += 1;
+                           if(_loc4_ > 10000)
                            {
                               break;
                            }
                            this.ok = true;
-                           _loc4_ = this.regions[this.i4].x + Math.random() * this.regions[this.i4].w;
+                           _loc6_ = this.regions[this.i4].x + Math.random() * this.regions[this.i4].w;
                            this.v = this.g_miny + (this.g_maxy - this.g_miny) * Math.random();
-                           if(this.TracePointNoRagdolls(_loc4_,this.v))
+                           if(this.TracePointNoRagdolls(_loc6_,this.v))
                            {
-                              if(!this.TracePointNoRagdolls(_loc4_,this.v + 100))
+                              if(!this.TracePointNoRagdolls(_loc6_,this.v + 100))
                               {
                                  this.ok = false;
                               }
@@ -9126,9 +9235,9 @@ package pb2_re34_fla
                            this.i2 = 0;
                            while(this.i2 < this.watertotal)
                            {
-                              if(_loc4_ > this.wax[this.i2] - 100)
+                              if(_loc6_ > this.wax[this.i2] - 100)
                               {
-                                 if(_loc4_ < this.wax[this.i2] + this.waw[this.i2] + 100)
+                                 if(_loc6_ < this.wax[this.i2] + this.waw[this.i2] + 100)
                                  {
                                     if(this.v > this.way[this.i2] - 100)
                                     {
@@ -9143,7 +9252,7 @@ package pb2_re34_fla
                            }
                            if(this.mens[this.MP_myid].team != this.mc2.team)
                            {
-                              if(this.Dist2D(_loc4_,this.v,this.mens[this.MP_myid].x,this.mens[this.MP_myid].y) < 400)
+                              if(this.Dist2D(_loc6_,this.v,this.mens[this.MP_myid].x,this.mens[this.MP_myid].y) < 400)
                               {
                                  if(this.i3 < 10)
                                  {
@@ -9153,7 +9262,7 @@ package pb2_re34_fla
                               }
                            }
                         }
-                        this.mc3.x = new Number(_loc4_);
+                        this.mc3.x = new Number(_loc6_);
                         this.mc3.y = new Number(this.v);
                         this.create_player(this.mc3,this.mc2.hea,this.mc2.hmax);
                         this.mc3.tox = new Number(0);
@@ -9222,45 +9331,45 @@ package pb2_re34_fla
                      }
                      break;
                   case 29:
-                     this.triggers[param1].actions_targetA[this.tr] = int(this.triggers[param1].actions_targetA[this.tr]);
-                     this.triggers[param1].actions_targetB[this.tr] = int(this.triggers[param1].actions_targetB[this.tr]);
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.triggers[param1].actions_targetB[_loc3_] = int(this.triggers[param1].actions_targetB[_loc3_]);
                      this.tr2 = 0;
                      while(this.tr2 < this.playerstotal)
                      {
                         if(this.mens[this.tr2].io)
                         {
-                           if(this.mens[this.tr2].team != this.mens[this.triggers[param1].actions_targetA[this.tr]].team)
+                           if(this.mens[this.tr2].team != this.mens[this.triggers[param1].actions_targetA[_loc3_]].team)
                            {
                               if(this.mens[this.tr2].stability > 0 && this.mens[this.tr2].hea > 0)
                               {
-                                 if(this.mens[this.tr2].x > this.regions[this.triggers[param1].actions_targetB[this.tr]].x)
+                                 if(this.mens[this.tr2].x > this.regions[this.triggers[param1].actions_targetB[_loc3_]].x)
                                  {
-                                    if(this.mens[this.tr2].x < this.regions[this.triggers[param1].actions_targetB[this.tr]].x + this.regions[this.triggers[param1].actions_targetB[this.tr]].w)
+                                    if(this.mens[this.tr2].x < this.regions[this.triggers[param1].actions_targetB[_loc3_]].x + this.regions[this.triggers[param1].actions_targetB[_loc3_]].w)
                                     {
-                                       if(this.mens[this.tr2].y > this.regions[this.triggers[param1].actions_targetB[this.tr]].y)
+                                       if(this.mens[this.tr2].y > this.regions[this.triggers[param1].actions_targetB[_loc3_]].y)
                                        {
-                                          if(this.mens[this.tr2].y < this.regions[this.triggers[param1].actions_targetB[this.tr]].y + this.regions[this.triggers[param1].actions_targetB[this.tr]].h)
+                                          if(this.mens[this.tr2].y < this.regions[this.triggers[param1].actions_targetB[_loc3_]].y + this.regions[this.triggers[param1].actions_targetB[_loc3_]].h)
                                           {
                                              if(this.mens[this.tr2].hunt == -1)
                                              {
-                                                this.mens[this.tr2].hunt = this.triggers[param1].actions_targetA[this.tr];
+                                                this.mens[this.tr2].hunt = this.triggers[param1].actions_targetA[_loc3_];
                                              }
                                           }
                                        }
                                     }
                                  }
                               }
-                              else if(this.ax[this.mens[this.tr2].b_toe] > this.regions[this.triggers[param1].actions_targetB[this.tr]].x)
+                              else if(this.ax[this.mens[this.tr2].b_toe] > this.regions[this.triggers[param1].actions_targetB[_loc3_]].x)
                               {
-                                 if(this.ax[this.mens[this.tr2].b_toe] < this.regions[this.triggers[param1].actions_targetB[this.tr]].x + this.regions[this.triggers[param1].actions_targetB[this.tr]].w)
+                                 if(this.ax[this.mens[this.tr2].b_toe] < this.regions[this.triggers[param1].actions_targetB[_loc3_]].x + this.regions[this.triggers[param1].actions_targetB[_loc3_]].w)
                                  {
-                                    if(this.ay[this.mens[this.tr2].b_toe] > this.regions[this.triggers[param1].actions_targetB[this.tr]].y)
+                                    if(this.ay[this.mens[this.tr2].b_toe] > this.regions[this.triggers[param1].actions_targetB[_loc3_]].y)
                                     {
-                                       if(this.ay[this.mens[this.tr2].b_toe] < this.regions[this.triggers[param1].actions_targetB[this.tr]].y + this.regions[this.triggers[param1].actions_targetB[this.tr]].h)
+                                       if(this.ay[this.mens[this.tr2].b_toe] < this.regions[this.triggers[param1].actions_targetB[_loc3_]].y + this.regions[this.triggers[param1].actions_targetB[_loc3_]].h)
                                        {
                                           if(this.mens[this.tr2].hunt == -1)
                                           {
-                                             this.mens[this.tr2].hunt = this.triggers[param1].actions_targetA[this.tr];
+                                             this.mens[this.tr2].hunt = this.triggers[param1].actions_targetA[_loc3_];
                                           }
                                        }
                                     }
@@ -9272,37 +9381,37 @@ package pb2_re34_fla
                      }
                      break;
                   case 30:
-                     this.triggers[param1].actions_targetA[this.tr] = int(this.triggers[param1].actions_targetA[this.tr]);
-                     this.triggers[param1].actions_targetB[this.tr] = int(this.triggers[param1].actions_targetB[this.tr]);
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.triggers[param1].actions_targetB[_loc3_] = int(this.triggers[param1].actions_targetB[_loc3_]);
                      this.tr2 = 0;
                      while(this.tr2 < this.playerstotal)
                      {
                         if(this.mens[this.tr2].io)
                         {
-                           if(this.mens[this.tr2].x > this.regions[this.triggers[param1].actions_targetA[this.tr]].x)
+                           if(this.mens[this.tr2].x > this.regions[this.triggers[param1].actions_targetA[_loc3_]].x)
                            {
-                              if(this.mens[this.tr2].x < this.regions[this.triggers[param1].actions_targetA[this.tr]].x + this.regions[this.triggers[param1].actions_targetA[this.tr]].w)
+                              if(this.mens[this.tr2].x < this.regions[this.triggers[param1].actions_targetA[_loc3_]].x + this.regions[this.triggers[param1].actions_targetA[_loc3_]].w)
                               {
-                                 if(this.mens[this.tr2].y > this.regions[this.triggers[param1].actions_targetA[this.tr]].y)
+                                 if(this.mens[this.tr2].y > this.regions[this.triggers[param1].actions_targetA[_loc3_]].y)
                                  {
-                                    if(this.mens[this.tr2].y < this.regions[this.triggers[param1].actions_targetA[this.tr]].y + this.regions[this.triggers[param1].actions_targetA[this.tr]].h)
+                                    if(this.mens[this.tr2].y < this.regions[this.triggers[param1].actions_targetA[_loc3_]].y + this.regions[this.triggers[param1].actions_targetA[_loc3_]].h)
                                     {
                                        this.mcc = this.mens[this.tr2];
                                        if(this.mcc.hea > 0)
                                        {
-                                          _loc4_ = this.ax[this.mcc.b_toe] - (this.regions[this.triggers[param1].actions_targetB[this.tr]].x + this.regions[this.triggers[param1].actions_targetB[this.tr]].w / 2);
-                                          this.v = this.ay[this.mcc.b_toe] - (this.regions[this.triggers[param1].actions_targetB[this.tr]].y + this.regions[this.triggers[param1].actions_targetB[this.tr]].h / 2);
-                                          if(this.regions[this.triggers[param1].actions_targetA[this.tr]].w == this.regions[this.triggers[param1].actions_targetB[this.tr]].w)
+                                          _loc6_ = this.ax[this.mcc.b_toe] - (this.regions[this.triggers[param1].actions_targetB[_loc3_]].x + this.regions[this.triggers[param1].actions_targetB[_loc3_]].w / 2);
+                                          this.v = this.ay[this.mcc.b_toe] - (this.regions[this.triggers[param1].actions_targetB[_loc3_]].y + this.regions[this.triggers[param1].actions_targetB[_loc3_]].h / 2);
+                                          if(this.regions[this.triggers[param1].actions_targetA[_loc3_]].w == this.regions[this.triggers[param1].actions_targetB[_loc3_]].w)
                                           {
-                                             if(this.regions[this.triggers[param1].actions_targetA[this.tr]].h == this.regions[this.triggers[param1].actions_targetB[this.tr]].h)
+                                             if(this.regions[this.triggers[param1].actions_targetA[_loc3_]].h == this.regions[this.triggers[param1].actions_targetB[_loc3_]].h)
                                              {
-                                                _loc4_ = this.regions[this.triggers[param1].actions_targetA[this.tr]].x - this.regions[this.triggers[param1].actions_targetB[this.tr]].x;
-                                                this.v = this.regions[this.triggers[param1].actions_targetA[this.tr]].y - this.regions[this.triggers[param1].actions_targetB[this.tr]].y;
+                                                _loc6_ = this.regions[this.triggers[param1].actions_targetA[_loc3_]].x - this.regions[this.triggers[param1].actions_targetB[_loc3_]].x;
+                                                this.v = this.regions[this.triggers[param1].actions_targetA[_loc3_]].y - this.regions[this.triggers[param1].actions_targetB[_loc3_]].y;
                                              }
                                           }
                                           if(this.tr2 == this.MP_myid)
                                           {
-                                             this.game.x += _loc4_;
+                                             this.game.x += _loc6_;
                                              this.game.y += this.v;
                                           }
                                           this.i4 = 0;
@@ -9310,18 +9419,18 @@ package pb2_re34_fla
                                           {
                                              if(this.aof[this.i4] == this.mcc.idd)
                                              {
-                                                this.ax[this.i4] -= _loc4_;
+                                                this.ax[this.i4] -= _loc6_;
                                                 this.ay[this.i4] -= this.v;
                                                 if(this.LITE_PHYS)
                                                 {
-                                                   this.lax[this.i4] -= _loc4_;
+                                                   this.lax[this.i4] -= _loc6_;
                                                    this.lay[this.i4] -= this.v;
                                                 }
                                              }
                                              ++this.i4;
                                           }
                                           this.Effect(this.mcc.x,this.mcc.y - 41,14,0,0);
-                                          this.mcc.x -= _loc4_;
+                                          this.mcc.x -= _loc6_;
                                           this.mcc.y -= this.v;
                                           this.Effect(this.mcc.x,this.mcc.y - 41,14,0,0);
                                           this.i4 = 0;
@@ -9353,29 +9462,29 @@ package pb2_re34_fla
                      }
                      break;
                   case 31:
-                     this.triggers[param1].actions_targetA[this.tr] = int(this.triggers[param1].actions_targetA[this.tr]);
-                     this.triggers[param1].actions_targetB[this.tr] = int(this.triggers[param1].actions_targetB[this.tr]);
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.triggers[param1].actions_targetB[_loc3_] = int(this.triggers[param1].actions_targetB[_loc3_]);
                      this.tr2 = 0;
                      while(this.tr2 < this.playerstotal)
                      {
                         if(this.mens[this.tr2].io)
                         {
-                           if(this.mens[this.tr2].x > this.regions[this.triggers[param1].actions_targetA[this.tr]].x)
+                           if(this.mens[this.tr2].x > this.regions[this.triggers[param1].actions_targetA[_loc3_]].x)
                            {
-                              if(this.mens[this.tr2].x < this.regions[this.triggers[param1].actions_targetA[this.tr]].x + this.regions[this.triggers[param1].actions_targetA[this.tr]].w)
+                              if(this.mens[this.tr2].x < this.regions[this.triggers[param1].actions_targetA[_loc3_]].x + this.regions[this.triggers[param1].actions_targetA[_loc3_]].w)
                               {
-                                 if(this.mens[this.tr2].y > this.regions[this.triggers[param1].actions_targetA[this.tr]].y)
+                                 if(this.mens[this.tr2].y > this.regions[this.triggers[param1].actions_targetA[_loc3_]].y)
                                  {
-                                    if(this.mens[this.tr2].y < this.regions[this.triggers[param1].actions_targetA[this.tr]].y + this.regions[this.triggers[param1].actions_targetA[this.tr]].h)
+                                    if(this.mens[this.tr2].y < this.regions[this.triggers[param1].actions_targetA[_loc3_]].y + this.regions[this.triggers[param1].actions_targetA[_loc3_]].h)
                                     {
                                        this.mcc = this.mens[this.tr2];
                                        if(this.mcc.hea > 0)
                                        {
-                                          _loc4_ = this.ax[this.mcc.b_toe] - (this.regions[this.triggers[param1].actions_targetB[this.tr]].x + this.regions[this.triggers[param1].actions_targetB[this.tr]].w / 2);
-                                          this.v = this.ay[this.mcc.b_toe] - (this.regions[this.triggers[param1].actions_targetB[this.tr]].y + this.regions[this.triggers[param1].actions_targetB[this.tr]].h / 2);
+                                          _loc6_ = this.ax[this.mcc.b_toe] - (this.regions[this.triggers[param1].actions_targetB[_loc3_]].x + this.regions[this.triggers[param1].actions_targetB[_loc3_]].w / 2);
+                                          this.v = this.ay[this.mcc.b_toe] - (this.regions[this.triggers[param1].actions_targetB[_loc3_]].y + this.regions[this.triggers[param1].actions_targetB[_loc3_]].h / 2);
                                           if(this.tr2 == this.MP_myid)
                                           {
-                                             this.game.x += _loc4_;
+                                             this.game.x += _loc6_;
                                              this.game.y += this.v;
                                           }
                                           this.i4 = 0;
@@ -9383,11 +9492,11 @@ package pb2_re34_fla
                                           {
                                              if(this.aof[this.i4] == this.mcc.idd)
                                              {
-                                                this.ax[this.i4] -= _loc4_;
+                                                this.ax[this.i4] -= _loc6_;
                                                 this.ay[this.i4] -= this.v;
                                                 if(this.LITE_PHYS)
                                                 {
-                                                   this.lax[this.i4] -= _loc4_;
+                                                   this.lax[this.i4] -= _loc6_;
                                                    this.lay[this.i4] -= this.v;
                                                 }
                                                 this.atox[this.i4] = -this.atox[this.i4];
@@ -9395,7 +9504,7 @@ package pb2_re34_fla
                                              ++this.i4;
                                           }
                                           this.Effect(this.mcc.x,this.mcc.y - 41,14,0,0);
-                                          this.mcc.x -= _loc4_;
+                                          this.mcc.x -= _loc6_;
                                           this.mcc.y -= this.v;
                                           this.mcc.tox = -this.mcc.tox;
                                           this.mcc.side = -this.mcc.side;
@@ -9429,16 +9538,16 @@ package pb2_re34_fla
                      }
                      break;
                   case 32:
-                     this.triggers[param1].actions_targetA[this.tr] = int(this.triggers[param1].actions_targetA[this.tr]);
-                     this.triggers[param1].actions_targetB[this.tr] = int(this.triggers[param1].actions_targetB[this.tr]);
-                     this.mens[this.triggers[param1].actions_targetA[this.tr]].botaction = this.triggers[param1].actions_targetB[this.tr];
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.triggers[param1].actions_targetB[_loc3_] = int(this.triggers[param1].actions_targetB[_loc3_]);
+                     this.mens[this.triggers[param1].actions_targetA[_loc3_]].botaction = this.triggers[param1].actions_targetB[_loc3_];
                      break;
                   case 33:
-                     this.triggers[param1].actions_targetA[this.tr] = int(this.triggers[param1].actions_targetA[this.tr]);
-                     this.triggers[param1].actions_targetB[this.tr] = int(this.triggers[param1].actions_targetB[this.tr]);
-                     this.mens[this.triggers[param1].actions_targetA[this.tr]].team = this.triggers[param1].actions_targetB[this.tr];
-                     this.UpdateCharProps(this.mens[this.triggers[param1].actions_targetA[this.tr]]);
-                     this.SpawnPlayerImmediately(this.mens[this.triggers[param1].actions_targetA[this.tr]]);
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.triggers[param1].actions_targetB[_loc3_] = int(this.triggers[param1].actions_targetB[_loc3_]);
+                     this.mens[this.triggers[param1].actions_targetA[_loc3_]].team = this.triggers[param1].actions_targetB[_loc3_];
+                     this.UpdateCharProps(this.mens[this.triggers[param1].actions_targetA[_loc3_]]);
+                     this.SpawnPlayerImmediately(this.mens[this.triggers[param1].actions_targetA[_loc3_]]);
                      this.i4 = 0;
                      while(this.i4 < this.playerstotal)
                      {
@@ -9450,12 +9559,12 @@ package pb2_re34_fla
                      }
                      break;
                   case 34:
-                     this.mcc = this.decors[int(this.triggers[param1].actions_targetA[this.tr])];
-                     this.mcc.gotoAndStop(this.triggers[param1].actions_targetB[this.tr]);
+                     this.mcc = this.decors[int(this.triggers[param1].actions_targetA[_loc3_])];
+                     this.mcc.gotoAndStop(this.triggers[param1].actions_targetB[_loc3_]);
                      break;
                   case 35:
-                     this.i7 = int(this.triggers[param1].actions_targetA[this.tr]);
-                     this.pushtox[this.i7] = Number(this.triggers[param1].actions_targetB[this.tr]);
+                     this.i7 = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.pushtox[this.i7] = Number(this.triggers[param1].actions_targetB[_loc3_]);
                      this.i6 = 0;
                      while(this.i6 < this.atotal)
                      {
@@ -9480,8 +9589,8 @@ package pb2_re34_fla
                      }
                      break;
                   case 36:
-                     this.i7 = int(this.triggers[param1].actions_targetA[this.tr]);
-                     this.pushtoy[this.i7] = Number(this.triggers[param1].actions_targetB[this.tr]);
+                     this.i7 = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.pushtoy[this.i7] = Number(this.triggers[param1].actions_targetB[_loc3_]);
                      this.i6 = 0;
                      while(this.i6 < this.atotal)
                      {
@@ -9506,17 +9615,17 @@ package pb2_re34_fla
                      }
                      break;
                   case 37:
-                     this.i7 = int(this.triggers[param1].actions_targetA[this.tr]);
-                     this.pushstab[this.i7] = Number(this.triggers[param1].actions_targetB[this.tr]);
+                     this.i7 = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.pushstab[this.i7] = Number(this.triggers[param1].actions_targetB[_loc3_]);
                      break;
                   case 38:
-                     this.i7 = int(this.triggers[param1].actions_targetA[this.tr]);
-                     this.pushdamage[this.i7] = Number(this.triggers[param1].actions_targetB[this.tr]);
+                     this.i7 = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.pushdamage[this.i7] = Number(this.triggers[param1].actions_targetB[_loc3_]);
                      break;
                   case 39:
-                     if(Number(this.triggers[param1].actions_targetA[this.tr]) != 0)
+                     if(Number(this.triggers[param1].actions_targetA[_loc3_]) != 0)
                      {
-                        this.MP_fps = Number(this.triggers[param1].actions_targetA[this.tr]);
+                        this.MP_fps = Number(this.triggers[param1].actions_targetA[_loc3_]);
                      }
                      else
                      {
@@ -9524,7 +9633,7 @@ package pb2_re34_fla
                      }
                      break;
                   case 40:
-                     this.i7 = int(this.triggers[param1].actions_targetA[this.tr]);
+                     this.i7 = int(this.triggers[param1].actions_targetA[_loc3_]);
                      if(this.i7 == 1)
                      {
                         this.CASUAL_MODE = true;
@@ -9537,28 +9646,28 @@ package pb2_re34_fla
                      }
                      break;
                   case 41:
-                     this.DialogTalk(this.triggers[param1].actions_targetA[this.tr],int(this.triggers[param1].actions_targetB[this.tr]));
+                     this.DialogTalk(this.triggers[param1].actions_targetA[_loc3_],int(this.triggers[param1].actions_targetB[_loc3_]));
                      break;
                   case 42:
-                     this.DialogSay(this.triggers[param1].actions_targetA[this.tr],this.triggers[param1].actions_targetB[this.tr]);
+                     this.DialogSay(this.triggers[param1].actions_targetA[_loc3_],this.triggers[param1].actions_targetB[_loc3_]);
                      break;
                   case 43:
-                     if(this.triggers[param1].actions_targetA[this.tr] == "0")
+                     if(this.triggers[param1].actions_targetA[_loc3_] == "0")
                      {
-                        this.CURRENT_HINT = "";
+                        this.SetHint("");
                      }
                      else if(this.HINTS)
                      {
-                        this.CURRENT_HINT = this.triggers[param1].actions_targetA[this.tr];
+                        this.SetHint(this.triggers[param1].actions_targetA[_loc3_]);
                      }
                      break;
                   case 44:
-                     this.triggers[param1].actions_targetA[this.tr] = int(this.triggers[param1].actions_targetA[this.tr]);
-                     this.triggers[param1].actions_targetB[this.tr] = int(this.triggers[param1].actions_targetB[this.tr]);
-                     this.timers[this.triggers[param1].actions_targetA[this.tr]].ticknew = 0;
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.triggers[param1].actions_targetB[_loc3_] = int(this.triggers[param1].actions_targetB[_loc3_]);
+                     this.timers[this.triggers[param1].actions_targetA[_loc3_]].ticknew = 0;
                      break;
                   case 45:
-                     if(this.triggers[param1].actions_targetA[this.tr] == "true" || this.triggers[param1].actions_targetA[this.tr] == "1")
+                     if(this.triggers[param1].actions_targetA[_loc3_] == "true" || this.triggers[param1].actions_targetA[_loc3_] == "1")
                      {
                         this.AUTO_REVIVE = true;
                      }
@@ -9568,9 +9677,9 @@ package pb2_re34_fla
                      }
                      break;
                   case 46:
-                     this.triggers[param1].actions_targetA[this.tr] = int(this.triggers[param1].actions_targetA[this.tr]);
-                     this.triggers[param1].actions_targetB[this.tr] = int(this.triggers[param1].actions_targetB[this.tr]);
-                     this.timers[this.triggers[param1].actions_targetA[this.tr]].maxcalls = this.triggers[param1].actions_targetB[this.tr];
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.triggers[param1].actions_targetB[_loc3_] = int(this.triggers[param1].actions_targetB[_loc3_]);
+                     this.timers[this.triggers[param1].actions_targetA[_loc3_]].maxcalls = this.triggers[param1].actions_targetB[_loc3_];
                      break;
                   case 47:
                      if(!this.FORCE_CUSTOM_MAP)
@@ -9602,16 +9711,16 @@ package pb2_re34_fla
                      }
                      break;
                   case 48:
-                     this.triggers[param1].actions_targetA[this.tr] = int(this.triggers[param1].actions_targetA[this.tr]);
-                     this.triggers[param1].actions_targetB[this.tr] = int(this.triggers[param1].actions_targetB[this.tr]);
-                     if(!this.mens[this.triggers[param1].actions_targetA[this.tr]].dead)
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.triggers[param1].actions_targetB[_loc3_] = int(this.triggers[param1].actions_targetB[_loc3_]);
+                     if(!this.mens[this.triggers[param1].actions_targetA[_loc3_]].dead)
                      {
-                        this.mens[this.triggers[param1].actions_targetA[this.tr]].hea *= this.triggers[param1].actions_targetB[this.tr] / 100;
-                        this.mens[this.triggers[param1].actions_targetA[this.tr]].hmax *= this.triggers[param1].actions_targetB[this.tr] / 100;
+                        this.mens[this.triggers[param1].actions_targetA[_loc3_]].hea *= this.triggers[param1].actions_targetB[_loc3_] / 100;
+                        this.mens[this.triggers[param1].actions_targetA[_loc3_]].hmax *= this.triggers[param1].actions_targetB[_loc3_] / 100;
                      }
                      break;
                   case 49:
-                     if(this.triggers[param1].actions_targetA[this.tr] == "true" || this.triggers[param1].actions_targetA[this.tr] == "1" || this.triggers[param1].actions_targetA[this.tr] == "yes")
+                     if(this.triggers[param1].actions_targetA[_loc3_] == "true" || this.triggers[param1].actions_targetA[_loc3_] == "1" || this.triggers[param1].actions_targetA[_loc3_] == "yes")
                      {
                         this.NO_PSI = true;
                      }
@@ -9635,10 +9744,10 @@ package pb2_re34_fla
                   case 50:
                      this.MP_fps = 1;
                      this.PlaySound_full(this.s_mission_done);
-                     this.GotoMap(this.triggers[param1].actions_targetA[this.tr]);
+                     this.GotoMap(this.triggers[param1].actions_targetA[_loc3_]);
                      break;
                   case 51:
-                     this.game_scale = Number(this.triggers[param1].actions_targetA[this.tr]) / 100;
+                     this.game_scale = Number(this.triggers[param1].actions_targetA[_loc3_]) / 100;
                      if(isNaN(this.game_scale))
                      {
                         this.game_scale = 1;
@@ -9653,20 +9762,20 @@ package pb2_re34_fla
                      }
                      break;
                   case 52:
-                     this.triggers[param1].actions_targetA[this.tr] = int(this.triggers[param1].actions_targetA[this.tr]);
-                     this.triggers[param1].actions_targetB[this.tr] = String(this.triggers[param1].actions_targetB[this.tr]);
-                     this.mens[this.triggers[param1].actions_targetA[this.tr]].nick = this.triggers[param1].actions_targetB[this.tr];
-                     this.mens[this.triggers[param1].actions_targetA[this.tr]].gui.txt1.text = this.mens[this.triggers[param1].actions_targetA[this.tr]].nick;
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.triggers[param1].actions_targetB[_loc3_] = String(this.triggers[param1].actions_targetB[_loc3_]);
+                     this.mens[this.triggers[param1].actions_targetA[_loc3_]].nick = this.triggers[param1].actions_targetB[_loc3_];
+                     this.mens[this.triggers[param1].actions_targetA[_loc3_]].gui.txt1.text = this.mens[this.triggers[param1].actions_targetA[_loc3_]].nick;
                      break;
                   case 54:
-                     this.EnLight(int(this.triggers[param1].actions_targetA[this.tr]));
+                     this.EnLight(int(this.triggers[param1].actions_targetA[_loc3_]));
                      break;
                   case 55:
-                     this.DimLight(int(this.triggers[param1].actions_targetA[this.tr]));
+                     this.DimLight(int(this.triggers[param1].actions_targetA[_loc3_]));
                      break;
                   case 56:
-                     this.triggers[param1].actions_targetA[this.tr] = int(this.triggers[param1].actions_targetA[this.tr]);
-                     this.triggers[param1].actions_targetB[this.tr] = int(this.triggers[param1].actions_targetB[this.tr]);
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.triggers[param1].actions_targetB[_loc3_] = int(this.triggers[param1].actions_targetB[_loc3_]);
                      this.tr2 = 0;
                      while(this.tr2 < this.playerstotal)
                      {
@@ -9674,13 +9783,13 @@ package pb2_re34_fla
                         {
                            if(this.mens[this.tr2].stability > 0 && this.mens[this.tr2].hea > 0)
                            {
-                              if(this.mens[this.tr2].x > this.regions[this.triggers[param1].actions_targetB[this.tr]].x)
+                              if(this.mens[this.tr2].x > this.regions[this.triggers[param1].actions_targetB[_loc3_]].x)
                               {
-                                 if(this.mens[this.tr2].x < this.regions[this.triggers[param1].actions_targetB[this.tr]].x + this.regions[this.triggers[param1].actions_targetB[this.tr]].w)
+                                 if(this.mens[this.tr2].x < this.regions[this.triggers[param1].actions_targetB[_loc3_]].x + this.regions[this.triggers[param1].actions_targetB[_loc3_]].w)
                                  {
-                                    if(this.mens[this.tr2].y > this.regions[this.triggers[param1].actions_targetB[this.tr]].y)
+                                    if(this.mens[this.tr2].y > this.regions[this.triggers[param1].actions_targetB[_loc3_]].y)
                                     {
-                                       if(this.mens[this.tr2].y < this.regions[this.triggers[param1].actions_targetB[this.tr]].y + this.regions[this.triggers[param1].actions_targetB[this.tr]].h)
+                                       if(this.mens[this.tr2].y < this.regions[this.triggers[param1].actions_targetB[_loc3_]].y + this.regions[this.triggers[param1].actions_targetB[_loc3_]].h)
                                        {
                                           this.mens[this.tr2].tox *= -2;
                                        }
@@ -9688,13 +9797,13 @@ package pb2_re34_fla
                                  }
                               }
                            }
-                           else if(this.ax[this.mens[this.tr2].b_toe] > this.regions[this.triggers[param1].actions_targetB[this.tr]].x)
+                           else if(this.ax[this.mens[this.tr2].b_toe] > this.regions[this.triggers[param1].actions_targetB[_loc3_]].x)
                            {
-                              if(this.ax[this.mens[this.tr2].b_toe] < this.regions[this.triggers[param1].actions_targetB[this.tr]].x + this.regions[this.triggers[param1].actions_targetB[this.tr]].w)
+                              if(this.ax[this.mens[this.tr2].b_toe] < this.regions[this.triggers[param1].actions_targetB[_loc3_]].x + this.regions[this.triggers[param1].actions_targetB[_loc3_]].w)
                               {
-                                 if(this.ay[this.mens[this.tr2].b_toe] > this.regions[this.triggers[param1].actions_targetB[this.tr]].y)
+                                 if(this.ay[this.mens[this.tr2].b_toe] > this.regions[this.triggers[param1].actions_targetB[_loc3_]].y)
                                  {
-                                    if(this.ay[this.mens[this.tr2].b_toe] < this.regions[this.triggers[param1].actions_targetB[this.tr]].y + this.regions[this.triggers[param1].actions_targetB[this.tr]].h)
+                                    if(this.ay[this.mens[this.tr2].b_toe] < this.regions[this.triggers[param1].actions_targetB[_loc3_]].y + this.regions[this.triggers[param1].actions_targetB[_loc3_]].h)
                                     {
                                        this.mens[this.tr2].tox *= -2;
                                     }
@@ -9706,8 +9815,8 @@ package pb2_re34_fla
                      }
                      break;
                   case 57:
-                     this.triggers[param1].actions_targetA[this.tr] = int(this.triggers[param1].actions_targetA[this.tr]);
-                     this.triggers[param1].actions_targetB[this.tr] = int(this.triggers[param1].actions_targetB[this.tr]);
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.triggers[param1].actions_targetB[_loc3_] = int(this.triggers[param1].actions_targetB[_loc3_]);
                      this.tr2 = 0;
                      while(this.tr2 < this.playerstotal)
                      {
@@ -9715,13 +9824,13 @@ package pb2_re34_fla
                         {
                            if(this.mens[this.tr2].stability > 0 && this.mens[this.tr2].hea > 0)
                            {
-                              if(this.mens[this.tr2].x > this.regions[this.triggers[param1].actions_targetB[this.tr]].x)
+                              if(this.mens[this.tr2].x > this.regions[this.triggers[param1].actions_targetB[_loc3_]].x)
                               {
-                                 if(this.mens[this.tr2].x < this.regions[this.triggers[param1].actions_targetB[this.tr]].x + this.regions[this.triggers[param1].actions_targetB[this.tr]].w)
+                                 if(this.mens[this.tr2].x < this.regions[this.triggers[param1].actions_targetB[_loc3_]].x + this.regions[this.triggers[param1].actions_targetB[_loc3_]].w)
                                  {
-                                    if(this.mens[this.tr2].y > this.regions[this.triggers[param1].actions_targetB[this.tr]].y)
+                                    if(this.mens[this.tr2].y > this.regions[this.triggers[param1].actions_targetB[_loc3_]].y)
                                     {
-                                       if(this.mens[this.tr2].y < this.regions[this.triggers[param1].actions_targetB[this.tr]].y + this.regions[this.triggers[param1].actions_targetB[this.tr]].h)
+                                       if(this.mens[this.tr2].y < this.regions[this.triggers[param1].actions_targetB[_loc3_]].y + this.regions[this.triggers[param1].actions_targetB[_loc3_]].h)
                                        {
                                           this.mens[this.tr2].toy *= -2;
                                        }
@@ -9729,13 +9838,13 @@ package pb2_re34_fla
                                  }
                               }
                            }
-                           else if(this.ax[this.mens[this.tr2].b_toe] > this.regions[this.triggers[param1].actions_targetB[this.tr]].x)
+                           else if(this.ax[this.mens[this.tr2].b_toe] > this.regions[this.triggers[param1].actions_targetB[_loc3_]].x)
                            {
-                              if(this.ax[this.mens[this.tr2].b_toe] < this.regions[this.triggers[param1].actions_targetB[this.tr]].x + this.regions[this.triggers[param1].actions_targetB[this.tr]].w)
+                              if(this.ax[this.mens[this.tr2].b_toe] < this.regions[this.triggers[param1].actions_targetB[_loc3_]].x + this.regions[this.triggers[param1].actions_targetB[_loc3_]].w)
                               {
-                                 if(this.ay[this.mens[this.tr2].b_toe] > this.regions[this.triggers[param1].actions_targetB[this.tr]].y)
+                                 if(this.ay[this.mens[this.tr2].b_toe] > this.regions[this.triggers[param1].actions_targetB[_loc3_]].y)
                                  {
-                                    if(this.ay[this.mens[this.tr2].b_toe] < this.regions[this.triggers[param1].actions_targetB[this.tr]].y + this.regions[this.triggers[param1].actions_targetB[this.tr]].h)
+                                    if(this.ay[this.mens[this.tr2].b_toe] < this.regions[this.triggers[param1].actions_targetB[_loc3_]].y + this.regions[this.triggers[param1].actions_targetB[_loc3_]].h)
                                     {
                                        this.mens[this.tr2].toy *= -2;
                                     }
@@ -9747,11 +9856,11 @@ package pb2_re34_fla
                      }
                      break;
                   case 58:
-                     this.triggers[param1].actions_targetA[this.tr] = int(this.triggers[param1].actions_targetA[this.tr]);
-                     this.triggers[param1].actions_targetB[this.tr] = int(this.triggers[param1].actions_targetB[this.tr]);
-                     this.mc = this.mens[this.triggers[param1].actions_targetA[this.tr]];
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.triggers[param1].actions_targetB[_loc3_] = int(this.triggers[param1].actions_targetB[_loc3_]);
+                     this.mc = this.mens[this.triggers[param1].actions_targetA[_loc3_]];
                      this.mc.palette[0] = this.mc.palette[1] = this.mc.palette[2] = this.mc.palette[3] = "-";
-                     this.mc.char = this.triggers[param1].actions_targetB[this.tr];
+                     this.mc.char = this.triggers[param1].actions_targetB[_loc3_];
                      this.mc.mdl_head = this.mc.char;
                      this.mc.mdl_leg1_upper = this.mc.char;
                      this.mc.mdl_leg1_middle = this.mc.char;
@@ -9770,10 +9879,10 @@ package pb2_re34_fla
                      this.SpawnPlayerImmediately(this.mc);
                      break;
                   case 59:
-                     this.triggers[param1].actions_targetA[this.tr] = int(this.triggers[param1].actions_targetA[this.tr]);
-                     this.triggers[param1].actions_targetB[this.tr] = Number(this.triggers[param1].actions_targetB[this.tr]);
-                     this.i3 = this.triggers[param1].actions_targetA[this.tr];
-                     this.mens[this.i3].hea = this.mens[this.i3].hmax = this.triggers[param1].actions_targetB[this.tr];
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.triggers[param1].actions_targetB[_loc3_] = Number(this.triggers[param1].actions_targetB[_loc3_]);
+                     this.i3 = this.triggers[param1].actions_targetA[_loc3_];
+                     this.mens[this.i3].hea = this.mens[this.i3].hmax = this.triggers[param1].actions_targetB[_loc3_];
                      if(this.mens[this.i3].hea > 0)
                      {
                         this.mens[this.i3].dead = false;
@@ -9795,8 +9904,8 @@ package pb2_re34_fla
                      }
                      break;
                   case 60:
-                     this.triggers[param1].actions_targetA[this.tr] = int(this.triggers[param1].actions_targetA[this.tr]);
-                     this.i3 = this.triggers[param1].actions_targetA[this.tr];
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.i3 = this.triggers[param1].actions_targetA[_loc3_];
                      this.mens[this.i3].curwea = -1;
                      this.ChangedGun(this.i3);
                      this.i2 = 0;
@@ -9837,100 +9946,100 @@ package pb2_re34_fla
                      }
                      break;
                   case 61:
-                     this.triggers[param1].actions_targetA[this.tr] = int(this.triggers[param1].actions_targetA[this.tr]);
-                     this.triggers[param1].actions_targetB[this.tr] = Number(this.triggers[param1].actions_targetB[this.tr]);
-                     if(this.mens[this.triggers[param1].actions_targetA[this.tr]].io)
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.triggers[param1].actions_targetB[_loc3_] = Number(this.triggers[param1].actions_targetB[_loc3_]);
+                     if(this.mens[this.triggers[param1].actions_targetA[_loc3_]].io)
                      {
-                        this.mcc = this.mens[this.triggers[param1].actions_targetA[this.tr]];
-                        this.mcc.tox *= this.triggers[param1].actions_targetB[this.tr];
-                        this.mcc.toy *= this.triggers[param1].actions_targetB[this.tr];
+                        this.mcc = this.mens[this.triggers[param1].actions_targetA[_loc3_]];
+                        this.mcc.tox *= this.triggers[param1].actions_targetB[_loc3_];
+                        this.mcc.toy *= this.triggers[param1].actions_targetB[_loc3_];
                         this.i4 = 0;
                         while(this.i4 < this.atotal)
                         {
-                           if(this.aof[this.i4] == this.triggers[param1].actions_targetA[this.tr])
+                           if(this.aof[this.i4] == this.triggers[param1].actions_targetA[_loc3_])
                            {
-                              this.atox[this.i4] *= this.triggers[param1].actions_targetB[this.tr];
-                              this.atoy[this.i4] *= this.triggers[param1].actions_targetB[this.tr];
+                              this.atox[this.i4] *= this.triggers[param1].actions_targetB[_loc3_];
+                              this.atoy[this.i4] *= this.triggers[param1].actions_targetB[_loc3_];
                            }
                            ++this.i4;
                         }
                      }
                      break;
                   case 62:
-                     this.triggers[param1].actions_targetA[this.tr] = int(this.triggers[param1].actions_targetA[this.tr]);
-                     this.triggers[param1].actions_targetB[this.tr] = int(this.triggers[param1].actions_targetB[this.tr]);
-                     this.mcc = this.guns[this.triggers[param1].actions_targetA[this.tr]];
-                     this.mcc.stat_count = this.triggers[param1].actions_targetB[this.tr];
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.triggers[param1].actions_targetB[_loc3_] = int(this.triggers[param1].actions_targetB[_loc3_]);
+                     this.mcc = this.guns[this.triggers[param1].actions_targetA[_loc3_]];
+                     this.mcc.stat_count = this.triggers[param1].actions_targetB[_loc3_];
                      break;
                   case 63:
-                     this.triggers[param1].actions_targetA[this.tr] = int(this.triggers[param1].actions_targetA[this.tr]);
-                     this.triggers[param1].actions_targetB[this.tr] = Number(this.triggers[param1].actions_targetB[this.tr]);
-                     this.mcc = this.guns[this.triggers[param1].actions_targetA[this.tr]];
-                     this.mcc.stat_averange = this.triggers[param1].actions_targetB[this.tr] / 180 * Math.PI;
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.triggers[param1].actions_targetB[_loc3_] = Number(this.triggers[param1].actions_targetB[_loc3_]);
+                     this.mcc = this.guns[this.triggers[param1].actions_targetA[_loc3_]];
+                     this.mcc.stat_averange = this.triggers[param1].actions_targetB[_loc3_] / 180 * Math.PI;
                      break;
                   case 64:
-                     this.triggers[param1].actions_targetA[this.tr] = int(this.triggers[param1].actions_targetA[this.tr]);
-                     this.triggers[param1].actions_targetB[this.tr] = Number(this.triggers[param1].actions_targetB[this.tr]);
-                     this.mcc = this.guns[this.triggers[param1].actions_targetA[this.tr]];
-                     this.mcc.stat_power = this.triggers[param1].actions_targetB[this.tr];
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.triggers[param1].actions_targetB[_loc3_] = Number(this.triggers[param1].actions_targetB[_loc3_]);
+                     this.mcc = this.guns[this.triggers[param1].actions_targetA[_loc3_]];
+                     this.mcc.stat_power = this.triggers[param1].actions_targetB[_loc3_];
                      break;
                   case 65:
-                     this.triggers[param1].actions_targetA[this.tr] = int(this.triggers[param1].actions_targetA[this.tr]);
-                     this.triggers[param1].actions_targetB[this.tr] = Number(this.triggers[param1].actions_targetB[this.tr]);
-                     this.mcc = this.guns[this.triggers[param1].actions_targetA[this.tr]];
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.triggers[param1].actions_targetB[_loc3_] = Number(this.triggers[param1].actions_targetB[_loc3_]);
+                     this.mcc = this.guns[this.triggers[param1].actions_targetA[_loc3_]];
                      this.mcc.stat_bullets = 1;
                      this.mcc.stat_class = 0;
                      break;
                   case 66:
-                     this.triggers[param1].actions_targetA[this.tr] = int(this.triggers[param1].actions_targetA[this.tr]);
-                     this.triggers[param1].actions_targetB[this.tr] = Number(this.triggers[param1].actions_targetB[this.tr]);
-                     this.mcc = this.guns[this.triggers[param1].actions_targetA[this.tr]];
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.triggers[param1].actions_targetB[_loc3_] = Number(this.triggers[param1].actions_targetB[_loc3_]);
+                     this.mcc = this.guns[this.triggers[param1].actions_targetA[_loc3_]];
                      this.mcc.stat_bullets = 1;
                      this.mcc.stat_class = 2;
                      break;
                   case 67:
-                     this.triggers[param1].actions_targetA[this.tr] = int(this.triggers[param1].actions_targetA[this.tr]);
-                     this.triggers[param1].actions_targetB[this.tr] = Number(this.triggers[param1].actions_targetB[this.tr]);
-                     this.mcc = this.guns[this.triggers[param1].actions_targetA[this.tr]];
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.triggers[param1].actions_targetB[_loc3_] = Number(this.triggers[param1].actions_targetB[_loc3_]);
+                     this.mcc = this.guns[this.triggers[param1].actions_targetA[_loc3_]];
                      this.mcc.stat_bullets = 8;
                      this.mcc.stat_class = 4;
                      break;
                   case 68:
-                     this.triggers[param1].actions_targetA[this.tr] = int(this.triggers[param1].actions_targetA[this.tr]);
-                     this.triggers[param1].actions_targetB[this.tr] = Number(this.triggers[param1].actions_targetB[this.tr]);
-                     this.mcc = this.guns[this.triggers[param1].actions_targetA[this.tr]];
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.triggers[param1].actions_targetB[_loc3_] = Number(this.triggers[param1].actions_targetB[_loc3_]);
+                     this.mcc = this.guns[this.triggers[param1].actions_targetA[_loc3_]];
                      this.mcc.stat_bullets = 10;
                      this.mcc.stat_class = 5;
                      break;
                   case 69:
-                     this.triggers[param1].actions_targetA[this.tr] = int(this.triggers[param1].actions_targetA[this.tr]);
-                     this.triggers[param1].actions_targetB[this.tr] = Number(this.triggers[param1].actions_targetB[this.tr]);
-                     this.mcc = this.guns[this.triggers[param1].actions_targetA[this.tr]];
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.triggers[param1].actions_targetB[_loc3_] = Number(this.triggers[param1].actions_targetB[_loc3_]);
+                     this.mcc = this.guns[this.triggers[param1].actions_targetA[_loc3_]];
                      this.mcc.stat_bullets = 7;
                      this.mcc.stat_class = 1;
                      break;
                   case 70:
-                     this.triggers[param1].actions_targetA[this.tr] = int(this.triggers[param1].actions_targetA[this.tr]);
-                     this.triggers[param1].actions_targetB[this.tr] = int(this.triggers[param1].actions_targetB[this.tr]);
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.triggers[param1].actions_targetB[_loc3_] = int(this.triggers[param1].actions_targetB[_loc3_]);
                      this.tr2 = this.TRIGGER_PLAYER_INITIATOR;
                      if(this.mens[this.tr2].io)
                      {
                         this.mcc = this.mens[this.tr2];
                         if(this.mcc.hea > 0)
                         {
-                           _loc4_ = this.ax[this.mcc.b_toe] - (this.regions[this.triggers[param1].actions_targetB[this.tr]].x + this.regions[this.triggers[param1].actions_targetB[this.tr]].w / 2);
-                           this.v = this.ay[this.mcc.b_toe] - (this.regions[this.triggers[param1].actions_targetB[this.tr]].y + this.regions[this.triggers[param1].actions_targetB[this.tr]].h / 2);
-                           if(this.regions[this.triggers[param1].actions_targetA[this.tr]].w == this.regions[this.triggers[param1].actions_targetB[this.tr]].w)
+                           _loc6_ = this.ax[this.mcc.b_toe] - (this.regions[this.triggers[param1].actions_targetB[_loc3_]].x + this.regions[this.triggers[param1].actions_targetB[_loc3_]].w / 2);
+                           this.v = this.ay[this.mcc.b_toe] - (this.regions[this.triggers[param1].actions_targetB[_loc3_]].y + this.regions[this.triggers[param1].actions_targetB[_loc3_]].h / 2);
+                           if(this.regions[this.triggers[param1].actions_targetA[_loc3_]].w == this.regions[this.triggers[param1].actions_targetB[_loc3_]].w)
                            {
-                              if(this.regions[this.triggers[param1].actions_targetA[this.tr]].h == this.regions[this.triggers[param1].actions_targetB[this.tr]].h)
+                              if(this.regions[this.triggers[param1].actions_targetA[_loc3_]].h == this.regions[this.triggers[param1].actions_targetB[_loc3_]].h)
                               {
-                                 _loc4_ = this.regions[this.triggers[param1].actions_targetA[this.tr]].x - this.regions[this.triggers[param1].actions_targetB[this.tr]].x;
-                                 this.v = this.regions[this.triggers[param1].actions_targetA[this.tr]].y - this.regions[this.triggers[param1].actions_targetB[this.tr]].y;
+                                 _loc6_ = this.regions[this.triggers[param1].actions_targetA[_loc3_]].x - this.regions[this.triggers[param1].actions_targetB[_loc3_]].x;
+                                 this.v = this.regions[this.triggers[param1].actions_targetA[_loc3_]].y - this.regions[this.triggers[param1].actions_targetB[_loc3_]].y;
                               }
                            }
                            if(this.tr2 == this.MP_myid)
                            {
-                              this.game.x += _loc4_;
+                              this.game.x += _loc6_;
                               this.game.y += this.v;
                            }
                            this.i4 = 0;
@@ -9938,18 +10047,18 @@ package pb2_re34_fla
                            {
                               if(this.aof[this.i4] == this.mcc.idd)
                               {
-                                 this.ax[this.i4] -= _loc4_;
+                                 this.ax[this.i4] -= _loc6_;
                                  this.ay[this.i4] -= this.v;
                                  if(this.LITE_PHYS)
                                  {
-                                    this.lax[this.i4] -= _loc4_;
+                                    this.lax[this.i4] -= _loc6_;
                                     this.lay[this.i4] -= this.v;
                                  }
                               }
                               ++this.i4;
                            }
                            this.Effect(this.mcc.x,this.mcc.y - 41,14,0,0);
-                           this.mcc.x -= _loc4_;
+                           this.mcc.x -= _loc6_;
                            this.mcc.y -= this.v;
                            this.Effect(this.mcc.x,this.mcc.y - 41,14,0,0);
                            this.i4 = 0;
@@ -9975,51 +10084,51 @@ package pb2_re34_fla
                      }
                      break;
                   case 71:
-                     this.triggers[param1].actions_targetA[this.tr] = int(this.triggers[param1].actions_targetA[this.tr]);
-                     this.triggers[param1].actions_targetB[this.tr] = String(this.triggers[param1].actions_targetB[this.tr]);
-                     _loc3_ = null;
-                     _loc11_ = 0;
-                     while(_loc11_ < this.surf_lnk.length)
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.triggers[param1].actions_targetB[_loc3_] = String(this.triggers[param1].actions_targetB[_loc3_]);
+                     _loc5_ = null;
+                     _loc17_ = 0;
+                     while(_loc17_ < this.surf_lnk.length)
                      {
-                        if(this.surf_lnk_to[_loc11_] == this.triggers[param1].actions_targetA[this.tr])
+                        if(this.surf_lnk_to[_loc17_] == this.triggers[param1].actions_targetA[_loc3_])
                         {
-                           _loc3_ = this.surf_lnk[_loc11_];
+                           _loc5_ = this.surf_lnk[_loc17_];
                            break;
                         }
-                        _loc11_++;
+                        _loc17_++;
                      }
-                     if(_loc3_ != null)
+                     if(_loc5_ != null)
                      {
-                        _loc5_ = Number(this.triggers[param1].actions_targetB[this.tr].replace("#","0x"));
-                        _loc6_ = (_loc5_ & 0xFF0000) >> 16;
-                        _loc7_ = (_loc5_ & 0xFF00) >> 8;
-                        _loc8_ = _loc5_ & 0xFF;
-                        _loc12_ = new ColorMatrixFilter();
-                        _loc13_ = new Array();
-                        _loc13_ = _loc13_.concat([1,0,0,0,_loc6_]);
-                        _loc13_ = _loc13_.concat([0,1,0,0,_loc7_]);
-                        _loc13_ = _loc13_.concat([0,0,1,0,_loc8_]);
-                        _loc13_ = _loc13_.concat([0,0,0,1,0]);
-                        _loc12_.matrix = _loc13_;
-                        _loc3_.filters = new Array(_loc12_);
+                        _loc7_ = Number(this.triggers[param1].actions_targetB[_loc3_].replace("#","0x"));
+                        _loc8_ = (_loc7_ & 0xFF0000) >> 16;
+                        _loc9_ = (_loc7_ & 0xFF00) >> 8;
+                        _loc10_ = _loc7_ & 0xFF;
+                        _loc18_ = new ColorMatrixFilter();
+                        _loc19_ = new Array();
+                        _loc19_ = _loc19_.concat([1,0,0,0,_loc8_]);
+                        _loc19_ = _loc19_.concat([0,1,0,0,_loc9_]);
+                        _loc19_ = _loc19_.concat([0,0,1,0,_loc10_]);
+                        _loc19_ = _loc19_.concat([0,0,0,1,0]);
+                        _loc18_.matrix = _loc19_;
+                        _loc5_.filters = new Array(_loc18_);
                      }
                      break;
                   case 72:
-                     this.triggers[param1].actions_targetA[this.tr] = int(this.triggers[param1].actions_targetA[this.tr]);
-                     this.triggers[param1].actions_targetB[this.tr] = Number(this.triggers[param1].actions_targetB[this.tr]);
-                     _loc4_ = this.triggers[param1].actions_targetB[this.tr];
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.triggers[param1].actions_targetB[_loc3_] = Number(this.triggers[param1].actions_targetB[_loc3_]);
+                     _loc6_ = this.triggers[param1].actions_targetB[_loc3_];
                      this.tr2 = 0;
                      while(this.tr2 < this.playerstotal)
                      {
                         if(this.mens[this.tr2].io)
                         {
-                           if(this.mens[this.tr2].x > this.regions[this.triggers[param1].actions_targetA[this.tr]].x)
+                           if(this.mens[this.tr2].x > this.regions[this.triggers[param1].actions_targetA[_loc3_]].x)
                            {
-                              if(this.mens[this.tr2].x < this.regions[this.triggers[param1].actions_targetA[this.tr]].x + this.regions[this.triggers[param1].actions_targetA[this.tr]].w)
+                              if(this.mens[this.tr2].x < this.regions[this.triggers[param1].actions_targetA[_loc3_]].x + this.regions[this.triggers[param1].actions_targetA[_loc3_]].w)
                               {
-                                 if(this.mens[this.tr2].y > this.regions[this.triggers[param1].actions_targetA[this.tr]].y)
+                                 if(this.mens[this.tr2].y > this.regions[this.triggers[param1].actions_targetA[_loc3_]].y)
                                  {
-                                    if(this.mens[this.tr2].y < this.regions[this.triggers[param1].actions_targetA[this.tr]].y + this.regions[this.triggers[param1].actions_targetA[this.tr]].h)
+                                    if(this.mens[this.tr2].y < this.regions[this.triggers[param1].actions_targetA[_loc3_]].y + this.regions[this.triggers[param1].actions_targetA[_loc3_]].h)
                                     {
                                        this.mcc = this.mens[this.tr2];
                                        this.i4 = 0;
@@ -10027,13 +10136,13 @@ package pb2_re34_fla
                                        {
                                           if(this.aof[this.i4] == this.mcc.idd)
                                           {
-                                             this.atox[this.i4] *= _loc4_;
-                                             this.atoy[this.i4] *= _loc4_;
+                                             this.atox[this.i4] *= _loc6_;
+                                             this.atoy[this.i4] *= _loc6_;
                                           }
                                           ++this.i4;
                                        }
-                                       this.mcc.tox *= _loc4_;
-                                       this.mcc.toy *= _loc4_;
+                                       this.mcc.tox *= _loc6_;
+                                       this.mcc.toy *= _loc6_;
                                     }
                                  }
                               }
@@ -10043,194 +10152,490 @@ package pb2_re34_fla
                      }
                      break;
                   case 73:
-                     this.triggers[param1].actions_targetA[this.tr] = Number(this.triggers[param1].actions_targetA[this.tr]);
-                     this.pspeed = this.triggers[param1].actions_targetA[this.tr];
+                     this.triggers[param1].actions_targetA[_loc3_] = Number(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.pspeed = this.triggers[param1].actions_targetA[_loc3_];
                      break;
                   case 74:
-                     this.triggers[param1].actions_targetA[this.tr] = Number(this.triggers[param1].actions_targetA[this.tr]);
-                     this.weapon_penetration_factor = this.triggers[param1].actions_targetA[this.tr];
+                     this.triggers[param1].actions_targetA[_loc3_] = Number(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.weapon_penetration_factor = this.triggers[param1].actions_targetA[_loc3_];
                      break;
                   case 75:
-                     this.triggers[param1].actions_targetA[this.tr] = Number(this.triggers[param1].actions_targetA[this.tr]);
-                     this.maxbulletlife = this.triggers[param1].actions_targetA[this.tr];
+                     this.triggers[param1].actions_targetA[_loc3_] = Number(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.maxbulletlife = this.triggers[param1].actions_targetA[_loc3_];
                      break;
                   case 76:
-                     this.triggers[param1].actions_targetA[this.tr] = int(this.triggers[param1].actions_targetA[this.tr]);
-                     this.mcc = this.guns[this.triggers[param1].actions_targetA[this.tr]];
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.mcc = this.guns[this.triggers[param1].actions_targetA[_loc3_]];
                      this.mcc.forcars = false;
                      break;
                   case 77:
-                     this.triggers[param1].actions_targetA[this.tr] = int(this.triggers[param1].actions_targetA[this.tr]);
-                     this.mcc = this.guns[this.triggers[param1].actions_targetA[this.tr]];
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.mcc = this.guns[this.triggers[param1].actions_targetA[_loc3_]];
                      this.mcc.forcars = true;
                      break;
                   case 78:
-                     this.triggers[param1].actions_targetA[this.tr] = int(this.triggers[param1].actions_targetA[this.tr]);
-                     this.triggers[param1].actions_targetB[this.tr] = int(this.triggers[param1].actions_targetB[this.tr]);
-                     this.mcc = this.guns[this.triggers[param1].actions_targetA[this.tr]];
-                     this.mcc.wep = this.triggers[param1].actions_targetB[this.tr];
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.triggers[param1].actions_targetB[_loc3_] = int(this.triggers[param1].actions_targetB[_loc3_]);
+                     this.mcc = this.guns[this.triggers[param1].actions_targetA[_loc3_]];
+                     this.mcc.wep = this.triggers[param1].actions_targetB[_loc3_];
                      break;
                   case 79:
-                     this.triggers[param1].actions_targetA[this.tr] = int(this.triggers[param1].actions_targetA[this.tr]);
-                     this.triggers[param1].actions_targetB[this.tr] = int(this.triggers[param1].actions_targetB[this.tr]);
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.triggers[param1].actions_targetB[_loc3_] = int(this.triggers[param1].actions_targetB[_loc3_]);
                      this.tr2 = this.TRIGGER_PLAYER_INITIATOR;
-                     this.regions[this.triggers[param1].actions_targetA[this.tr]].x = this.mens[this.tr2].x - this.regions[this.triggers[param1].actions_targetA[this.tr]].w / 2;
-                     this.regions[this.triggers[param1].actions_targetA[this.tr]].y = this.mens[this.tr2].y - this.regions[this.triggers[param1].actions_targetA[this.tr]].h / 2;
+                     this.regions[this.triggers[param1].actions_targetA[_loc3_]].x = this.mens[this.tr2].x - this.regions[this.triggers[param1].actions_targetA[_loc3_]].w / 2;
+                     this.regions[this.triggers[param1].actions_targetA[_loc3_]].y = this.mens[this.tr2].y - this.regions[this.triggers[param1].actions_targetA[_loc3_]].h / 2;
                      break;
                   case 80:
-                     this.triggers[param1].actions_targetA[this.tr] = int(this.triggers[param1].actions_targetA[this.tr]);
-                     this.triggers[param1].actions_targetB[this.tr] = int(this.triggers[param1].actions_targetB[this.tr]);
-                     this.tr2 = this.triggers[param1].actions_targetB[this.tr];
-                     this.regions[this.triggers[param1].actions_targetA[this.tr]].x = this.mens[this.tr2].x - this.regions[this.triggers[param1].actions_targetA[this.tr]].w / 2;
-                     this.regions[this.triggers[param1].actions_targetA[this.tr]].y = this.mens[this.tr2].y - this.regions[this.triggers[param1].actions_targetA[this.tr]].h / 2;
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.triggers[param1].actions_targetB[_loc3_] = int(this.triggers[param1].actions_targetB[_loc3_]);
+                     this.tr2 = this.triggers[param1].actions_targetB[_loc3_];
+                     this.regions[this.triggers[param1].actions_targetA[_loc3_]].x = this.mens[this.tr2].x - this.regions[this.triggers[param1].actions_targetA[_loc3_]].w / 2;
+                     this.regions[this.triggers[param1].actions_targetA[_loc3_]].y = this.mens[this.tr2].y - this.regions[this.triggers[param1].actions_targetA[_loc3_]].h / 2;
                      break;
                   case 81:
-                     this.triggers[param1].actions_targetA[this.tr] = int(this.triggers[param1].actions_targetA[this.tr]);
-                     this.triggers[param1].actions_targetB[this.tr] = int(this.triggers[param1].actions_targetB[this.tr]);
-                     this.guns[this.triggers[param1].actions_targetA[this.tr]].onshot = this.triggers[param1].actions_targetB[this.tr];
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.triggers[param1].actions_targetB[_loc3_] = int(this.triggers[param1].actions_targetB[_loc3_]);
+                     this.guns[this.triggers[param1].actions_targetA[_loc3_]].onshot = this.triggers[param1].actions_targetB[_loc3_];
                      break;
                   case 82:
-                     this.triggers[param1].actions_targetA[this.tr] = int(this.triggers[param1].actions_targetA[this.tr]);
-                     this.triggers[param1].actions_targetB[this.tr] = int(this.triggers[param1].actions_targetB[this.tr]);
-                     this.doors[this.triggers[param1].actions_targetA[this.tr]].onshot = this.triggers[param1].actions_targetB[this.tr];
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.triggers[param1].actions_targetB[_loc3_] = int(this.triggers[param1].actions_targetB[_loc3_]);
+                     this.doors[this.triggers[param1].actions_targetA[_loc3_]].onshot = this.triggers[param1].actions_targetB[_loc3_];
                      break;
                   case 83:
-                     this.triggers[param1].actions_targetA[this.tr] = int(this.triggers[param1].actions_targetA[this.tr]);
-                     this.triggers[param1].actions_targetB[this.tr] = Number(this.triggers[param1].actions_targetB[this.tr]);
-                     this.regions[this.triggers[param1].actions_targetA[this.tr]].x += this.triggers[param1].actions_targetB[this.tr];
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.triggers[param1].actions_targetB[_loc3_] = Number(this.triggers[param1].actions_targetB[_loc3_]);
+                     this.regions[this.triggers[param1].actions_targetA[_loc3_]].x += this.triggers[param1].actions_targetB[_loc3_];
                      break;
                   case 84:
-                     this.triggers[param1].actions_targetA[this.tr] = int(this.triggers[param1].actions_targetA[this.tr]);
-                     this.triggers[param1].actions_targetB[this.tr] = Number(this.triggers[param1].actions_targetB[this.tr]);
-                     this.regions[this.triggers[param1].actions_targetA[this.tr]].y += this.triggers[param1].actions_targetB[this.tr];
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.triggers[param1].actions_targetB[_loc3_] = Number(this.triggers[param1].actions_targetB[_loc3_]);
+                     this.regions[this.triggers[param1].actions_targetA[_loc3_]].y += this.triggers[param1].actions_targetB[_loc3_];
                      break;
                   case 85:
-                     this.triggers[param1].actions_targetA[this.tr] = int(this.triggers[param1].actions_targetA[this.tr]);
-                     this.triggers[param1].actions_targetB[this.tr] = int(this.triggers[param1].actions_targetB[this.tr]);
-                     this.doors[this.triggers[param1].actions_targetA[this.tr]].playsounds = false;
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.triggers[param1].actions_targetB[_loc3_] = int(this.triggers[param1].actions_targetB[_loc3_]);
+                     this.doors[this.triggers[param1].actions_targetA[_loc3_]].playsounds = false;
                      break;
                   case 86:
-                     this.triggers[param1].actions_targetA[this.tr] = int(this.triggers[param1].actions_targetA[this.tr]);
-                     this.triggers[param1].actions_targetB[this.tr] = int(this.triggers[param1].actions_targetB[this.tr]);
-                     this.doors[this.triggers[param1].actions_targetA[this.tr]].playsounds = true;
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.triggers[param1].actions_targetB[_loc3_] = int(this.triggers[param1].actions_targetB[_loc3_]);
+                     this.doors[this.triggers[param1].actions_targetA[_loc3_]].playsounds = true;
                      break;
                   case 87:
-                     this.triggers[param1].actions_targetA[this.tr] = int(this.triggers[param1].actions_targetA[this.tr]);
-                     this.triggers[param1].actions_targetB[this.tr] = int(this.triggers[param1].actions_targetB[this.tr]);
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.triggers[param1].actions_targetB[_loc3_] = int(this.triggers[param1].actions_targetB[_loc3_]);
                      this.tr2 = this.TRIGGER_PLAYER_INITIATOR;
-                     this.regions[this.triggers[param1].actions_targetA[this.tr]].x = this.mens[this.tr2].tarx - this.regions[this.triggers[param1].actions_targetA[this.tr]].w / 2;
-                     this.regions[this.triggers[param1].actions_targetA[this.tr]].y = this.mens[this.tr2].tary - this.regions[this.triggers[param1].actions_targetA[this.tr]].h / 2;
+                     this.regions[this.triggers[param1].actions_targetA[_loc3_]].x = this.mens[this.tr2].tarx - this.regions[this.triggers[param1].actions_targetA[_loc3_]].w / 2;
+                     this.regions[this.triggers[param1].actions_targetA[_loc3_]].y = this.mens[this.tr2].tary - this.regions[this.triggers[param1].actions_targetA[_loc3_]].h / 2;
                      break;
                   case 88:
-                     this.triggers[param1].actions_targetA[this.tr] = int(this.triggers[param1].actions_targetA[this.tr]);
-                     this.triggers[param1].actions_targetB[this.tr] = Number(this.triggers[param1].actions_targetB[this.tr]);
-                     this.mens[this.triggers[param1].actions_targetA[this.tr]].mobility = this.triggers[param1].actions_targetB[this.tr];
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.triggers[param1].actions_targetB[_loc3_] = Number(this.triggers[param1].actions_targetB[_loc3_]);
+                     this.mens[this.triggers[param1].actions_targetA[_loc3_]].mobility = this.triggers[param1].actions_targetB[_loc3_];
                      break;
                   case 89:
-                     this.triggers[param1].actions_targetA[this.tr] = int(this.triggers[param1].actions_targetA[this.tr]);
-                     this.triggers[param1].actions_targetB[this.tr] = int(this.triggers[param1].actions_targetB[this.tr]);
-                     this.mens[this.triggers[param1].actions_targetA[this.tr]].armored = this.triggers[param1].actions_targetB[this.tr];
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.triggers[param1].actions_targetB[_loc3_] = int(this.triggers[param1].actions_targetB[_loc3_]);
+                     this.mens[this.triggers[param1].actions_targetA[_loc3_]].armored = this.triggers[param1].actions_targetB[_loc3_];
                      break;
                   case 90:
-                     this.triggers[param1].actions_targetA[this.tr] = int(this.triggers[param1].actions_targetA[this.tr]);
-                     this.triggers[param1].actions_targetB[this.tr] = String(this.triggers[param1].actions_targetB[this.tr]);
-                     _loc5_ = Number(this.triggers[param1].actions_targetB[this.tr].replace("#","0x"));
-                     _loc6_ = (_loc5_ & 0xFF0000) >> 16;
-                     _loc7_ = (_loc5_ & 0xFF00) >> 8;
-                     _loc8_ = _loc5_ & 0xFF;
-                     this.mens[this.triggers[param1].actions_targetA[this.tr]].blood_red = _loc6_ / 255 * 2;
-                     this.mens[this.triggers[param1].actions_targetA[this.tr]].blood_green = _loc7_ / 255 * 2;
-                     this.mens[this.triggers[param1].actions_targetA[this.tr]].blood_blue = _loc8_ / 255 * 2;
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.triggers[param1].actions_targetB[_loc3_] = String(this.triggers[param1].actions_targetB[_loc3_]);
+                     _loc7_ = Number(this.triggers[param1].actions_targetB[_loc3_].replace("#","0x"));
+                     _loc8_ = (_loc7_ & 0xFF0000) >> 16;
+                     _loc9_ = (_loc7_ & 0xFF00) >> 8;
+                     _loc10_ = _loc7_ & 0xFF;
+                     this.mens[this.triggers[param1].actions_targetA[_loc3_]].blood_red = _loc8_ / 255 * 2;
+                     this.mens[this.triggers[param1].actions_targetA[_loc3_]].blood_green = _loc9_ / 255 * 2;
+                     this.mens[this.triggers[param1].actions_targetA[_loc3_]].blood_blue = _loc10_ / 255 * 2;
                      break;
                   case 91:
-                     this.triggers[param1].actions_targetA[this.tr] = int(this.triggers[param1].actions_targetA[this.tr]);
-                     this.triggers[param1].actions_targetB[this.tr] = int(this.triggers[param1].actions_targetB[this.tr]);
-                     if(this.triggers[param1].actions_targetB[this.tr] > 0)
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.triggers[param1].actions_targetB[_loc3_] = int(this.triggers[param1].actions_targetB[_loc3_]);
+                     if(this.triggers[param1].actions_targetB[_loc3_] > 0)
                      {
-                        this.triggers[param1].actions_targetB[this.tr] = 1;
+                        this.triggers[param1].actions_targetB[_loc3_] = 1;
                      }
-                     else if(this.triggers[param1].actions_targetB[this.tr] < 0)
+                     else if(this.triggers[param1].actions_targetB[_loc3_] < 0)
                      {
-                        this.triggers[param1].actions_targetB[this.tr] = -1;
+                        this.triggers[param1].actions_targetB[_loc3_] = -1;
                      }
                      else
                      {
-                        this.triggers[param1].actions_targetB[this.tr] = 0;
+                        this.triggers[param1].actions_targetB[_loc3_] = 0;
                      }
-                     this.mens[this.triggers[param1].actions_targetA[this.tr]].act_movex = this.triggers[param1].actions_targetB[this.tr];
+                     this.mens[this.triggers[param1].actions_targetA[_loc3_]].act_movex = this.triggers[param1].actions_targetB[_loc3_];
                      break;
                   case 92:
-                     this.triggers[param1].actions_targetA[this.tr] = int(this.triggers[param1].actions_targetA[this.tr]);
-                     this.triggers[param1].actions_targetB[this.tr] = int(this.triggers[param1].actions_targetB[this.tr]);
-                     if(this.triggers[param1].actions_targetB[this.tr] > 0)
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.triggers[param1].actions_targetB[_loc3_] = int(this.triggers[param1].actions_targetB[_loc3_]);
+                     if(this.triggers[param1].actions_targetB[_loc3_] > 0)
                      {
-                        this.triggers[param1].actions_targetB[this.tr] = 1;
+                        this.triggers[param1].actions_targetB[_loc3_] = 1;
                      }
-                     else if(this.triggers[param1].actions_targetB[this.tr] < 0)
+                     else if(this.triggers[param1].actions_targetB[_loc3_] < 0)
                      {
-                        this.triggers[param1].actions_targetB[this.tr] = -1;
+                        this.triggers[param1].actions_targetB[_loc3_] = -1;
                      }
                      else
                      {
-                        this.triggers[param1].actions_targetB[this.tr] = 0;
+                        this.triggers[param1].actions_targetB[_loc3_] = 0;
                      }
-                     this.mens[this.triggers[param1].actions_targetA[this.tr]].act_movey = this.triggers[param1].actions_targetB[this.tr];
+                     this.mens[this.triggers[param1].actions_targetA[_loc3_]].act_movey = this.triggers[param1].actions_targetB[_loc3_];
                      break;
                   case 93:
-                     this.triggers[param1].actions_targetA[this.tr] = int(this.triggers[param1].actions_targetA[this.tr]);
-                     this.triggers[param1].actions_targetB[this.tr] = int(this.triggers[param1].actions_targetB[this.tr]);
-                     if(this.triggers[param1].actions_targetB[this.tr] == 1)
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.triggers[param1].actions_targetB[_loc3_] = int(this.triggers[param1].actions_targetB[_loc3_]);
+                     if(this.triggers[param1].actions_targetB[_loc3_] == 1)
                      {
-                        this.triggers[param1].actions_targetB[this.tr] = true;
+                        this.triggers[param1].actions_targetB[_loc3_] = true;
                      }
                      else
                      {
-                        this.triggers[param1].actions_targetB[this.tr] = false;
+                        this.triggers[param1].actions_targetB[_loc3_] = false;
                      }
-                     this.mens[this.triggers[param1].actions_targetA[this.tr]].act_fire = this.triggers[param1].actions_targetB[this.tr];
+                     this.mens[this.triggers[param1].actions_targetA[_loc3_]].act_fire = this.triggers[param1].actions_targetB[_loc3_];
                      break;
                   case 94:
-                     this.triggers[param1].actions_targetA[this.tr] = int(this.triggers[param1].actions_targetA[this.tr]);
-                     this.triggers[param1].actions_targetB[this.tr] = int(this.triggers[param1].actions_targetB[this.tr]);
-                     this.mens[this.triggers[param1].actions_targetA[this.tr]].tarx = this.regions[this.triggers[param1].actions_targetB[this.tr]].x + this.regions[this.triggers[param1].actions_targetB[this.tr]].w * Math.random();
-                     this.mens[this.triggers[param1].actions_targetA[this.tr]].tary = this.regions[this.triggers[param1].actions_targetB[this.tr]].y + this.regions[this.triggers[param1].actions_targetB[this.tr]].h * Math.random();
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.triggers[param1].actions_targetB[_loc3_] = int(this.triggers[param1].actions_targetB[_loc3_]);
+                     this.mens[this.triggers[param1].actions_targetA[_loc3_]].tarx = this.regions[this.triggers[param1].actions_targetB[_loc3_]].x + this.regions[this.triggers[param1].actions_targetB[_loc3_]].w * Math.random();
+                     this.mens[this.triggers[param1].actions_targetA[_loc3_]].tary = this.regions[this.triggers[param1].actions_targetB[_loc3_]].y + this.regions[this.triggers[param1].actions_targetB[_loc3_]].h * Math.random();
                      break;
                   case 95:
                   case 96:
-                     if(this.triggers[param1].actions_type[this.tr] == 95)
+                     if(this.triggers[param1].actions_type[_loc3_] == 95)
                      {
-                        _loc9_ = false;
+                        _loc11_ = false;
                      }
                      else
                      {
-                        _loc9_ = true;
+                        _loc11_ = true;
                      }
-                     this.triggers[param1].actions_targetA[this.tr] = int(this.triggers[param1].actions_targetA[this.tr]);
-                     this.triggers[param1].actions_targetB[this.tr] = int(this.triggers[param1].actions_targetB[this.tr]);
-                     _loc10_ = this.TraceLine(this.regions[this.triggers[param1].actions_targetA[this.tr]].x + this.regions[this.triggers[param1].actions_targetA[this.tr]].w / 2,this.regions[this.triggers[param1].actions_targetA[this.tr]].y + this.regions[this.triggers[param1].actions_targetA[this.tr]].h / 2,this.regions[this.triggers[param1].actions_targetB[this.tr]].x + this.regions[this.triggers[param1].actions_targetB[this.tr]].w / 2,this.regions[this.triggers[param1].actions_targetB[this.tr]].y + this.regions[this.triggers[param1].actions_targetB[this.tr]].h / 2);
-                     if(_loc10_ == _loc9_)
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.triggers[param1].actions_targetB[_loc3_] = int(this.triggers[param1].actions_targetB[_loc3_]);
+                     _loc12_ = this.TraceLine(this.regions[this.triggers[param1].actions_targetA[_loc3_]].x + this.regions[this.triggers[param1].actions_targetA[_loc3_]].w / 2,this.regions[this.triggers[param1].actions_targetA[_loc3_]].y + this.regions[this.triggers[param1].actions_targetA[_loc3_]].h / 2,this.regions[this.triggers[param1].actions_targetB[_loc3_]].x + this.regions[this.triggers[param1].actions_targetB[_loc3_]].w / 2,this.regions[this.triggers[param1].actions_targetB[_loc3_]].y + this.regions[this.triggers[param1].actions_targetB[_loc3_]].h / 2);
+                     if(_loc12_ == _loc11_)
                      {
-                        this.tr = this.triggers[param1].actions_total;
+                        _loc3_ = int(this.triggers[param1].actions_total);
                      }
                      break;
                   case 97:
-                     this.triggers[param1].actions_targetA[this.tr] = int(this.triggers[param1].actions_targetA[this.tr]);
-                     this.triggers[param1].actions_targetB[this.tr] = int(this.triggers[param1].actions_targetB[this.tr]);
-                     if(this.triggers[param1].actions_targetB[this.tr] >= 0)
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.triggers[param1].actions_targetB[_loc3_] = int(this.triggers[param1].actions_targetB[_loc3_]);
+                     if(this.triggers[param1].actions_targetB[_loc3_] >= 0)
                      {
-                        if(this.triggers[param1].actions_targetB[this.tr] < this.playerstotal)
+                        if(this.triggers[param1].actions_targetB[_loc3_] < this.playerstotal)
                         {
-                           this.mens[this.triggers[param1].actions_targetA[this.tr]].hunt = this.mens[this.triggers[param1].actions_targetB[this.tr]].idd;
+                           this.mens[this.triggers[param1].actions_targetA[_loc3_]].hunt = this.mens[this.triggers[param1].actions_targetB[_loc3_]].idd;
                         }
                      }
                      break;
                   case 98:
-                     this.triggers[param1].actions_targetA[this.tr] = int(this.triggers[param1].actions_targetA[this.tr]);
-                     this.triggers[param1].actions_targetB[this.tr] = int(this.triggers[param1].actions_targetB[this.tr]);
-                     this.regions[this.triggers[param1].actions_targetA[this.tr]].x = this.doors[this.triggers[param1].actions_targetB[this.tr]].x + this.doors[this.triggers[param1].actions_targetB[this.tr]].w / 2 - this.regions[this.triggers[param1].actions_targetA[this.tr]].w / 2;
-                     this.regions[this.triggers[param1].actions_targetA[this.tr]].y = this.doors[this.triggers[param1].actions_targetB[this.tr]].y + this.doors[this.triggers[param1].actions_targetB[this.tr]].h / 2 - this.regions[this.triggers[param1].actions_targetA[this.tr]].h / 2;
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.triggers[param1].actions_targetB[_loc3_] = int(this.triggers[param1].actions_targetB[_loc3_]);
+                     this.regions[this.triggers[param1].actions_targetA[_loc3_]].x = this.doors[this.triggers[param1].actions_targetB[_loc3_]].x + this.doors[this.triggers[param1].actions_targetB[_loc3_]].w / 2 - this.regions[this.triggers[param1].actions_targetA[_loc3_]].w / 2;
+                     this.regions[this.triggers[param1].actions_targetA[_loc3_]].y = this.doors[this.triggers[param1].actions_targetB[_loc3_]].y + this.doors[this.triggers[param1].actions_targetB[_loc3_]].h / 2 - this.regions[this.triggers[param1].actions_targetA[_loc3_]].h / 2;
+                     break;
+                  case 99:
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.EXEC_TRIGGER(this.triggers[param1].actions_targetA[_loc3_],true);
+                     break;
+                  case 100:
+                     this.level_variables[this.triggers[param1].actions_targetA[_loc3_]] = this.triggers[param1].actions_targetB[_loc3_];
+                     break;
+                  case 101:
+                     if(this.level_variables[this.triggers[param1].actions_targetA[_loc3_]] == undefined)
+                     {
+                        this.level_variables[this.triggers[param1].actions_targetA[_loc3_]] = this.triggers[param1].actions_targetB[_loc3_];
+                     }
+                     break;
+                  case 102:
+                     this.level_variables[this.triggers[param1].actions_targetA[_loc3_]] += Number(this.triggers[param1].actions_targetB[_loc3_]);
+                     break;
+                  case 103:
+                     this.level_variables[this.triggers[param1].actions_targetA[_loc3_]] *= Number(this.triggers[param1].actions_targetB[_loc3_]);
+                     break;
+                  case 104:
+                     this.level_variables[this.triggers[param1].actions_targetA[_loc3_]] += Number(this.level_variables[this.triggers[param1].actions_targetB[_loc3_]]);
+                     break;
+                  case 105:
+                     this.level_variables[this.triggers[param1].actions_targetA[_loc3_]] *= Number(this.level_variables[this.triggers[param1].actions_targetB[_loc3_]]);
+                     break;
+                  case 106:
+                     this.level_variables[this.triggers[param1].actions_targetA[_loc3_]] = Math.random() * Number(this.triggers[param1].actions_targetB[_loc3_]);
+                     break;
+                  case 107:
+                     this.level_variables[this.triggers[param1].actions_targetA[_loc3_]] = Math.floor(Math.random() * Number(this.triggers[param1].actions_targetB[_loc3_]));
+                     break;
+                  case 108:
+                     this.level_variables[this.triggers[param1].actions_targetA[_loc3_]] = Math.round(this.level_variables[this.triggers[param1].actions_targetA[_loc3_]]);
+                     break;
+                  case 109:
+                     this.level_variables[this.triggers[param1].actions_targetA[_loc3_]] = Math.floor(this.level_variables[this.triggers[param1].actions_targetA[_loc3_]]);
+                     break;
+                  case 110:
+                     if(Number(this.level_variables[this.triggers[param1].actions_targetA[_loc3_]]) <= Number(this.level_variables[this.triggers[param1].actions_targetB[_loc3_]]))
+                     {
+                        _loc3_ = int(this.triggers[param1].actions_total);
+                     }
+                     break;
+                  case 111:
+                     if(Number(this.level_variables[this.triggers[param1].actions_targetA[_loc3_]]) >= Number(this.level_variables[this.triggers[param1].actions_targetB[_loc3_]]))
+                     {
+                        _loc3_ = int(this.triggers[param1].actions_total);
+                     }
+                     break;
+                  case 112:
+                     if(this.level_variables[this.triggers[param1].actions_targetA[_loc3_]] != this.level_variables[this.triggers[param1].actions_targetB[_loc3_]])
+                     {
+                        _loc3_ = int(this.triggers[param1].actions_total);
+                     }
+                     break;
+                  case 113:
+                     if(this.level_variables[this.triggers[param1].actions_targetA[_loc3_]] == this.level_variables[this.triggers[param1].actions_targetB[_loc3_]])
+                     {
+                        _loc3_ = int(this.triggers[param1].actions_total);
+                     }
+                     break;
+                  case 114:
+                     if(Number(this.level_variables[this.triggers[param1].actions_targetA[_loc3_]]) <= Number(this.triggers[param1].actions_targetB[_loc3_]))
+                     {
+                        _loc3_ = int(this.triggers[param1].actions_total);
+                     }
+                     break;
+                  case 115:
+                     if(Number(this.level_variables[this.triggers[param1].actions_targetA[_loc3_]]) >= Number(this.triggers[param1].actions_targetB[_loc3_]))
+                     {
+                        _loc3_ = int(this.triggers[param1].actions_total);
+                     }
+                     break;
+                  case 116:
+                     if(this.level_variables[this.triggers[param1].actions_targetA[_loc3_]] != this.triggers[param1].actions_targetB[_loc3_])
+                     {
+                        _loc3_ = int(this.triggers[param1].actions_total);
+                     }
+                     break;
+                  case 117:
+                     if(this.level_variables[this.triggers[param1].actions_targetA[_loc3_]] == this.triggers[param1].actions_targetB[_loc3_])
+                     {
+                        _loc3_ = int(this.triggers[param1].actions_total);
+                     }
+                     break;
+                  case 118:
+                     this.triggers[param1].actions_targetB[_loc3_] = int(this.triggers[param1].actions_targetB[_loc3_]);
+                     this.level_variables[this.triggers[param1].actions_targetA[_loc3_]] = this.regions[this.triggers[param1].actions_targetB[_loc3_]].x;
+                     break;
+                  case 119:
+                     this.triggers[param1].actions_targetB[_loc3_] = int(this.triggers[param1].actions_targetB[_loc3_]);
+                     this.level_variables[this.triggers[param1].actions_targetA[_loc3_]] = this.regions[this.triggers[param1].actions_targetB[_loc3_]].y;
+                     break;
+                  case 120:
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.regions[this.triggers[param1].actions_targetA[_loc3_]].x = Number(this.level_variables[this.triggers[param1].actions_targetB[_loc3_]]);
+                     break;
+                  case 121:
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.regions[this.triggers[param1].actions_targetA[_loc3_]].y = Number(this.level_variables[this.triggers[param1].actions_targetB[_loc3_]]);
+                     break;
+                  case 122:
+                     this.triggers[param1].actions_targetB[_loc3_] = int(this.triggers[param1].actions_targetB[_loc3_]);
+                     this.level_variables[this.triggers[param1].actions_targetA[_loc3_]] = this.mens[this.triggers[param1].actions_targetB[_loc3_]].hea;
+                     break;
+                  case 123:
+                     this.triggers[param1].actions_targetB[_loc3_] = int(this.triggers[param1].actions_targetB[_loc3_]);
+                     if(this.level_variables[this.triggers[param1].actions_targetA[_loc3_]] != this.triggers[param1].actions_targetB[_loc3_])
+                     {
+                        _loc3_++;
+                     }
+                     break;
+                  case 124:
+                     this.level_variables[this.triggers[param1].actions_targetA[_loc3_]] = Number(this.level_variables[this.triggers[param1].actions_targetA[_loc3_]]) % Number(this.triggers[param1].actions_targetB[_loc3_]);
+                     break;
+                  case 125:
+                     this.level_variables[this.triggers[param1].actions_targetA[_loc3_]] = this.level_variables[this.triggers[param1].actions_targetB[_loc3_]];
+                     break;
+                  case 126:
+                     this.triggers[param1].actions_targetA[_loc3_] = Number(this.level_variables[this.triggers[param1].actions_targetA[_loc3_]]);
+                     this.triggers[param1].actions_targetB[_loc3_] = int(this.triggers[param1].actions_targetB[_loc3_]);
+                     this.PhysicsExplosion(this.regions[this.triggers[param1].actions_targetB[_loc3_]].x + this.regions[this.triggers[param1].actions_targetB[_loc3_]].w / 2,this.regions[this.triggers[param1].actions_targetB[_loc3_]].y + this.regions[this.triggers[param1].actions_targetB[_loc3_]].h / 2,this.triggers[param1].actions_targetA[_loc3_] * 5,this.triggers[param1].actions_targetA[_loc3_] * 0.6,this.triggers[param1].actions_targetA[_loc3_] * 10,-1);
+                     this.ExplosionSound(this.regions[this.triggers[param1].actions_targetB[_loc3_]].x + this.regions[this.triggers[param1].actions_targetB[_loc3_]].w / 2,this.regions[this.triggers[param1].actions_targetB[_loc3_]].y + this.regions[this.triggers[param1].actions_targetB[_loc3_]].h / 2);
+                     break;
+                  case 127:
+                     this.level_variables[this.triggers[param1].actions_targetA[_loc3_]] = Number(this.level_variables[this.triggers[param1].actions_targetA[_loc3_]]) % Number(this.level_variables[this.triggers[param1].actions_targetB[_loc3_]]);
+                     break;
+                  case 128:
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.triggers[param1].actions_targetB[_loc3_] = this.level_variables[this.triggers[param1].actions_targetB[_loc3_]];
+                     this.mcc = this.guns[this.triggers[param1].actions_targetA[_loc3_]];
+                     this.mcc.stat_count = this.triggers[param1].actions_targetB[_loc3_];
+                     break;
+                  case 129:
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.triggers[param1].actions_targetB[_loc3_] = this.level_variables[this.triggers[param1].actions_targetB[_loc3_]];
+                     this.mcc = this.guns[this.triggers[param1].actions_targetA[_loc3_]];
+                     this.mcc.stat_averange = this.triggers[param1].actions_targetB[_loc3_] / 180 * Math.PI;
+                     break;
+                  case 130:
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.triggers[param1].actions_targetB[_loc3_] = this.level_variables[this.triggers[param1].actions_targetB[_loc3_]];
+                     this.mcc = this.guns[this.triggers[param1].actions_targetA[_loc3_]];
+                     this.mcc.stat_power = this.triggers[param1].actions_targetB[_loc3_];
+                     break;
+                  case 131:
+                     this.level_variables[this.triggers[param1].actions_targetA[_loc3_]] /= Number(this.triggers[param1].actions_targetB[_loc3_]);
+                     break;
+                  case 132:
+                     this.level_variables[this.triggers[param1].actions_targetA[_loc3_]] /= Number(this.level_variables[this.triggers[param1].actions_targetB[_loc3_]]);
+                     break;
+                  case 133:
+                     this.level_variables[this.triggers[param1].actions_targetA[_loc3_]] = Math.pow(Number(this.level_variables[this.triggers[param1].actions_targetA[_loc3_]]),Number(this.level_variables[this.triggers[param1].actions_targetB[_loc3_]]));
+                     break;
+                  case 134:
+                     this.level_variables[this.triggers[param1].actions_targetA[_loc3_]] = Math.pow(Number(this.level_variables[this.triggers[param1].actions_targetA[_loc3_]]),Number(this.triggers[param1].actions_targetB[_loc3_]));
+                     break;
+                  case 135:
+                     this.level_variables[this.triggers[param1].actions_targetA[_loc3_]] = Math.sin(Number(this.level_variables[this.triggers[param1].actions_targetB[_loc3_]]));
+                     break;
+                  case 136:
+                     this.level_variables[this.triggers[param1].actions_targetA[_loc3_]] = Math.cos(Number(this.level_variables[this.triggers[param1].actions_targetB[_loc3_]]));
+                     break;
+                  case 137:
+                     this.level_variables[this.triggers[param1].actions_targetA[_loc3_]] = this.MP_myid;
+                     break;
+                  case 138:
+                     this.level_variables[this.triggers[param1].actions_targetA[_loc3_]] = this.MP_mode ? 1 : 0;
+                     break;
+                  case 139:
+                     this.level_variables[this.triggers[param1].actions_targetA[_loc3_]] = this.MP_spectator ? 1 : 0;
+                     break;
+                  case 140:
+                     this.level_variables[this.triggers[param1].actions_targetA[_loc3_]] = this.LITE_PHYS ? 1 : 0;
+                     break;
+                  case 141:
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.triggers[param1].actions_targetB[_loc3_] = Number(this.triggers[param1].actions_targetB[_loc3_]);
+                     this.mens[this.triggers[param1].actions_targetA[_loc3_]].hp_head -= this.triggers[param1].actions_targetB[_loc3_];
+                     this.Hurt(this.triggers[param1].actions_targetA[_loc3_]);
+                     break;
+                  case 142:
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.triggers[param1].actions_targetB[_loc3_] = Number(this.triggers[param1].actions_targetB[_loc3_]);
+                     this.mens[this.triggers[param1].actions_targetA[_loc3_]].hp_arms -= this.triggers[param1].actions_targetB[_loc3_];
+                     this.Hurt(this.triggers[param1].actions_targetA[_loc3_]);
+                     break;
+                  case 143:
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.triggers[param1].actions_targetB[_loc3_] = Number(this.triggers[param1].actions_targetB[_loc3_]);
+                     this.mens[this.triggers[param1].actions_targetA[_loc3_]].hp_body -= this.triggers[param1].actions_targetB[_loc3_];
+                     this.Hurt(this.triggers[param1].actions_targetA[_loc3_]);
+                     break;
+                  case 144:
+                     this.triggers[param1].actions_targetA[_loc3_] = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     this.triggers[param1].actions_targetB[_loc3_] = Number(this.triggers[param1].actions_targetB[_loc3_]);
+                     this.mens[this.triggers[param1].actions_targetA[_loc3_]].hp_legs -= this.triggers[param1].actions_targetB[_loc3_];
+                     this.Hurt(this.triggers[param1].actions_targetA[_loc3_]);
+                     break;
+                  case 145:
+                     this.triggers[param1].actions_targetA[_loc3_] = this.triggers[param1].actions_targetA[_loc3_];
+                     this.triggers[param1].actions_targetB[_loc3_] = int(this.triggers[param1].actions_targetB[_loc3_]);
+                     _loc13_ = 0;
+                     this.tr2 = 0;
+                     while(this.tr2 < this.playerstotal)
+                     {
+                        if(this.mens[this.tr2].io)
+                        {
+                           if(this.mens[this.tr2].hea > 0)
+                           {
+                              if(this.ax[this.mens[this.tr2].b_toe] > this.regions[this.triggers[param1].actions_targetB[_loc3_]].x)
+                              {
+                                 if(this.ax[this.mens[this.tr2].b_toe] < this.regions[this.triggers[param1].actions_targetB[_loc3_]].x + this.regions[this.triggers[param1].actions_targetB[_loc3_]].w)
+                                 {
+                                    if(this.ay[this.mens[this.tr2].b_toe] > this.regions[this.triggers[param1].actions_targetB[_loc3_]].y)
+                                    {
+                                       if(this.ay[this.mens[this.tr2].b_toe] < this.regions[this.triggers[param1].actions_targetB[_loc3_]].y + this.regions[this.triggers[param1].actions_targetB[_loc3_]].h)
+                                       {
+                                          _loc13_++;
+                                       }
+                                    }
+                                 }
+                              }
+                           }
+                        }
+                        ++this.tr2;
+                     }
+                     this.level_variables[this.triggers[param1].actions_targetA[_loc3_]] = _loc13_;
+                     break;
+                  case 146:
+                     this.level_variables[this.triggers[param1].actions_targetA[_loc3_]] = this.mens[this.TRIGGER_PLAYER_INITIATOR].login_name;
+                     break;
+                  case 147:
+                     this.level_variables[this.triggers[param1].actions_targetA[_loc3_]] = this.mens[this.TRIGGER_PLAYER_INITIATOR].nick;
+                     break;
+                  case 148:
+                     this.level_variables[this.triggers[param1].actions_targetA[_loc3_]] = this.MP_room_name;
+                     break;
+                  case 149:
+                     _loc14_ = this.triggers[param1].actions_targetA[_loc3_];
+                     _loc15_ = this.triggers[param1].actions_targetB[_loc3_];
+                     if(this.level_variables[_loc14_].indexOf(_loc15_) != -1)
+                     {
+                        this.level_variables[_loc14_] = 1;
+                     }
+                     else
+                     {
+                        this.level_variables[_loc14_] = 0;
+                     }
+                     break;
+                  case 150:
+                     _loc14_ = this.triggers[param1].actions_targetA[_loc3_];
+                     _loc16_ = this.triggers[param1].actions_targetB[_loc3_];
+                     if(this.level_variables[_loc14_].indexOf(this.level_variables[_loc16_]) != -1)
+                     {
+                        this.level_variables[_loc14_] = 1;
+                     }
+                     else
+                     {
+                        this.level_variables[_loc14_] = 0;
+                     }
+                     break;
+                  case 151:
+                     _loc14_ = this.triggers[param1].actions_targetA[_loc3_];
+                     _loc16_ = this.triggers[param1].actions_targetB[_loc3_];
+                     this.level_variables[_loc14_] = this.level_variables[_loc16_].length;
+                     break;
+                  case 152:
+                     _loc14_ = this.triggers[param1].actions_targetA[_loc3_];
+                     _loc16_ = this.triggers[param1].actions_targetB[_loc3_];
+                     this.level_variables[_loc14_] += String(this.level_variables[_loc16_]);
+                     break;
+                  case 153:
+                     this.level_variables[this.triggers[param1].actions_targetA[_loc3_]] = 1 - this.level_variables[this.triggers[param1].actions_targetA[_loc3_]];
+                     break;
+                  case 154:
+                     this.level_variables[this.triggers[param1].actions_targetA[_loc3_]] = -this.level_variables[this.triggers[param1].actions_targetA[_loc3_]];
+                     break;
+                  case 155:
+                     this.level_variables[this.triggers[param1].actions_targetA[_loc3_]] = this.GSPEED;
+                     break;
+                  case 156:
+                     this.user_says_trigger = int(this.triggers[param1].actions_targetA[_loc3_]);
+                     break;
+                  case 157:
+                     this.level_variables[this.triggers[param1].actions_targetA[_loc3_]] = this.mens[this.user_says_id].login_name;
+                     break;
+                  case 158:
+                     this.level_variables[this.triggers[param1].actions_targetA[_loc3_]] = this.mens[this.user_says_id].nick;
+                     break;
+                  case 159:
+                     this.level_variables[this.triggers[param1].actions_targetA[_loc3_]] = this.user_says_id;
+                     break;
+                  case 160:
+                     this.level_variables[this.triggers[param1].actions_targetA[_loc3_]] = this.user_says_text;
                }
-               ++this.tr;
+               _loc3_++;
             }
             if(this.triggers[param1].maxcalls != -1)
             {
@@ -10239,6 +10644,101 @@ package pb2_re34_fla
             return true;
          }
          return false;
+      }
+      
+      public function GiveStarterGunsDM(param1:Number, param2:Number) : void
+      {
+         var _loc3_:int = 0;
+         var _loc4_:int = 0;
+         var _loc5_:Vector.<int> = null;
+         var _loc6_:int = 0;
+         var _loc7_:Boolean = false;
+         var _loc8_:int = 0;
+         var _loc9_:MovieClip = null;
+         if(this.dm_slots_on_spawn.length == 0)
+         {
+            return;
+         }
+         _loc3_ = 0;
+         _loc4_ = 0;
+         while(_loc4_ < this.dm_slots_on_spawn.length && _loc3_ < this.dm_max_guns_on_spawn)
+         {
+            _loc5_ = new Vector.<int>();
+            _loc6_ = 0;
+            while(_loc6_ < this.gunstotal)
+            {
+               if(this.guns[_loc6_].wep == this.dm_slots_on_spawn[_loc4_])
+               {
+                  if(this.guns[_loc6_].picken_by == -1)
+                  {
+                     _loc7_ = true;
+                     _loc8_ = 0;
+                     while(_loc8_ < this.playerstotal)
+                     {
+                        if(this.mens[_loc8_].io)
+                        {
+                           if(this.mens[_loc8_].isplayer)
+                           {
+                              if(this.mens[_loc8_].hea > 0)
+                              {
+                                 if(Math.abs(this.mens[_loc8_].x - this.guns[_loc6_].x) < 200)
+                                 {
+                                    if(Math.abs(this.mens[_loc8_].y - this.guns[_loc6_].y) < 200)
+                                    {
+                                       _loc7_ = false;
+                                       break;
+                                    }
+                                 }
+                              }
+                           }
+                        }
+                        _loc8_++;
+                     }
+                     if(_loc7_)
+                     {
+                        _loc5_.push(_loc6_);
+                     }
+                  }
+               }
+               _loc6_++;
+            }
+            if(_loc5_.length == 0)
+            {
+               _loc6_ = 0;
+               while(_loc6_ < this.gunstotal)
+               {
+                  if(this.guns[_loc6_].wep == this.dm_slots_on_spawn[_loc4_])
+                  {
+                     if(this.guns[_loc6_].picken_by == -1)
+                     {
+                        _loc5_.push(_loc6_);
+                     }
+                  }
+                  _loc6_++;
+               }
+            }
+            if(_loc5_.length > 0)
+            {
+               _loc6_ = _loc5_[Math.floor(Math.random() * _loc5_.length)];
+               _loc9_ = this.guns[_loc6_];
+               _loc9_.x = param1;
+               _loc9_.y = param2 - 50;
+               this.atox[_loc9_.b_p1] = 0;
+               this.atoy[_loc9_.b_p1] = 0;
+               this.aio[_loc9_.b_p1] = true;
+               this.atim[_loc9_.b_p1] = 0;
+               this.ax[_loc9_.b_p1] = _loc9_.x - 10;
+               this.ay[_loc9_.b_p1] = _loc9_.y;
+               this.atox[_loc9_.b_p2] = 0;
+               this.atoy[_loc9_.b_p2] = 0;
+               this.aio[_loc9_.b_p2] = true;
+               this.atim[_loc9_.b_p2] = 0;
+               this.ax[_loc9_.b_p2] = _loc9_.x + 10;
+               this.ay[_loc9_.b_p2] = _loc9_.y;
+               _loc3_++;
+            }
+            _loc4_++;
+         }
       }
       
       public function create_barrel(param1:MovieClip) : void
@@ -10605,7 +11105,10 @@ package pb2_re34_fla
                {
                   this.hpbeepch.stop();
                }
-               this.hpbeepch = this.s_hp_dead.play(0,0,this.vol);
+               if(!this.MP_spectator)
+               {
+                  this.hpbeepch = this.s_hp_dead.play(0,0,this.vol);
+               }
             }
          }
          else if(this.mens[this.MP_myid].hea / this.mens[this.MP_myid].hmax < this.hp_warn_max)
@@ -10617,7 +11120,10 @@ package pb2_re34_fla
                {
                   this.hpbeepch.stop();
                }
-               this.hpbeepch = this.s_hp_warn.play(0,0,this.vol);
+               if(!this.MP_spectator)
+               {
+                  this.hpbeepch = this.s_hp_warn.play(0,0,this.vol);
+               }
                if(this.hpbeepch != null)
                {
                   this.hpbeepch.addEventListener(Event.SOUND_COMPLETE,this.handleHpBeep);
@@ -10979,7 +11485,7 @@ package pb2_re34_fla
                               this.LAST_ERROR = "YOUR TEAMMATE DIED.";
                               if(this.HINTS)
                               {
-                                 this.CURRENT_HINT = "Your teammate died.";
+                                 this.SetHint("Your teammate died.");
                               }
                            }
                            else
@@ -10987,7 +11493,7 @@ package pb2_re34_fla
                               this.LAST_ERROR = "YOUR TEAMMATE IS CRITICALLY INJURED.";
                               if(this.HINTS)
                               {
-                                 this.CURRENT_HINT = "Your teammate is critically injured.";
+                                 this.SetHint("Your teammate is critically injured.");
                               }
                            }
                         }
@@ -13808,41 +14314,44 @@ package pb2_re34_fla
                               this.aio[this.guns[this.i2].b_p2] = true;
                               this.atim[this.guns[this.i2].b_p1] = 0;
                               this.atim[this.guns[this.i2].b_p2] = 0;
-                              if(this.guns[this.i2].wep != -2)
+                              if(!this.MP_spectator)
                               {
-                                 if(this.guns[this.i2].startx > this.mens[this.MP_myid].x - 40)
+                                 if(this.guns[this.i2].wep != -2)
                                  {
-                                    if(this.guns[this.i2].startx < this.mens[this.MP_myid].x + 40)
+                                    if(this.guns[this.i2].startx > this.mens[this.MP_myid].x - 40)
                                     {
-                                       if(this.guns[this.i2].starty > this.mens[this.MP_myid].y - 90)
+                                       if(this.guns[this.i2].startx < this.mens[this.MP_myid].x + 40)
                                        {
-                                          if(this.guns[this.i2].starty < this.mens[this.MP_myid].y + 30)
+                                          if(this.guns[this.i2].starty > this.mens[this.MP_myid].y - 90)
                                           {
-                                             this.ok = true;
-                                             this.i3 = 0;
-                                             while(this.i3 < this.gunstotal && Boolean(this.ok))
+                                             if(this.guns[this.i2].starty < this.mens[this.MP_myid].y + 30)
                                              {
-                                                if(this.guns[this.i3].io)
+                                                this.ok = true;
+                                                this.i3 = 0;
+                                                while(this.i3 < this.gunstotal && Boolean(this.ok))
                                                 {
-                                                   if(this.i2 != this.i3)
+                                                   if(this.guns[this.i3].io)
                                                    {
-                                                      if(!this.guns[this.i3].forcars)
+                                                      if(this.i2 != this.i3)
                                                       {
-                                                         if(this.guns[this.i3].picken_by == this.MP_myid && this.guns[this.i3].wep == this.guns[this.i2].wep)
+                                                         if(!this.guns[this.i3].forcars)
                                                          {
-                                                            this.ok = false;
+                                                            if(this.guns[this.i3].picken_by == this.MP_myid && this.guns[this.i3].wep == this.guns[this.i2].wep)
+                                                            {
+                                                               this.ok = false;
+                                                            }
                                                          }
                                                       }
                                                    }
+                                                   ++this.i3;
                                                 }
-                                                ++this.i3;
-                                             }
-                                             if(this.ok)
-                                             {
-                                                this.guns[this.i2].picken_by = this.MP_myid;
-                                                if(this.guns[this.i2].stat_power > 0)
+                                                if(this.ok)
                                                 {
-                                                   this.i4 = this.i2;
+                                                   this.guns[this.i2].picken_by = this.MP_myid;
+                                                   if(this.guns[this.i2].stat_power > 0)
+                                                   {
+                                                      this.i4 = this.i2;
+                                                   }
                                                 }
                                              }
                                           }
@@ -14110,10 +14619,11 @@ package pb2_re34_fla
                                  {
                                     if(this.INTRUDER_DATABASE[this.mc.login_name] == undefined || this.INTRUDER_DATABASE[this.mc.login_name] == null)
                                     {
-                                       if(this.INTRUDER_DATABASE.length > 128)
+                                       if(this.INTRUDER_DATABASE_length > 128)
                                        {
                                           this.SEND_INTRUDER_LIST();
                                        }
+                                       ++this.INTRUDER_DATABASE_length;
                                        this.INTRUDER_DATABASE[this.mc.login_name] = new Object();
                                        this.INTRUDER_DATABASE[this.mc.login_name].unregistered_shots = 0;
                                        this.INTRUDER_DATABASE[this.mc.login_name].registered_shots = 0;
@@ -14694,7 +15204,7 @@ package pb2_re34_fla
                                                                }
                                                             }
                                                          }
-                                                         if(!this.MP_spectator && this.guns[this.i2].picken_by == this.MP_myid)
+                                                         if(this.guns[this.i2].picken_by == this.MP_myid && this.i != this.MP_myid)
                                                          {
                                                             if(this.mens[this.MP_myid].curwea == this.i2)
                                                             {
@@ -14905,6 +15415,7 @@ package pb2_re34_fla
                                        this.ChatNewMsg("<font color=\"" + (this.PREDEF_COLORS[this.mcc.team] != undefined ? this.PREDEF_COLORS[this.mcc.team] : "#78DBE2") + "\">" + (this.array2[this.i][0] == "tchat" ? "[Team Chat]" : "") + (Boolean(this.mcc.dead) && this.MP_type == 2 ? "*Dead* " : "") + "(" + this.PREDEF_TEAMS[this.mcc.team] + ") " + this.mcc.nick + "</font><font color=\"#FFFFFF\">: " + this.str + "</font>");
                                     }
                                  }
+                                 this.UserSays(this.spawn_text_for,this.str);
                               }
                            }
                         }
@@ -16740,8 +17251,26 @@ package pb2_re34_fla
          }
       }
       
+      public function MeasureStart(param1:uint) : void
+      {
+      }
+      
+      public function MeasureStop(param1:uint) : void
+      {
+      }
+      
+      public function MeasuresReset() : void
+      {
+      }
+      
+      public function MeasuresMaybePrint() : void
+      {
+         var _loc1_:uint = 0;
+      }
+      
       public function Physics() : void
       {
+         var _loc1_:Number = NaN;
          if(this.LITE_PHYS)
          {
             if(this.LITE_PHYS_tim)
@@ -16764,6 +17293,7 @@ package pb2_re34_fla
          {
             if(this.LITE_PHYS && Math.ceil(this.aof[this.i] / 2 - Math.floor(this.aof[this.i] / 2)) == this.LITE_PHYS_from)
             {
+               this.MeasureStart(0);
                if(this.aio[this.i] == true)
                {
                   if(!this.MP_mode || this.TraceLineF_nopushers(this.ax[this.i],this.ay[this.i],this.lax[this.i] + this.atox[this.i],this.lay[this.i] + this.atoy[this.i]))
@@ -16772,9 +17302,11 @@ package pb2_re34_fla
                      this.ay[this.i] = this.lay[this.i] + this.atoy[this.i] * this.GSPEED;
                   }
                }
+               this.MeasureStop(0);
             }
             else if(this.aio[this.i] != -1)
             {
+               this.MeasureStart(1);
                if(this.aof[this.i] == this.MP_myid)
                {
                   this.thispulspeed = this.GSPEED2;
@@ -16791,6 +17323,7 @@ package pb2_re34_fla
                }
                if(this.aactive[this.i] == 1000 || Boolean(this.aactive[this.aof[this.i]]))
                {
+                  this.MeasureStart(4);
                   if(this.RAGDOLL_COLLIDE && (this.MP_gamestate != 2 || !this.MP_mode))
                   {
                      if(this.arad[this.i] > 1)
@@ -16802,35 +17335,39 @@ package pb2_re34_fla
                               this.i2 = this.i + 1;
                               while(this.i2 < this.atotal)
                               {
-                                 if(this.aio[this.i2] == true || this.aio[this.i] == true)
+                                 this.MeasureStart(2);
+                                 _loc1_ = this.arad[this.i] + this.arad[this.i2];
+                                 if(this.ax[this.i] > this.ax[this.i2] - _loc1_)
                                  {
-                                    if(Boolean(this.aactive[this.aof[this.i2]]) || this.aactive[this.i2] == 1000)
+                                    if(this.ax[this.i] < this.ax[this.i2] + _loc1_)
                                     {
-                                       if(this.aio[this.i2] != -1)
+                                       if(this.ay[this.i] > this.ay[this.i2] - _loc1_)
                                        {
-                                          if(this.aof[this.i] != this.aof[this.i2])
+                                          if(this.ay[this.i] < this.ay[this.i2] + _loc1_)
                                           {
-                                             if(this.amat[this.i2] != -1)
+                                             if(this.aof[this.i] != this.aof[this.i2])
                                              {
-                                                if(this.arad[this.i2] > 1)
+                                                if(this.aio[this.i2] == true || this.aio[this.i] == true)
                                                 {
-                                                   if(this.ax[this.i] > this.ax[this.i2] - 100)
+                                                   if(Boolean(this.aactive[this.aof[this.i2]]) || this.aactive[this.i2] == 1000)
                                                    {
-                                                      if(this.ax[this.i] < this.ax[this.i2] + 100)
+                                                      if(this.aio[this.i2] != -1)
                                                       {
-                                                         if(this.ay[this.i] > this.ay[this.i2] - 100)
+                                                         if(this.amat[this.i2] != -1)
                                                          {
-                                                            if(this.ay[this.i] < this.ay[this.i2] + 100)
+                                                            if(this.arad[this.i2] > 1)
                                                             {
                                                                if(this.aof[this.i] < 0 || this.mens[this.aof[this.i]].incar == -1)
                                                                {
                                                                   if(this.aof[this.i2] < 0 || this.mens[this.aof[this.i2]].incar == -1)
                                                                   {
+                                                                     this.MeasureStop(2);
                                                                      this.xx = this.Dist2D(this.ax[this.i],this.ay[this.i],this.ax[this.i2],this.ay[this.i2]);
                                                                      if(this.xx > 1)
                                                                      {
-                                                                        if(this.xx < this.arad[this.i] + this.arad[this.i2])
+                                                                        if(this.xx < _loc1_)
                                                                         {
+                                                                           this.MeasureStart(3);
                                                                            this.cx = (this.ax[this.i] + this.ax[this.i2]) * 0.5;
                                                                            this.cy = (this.ay[this.i] + this.ay[this.i2]) * 0.5;
                                                                            this.offset_balance = this.arad[this.i2] / (this.arad[this.i] + this.arad[this.i2]);
@@ -16876,6 +17413,7 @@ package pb2_re34_fla
                                                                               this.aio[this.i2] = false;
                                                                               this.aio[this.i] = false;
                                                                            }
+                                                                           this.MeasureStop(3);
                                                                         }
                                                                      }
                                                                   }
@@ -16896,8 +17434,10 @@ package pb2_re34_fla
                         }
                      }
                   }
+                  this.MeasureStop(4);
                   if(this.aio[this.i] == true)
                   {
+                     this.MeasureStart(5);
                      this.ax[this.i] += this.atox[this.i] * this.thispulspeed;
                      this.ay[this.i] += this.atoy[this.i] * this.thispulspeed;
                      this.i2 = 0;
@@ -17057,6 +17597,8 @@ package pb2_re34_fla
                      this.near_atom = this.GetNearBoxBSP_at(this.ax[this.i],this.ay[this.i]);
                      this.f_ok = true;
                      this.f_min = this.gravity * this.thispulspeed;
+                     this.MeasureStop(5);
+                     this.MeasureStart(6);
                      for each(this.i2 in this.near_atom)
                      {
                         if(this.ax[this.i] >= this.boxx[this.i2] && this.ax[this.i] <= this.boxx[this.i2] + this.boxw[this.i2] && this.ay[this.i] + this.arad[this.i] + this.thispulspeed >= this.boxy[this.i2] && this.ay[this.i] <= this.boxy[this.i2] + this.boxh[this.i2])
@@ -17070,6 +17612,8 @@ package pb2_re34_fla
                      {
                         this.atoy[this.i] += this.f_min;
                      }
+                     this.MeasureStop(6);
+                     this.MeasureStart(7);
                      if(this.amat[this.i] != 1 && this.amat[this.i] != 0 || (this.amat[this.i] == 1 || this.amat[this.i] == 0) && this.mens[this.aof[this.i]].incar == -1)
                      {
                         for each(this.i2 in this.near_atom)
@@ -17083,6 +17627,8 @@ package pb2_re34_fla
                            ++this.i2;
                         }
                      }
+                     this.MeasureStop(7);
+                     this.MeasureStart(8);
                      if(this.pres_ok)
                      {
                         if(this.aof[this.i] >= 0 && this.aof[this.i] < 100)
@@ -17149,6 +17695,7 @@ package pb2_re34_fla
                            }
                         }
                      }
+                     this.MeasureStop(8);
                   }
                   else if(this.aio[this.i] == false)
                   {
@@ -17165,9 +17712,16 @@ package pb2_re34_fla
                {
                   this.aio[this.i] = false;
                }
+               this.MeasureStop(1);
             }
             ++this.i;
          }
+         this.MeasuresMaybePrint();
+         this.Physics2();
+      }
+      
+      public function Physics2() : void
+      {
          this.phys_stress = 0;
          this.phys_got_stress = true;
          while(this.phys_stress < 4 && this.phys_got_stress)
@@ -17798,6 +18352,7 @@ package pb2_re34_fla
                               this.ShowNoAch();
                               this.SaveGame();
                            }
+                           this.UserSays(this.MP_myid,this.gamechat_input_text);
                         }
                      }
                      if(this.gamechat_input_text == "render 0")
@@ -18856,14 +19411,10397 @@ package pb2_re34_fla
          return String(Math.round(param1 * 100) / 100);
       }
       
+      public function DoorLogic() : void
+      {
+         this.i = 0;
+         while(this.i < this.doorstotal)
+         {
+            if(this.doors[this.i].moving)
+            {
+               this.xx2 = this.Dist2D(this.doors[this.i].tarx,this.doors[this.i].tary,this.doors[this.i].x,this.doors[this.i].y);
+               this.yy2 = this.doors[this.i].maxspeed;
+               if(this.doors[this.i].forcehyperjump)
+               {
+                  this.doors[this.i].forcehyperjump = false;
+                  this.yy2 *= this.MP_ping2 / this.c_sim_rt2;
+               }
+               if(this.xx2 <= this.yy2 + 1)
+               {
+                  if(this.doors[this.i].playsounds)
+                  {
+                     if(this.doors[this.i].vis)
+                     {
+                        this.Say(this.doors[this.i],this.s_t_door1_stop);
+                     }
+                  }
+                  this.doors[this.i].moving = false;
+                  this.doors[this.i].tox = 0;
+                  this.doors[this.i].toy = 0;
+                  this.doors[this.i].x = this.doors[this.i].tarx;
+                  this.doors[this.i].y = this.doors[this.i].tary;
+                  this.i2 = 0;
+                  while(this.i2 < this.regionstotal)
+                  {
+                     if(this.regions[this.i2].use_on == 5)
+                     {
+                        if(this.doors[this.i].x == this.regions[this.i2].x)
+                        {
+                           if(this.doors[this.i].y == this.regions[this.i2].y)
+                           {
+                              if(this.doors[this.i].w == this.regions[this.i2].w)
+                              {
+                                 if(this.doors[this.i].h == this.regions[this.i2].h)
+                                 {
+                                    if(this.regions[this.i2].use_target != -1)
+                                    {
+                                       this.triggers[this.regions[this.i2].use_target].forcehyperjump = false;
+                                       this.EXEC_TRIGGER(this.regions[this.i2].use_target);
+                                    }
+                                 }
+                              }
+                           }
+                        }
+                     }
+                     ++this.i2;
+                  }
+               }
+               else
+               {
+                  this.doors[this.i].tox = (this.doors[this.i].tarx - this.doors[this.i].x) / this.xx2;
+                  this.doors[this.i].toy = (this.doors[this.i].tary - this.doors[this.i].y) / this.xx2;
+                  this.doors[this.i].x += this.doors[this.i].tox * this.yy2 * this.GSPEED;
+                  this.doors[this.i].y += this.doors[this.i].toy * this.yy2 * this.GSPEED;
+                  this.i2 = 0;
+                  while(this.i2 < this.atotal)
+                  {
+                     if(this.aio[this.i2] == false)
+                     {
+                        if(this.ax[this.i2] > this.doors[this.i].x - this.Math_abs(this.doors[this.i].tox * this.yy2) - this.arad[this.i2] - 10)
+                        {
+                           if(this.ay[this.i2] > this.doors[this.i].y - this.Math_abs(this.doors[this.i].toy * this.yy2) - this.arad[this.i2] - 10)
+                           {
+                              if(this.ax[this.i2] < this.doors[this.i].x + this.doors[this.i].w + this.Math_abs(this.doors[this.i].tox * this.yy2) + this.arad[this.i2] + 10)
+                              {
+                                 if(this.ay[this.i2] < this.doors[this.i].y + this.doors[this.i].h + this.Math_abs(this.doors[this.i].toy * this.yy2) + this.arad[this.i2] + 10)
+                                 {
+                                    this.aio[this.i2] = true;
+                                    this.atim[this.i2] = 0;
+                                 }
+                              }
+                           }
+                        }
+                     }
+                     ++this.i2;
+                  }
+                  this.doors[this.i].tox *= this.doors[this.i].maxspeed;
+                  this.doors[this.i].toy *= this.doors[this.i].maxspeed;
+               }
+            }
+            ++this.i;
+         }
+      }
+      
+      public function BulletLogic() : void
+      {
+         var _loc1_:int = 0;
+         var _loc2_:Number = NaN;
+         var _loc3_:Number = NaN;
+         var _loc4_:Number = NaN;
+         var _loc5_:Number = NaN;
+         var _loc6_:Number = NaN;
+         var _loc7_:Number = NaN;
+         var _loc8_:Number = NaN;
+         var _loc9_:Number = NaN;
+         var _loc10_:Number = NaN;
+         var _loc11_:int = 0;
+         var _loc12_:Number = NaN;
+         this.i = 0;
+         while(this.i <= this.pulsmax)
+         {
+            if(this.puls[this.i] != null)
+            {
+               if(this.puls[this.i].visible == true)
+               {
+                  if(this.puls[this.i].lag <= 0)
+                  {
+                     this.i7 = 0;
+                     while(Boolean((this.puls[this.i].cclass == 2 && (this.i7 == 0 || !this.puls[this.i].inwater) || this.puls[this.i].cclass == 3 || (this.i7 < -this.puls[this.i].lag || this.i7 == 0)) && this.puls[this.i].visible) || Boolean(this.puls[this.i].cclass != 2 && this.i7 == 0) || Boolean(this.puls[this.i].power > 4 && this.puls[this.i].cclass == 0 && this.i7 <= 1) && Boolean(this.puls[this.i].visible) || Boolean(this.puls[this.i].currentFrame == 15) && Boolean(this.puls[this.i].visible))
+                     {
+                        this.puls[this.i].lag = 0;
+                        if(this.puls[this.i].cclass == 2 || this.puls[this.i].cclass == 3)
+                        {
+                           this.thispulspeed = 1;
+                        }
+                        else if(this.puls[this.i].master == this.MP_myid)
+                        {
+                           this.thispulspeed = this.GSPEED2;
+                        }
+                        else
+                        {
+                           this.thispulspeed = this.GSPEED;
+                        }
+                        if(this.puls[this.i].cclass == 2)
+                        {
+                           this.i2 = 0;
+                           while(this.i2 <= this.pulsmax)
+                           {
+                              if(this.i != this.i2)
+                              {
+                                 if(this.puls[this.i2] != null)
+                                 {
+                                    if(this.puls[this.i2].visible == true)
+                                    {
+                                       if(this.mens[this.puls[this.i2].master].team != this.mens[this.puls[this.i].master].team)
+                                       {
+                                          if(this.puls[this.i2].lastin != this.puls[this.i].master)
+                                          {
+                                             if(this.puls[this.i2].cclass == 5)
+                                             {
+                                                this.rx = this.puls[this.i].nx - this.puls[this.i].lx;
+                                                this.ry = this.puls[this.i].ny - this.puls[this.i].ly;
+                                                this.xx = this.VectorDist2D(this.rx,this.ry);
+                                                this.rx /= this.xx;
+                                                this.ry /= this.xx;
+                                                this.x3 = this.puls[this.i2].nx + this.ry * 10;
+                                                this.y3 = this.puls[this.i2].ny - this.rx * 10;
+                                                this.x4 = this.puls[this.i2].nx - this.ry * 10;
+                                                this.y4 = this.puls[this.i2].ny + this.rx * 10;
+                                                this.xx = this.puls[this.i].nx;
+                                                this.yy = this.puls[this.i].ny;
+                                                this.xx2 = this.puls[this.i].lx;
+                                                this.yy2 = this.puls[this.i].ly;
+                                                this.rx = undefined;
+                                                this.ry = undefined;
+                                                this.v = ((this.xx - this.xx2) * (this.y3 - this.yy2) + (this.yy - this.yy2) * (this.xx2 - this.x3)) / ((this.yy - this.yy2) * (this.x4 - this.x3) - (this.xx - this.xx2) * (this.y4 - this.y3));
+                                                this.retux = this.x3 + (this.x4 - this.x3) * this.v;
+                                                this.retuy = this.y3 + (this.y4 - this.y3) * this.v;
+                                                if((this.xx2 < this.xx ? this.xx2 : this.xx) - 1 <= this.retux)
+                                                {
+                                                   if((this.xx2 > this.xx ? this.xx2 : this.xx) + 1 >= this.retux)
+                                                   {
+                                                      if((this.yy2 < this.yy ? this.yy2 : this.yy) - 1 <= this.retuy)
+                                                      {
+                                                         if((this.yy2 > this.yy ? this.yy2 : this.yy) + 1 >= this.retuy)
+                                                         {
+                                                            if((this.x3 < this.x4 ? this.x3 : this.x4) - 1 <= this.retux)
+                                                            {
+                                                               if((this.x3 > this.x4 ? this.x3 : this.x4) + 1 >= this.retux)
+                                                               {
+                                                                  if((this.y3 < this.y4 ? this.y3 : this.y4) - 1 <= this.retuy)
+                                                                  {
+                                                                     if((this.y3 > this.y4 ? this.y3 : this.y4) + 1 >= this.retuy)
+                                                                     {
+                                                                        if(this.i6 != -2)
+                                                                        {
+                                                                           if(undefined == this.rx || this.Dist2D(this.rx,this.ry,this.puls[this.i].lx,this.puls[this.i].ly) > this.Dist2D(this.retux,this.retuy,this.puls[this.i].lx,this.puls[this.i].ly))
+                                                                           {
+                                                                              this.rx = this.retux;
+                                                                              this.ry = this.retuy;
+                                                                              this.cx = this.puls[this.i2].power;
+                                                                              if(this.puls[this.i].power > 0)
+                                                                              {
+                                                                                 this.puls[this.i2].power -= this.puls[this.i].power * 0.5;
+                                                                              }
+                                                                              if(this.cx > 0)
+                                                                              {
+                                                                                 this.puls[this.i].power -= this.cx * 3;
+                                                                              }
+                                                                              if(this.puls[this.i2].power < 0.5)
+                                                                              {
+                                                                                 this.puls[this.i2].life = this.puls[this.i2].maxbulletlife + 1;
+                                                                                 this.puls[this.i2].power = 0;
+                                                                              }
+                                                                              if(this.puls[this.i].power < 0.5)
+                                                                              {
+                                                                                 this.puls[this.i].visible = false;
+                                                                                 this.puls[this.i].power = 0;
+                                                                              }
+                                                                              this.Effect(this.rx - this.puls[this.i].spx * 0.1,this.ry - this.puls[this.i].spy * 0.1,8,-this.puls[this.i].spx * this.puls[this.i].power * 0.06,-this.puls[this.i].spy * this.puls[this.i].power * 0.06);
+                                                                              this.Effect(this.rx - this.puls[this.i].spx * 0.1,this.ry - this.puls[this.i].spy * 0.1,8,-this.puls[this.i].spx * this.puls[this.i].power * 0.06,-this.puls[this.i].spy * this.puls[this.i].power * 0.06);
+                                                                              this.Effect(this.rx - this.puls[this.i].spx * 0.1,this.ry - this.puls[this.i].spy * 0.1,8,-this.puls[this.i].spx * this.puls[this.i].power * 0.06,-this.puls[this.i].spy * this.puls[this.i].power * 0.06);
+                                                                           }
+                                                                        }
+                                                                     }
+                                                                  }
+                                                               }
+                                                            }
+                                                         }
+                                                      }
+                                                   }
+                                                }
+                                             }
+                                          }
+                                       }
+                                    }
+                                 }
+                              }
+                              ++this.i2;
+                           }
+                        }
+                        if(this.puls[this.i].cclass != 6 && this.puls[this.i].cclass != 4)
+                        {
+                           this.i2 = 0;
+                           while(this.i2 <= this.pulsmax)
+                           {
+                              if(this.i != this.i2)
+                              {
+                                 if(this.puls[this.i2] != null)
+                                 {
+                                    if(this.puls[this.i2].visible == true)
+                                    {
+                                       if(this.puls[this.i2].cclass == 6 || this.puls[this.i2].cclass == 4)
+                                       {
+                                          this.i3 = this.puls[this.i2].attached;
+                                          if(this.puls[this.i].nx > this.ax[this.i3] - 5 - Math.abs(this.puls[this.i].lx - this.puls[this.i].nx))
+                                          {
+                                             if(this.puls[this.i].nx < this.ax[this.i3] + 5 + Math.abs(this.puls[this.i].lx - this.puls[this.i].nx))
+                                             {
+                                                if(this.puls[this.i].ny > this.ay[this.i3] - 5 - Math.abs(this.puls[this.i].ly - this.puls[this.i].ny))
+                                                {
+                                                   if(this.puls[this.i].ny < this.ay[this.i3] + 5 + Math.abs(this.puls[this.i].ly - this.puls[this.i].ny))
+                                                   {
+                                                      if(this.CheckCross(this.puls[this.i].lx,this.puls[this.i].ly,this.puls[this.i].nx,this.puls[this.i].ny,this.ax[this.i3] - 5,this.ay[this.i3] - 5,this.ax[this.i3] + 5,this.ay[this.i3] + 5,this.i) || this.CheckCross(this.puls[this.i].lx,this.puls[this.i].ly,this.puls[this.i].nx,this.puls[this.i].ny,this.ax[this.i3] + 5,this.ay[this.i3] - 5,this.ax[this.i3] - 5,this.ay[this.i3] + 5,this.i))
+                                                      {
+                                                         this.atox[this.i3] += this.puls[this.i].spx * this.puls[this.i].power * 0.2 / this.arad[this.i3];
+                                                         this.atoy[this.i3] += this.puls[this.i].spy * this.puls[this.i].power * 0.2 / this.arad[this.i3];
+                                                         this.aio[this.i3] = true;
+                                                         this.atim[this.i3] = 0;
+                                                         this.Effect(this.puls[this.i].x,this.puls[this.i].y,1,0,0);
+                                                         this.Effect(this.puls[this.i].x,this.puls[this.i].y,8,-this.puls[this.i].spx * this.puls[this.i].power * 0.04,-this.puls[this.i].spy * this.puls[this.i].power * 0.04);
+                                                         this.puls[this.i].power = Math.max(0,this.puls[this.i].power - 0.5);
+                                                         if(this.puls[this.i].power < 0.4)
+                                                         {
+                                                            this.puls[this.i].visible = false;
+                                                         }
+                                                      }
+                                                   }
+                                                }
+                                             }
+                                          }
+                                       }
+                                    }
+                                 }
+                              }
+                              ++this.i2;
+                           }
+                        }
+                        if(this.puls[this.i].cclass == 3)
+                        {
+                           this.i2 = 0;
+                           while(this.i2 <= this.pulsmax)
+                           {
+                              if(this.i != this.i2)
+                              {
+                                 if(this.puls[this.i2] != null)
+                                 {
+                                    if(this.puls[this.i2].visible == true)
+                                    {
+                                       if(this.mens[this.puls[this.i2].master].team != this.mens[this.puls[this.i].master].team)
+                                       {
+                                          if(this.puls[this.i2].lastin != this.puls[this.i].master)
+                                          {
+                                             if(this.puls[this.i2].cclass == 0 || this.puls[this.i2].currentFrame == 14)
+                                             {
+                                                if(this.Dist2D(this.puls[this.i].x,this.puls[this.i].y,this.puls[this.i2].x,this.puls[this.i2].y) < 30)
+                                                {
+                                                   if(this.puls[this.i2].currentFrame == 14)
+                                                   {
+                                                      this.puls[this.i2].dead = true;
+                                                   }
+                                                   else
+                                                   {
+                                                      this.u = this.VectorDist2D(this.puls[this.i].spx,this.puls[this.i].spy);
+                                                      this.v = this.VectorDist2D(this.puls[this.i2].spx,this.puls[this.i2].spy);
+                                                      this.puls[this.i2].spx = this.puls[this.i].spx / this.u * 2 + this.puls[this.i2].spx / this.v - 0.15 + Math.random() * 0.3;
+                                                      this.puls[this.i2].spy = this.puls[this.i].spy / this.u * 2 + this.puls[this.i2].spy / this.v - 0.15 + Math.random() * 0.3;
+                                                      this.xx = this.VectorDist2D(this.puls[this.i2].spx,this.puls[this.i2].spy);
+                                                      this.puls[this.i2].spx /= this.xx;
+                                                      this.puls[this.i2].spy /= this.xx;
+                                                      this.puls[this.i2].spx *= this.v;
+                                                      this.puls[this.i2].spy *= this.v;
+                                                      this.puls[this.i2].master = this.puls[this.i].master;
+                                                      this.puls[this.i2].lastin = this.puls[this.i].master;
+                                                      this.puls[this.i2].rotation = 270 - Math.atan2(this.puls[this.i2].spx,this.puls[this.i2].spy) / Math.PI * 180;
+                                                      this.rx = (this.puls[this.i].x + this.puls[this.i2].x) / 2;
+                                                      this.ry = (this.puls[this.i].y + this.puls[this.i2].y) / 2;
+                                                      this.Effect(this.rx,this.ry,1,0,0);
+                                                      this.Effect(this.rx,this.ry,8,this.puls[this.i].spx * this.puls[this.i].power * 0.06,this.puls[this.i].spy * this.puls[this.i].power * 0.06);
+                                                      this.Effect(this.rx,this.ry,8,this.puls[this.i].spx * this.puls[this.i].power * 0.06,this.puls[this.i].spy * this.puls[this.i].power * 0.06);
+                                                      this.Effect(this.rx,this.ry,8,-this.puls[this.i].spx * this.puls[this.i].power * 0.06,-this.puls[this.i].spy * this.puls[this.i].power * 0.06);
+                                                      if(this.mens[this.puls[this.i].master].char == 12)
+                                                      {
+                                                         if(this.mens[this.puls[this.i].master].alpha < 0.3)
+                                                         {
+                                                            this.mens[this.puls[this.i].master].alpha = 0.3;
+                                                         }
+                                                      }
+                                                      if(this.puls[this.i].master == this.MP_myid)
+                                                      {
+                                                         this.incBadge(9);
+                                                      }
+                                                   }
+                                                }
+                                             }
+                                          }
+                                       }
+                                    }
+                                 }
+                              }
+                              ++this.i2;
+                           }
+                        }
+                        if(this.puls[this.i].inwater)
+                        {
+                           if(this.puls[this.i].cclass == 0)
+                           {
+                              this.thispulspeed *= 0.3;
+                           }
+                           if(this.puls[this.i].cclass == 1)
+                           {
+                              this.thispulspeed *= 0.5;
+                           }
+                           if(this.puls[this.i].cclass == 4 || this.puls[this.i].cclass == 6)
+                           {
+                              this.puls[this.i].spy -= this.gravity * 0.5 * this.thispulspeed;
+                              this.puls[this.i].spx *= 0.9 * this.thispulspeed;
+                              this.puls[this.i].spy *= 0.9 * this.thispulspeed;
+                           }
+                        }
+                        this.puls[this.i].lx = this.puls[this.i].nx - this.puls[this.i].spx * 0.5;
+                        this.puls[this.i].ly = this.puls[this.i].ny - this.puls[this.i].spy * 0.5;
+                        this.puls[this.i].x += this.puls[this.i].spx * this.thispulspeed;
+                        this.puls[this.i].y += this.puls[this.i].spy * this.thispulspeed;
+                        this.puls[this.i].nx = this.puls[this.i].x + this.puls[this.i].spx * 0.5;
+                        this.puls[this.i].ny = this.puls[this.i].y + this.puls[this.i].spy * 0.5;
+                        if(this.puls[this.i].life == 0)
+                        {
+                           this.puls[this.i].alpha = 1;
+                        }
+                        this.puls[this.i].life += this.thispulspeed;
+                        if(this.puls[this.i].life > this.puls[this.i].maxbulletlife)
+                        {
+                           this.puls[this.i].visible = false;
+                        }
+                        if(this.puls[this.i].cclass == 4 || this.puls[this.i].cclass == 6)
+                        {
+                           this.puls[this.i].spx = this.atox[this.puls[this.i].attached];
+                           this.puls[this.i].spy = this.atoy[this.puls[this.i].attached];
+                           this.puls[this.i].x = this.ax[this.puls[this.i].attached];
+                           this.puls[this.i].y = this.ay[this.puls[this.i].attached];
+                           if(this.puls[this.i].currentFrame != 14)
+                           {
+                              if(this.puls[this.i].cclass == 6)
+                              {
+                                 if(this.puls[this.i].life > 50)
+                                 {
+                                    if(this.puls[this.i].notbliped)
+                                    {
+                                       this.puls[this.i].notbliped = false;
+                                       if(this.puls[this.i].nadekind == 1)
+                                       {
+                                          this.puls[this.i].gotoAndStop(13);
+                                          this.PlaySound(this.s_grenade_act,this.puls[this.i].x,this.puls[this.i].y);
+                                       }
+                                       if(this.puls[this.i].nadekind == 2)
+                                       {
+                                          this.puls[this.i].gotoAndStop(18);
+                                          this.PlaySound(this.s_portnade_act2,this.puls[this.i].x,this.puls[this.i].y);
+                                       }
+                                       if(this.puls[this.i].nadekind == 3)
+                                       {
+                                          this.puls[this.i].gotoAndStop(20);
+                                          this.PlaySound(this.s_shnade_act,this.puls[this.i].x,this.puls[this.i].y);
+                                       }
+                                    }
+                                 }
+                                 if(this.puls[this.i].nadekind == 3)
+                                 {
+                                    if(this.puls[this.i].life > 60)
+                                    {
+                                       if(this.puls[this.i].hasexploded)
+                                       {
+                                          if(this.puls[this.i].life > this.puls[this.i].maxbulletlife)
+                                          {
+                                             this.puls[this.i].hea = 0;
+                                          }
+                                          if(this.puls[this.i].hea > 0)
+                                          {
+                                             if(!this.shnades[this.puls[this.i].childsh].io)
+                                             {
+                                                this.puls[this.i].hea = 0;
+                                             }
+                                             this.puls[this.i].base.scaleX = this.puls[this.i].base.scaleY = this.puls[this.i].radius / 100;
+                                             this.puls[this.i].radius = (150 + this.puls[this.i].radius * 4 / this.GSPEED) / (1 + 4 / this.GSPEED);
+                                             this.puls[this.i].losthea -= 10 * this.GSPEED;
+                                             if(this.puls[this.i].losthea < 0)
+                                             {
+                                                this.puls[this.i].losthea = 0;
+                                             }
+                                             if(this.puls[this.i].heapo > 0)
+                                             {
+                                                this.puls[this.i].hea += this.puls[this.i].heapo - Math.max(this.puls[this.i].heapo - this.GSPEED * 5,0);
+                                                this.puls[this.i].heapo -= this.GSPEED * 5;
+                                             }
+                                             this.puls[this.i].base.ounr.alpha = (this.puls[this.i].radius / 150 * 0.1 + this.puls[this.i].losthea * 0.1) * (1 - (100 - this.puls[this.i].hea) / 100 * Math.random());
+                                             this.puls[this.i].base.innr.alpha = this.puls[this.i].radius / 150 * this.puls[this.i].losthea * 10 * this.puls[this.i].base.ounr.alpha * (90 - this.puls[this.i].heapo) / 90 + this.puls[this.i].heapo / 90;
+                                             this.atox[this.puls[this.i].attached] = 0;
+                                             this.atoy[this.puls[this.i].attached] = 0;
+                                             this.ax[this.puls[this.i].attached] = this.puls[this.i].stuckx;
+                                             this.ay[this.puls[this.i].attached] = this.puls[this.i].stucky;
+                                             this.shnades[this.puls[this.i].childsh].x = this.puls[this.i].stuckx;
+                                             this.shnades[this.puls[this.i].childsh].y = this.puls[this.i].stucky;
+                                             this.shnades[this.puls[this.i].childsh].radius = this.puls[this.i].radius;
+                                          }
+                                          else
+                                          {
+                                             this.ExplodeShield(this.puls[this.i].childsh);
+                                             this.atoy[this.puls[this.i].attached] -= this.GSPEED * 2;
+                                             this.aio[this.puls[this.i].attached] = -1;
+                                             this.atim[this.puls[this.i].attached] = 0;
+                                             this.shnades[this.puls[this.i].childsh].io = false;
+                                             this.puls[this.i].visible = false;
+                                          }
+                                       }
+                                       else
+                                       {
+                                          this.puls[this.i].hasexploded = true;
+                                          this.PlaySound(this.s_shnade_explode,this.puls[this.i].x,this.puls[this.i].y);
+                                          this.puls[this.i].gotoAndStop(21);
+                                          this.puls[this.i].base.ounr.alpha = 0;
+                                          this.puls[this.i].base.innr.alpha = 0;
+                                          this.puls[this.i].stuckx = this.puls[this.i].x;
+                                          this.puls[this.i].stucky = this.puls[this.i].y;
+                                          this.puls[this.i] = this.graphics_3d_front.addChildAt(this.puls[this.i],this.graphics_3d_front.numChildren);
+                                          this.shnades[this.shnades_next] = new Object();
+                                          this.shnades[this.shnades_next].io = true;
+                                          this.shnades[this.shnades_next].x = this.puls[this.i].stuckx;
+                                          this.shnades[this.shnades_next].y = this.puls[this.i].stucky;
+                                          this.shnades[this.shnades_next].radius = 0;
+                                          this.puls[this.i].childsh = this.shnades_next;
+                                          this.shnades[this.shnades_next].parentish = this.i;
+                                          this.nextsh();
+                                       }
+                                    }
+                                 }
+                              }
+                           }
+                        }
+                        this.xx = this.puls[this.i].nx;
+                        this.yy = this.puls[this.i].ny;
+                        this.xx2 = this.puls[this.i].lx;
+                        this.yy2 = this.puls[this.i].ly;
+                        this.i2 = 0;
+                        while(this.i2 < this.shnades_total)
+                        {
+                           if(this.shnades[this.i2].io)
+                           {
+                              if(this.xx > this.shnades[this.i2].x - this.shnades[this.i2].radius - 100)
+                              {
+                                 if(this.xx < this.shnades[this.i2].x + this.shnades[this.i2].radius + 100)
+                                 {
+                                    if(this.yy > this.shnades[this.i2].y - this.shnades[this.i2].radius - 100)
+                                    {
+                                       if(this.yy < this.shnades[this.i2].y + this.shnades[this.i2].radius + 100)
+                                       {
+                                          if(this.Dist2D(this.xx,this.yy,this.shnades[this.i2].x,this.shnades[this.i2].y) < this.shnades[this.i2].radius)
+                                          {
+                                             if(this.Dist2D(this.xx2,this.yy2,this.shnades[this.i2].x,this.shnades[this.i2].y) >= this.shnades[this.i2].radius)
+                                             {
+                                                this.i3 = this.shnades[this.i2].parentish;
+                                                if(this.puls[this.i].cclass == 4 || this.puls[this.i].cclass == 6)
+                                                {
+                                                   _loc3_ = Math.atan2(this.puls[this.i].spy,this.puls[this.i].spx);
+                                                   _loc4_ = this.VectorDist2D(this.puls[this.i].spy,this.puls[this.i].spx);
+                                                   _loc5_ = Math.atan2(this.yy - this.puls[this.i3].y,this.xx - this.puls[this.i3].x);
+                                                   _loc6_ = this.Dist2D(this.xx,this.yy,this.puls[this.i3].x,this.puls[this.i3].y);
+                                                   this.ax[this.puls[this.i].attached] = this.puls[this.i3].x + Math.cos(_loc5_) * (_loc6_ + 2);
+                                                   this.ay[this.puls[this.i].attached] = this.puls[this.i3].y + Math.sin(_loc5_) * (_loc6_ + 2);
+                                                   _loc7_ = Math.atan2(Math.sin(_loc5_ - _loc3_),Math.cos(_loc5_ - _loc3_));
+                                                   this.atox[this.puls[this.i].attached] -= Math.cos(_loc5_) * _loc4_ * Math.cos(_loc7_) * 2;
+                                                   this.atoy[this.puls[this.i].attached] -= Math.sin(_loc5_) * _loc4_ * Math.cos(_loc7_) * 2;
+                                                   if(_loc4_ > 4)
+                                                   {
+                                                      this.PlaySound(this.s_shnade_hit_low,this.puls[this.i].x,this.puls[this.i].y);
+                                                      this.puls[this.i3].losthea += 1 * 8;
+                                                   }
+                                                   _loc8_ = this.VectorDist2D(this.puls[this.i].spy,this.puls[this.i].spx);
+                                                   if(_loc8_ > _loc4_ * 1.01)
+                                                   {
+                                                      this.atox[this.puls[this.i].attached] = this.atox[this.puls[this.i].attached] / _loc8_ * _loc4_;
+                                                      this.atoy[this.puls[this.i].attached] = this.atoy[this.puls[this.i].attached] / _loc8_ * _loc4_;
+                                                   }
+                                                }
+                                                else
+                                                {
+                                                   _loc9_ = Number(this.puls[this.i3].hea);
+                                                   _loc10_ = Number(this.puls[this.i].power);
+                                                   _loc5_ = Math.atan2(this.yy - this.puls[this.i3].y,this.xx - this.puls[this.i3].x);
+                                                   _loc3_ = Math.atan2(this.puls[this.i].spy,this.puls[this.i].spx);
+                                                   _loc7_ = Math.atan2(Math.sin(_loc5_ - _loc3_),Math.cos(_loc5_ - _loc3_));
+                                                   _loc6_ = this.Dist2D(this.xx,this.yy,this.puls[this.i3].x,this.puls[this.i3].y);
+                                                   if(this.puls[this.i].cclass == 0 && -Math.cos(_loc7_) < 1 / 2 || this.puls[this.i].cclass == 2)
+                                                   {
+                                                      _loc4_ = this.VectorDist2D(this.puls[this.i].spy,this.puls[this.i].spx);
+                                                      this.puls[this.i].spx -= Math.cos(_loc5_) * _loc4_ * Math.cos(_loc7_) * 2;
+                                                      this.puls[this.i].spy -= Math.sin(_loc5_) * _loc4_ * Math.cos(_loc7_) * 2;
+                                                      _loc8_ = this.VectorDist2D(this.puls[this.i].spy,this.puls[this.i].spx);
+                                                      if(_loc8_ > 0)
+                                                      {
+                                                         this.puls[this.i].spx = this.puls[this.i].spx / _loc8_ * _loc4_;
+                                                         this.puls[this.i].spy = this.puls[this.i].spy / _loc8_ * _loc4_;
+                                                      }
+                                                      _loc10_ *= 0.5;
+                                                      if(this.puls[this.i].cclass == 2)
+                                                      {
+                                                         this.Effect(this.puls[this.i].x,this.puls[this.i].y,5,this.puls[this.i].rotation,0);
+                                                         this.Effect(this.puls[this.i3].x + Math.cos(_loc5_) * _loc6_,this.puls[this.i3].y + Math.sin(_loc5_) * _loc6_,6,0,0);
+                                                      }
+                                                   }
+                                                   this.cx = _loc10_;
+                                                   if(this.puls[this.i].cclass == 2)
+                                                   {
+                                                      _loc11_ = 0;
+                                                      while(_loc11_ < Math.sqrt(this.cx) * 2 || _loc11_ < 3)
+                                                      {
+                                                         this.Effect(this.puls[this.i].x - this.puls[this.i].spx,this.puls[this.i].y - this.puls[this.i].spy,8,-this.puls[this.i].spx * this.cx * 0.03 * Math.random(),-this.puls[this.i].spy * this.cx * 0.03 * Math.random());
+                                                         _loc11_++;
+                                                      }
+                                                   }
+                                                   else
+                                                   {
+                                                      _loc11_ = 0;
+                                                      while(_loc11_ < Math.sqrt(this.cx) * 2 || _loc11_ < 3)
+                                                      {
+                                                         this.Effect(this.puls[this.i3].x + Math.cos(_loc5_) * _loc6_,this.puls[this.i3].y + Math.sin(_loc5_) * _loc6_,8,-this.puls[this.i].spx * this.cx * 0.03 * Math.random(),-this.puls[this.i].spy * this.cx * 0.03 * Math.random());
+                                                         _loc11_++;
+                                                      }
+                                                   }
+                                                   this.puls[this.i3].hea -= _loc10_ * 8;
+                                                   this.puls[this.i3].losthea += _loc10_ * 8;
+                                                   this.i4 = -1;
+                                                   this.i4 = 0;
+                                                   while(this.i4 < this.MP_specials.length)
+                                                   {
+                                                      if(this.MP_specials[this.i4] != undefined && this.MP_specials[this.i4].pul == this.i3)
+                                                      {
+                                                         found = true;
+                                                         break;
+                                                      }
+                                                      ++this.i4;
+                                                   }
+                                                   if(this.i4 == this.MP_specials.length)
+                                                   {
+                                                      this.i4 = 0;
+                                                      while(this.i4 < this.MP_myspecials_total)
+                                                      {
+                                                         if(this.MP_specials[this.i4] != undefined && this.MP_myspecials[this.i4].pul == this.i3)
+                                                         {
+                                                            this.i4 = this.MP_myspecials[this.i4].id_in_full_list;
+                                                            found = true;
+                                                            break;
+                                                         }
+                                                         ++this.i4;
+                                                      }
+                                                   }
+                                                   this.MP_custom_events += ";shgh|" + this.puls[this.i].master + "#" + this.i4 + "#" + this.puls[this.i3].hea + "#" + _loc10_ * 8;
+                                                   if(this.puls[this.i3].hea <= 0)
+                                                   {
+                                                      this.shnades[this.i2].io = false;
+                                                      this.ExplodeShield(this.i2);
+                                                      _loc10_ = -this.puls[this.i3].hea / 8;
+                                                   }
+                                                   if(_loc10_ > 0)
+                                                   {
+                                                      if(this.shnades[this.i2].io)
+                                                      {
+                                                         if(_loc10_ > 1.2)
+                                                         {
+                                                            this.PlaySound(this.s_shnade_hit,this.puls[this.i].x,this.puls[this.i].y);
+                                                         }
+                                                         else
+                                                         {
+                                                            this.PlaySound(this.s_shnade_hit_low,this.puls[this.i].x,this.puls[this.i].y);
+                                                         }
+                                                      }
+                                                      this.puls[this.i].power -= _loc10_;
+                                                   }
+                                                   if(this.puls[this.i].power < 0.4)
+                                                   {
+                                                      this.puls[this.i].visible = false;
+                                                   }
+                                                   else
+                                                   {
+                                                      this.puls[this.i].rotation = 270 - Math.atan2(this.puls[this.i].spx,this.puls[this.i].spy) / Math.PI * 180;
+                                                      this.puls[this.i].lastin = -1;
+                                                   }
+                                                }
+                                             }
+                                          }
+                                       }
+                                    }
+                                 }
+                              }
+                           }
+                           ++this.i2;
+                        }
+                        this.rx = undefined;
+                        this.ry = undefined;
+                        this.i6 = -1;
+                        if(this.puls[this.i].cclass != 4)
+                        {
+                           for each(this.i2 in this.GetNearBoxBSP_at(this.puls[this.i].x,this.puls[this.i].y))
+                           {
+                              if(this.puls[this.i].lastinbox != this.i2)
+                              {
+                                 if(this.puls[this.i].x >= this.boxx[this.i2] - this.Math_abs(this.puls[this.i].spx) * this.thispulspeed)
+                                 {
+                                    if(this.puls[this.i].x <= this.boxx[this.i2] + this.boxw[this.i2] + this.Math_abs(this.puls[this.i].spx) * this.thispulspeed)
+                                    {
+                                       if(this.puls[this.i].y >= this.boxy[this.i2] - this.Math_abs(this.puls[this.i].spy) * this.thispulspeed)
+                                       {
+                                          if(this.puls[this.i].y <= this.boxy[this.i2] + this.boxh[this.i2] + this.Math_abs(this.puls[this.i].spy) * this.thispulspeed)
+                                          {
+                                             this.i3 = 0;
+                                             while(this.i3 < 4)
+                                             {
+                                                if(this.puls[this.i].spx > 0 && this.i3 == 2 || this.puls[this.i].spx < 0 && this.i3 == 1 || this.puls[this.i].spy > 0 && this.i3 == 0 || this.puls[this.i].spy < 0 && this.i3 == 3)
+                                                {
+                                                   if(this.i3 == 0)
+                                                   {
+                                                      this.x3 = this.boxx[this.i2];
+                                                      this.y3 = this.boxy[this.i2];
+                                                      this.x4 = this.boxx[this.i2] + this.boxw[this.i2];
+                                                      this.y4 = this.boxy[this.i2];
+                                                   }
+                                                   else if(this.i3 == 1)
+                                                   {
+                                                      this.x3 = this.boxx[this.i2] + this.boxw[this.i2];
+                                                      this.y3 = this.boxy[this.i2];
+                                                      this.x4 = this.boxx[this.i2] + this.boxw[this.i2];
+                                                      this.y4 = this.boxy[this.i2] + this.boxh[this.i2];
+                                                   }
+                                                   else if(this.i3 == 2)
+                                                   {
+                                                      this.x3 = this.boxx[this.i2];
+                                                      this.y3 = this.boxy[this.i2];
+                                                      this.x4 = this.boxx[this.i2];
+                                                      this.y4 = this.boxy[this.i2] + this.boxh[this.i2];
+                                                   }
+                                                   else
+                                                   {
+                                                      this.x3 = this.boxx[this.i2];
+                                                      this.y3 = this.boxy[this.i2] + this.boxh[this.i2];
+                                                      this.x4 = this.boxx[this.i2] + this.boxw[this.i2];
+                                                      this.y4 = this.boxy[this.i2] + this.boxh[this.i2];
+                                                   }
+                                                   this.v = ((this.xx - this.xx2) * (this.y3 - this.yy2) + (this.yy - this.yy2) * (this.xx2 - this.x3)) / ((this.yy - this.yy2) * (this.x4 - this.x3) - (this.xx - this.xx2) * (this.y4 - this.y3));
+                                                   this.retux = this.x3 + (this.x4 - this.x3) * this.v;
+                                                   this.retuy = this.y3 + (this.y4 - this.y3) * this.v;
+                                                   if((this.xx2 < this.xx ? this.xx2 : this.xx) - 1 <= this.retux)
+                                                   {
+                                                      if((this.xx2 > this.xx ? this.xx2 : this.xx) + 1 >= this.retux)
+                                                      {
+                                                         if((this.yy2 < this.yy ? this.yy2 : this.yy) - 1 <= this.retuy)
+                                                         {
+                                                            if((this.yy2 > this.yy ? this.yy2 : this.yy) + 1 >= this.retuy)
+                                                            {
+                                                               if(this.boxx[this.i2] - 1 <= this.retux)
+                                                               {
+                                                                  if(this.boxx[this.i2] + 1 + this.boxw[this.i2] >= this.retux)
+                                                                  {
+                                                                     if(this.boxy[this.i2] - 1 <= this.retuy)
+                                                                     {
+                                                                        if(this.boxy[this.i2] + 1 + this.boxh[this.i2] >= this.retuy)
+                                                                        {
+                                                                           if(this.i6 != -2)
+                                                                           {
+                                                                              if(this.i6 == -1 || this.Dist2D(this.rx,this.ry,this.puls[this.i].lx,this.puls[this.i].ly) > this.Dist2D(this.retux,this.retuy,this.puls[this.i].lx,this.puls[this.i].ly))
+                                                                              {
+                                                                                 this.rx = this.retux;
+                                                                                 this.ry = this.retuy;
+                                                                                 this.i6 = this.i3;
+                                                                                 this.puls[this.i].lastinbox = this.i2;
+                                                                              }
+                                                                           }
+                                                                        }
+                                                                     }
+                                                                  }
+                                                               }
+                                                            }
+                                                         }
+                                                      }
+                                                   }
+                                                }
+                                                ++this.i3;
+                                             }
+                                          }
+                                       }
+                                    }
+                                 }
+                                 if(this.i6 == -1)
+                                 {
+                                    if(this.puls[this.i].x >= this.boxx[this.i2])
+                                    {
+                                       if(this.puls[this.i].x <= this.boxx[this.i2] + this.boxw[this.i2])
+                                       {
+                                          if(this.puls[this.i].y >= this.boxy[this.i2])
+                                          {
+                                             if(this.puls[this.i].y <= this.boxy[this.i2] + this.boxh[this.i2])
+                                             {
+                                                this.rx = this.puls[this.i].x;
+                                                this.ry = this.puls[this.i].y;
+                                                this.i6 = -2;
+                                                this.puls[this.i].lastinbox = this.i2;
+                                             }
+                                          }
+                                       }
+                                    }
+                                 }
+                              }
+                           }
+                           this.i2 = 0;
+                           while(this.i2 < this.doorstotal)
+                           {
+                              if(this.puls[this.i].lastinbox != -1 - this.i2)
+                              {
+                                 if(this.puls[this.i].x >= this.doors[this.i2].x - this.Math_abs(this.puls[this.i].spx) * this.thispulspeed)
+                                 {
+                                    if(this.puls[this.i].x <= this.doors[this.i2].x + this.doors[this.i2].w + this.Math_abs(this.puls[this.i].spx) * this.thispulspeed)
+                                    {
+                                       if(this.puls[this.i].y >= this.doors[this.i2].y - this.Math_abs(this.puls[this.i].spy) * this.thispulspeed)
+                                       {
+                                          if(this.puls[this.i].y <= this.doors[this.i2].y + this.doors[this.i2].h + this.Math_abs(this.puls[this.i].spy) * this.thispulspeed)
+                                          {
+                                             this.i3 = 0;
+                                             while(this.i3 < 4)
+                                             {
+                                                if(this.puls[this.i].spx > 0 && this.i3 == 2 || this.puls[this.i].spx < 0 && this.i3 == 1 || this.puls[this.i].spy > 0 && this.i3 == 0 || this.puls[this.i].spy < 0 && this.i3 == 3)
+                                                {
+                                                   if(this.i3 == 0)
+                                                   {
+                                                      this.x3 = this.doors[this.i2].x;
+                                                      this.y3 = this.doors[this.i2].y;
+                                                      this.x4 = this.doors[this.i2].x + this.doors[this.i2].w;
+                                                      this.y4 = this.doors[this.i2].y;
+                                                   }
+                                                   else if(this.i3 == 1)
+                                                   {
+                                                      this.x3 = this.doors[this.i2].x + this.doors[this.i2].w;
+                                                      this.y3 = this.doors[this.i2].y;
+                                                      this.x4 = this.doors[this.i2].x + this.doors[this.i2].w;
+                                                      this.y4 = this.doors[this.i2].y + this.doors[this.i2].h;
+                                                   }
+                                                   else if(this.i3 == 2)
+                                                   {
+                                                      this.x3 = this.doors[this.i2].x;
+                                                      this.y3 = this.doors[this.i2].y;
+                                                      this.x4 = this.doors[this.i2].x;
+                                                      this.y4 = this.doors[this.i2].y + this.doors[this.i2].h;
+                                                   }
+                                                   else if(this.i3 == 3)
+                                                   {
+                                                      this.x3 = this.doors[this.i2].x;
+                                                      this.y3 = this.doors[this.i2].y + this.doors[this.i2].h;
+                                                      this.x4 = this.doors[this.i2].x + this.doors[this.i2].w;
+                                                      this.y4 = this.doors[this.i2].y + this.doors[this.i2].h;
+                                                   }
+                                                   this.v = ((this.xx - this.xx2) * (this.y3 - this.yy2) + (this.yy - this.yy2) * (this.xx2 - this.x3)) / ((this.yy - this.yy2) * (this.x4 - this.x3) - (this.xx - this.xx2) * (this.y4 - this.y3));
+                                                   this.retux = this.x3 + (this.x4 - this.x3) * this.v;
+                                                   this.retuy = this.y3 + (this.y4 - this.y3) * this.v;
+                                                   if((this.xx2 < this.xx ? this.xx2 : this.xx) - 1 <= this.retux)
+                                                   {
+                                                      if((this.xx2 > this.xx ? this.xx2 : this.xx) + 1 >= this.retux)
+                                                      {
+                                                         if((this.yy2 < this.yy ? this.yy2 : this.yy) - 1 <= this.retuy)
+                                                         {
+                                                            if((this.yy2 > this.yy ? this.yy2 : this.yy) + 1 >= this.retuy)
+                                                            {
+                                                               if(this.doors[this.i2].x - 1 <= this.retux)
+                                                               {
+                                                                  if(this.doors[this.i2].x + 1 + this.doors[this.i2].w >= this.retux)
+                                                                  {
+                                                                     if(this.doors[this.i2].y - 1 <= this.retuy)
+                                                                     {
+                                                                        if(this.doors[this.i2].y + 1 + this.doors[this.i2].h >= this.retuy)
+                                                                        {
+                                                                           if(this.i6 != -2)
+                                                                           {
+                                                                              if(this.i6 == -1 || this.Dist2D(this.rx,this.ry,this.puls[this.i].lx,this.puls[this.i].ly) > this.Dist2D(this.retux,this.retuy,this.puls[this.i].lx,this.puls[this.i].ly))
+                                                                              {
+                                                                                 this.rx = this.retux;
+                                                                                 this.ry = this.retuy;
+                                                                                 this.i6 = this.i3;
+                                                                                 this.puls[this.i].lastinbox = -1 - this.i2;
+                                                                                 if(this.doors[this.i2].onshot != -1)
+                                                                                 {
+                                                                                    this.TRIGGER_PLAYER_INITIATOR = this.MP_myid;
+                                                                                    if(this.EXEC_TRIGGER(this.doors[this.i2].onshot))
+                                                                                    {
+                                                                                       if(this.puls[this.i].master == this.MP_myid)
+                                                                                       {
+                                                                                          if(this.MP_mode)
+                                                                                          {
+                                                                                             this.MP_custom_events += ";exec|" + this.doors[this.i2].onshot + "#" + this.MP_myid + "#" + -1;
+                                                                                          }
+                                                                                       }
+                                                                                    }
+                                                                                 }
+                                                                              }
+                                                                           }
+                                                                        }
+                                                                     }
+                                                                  }
+                                                               }
+                                                            }
+                                                         }
+                                                      }
+                                                   }
+                                                }
+                                                ++this.i3;
+                                             }
+                                          }
+                                       }
+                                    }
+                                 }
+                                 if(this.i6 == -1)
+                                 {
+                                    if(this.puls[this.i].x >= this.boxx[this.i2])
+                                    {
+                                       if(this.puls[this.i].x <= this.boxx[this.i2] + this.boxw[this.i2])
+                                       {
+                                          if(this.puls[this.i].y >= this.boxy[this.i2])
+                                          {
+                                             if(this.puls[this.i].y <= this.boxy[this.i2] + this.boxh[this.i2])
+                                             {
+                                                this.rx = this.puls[this.i].x;
+                                                this.ry = this.puls[this.i].y;
+                                                this.i6 = -2;
+                                                this.puls[this.i].lastinbox = -1 - this.i2;
+                                             }
+                                          }
+                                       }
+                                    }
+                                 }
+                              }
+                              ++this.i2;
+                           }
+                           if(this.i6 != -1)
+                           {
+                              if(this.puls[this.i].cclass == 1 || this.puls[this.i].cclass == 3 || this.puls[this.i].cclass == 5)
+                              {
+                                 this.puls[this.i].visible = false;
+                              }
+                              if(this.puls[this.i].cclass == 3)
+                              {
+                                 this.Effect(this.rx,this.ry,1,0,0);
+                                 this.Effect(this.rx - this.puls[this.i].spx * 0.1,this.ry - this.puls[this.i].spy * 0.1,8,-this.puls[this.i].spx * this.puls[this.i].power * 0.06,-this.puls[this.i].spy * this.puls[this.i].power * 0.06);
+                                 this.Effect(this.rx - this.puls[this.i].spx * 0.1,this.ry - this.puls[this.i].spy * 0.1,8,-this.puls[this.i].spx * this.puls[this.i].power * 0.06,-this.puls[this.i].spy * this.puls[this.i].power * 0.06);
+                                 this.Effect(this.rx - this.puls[this.i].spx * 0.1,this.ry - this.puls[this.i].spy * 0.1,8,-this.puls[this.i].spx * this.puls[this.i].power * 0.06,-this.puls[this.i].spy * this.puls[this.i].power * 0.06);
+                              }
+                              this.puls[this.i].nx = this.rx;
+                              this.puls[this.i].ny = this.ry;
+                              if(this.puls[this.i].cclass == 0)
+                              {
+                                 this.Effect(this.rx,this.ry,1,0,0);
+                                 if(this.i6 == 0 || this.i6 == 3)
+                                 {
+                                    this.xx = this.Math_abs(this.puls[this.i].spx);
+                                    this.yy = this.Math_abs(this.puls[this.i].spy);
+                                 }
+                                 else
+                                 {
+                                    this.xx = this.Math_abs(this.puls[this.i].spy);
+                                    this.yy = this.Math_abs(this.puls[this.i].spx);
+                                 }
+                                 if(this.yy < this.xx / 2 && this.i6 != -2)
+                                 {
+                                    if(this.i6 == 0)
+                                    {
+                                       this.puls[this.i].spy = -this.Math_abs(this.puls[this.i].spy);
+                                    }
+                                    if(this.i6 == 3)
+                                    {
+                                       this.puls[this.i].spy = this.Math_abs(this.puls[this.i].spy);
+                                    }
+                                    if(this.i6 == 1)
+                                    {
+                                       this.puls[this.i].spx = this.Math_abs(this.puls[this.i].spx);
+                                    }
+                                    if(this.i6 == 2)
+                                    {
+                                       this.puls[this.i].spx = -this.Math_abs(this.puls[this.i].spx);
+                                    }
+                                    this.puls[this.i].power *= 0.5;
+                                    if(this.puls[this.i].power < 0.4)
+                                    {
+                                       this.puls[this.i].visible = false;
+                                    }
+                                    else
+                                    {
+                                       this.puls[this.i].x = this.rx + this.puls[this.i].spx / this.Math_abs(this.puls[this.i].spx);
+                                       this.puls[this.i].y = this.ry + this.puls[this.i].spy / this.Math_abs(this.puls[this.i].spy);
+                                       this.puls[this.i].rotation = -90 - Math.atan2(this.puls[this.i].spx,this.puls[this.i].spy) / Math.PI * 180;
+                                    }
+                                 }
+                                 else
+                                 {
+                                    this.xx = this.puls[this.i].power * 0.57 * this.weapon_penetration_factor;
+                                    if(this.xx > 0.816 * this.weapon_penetration_factor)
+                                    {
+                                       this.xx = 0.816 * this.weapon_penetration_factor;
+                                    }
+                                    if(this.TracePointNoRagdolls(this.rx + this.puls[this.i].spx * this.xx,this.ry + this.puls[this.i].spy * this.xx))
+                                    {
+                                       this.Effect(this.rx + this.puls[this.i].spx * this.puls[this.i].power * 0.5,this.ry + this.puls[this.i].spy * this.puls[this.i].power * 0.5,8,this.puls[this.i].spx * this.puls[this.i].power * 0.06,this.puls[this.i].spy * this.puls[this.i].power * 0.06);
+                                       this.Effect(this.rx + this.puls[this.i].spx * this.puls[this.i].power * 0.5,this.ry + this.puls[this.i].spy * this.puls[this.i].power * 0.5,8,this.puls[this.i].spx * this.puls[this.i].power * 0.06,this.puls[this.i].spy * this.puls[this.i].power * 0.06);
+                                       this.Effect(this.rx,this.ry,8,-this.puls[this.i].spx * this.puls[this.i].power * 0.06,-this.puls[this.i].spy * this.puls[this.i].power * 0.06);
+                                       this.Effect(this.rx,this.ry,8,-this.puls[this.i].spx * this.puls[this.i].power * 0.06,-this.puls[this.i].spy * this.puls[this.i].power * 0.06);
+                                       this.puls[this.i].power *= 0.7;
+                                       if(this.puls[this.i].power < 0.4)
+                                       {
+                                          this.puls[this.i].visible = false;
+                                       }
+                                    }
+                                    else
+                                    {
+                                       this.puls[this.i].visible = false;
+                                    }
+                                 }
+                              }
+                              if(this.puls[this.i].cclass == 2 && this.MP_mode && this.MP_type != 2)
+                              {
+                                 this.puls[this.i].power *= 0.35;
+                                 if(this.puls[this.i].power < 0.4)
+                                 {
+                                    this.puls[this.i].visible = false;
+                                 }
+                                 else
+                                 {
+                                    this.puls[this.i].lastin = -1;
+                                    if(this.i6 != -2)
+                                    {
+                                       this.Effect(this.puls[this.i].x,this.puls[this.i].y,5,this.puls[this.i].rotation,0);
+                                       this.Effect(this.rx,this.ry,6,0,0);
+                                    }
+                                    if(this.i6 == 0)
+                                    {
+                                       this.puls[this.i].spy = -this.Math_abs(this.puls[this.i].spy);
+                                    }
+                                    if(this.i6 == 3)
+                                    {
+                                       this.puls[this.i].spy = this.Math_abs(this.puls[this.i].spy);
+                                    }
+                                    if(this.i6 == 1)
+                                    {
+                                       this.puls[this.i].spx = this.Math_abs(this.puls[this.i].spx);
+                                    }
+                                    if(this.i6 == 2)
+                                    {
+                                       this.puls[this.i].spx = -this.Math_abs(this.puls[this.i].spx);
+                                    }
+                                    if(this.i6 == -2)
+                                    {
+                                       this.puls[this.i].visible = false;
+                                    }
+                                    this.puls[this.i].x = this.rx + this.puls[this.i].spx / this.Math_abs(this.puls[this.i].spx);
+                                    this.puls[this.i].y = this.ry + this.puls[this.i].spy / this.Math_abs(this.puls[this.i].spy);
+                                    this.puls[this.i].x += this.puls[this.i].spx * 0.5;
+                                    this.puls[this.i].y += this.puls[this.i].spy * 0.5;
+                                    this.puls[this.i].rotation = -90 - Math.atan2(this.puls[this.i].spx,this.puls[this.i].spy) / Math.PI * 180;
+                                 }
+                              }
+                              else if(this.puls[this.i].cclass == 2)
+                              {
+                                 this.puls[this.i].visible = false;
+                              }
+                           }
+                           this.ok = true;
+                           this.i2 = 0;
+                           while(this.i2 < this.watertotal)
+                           {
+                              if(this.puls[this.i].x > this.wax[this.i2])
+                              {
+                                 if(this.puls[this.i].x < this.wax[this.i2] + this.waw[this.i2])
+                                 {
+                                    if(this.puls[this.i].y > this.way[this.i2])
+                                    {
+                                       if(this.puls[this.i].y < this.way[this.i2] + this.wah[this.i2])
+                                       {
+                                          if(this.SUPER_COMPUTER && !this.c_sim_stress)
+                                          {
+                                             this.Effect(this.puls[this.i].x,this.puls[this.i].y,2,0,0);
+                                          }
+                                          this.ok = false;
+                                          if(this.puls[this.i].inwater == false)
+                                          {
+                                             this.Effect(this.puls[this.i].x,this.way[this.i2],3,0,this.puls[this.i].spy);
+                                             this.puls[this.i].inwater = true;
+                                          }
+                                       }
+                                    }
+                                 }
+                              }
+                              ++this.i2;
+                           }
+                           if(this.ok)
+                           {
+                              if(this.puls[this.i].inwater)
+                              {
+                                 this.puls[this.i].inwater = false;
+                                 this.Effect(this.puls[this.i].x - this.puls[this.i].spx / 2,this.puls[this.i].y - this.puls[this.i].spy / 2,3,0,this.puls[this.i].spy);
+                              }
+                           }
+                        }
+                        if(this.puls[this.i].cclass != 6)
+                        {
+                           this.i3 = 0;
+                           while(this.i3 < this.vehiclestotal)
+                           {
+                              if(this.vehicles[this.i3].io)
+                              {
+                                 if(this.puls[this.i].master == -1 || this.vehicles[this.i3].master == -1 || this.mens[this.puls[this.i].master].team != this.mens[this.vehicles[this.i3].master].team || this.vehicles[this.i3].typ == 7 && this.puls[this.i].master != this.vehicles[this.i3].master)
+                                 {
+                                    this.ok = false;
+                                    if(this.vehicles[this.i3].typ == 0)
+                                    {
+                                       this.i4 = 0;
+                                       while(this.i4 < 7 && !this.ok)
+                                       {
+                                          if(this.i4 == this.MP_myid)
+                                          {
+                                             this.i2 = this.vehicles[this.i3].b_w1;
+                                          }
+                                          if(this.i4 == 1)
+                                          {
+                                             this.i2 = this.vehicles[this.i3].b_w2;
+                                          }
+                                          if(this.i4 == 2)
+                                          {
+                                             this.i2 = this.vehicles[this.i3].b_c;
+                                          }
+                                          if(this.i4 == 3)
+                                          {
+                                             this.i2 = this.vehicles[this.i3].b_c2;
+                                          }
+                                          if(this.i4 == 4)
+                                          {
+                                             this.i2 = this.vehicles[this.i3].b_c3;
+                                          }
+                                          if(this.i4 == 5)
+                                          {
+                                             this.i2 = this.vehicles[this.i3].b_w1b;
+                                          }
+                                          if(this.i4 == 6)
+                                          {
+                                             this.i2 = this.vehicles[this.i3].b_w2b;
+                                          }
+                                          if(this.puls[this.i].x >= this.ax[this.i2] - this.arad[this.i2] * 0.8 - this.Math_abs(this.puls[this.i].spx) / 2 + this.puls[this.i].spx)
+                                          {
+                                             if(this.puls[this.i].x <= this.ax[this.i2] + this.arad[this.i2] * 0.8 + this.Math_abs(this.puls[this.i].spx) / 2 + this.puls[this.i].spx)
+                                             {
+                                                if(this.puls[this.i].y >= this.ay[this.i2] - this.arad[this.i2] * 0.8 - this.Math_abs(this.puls[this.i].spy) / 2 + this.puls[this.i].spy)
+                                                {
+                                                   if(this.puls[this.i].y <= this.ay[this.i2] + this.arad[this.i2] * 0.8 + this.Math_abs(this.puls[this.i].spy) / 2 + this.puls[this.i].spy)
+                                                   {
+                                                      this.ok = true;
+                                                      this.atox[this.i2] = (this.atox[this.i2] * 40 + this.puls[this.i].spx * this.puls[this.i].power) / (39 + this.puls[this.i].power);
+                                                      this.atoy[this.i2] = (this.atoy[this.i2] * 40 + this.puls[this.i].spy * this.puls[this.i].power) / (39 + this.puls[this.i].power);
+                                                      this.aio[this.i2] = true;
+                                                      this.vehicles[this.i3].hea -= this.puls[this.i].power * 10;
+                                                      this.atim[this.i2] = 0;
+                                                      this.puls[this.i].visible = false;
+                                                      this.Effect(this.puls[this.i].x,this.puls[this.i].y,1,0,0);
+                                                      this.Effect(this.puls[this.i].x,this.puls[this.i].y,8,-this.puls[this.i].spx * this.puls[this.i].power * 0.04,-this.puls[this.i].spy * this.puls[this.i].power * 0.04);
+                                                      this.Effect(this.puls[this.i].x,this.puls[this.i].y,8,-this.puls[this.i].spx * this.puls[this.i].power * 0.05,-this.puls[this.i].spy * this.puls[this.i].power * 0.05);
+                                                      this.Effect(this.puls[this.i].x,this.puls[this.i].y,8,-this.puls[this.i].spx * this.puls[this.i].power * 0.1,-this.puls[this.i].spy * this.puls[this.i].power * 0.1);
+                                                   }
+                                                }
+                                             }
+                                          }
+                                          ++this.i4;
+                                       }
+                                    }
+                                    if(this.vehicles[this.i3].typ == 1)
+                                    {
+                                       this.i4 = 0;
+                                       while(this.i4 < 7 && !this.ok)
+                                       {
+                                          if(this.i4 == this.MP_myid)
+                                          {
+                                             this.i2 = this.vehicles[this.i3].b_w1;
+                                          }
+                                          if(this.i4 == 1)
+                                          {
+                                             this.i2 = this.vehicles[this.i3].b_w2;
+                                          }
+                                          if(this.i4 == 2)
+                                          {
+                                             this.i2 = this.vehicles[this.i3].b_p1;
+                                          }
+                                          if(this.i4 == 3)
+                                          {
+                                             this.i2 = this.vehicles[this.i3].b_p2;
+                                          }
+                                          if(this.i4 == 4)
+                                          {
+                                             this.i2 = this.vehicles[this.i3].b_p3;
+                                          }
+                                          if(this.i4 == 5)
+                                          {
+                                             this.i2 = this.vehicles[this.i3].b_w1b;
+                                          }
+                                          if(this.i4 == 6)
+                                          {
+                                             this.i2 = this.vehicles[this.i3].b_w2b;
+                                          }
+                                          if(this.puls[this.i].x >= this.ax[this.i2] - this.arad[this.i2] * 0.8 - this.Math_abs(this.puls[this.i].spx) / 2 + this.puls[this.i].spx)
+                                          {
+                                             if(this.puls[this.i].x <= this.ax[this.i2] + this.arad[this.i2] * 0.8 + this.Math_abs(this.puls[this.i].spx) / 2 + this.puls[this.i].spx)
+                                             {
+                                                if(this.puls[this.i].y >= this.ay[this.i2] - this.arad[this.i2] * 0.8 - this.Math_abs(this.puls[this.i].spy) / 2 + this.puls[this.i].spy)
+                                                {
+                                                   if(this.puls[this.i].y <= this.ay[this.i2] + this.arad[this.i2] * 0.8 + this.Math_abs(this.puls[this.i].spy) / 2 + this.puls[this.i].spy)
+                                                   {
+                                                      this.ok = true;
+                                                      this.atox[this.i2] = (this.atox[this.i2] * 40 + this.puls[this.i].spx * this.puls[this.i].power) / (39 + this.puls[this.i].power);
+                                                      this.atoy[this.i2] = (this.atoy[this.i2] * 40 + this.puls[this.i].spy * this.puls[this.i].power) / (39 + this.puls[this.i].power);
+                                                      this.aio[this.i2] = true;
+                                                      this.vehicles[this.i3].hea -= this.puls[this.i].power * 10;
+                                                      this.atim[this.i2] = 0;
+                                                      this.puls[this.i].visible = false;
+                                                      this.Effect(this.puls[this.i].x,this.puls[this.i].y,1,0,0);
+                                                      this.Effect(this.puls[this.i].x,this.puls[this.i].y,8,-this.puls[this.i].spx * this.puls[this.i].power * 0.04,-this.puls[this.i].spy * this.puls[this.i].power * 0.04);
+                                                      this.Effect(this.puls[this.i].x,this.puls[this.i].y,8,-this.puls[this.i].spx * this.puls[this.i].power * 0.05,-this.puls[this.i].spy * this.puls[this.i].power * 0.05);
+                                                      this.Effect(this.puls[this.i].x,this.puls[this.i].y,8,-this.puls[this.i].spx * this.puls[this.i].power * 0.1,-this.puls[this.i].spy * this.puls[this.i].power * 0.1);
+                                                   }
+                                                }
+                                             }
+                                          }
+                                          ++this.i4;
+                                       }
+                                    }
+                                    if(this.vehicles[this.i3].typ == 3)
+                                    {
+                                       if(this.vehicles[this.i3].hea > 0)
+                                       {
+                                          this.i2 = this.vehicles[this.i3].b_c;
+                                          if(this.puls[this.i].x >= this.ax[this.i2] - 30 - this.Math_abs(this.puls[this.i].spx) / 2 + this.puls[this.i].spx)
+                                          {
+                                             if(this.puls[this.i].x <= this.ax[this.i2] + 30 + this.Math_abs(this.puls[this.i].spx) / 2 + this.puls[this.i].spx)
+                                             {
+                                                if(this.puls[this.i].y >= this.ay[this.i2] - 30 - this.Math_abs(this.puls[this.i].spy) / 2 + this.puls[this.i].spy)
+                                                {
+                                                   if(this.puls[this.i].y <= this.ay[this.i2] + 30 + this.Math_abs(this.puls[this.i].spy) / 2 + this.puls[this.i].spy)
+                                                   {
+                                                      this.ok = true;
+                                                      this.atox[this.i2] += this.puls[this.i].spx * this.puls[this.i].power * 0.03;
+                                                      this.atoy[this.i2] += this.puls[this.i].spy * this.puls[this.i].power * 0.03;
+                                                      this.atox[this.vehicles[this.i3].b_lt] += this.puls[this.i].spx * this.puls[this.i].power * 0.03;
+                                                      this.atoy[this.vehicles[this.i3].b_lt] += this.puls[this.i].spy * this.puls[this.i].power * 0.03;
+                                                      this.atox[this.vehicles[this.i3].b_rt] += this.puls[this.i].spx * this.puls[this.i].power * 0.03;
+                                                      this.atoy[this.vehicles[this.i3].b_rt] += this.puls[this.i].spy * this.puls[this.i].power * 0.03;
+                                                      this.atox[this.vehicles[this.i3].b_lb] += this.puls[this.i].spx * this.puls[this.i].power * 0.03;
+                                                      this.atoy[this.vehicles[this.i3].b_lb] += this.puls[this.i].spy * this.puls[this.i].power * 0.03;
+                                                      this.atox[this.vehicles[this.i3].b_rb] += this.puls[this.i].spx * this.puls[this.i].power * 0.03;
+                                                      this.atoy[this.vehicles[this.i3].b_rb] += this.puls[this.i].spy * this.puls[this.i].power * 0.03;
+                                                      this.aio[this.i2] = true;
+                                                      this.aio[this.vehicles[this.i3].b_lt] = true;
+                                                      this.aio[this.vehicles[this.i3].b_rt] = true;
+                                                      this.aio[this.vehicles[this.i3].b_lb] = true;
+                                                      this.aio[this.vehicles[this.i3].b_rb] = true;
+                                                      this.vehicles[this.i3].hea -= this.puls[this.i].power * 10;
+                                                      this.atim[this.i2] = 0;
+                                                      this.atim[this.vehicles[this.i3].b_lt] = 0;
+                                                      this.atim[this.vehicles[this.i3].b_rt] = 0;
+                                                      this.atim[this.vehicles[this.i3].b_lb] = 0;
+                                                      this.atim[this.vehicles[this.i3].b_rb] = 0;
+                                                      this.puls[this.i].visible = false;
+                                                      this.Effect(this.puls[this.i].x - this.puls[this.i].spx,this.puls[this.i].y - this.puls[this.i].spy,1,0,0);
+                                                      this.Effect(this.puls[this.i].x - this.puls[this.i].spx,this.puls[this.i].y - this.puls[this.i].spy,8,-this.puls[this.i].spx * this.puls[this.i].power * 0.04,-this.puls[this.i].spy * this.puls[this.i].power * 0.04);
+                                                      this.Effect(this.puls[this.i].x - this.puls[this.i].spx,this.puls[this.i].y - this.puls[this.i].spy,8,-this.puls[this.i].spx * this.puls[this.i].power * 0.05,-this.puls[this.i].spy * this.puls[this.i].power * 0.05);
+                                                      this.Effect(this.puls[this.i].x - this.puls[this.i].spx,this.puls[this.i].y - this.puls[this.i].spy,8,-this.puls[this.i].spx * this.puls[this.i].power * 0.1,-this.puls[this.i].spy * this.puls[this.i].power * 0.1);
+                                                      this.PlaySound(this.s_box_hard,this.puls[this.i].x,this.puls[this.i].y);
+                                                   }
+                                                }
+                                             }
+                                          }
+                                       }
+                                    }
+                                    if(this.vehicles[this.i3].typ == 4 || this.vehicles[this.i3].typ == 7)
+                                    {
+                                       this.i2 = this.vehicles[this.i3].b_c;
+                                       if(this.vehicles[this.i3].typ == 4)
+                                       {
+                                          this.u = 20;
+                                          this.v = 20;
+                                       }
+                                       else
+                                       {
+                                          this.u = 75;
+                                          this.v = 50;
+                                       }
+                                       if(this.puls[this.i].x >= this.ax[this.i2] - this.u - this.Math_abs(this.puls[this.i].spx) / 2 + this.puls[this.i].spx)
+                                       {
+                                          if(this.puls[this.i].x <= this.ax[this.i2] + this.u + this.Math_abs(this.puls[this.i].spx) / 2 + this.puls[this.i].spx)
+                                          {
+                                             if(this.puls[this.i].y >= this.ay[this.i2] - this.v - this.Math_abs(this.puls[this.i].spy) / 2 + this.puls[this.i].spy)
+                                             {
+                                                if(this.puls[this.i].y <= this.ay[this.i2] + this.v + this.Math_abs(this.puls[this.i].spy) / 2 + this.puls[this.i].spy)
+                                                {
+                                                   this.ok = true;
+                                                   if(this.vehicles[this.i3].typ == 4)
+                                                   {
+                                                      this.u = this.puls[this.i].spx * this.puls[this.i].power * 0.05;
+                                                      this.v = this.puls[this.i].spy * this.puls[this.i].power * 0.05;
+                                                   }
+                                                   else
+                                                   {
+                                                      this.u = this.puls[this.i].spx * this.puls[this.i].power * 0.01;
+                                                      this.v = this.puls[this.i].spy * this.puls[this.i].power * 0.01;
+                                                   }
+                                                   this.atox[this.i2] += this.u;
+                                                   this.atoy[this.i2] += this.v;
+                                                   this.atox[this.vehicles[this.i3].b_c1] += this.u;
+                                                   this.atoy[this.vehicles[this.i3].b_c1] += this.v;
+                                                   this.atox[this.vehicles[this.i3].b_c2] += this.u;
+                                                   this.atoy[this.vehicles[this.i3].b_c2] += this.v;
+                                                   this.atox[this.vehicles[this.i3].b_c3] += this.u;
+                                                   this.atoy[this.vehicles[this.i3].b_c3] += this.v;
+                                                   this.aio[this.i2] = true;
+                                                   this.aio[this.vehicles[this.i3].b_c1] = true;
+                                                   this.aio[this.vehicles[this.i3].b_c2] = true;
+                                                   this.aio[this.vehicles[this.i3].b_c3] = true;
+                                                   this.vehicles[this.i3].hea -= this.puls[this.i].power * 10;
+                                                   this.atim[this.i2] = 0;
+                                                   this.atim[this.vehicles[this.i3].b_c1] = 0;
+                                                   this.atim[this.vehicles[this.i3].b_c2] = 0;
+                                                   this.atim[this.vehicles[this.i3].b_c3] = 0;
+                                                   this.puls[this.i].visible = false;
+                                                   this.Effect(this.puls[this.i].x,this.puls[this.i].y,1,0,0);
+                                                   this.Effect(this.puls[this.i].x,this.puls[this.i].y,8,-this.puls[this.i].spx * this.puls[this.i].power * 0.04,-this.puls[this.i].spy * this.puls[this.i].power * 0.04);
+                                                   this.Effect(this.puls[this.i].x,this.puls[this.i].y,8,-this.puls[this.i].spx * this.puls[this.i].power * 0.05,-this.puls[this.i].spy * this.puls[this.i].power * 0.05);
+                                                   this.Effect(this.puls[this.i].x,this.puls[this.i].y,8,-this.puls[this.i].spx * this.puls[this.i].power * 0.1,-this.puls[this.i].spy * this.puls[this.i].power * 0.1);
+                                                   if(this.vehicles[this.i3].typ == 4)
+                                                   {
+                                                      if(!this.vehicles[this.i3].dead)
+                                                      {
+                                                         this.Say(this.vehicles[this.i3],this.s_drone_hurt);
+                                                      }
+                                                      if(Math.random() > 0.5)
+                                                      {
+                                                         this.PlaySound(this.s_capsule_hit1,this.puls[this.i].x,this.puls[this.i].y);
+                                                      }
+                                                      else
+                                                      {
+                                                         this.PlaySound(this.s_capsule_hit2,this.puls[this.i].x,this.puls[this.i].y);
+                                                      }
+                                                   }
+                                                   else
+                                                   {
+                                                      this.PlaySound(this.s_metal_hit,this.puls[this.i].x,this.puls[this.i].y);
+                                                   }
+                                                }
+                                             }
+                                          }
+                                       }
+                                    }
+                                    if(this.ok)
+                                    {
+                                       if(this.vehicles[this.i3].master != -1)
+                                       {
+                                          if(!this.vehicles[this.i3].dead)
+                                          {
+                                             this.Alerted(this.mens[this.vehicles[this.i3].master]);
+                                             this.mens[this.vehicles[this.i3].master].hunt = this.puls[this.i].master;
+                                             if(this.puls[this.i].master == this.MP_myid)
+                                             {
+                                                if(!this.vehicles[this.i3].dead)
+                                                {
+                                                   ++this.FUN_NICE_BULLETS;
+                                                   this.FUN_DAMAGE_MADE += this.puls[this.i].power * 10;
+                                                }
+                                             }
+                                             if(this.HQ && this.SCREEN_EFFECTS)
+                                             {
+                                                if(this.puls[this.i].master == this.MP_myid)
+                                                {
+                                                   this.whitness.alpha += this.puls[this.i].power * 10 / this.vehicles[this.i3].hmax;
+                                                   if(this.vehicles[this.i3].hea <= 0)
+                                                   {
+                                                      this.whitness.alpha += 0.5;
+                                                   }
+                                                   this.whitness.visible = true;
+                                                }
+                                             }
+                                             if(this.mens[this.vehicles[this.i3].master].team != this.mens[this.MP_myid].team)
+                                             {
+                                                if(!this.vehicles[this.i3].dead)
+                                                {
+                                                   if(this.vehicles[this.i3].hea <= 0)
+                                                   {
+                                                      if(this.puls[this.i].thisis == "swords")
+                                                      {
+                                                         this.incBadge(17);
+                                                      }
+                                                   }
+                                                }
+                                             }
+                                          }
+                                       }
+                                    }
+                                 }
+                              }
+                              ++this.i3;
+                           }
+                        }
+                        if(this.puls[this.i].cclass != 6)
+                        {
+                           this.i2 = 0;
+                           while(this.i2 < this.gunstotal)
+                           {
+                              if(this.puls[this.i].lastin != -this.i2 - 100)
+                              {
+                                 if(this.guns[this.i2].io)
+                                 {
+                                    if(this.guns[this.i2].picken_by != this.puls[this.i].master)
+                                    {
+                                       if(this.guns[this.i2].picken_by == -1)
+                                       {
+                                          this.mc2 = this.guns[this.i2];
+                                          if(this.puls[this.i].x >= this.mc2.x - 100)
+                                          {
+                                             if(this.puls[this.i].x <= this.mc2.x + 100)
+                                             {
+                                                if(this.puls[this.i].y >= this.mc2.y - 100)
+                                                {
+                                                   if(this.puls[this.i].y <= this.mc2.y + 100)
+                                                   {
+                                                      if(this.CheckHit(this.i,this.mc2.b_p1) || this.CheckHit(this.i,this.mc2.b_p2) || this.CheckCross(this.puls[this.i].lx,this.puls[this.i].ly,this.puls[this.i].nx,this.puls[this.i].ny,this.ax[this.mc2.b_p1],this.ay[this.mc2.b_p1],this.ax[this.mc2.b_p2],this.ay[this.mc2.b_p2],this.i))
+                                                      {
+                                                         this.puls[this.i].lastin = -this.i2 - 100;
+                                                         if(this.puls[this.i].power < 1)
+                                                         {
+                                                            this.PlaySound(this.s_wea1,this.puls[this.i].x,this.puls[this.i].y);
+                                                         }
+                                                         else
+                                                         {
+                                                            this.PlaySound(this.s_wea2,this.puls[this.i].x,this.puls[this.i].y);
+                                                         }
+                                                         this.xx = this.Dist2D(this.puls[this.i].x,this.puls[this.i].y,this.ax[this.mc2.b_p1],this.ay[this.mc2.b_p1]);
+                                                         this.xx2 = this.Dist2D(this.puls[this.i].x,this.puls[this.i].y,this.ax[this.mc2.b_p2],this.ay[this.mc2.b_p2]);
+                                                         this.u = this.xx + this.xx2;
+                                                         if(this.u > 1)
+                                                         {
+                                                            this.xx /= this.u;
+                                                            this.xx2 /= this.u;
+                                                         }
+                                                         this.atox[this.mc2.b_p1] += this.puls[this.i].spx * this.puls[this.i].power * 0.1 * this.xx2;
+                                                         this.atoy[this.mc2.b_p1] += this.puls[this.i].spy * this.puls[this.i].power * 0.1 * this.xx2;
+                                                         this.atox[this.mc2.b_p2] += this.puls[this.i].spx * this.puls[this.i].power * 0.1 * this.xx;
+                                                         this.atoy[this.mc2.b_p2] += this.puls[this.i].spy * this.puls[this.i].power * 0.1 * this.xx;
+                                                         this.aio[this.mc2.b_p1] = true;
+                                                         this.aio[this.mc2.b_p2] = true;
+                                                         this.atim[this.mc2.b_p1] = 0;
+                                                         this.atim[this.mc2.b_p2] = 0;
+                                                         this.Effect(this.puls[this.i].x,this.puls[this.i].y,1,0,0);
+                                                         this.Effect(this.puls[this.i].x,this.puls[this.i].y,8,-this.puls[this.i].spx * this.puls[this.i].power * 0.04,-this.puls[this.i].spy * this.puls[this.i].power * 0.04);
+                                                         this.puls[this.i].power = Math.max(0,this.puls[this.i].power - 0.5);
+                                                         if(this.puls[this.i].power < 0.4)
+                                                         {
+                                                            this.puls[this.i].visible = false;
+                                                         }
+                                                      }
+                                                   }
+                                                }
+                                             }
+                                          }
+                                       }
+                                    }
+                                 }
+                              }
+                              ++this.i2;
+                           }
+                        }
+                        if(this.puls[this.i].cclass != 6)
+                        {
+                           this.i2 = 0;
+                           while(this.i2 < this.lampstotal)
+                           {
+                              if(this.lamps_power2[this.i2] > 0)
+                              {
+                                 if(this.puls[this.i].nx > this.lamps_x[this.i2] - 20 - Math.abs(this.puls[this.i].lx - this.puls[this.i].nx))
+                                 {
+                                    if(this.puls[this.i].nx < this.lamps_x[this.i2] + 20 + Math.abs(this.puls[this.i].lx - this.puls[this.i].nx))
+                                    {
+                                       if(this.puls[this.i].ny > this.lamps_y[this.i2] - 20 - Math.abs(this.puls[this.i].ly - this.puls[this.i].ny))
+                                       {
+                                          if(this.puls[this.i].ny < this.lamps_y[this.i2] + 20 + Math.abs(this.puls[this.i].ly - this.puls[this.i].ny))
+                                          {
+                                             if(this.CheckCross(this.puls[this.i].lx,this.puls[this.i].ly,this.puls[this.i].nx,this.puls[this.i].ny,this.lamps_x[this.i2] - 20,this.lamps_y[this.i2] - 20,this.lamps_x[this.i2] + 20,this.lamps_y[this.i2] + 20,this.i) || this.CheckCross(this.puls[this.i].lx,this.puls[this.i].ly,this.puls[this.i].nx,this.puls[this.i].ny,this.lamps_x[this.i2] + 20,this.lamps_y[this.i2] - 20,this.lamps_x[this.i2] - 20,this.lamps_y[this.i2] + 20,this.i))
+                                             {
+                                                this.Effect(this.puls[this.i].x - this.puls[this.i].spx / 2,this.puls[this.i].y - this.puls[this.i].spy / 2,8,this.puls[this.i].spx * this.puls[this.i].power * 0.04,this.puls[this.i].spy * this.puls[this.i].power * 0.04);
+                                                this.Effect(this.puls[this.i].x - this.puls[this.i].spx / 2,this.puls[this.i].y - this.puls[this.i].spy / 2,8,this.puls[this.i].spx * this.puls[this.i].power * 0.05,this.puls[this.i].spy * this.puls[this.i].power * 0.05);
+                                                this.Effect(this.puls[this.i].x - this.puls[this.i].spx / 2,this.puls[this.i].y - this.puls[this.i].spy / 2,8,this.puls[this.i].spx * this.puls[this.i].power * 0.1,this.puls[this.i].spy * this.puls[this.i].power * 0.1);
+                                                this.Effect(this.puls[this.i].x - this.puls[this.i].spx / 2,this.puls[this.i].y - this.puls[this.i].spy / 2,8,this.puls[this.i].spx * this.puls[this.i].power * 0.09,this.puls[this.i].spy * this.puls[this.i].power * 0.04);
+                                                this.Effect(this.puls[this.i].x - this.puls[this.i].spx / 2,this.puls[this.i].y - this.puls[this.i].spy / 2,8,this.puls[this.i].spx * this.puls[this.i].power * 0.1,this.puls[this.i].spy * this.puls[this.i].power * 0.05);
+                                                this.Effect(this.puls[this.i].x - this.puls[this.i].spx / 2,this.puls[this.i].y - this.puls[this.i].spy / 2,8,this.puls[this.i].spx * this.puls[this.i].power * 0.2,this.puls[this.i].spy * this.puls[this.i].power * 0.1);
+                                                this.puls[this.i].power = Math.max(0,this.puls[this.i].power - 1.5);
+                                                if(this.puls[this.i].power < 0.4)
+                                                {
+                                                   this.puls[this.i].visible = false;
+                                                }
+                                                this.ShotLight(this.i2);
+                                             }
+                                          }
+                                       }
+                                    }
+                                 }
+                              }
+                              ++this.i2;
+                           }
+                        }
+                        if(this.puls[this.i].cclass != 6)
+                        {
+                           this.i2 = 0;
+                           while(this.i2 < this.barrelstotal)
+                           {
+                              if(this.puls[this.i].lastin != -this.i2 - 1)
+                              {
+                                 if(this.barrels[this.i2].hea > 0)
+                                 {
+                                    this.mc2 = this.barrels[this.i2];
+                                    if(this.puls[this.i].nx > this.mc2.x - 30 - Math.abs(this.puls[this.i].lx - this.puls[this.i].nx))
+                                    {
+                                       if(this.puls[this.i].nx < this.mc2.x + 30 + Math.abs(this.puls[this.i].lx - this.puls[this.i].nx))
+                                       {
+                                          if(this.puls[this.i].ny > this.mc2.y - 30 - Math.abs(this.puls[this.i].ly - this.puls[this.i].ny))
+                                          {
+                                             if(this.puls[this.i].ny < this.mc2.y + 30 + Math.abs(this.puls[this.i].ly - this.puls[this.i].ny))
+                                             {
+                                                if(this.CheckCross(this.puls[this.i].lx,this.puls[this.i].ly,this.puls[this.i].nx,this.puls[this.i].ny,this.ax[this.mc2.b_left_bottom],this.ay[this.mc2.b_left_bottom],this.ax[this.mc2.b_right_top],this.ay[this.mc2.b_right_top],this.i) || this.CheckCross(this.puls[this.i].lx,this.puls[this.i].ly,this.puls[this.i].nx,this.puls[this.i].ny,this.ax[this.mc2.b_left_top],this.ay[this.mc2.b_left_top],this.ax[this.mc2.b_right_bottom],this.ay[this.mc2.b_right_bottom],this.i))
+                                                {
+                                                   this.puls[this.i].lastin = -this.i2 - 1;
+                                                   this.atox[this.mc2.b_left_top] = (this.atox[this.mc2.b_left_top] * 7 + this.puls[this.i].spx * this.puls[this.i].power) / (7 + this.puls[this.i].power);
+                                                   this.atoy[this.mc2.b_left_top] = (this.atoy[this.mc2.b_left_top] * 7 + this.puls[this.i].spy * this.puls[this.i].power) / (7 + this.puls[this.i].power);
+                                                   this.atox[this.mc2.b_right_top] = (this.atox[this.mc2.b_right_top] * 7 + this.puls[this.i].spx * this.puls[this.i].power) / (7 + this.puls[this.i].power);
+                                                   this.atoy[this.mc2.b_right_top] = (this.atoy[this.mc2.b_right_top] * 7 + this.puls[this.i].spy * this.puls[this.i].power) / (7 + this.puls[this.i].power);
+                                                   this.atox[this.mc2.b_right_bottom] = (this.atox[this.mc2.b_right_bottom] * 7 + this.puls[this.i].spx * this.puls[this.i].power) / (7 + this.puls[this.i].power);
+                                                   this.atoy[this.mc2.b_right_bottom] = (this.atoy[this.mc2.b_right_bottom] * 7 + this.puls[this.i].spy * this.puls[this.i].power) / (7 + this.puls[this.i].power);
+                                                   this.atox[this.mc2.b_left_bottom] = (this.atox[this.mc2.b_left_bottom] * 7 + this.puls[this.i].spx * this.puls[this.i].power) / (7 + this.puls[this.i].power);
+                                                   this.atoy[this.mc2.b_left_bottom] = (this.atoy[this.mc2.b_left_bottom] * 7 + this.puls[this.i].spy * this.puls[this.i].power) / (7 + this.puls[this.i].power);
+                                                   this.mc2.hea -= this.puls[this.i].power * 20;
+                                                   this.mc2.master = this.puls[this.i].master;
+                                                   this.HurtBarrel(this.i2);
+                                                   this.aio[this.mc2.b_left_top] = true;
+                                                   this.aio[this.mc2.b_right_top] = true;
+                                                   this.aio[this.mc2.b_right_bottom] = true;
+                                                   this.aio[this.mc2.b_left_bottom] = true;
+                                                   this.Effect(this.puls[this.i].x - this.puls[this.i].spx / 2,this.puls[this.i].y - this.puls[this.i].spy / 2,1,0,0);
+                                                   this.Effect(this.puls[this.i].x - this.puls[this.i].spx / 2,this.puls[this.i].y - this.puls[this.i].spy / 2,8,-this.puls[this.i].spx * this.puls[this.i].power * 0.04,-this.puls[this.i].spy * this.puls[this.i].power * 0.04);
+                                                   this.Effect(this.puls[this.i].x - this.puls[this.i].spx / 2,this.puls[this.i].y - this.puls[this.i].spy / 2,8,-this.puls[this.i].spx * this.puls[this.i].power * 0.05,-this.puls[this.i].spy * this.puls[this.i].power * 0.05);
+                                                   this.Effect(this.puls[this.i].x - this.puls[this.i].spx / 2,this.puls[this.i].y - this.puls[this.i].spy / 2,8,-this.puls[this.i].spx * this.puls[this.i].power * 0.1,-this.puls[this.i].spy * this.puls[this.i].power * 0.1);
+                                                   if(this.mc2.hea > 0)
+                                                   {
+                                                      this.puls[this.i].power = Math.max(0,this.puls[this.i].power - 1.5);
+                                                      if(this.puls[this.i].master == this.MP_myid)
+                                                      {
+                                                         ++this.FUN_NICE_BULLETS;
+                                                      }
+                                                   }
+                                                   if(this.puls[this.i].power < 0.4)
+                                                   {
+                                                      this.puls[this.i].visible = false;
+                                                   }
+                                                }
+                                             }
+                                          }
+                                       }
+                                    }
+                                 }
+                                 else
+                                 {
+                                    this.mc2 = this.barrels[this.i2];
+                                    this.i3 = 1;
+                                    while(this.i3 <= 2)
+                                    {
+                                       if(this.puls[this.i].x - this.puls[this.i].spx / 2 >= this.mc2.x + this.mc2["b" + this.i3].x - this.Math_abs(this.puls[this.i].spx) * 0.8 - 10)
+                                       {
+                                          if(this.puls[this.i].x - this.puls[this.i].spx / 2 <= this.mc2.x + this.mc2["b" + this.i3].x + this.Math_abs(this.puls[this.i].spx) * 0.8 + 10)
+                                          {
+                                             if(this.puls[this.i].y - this.puls[this.i].spy / 2 >= this.mc2.y + this.mc2["b" + this.i3].y - this.Math_abs(this.puls[this.i].spy) * 0.8 - 10)
+                                             {
+                                                if(this.puls[this.i].y - this.puls[this.i].spy / 2 <= this.mc2.y + this.mc2["b" + this.i3].y + this.Math_abs(this.puls[this.i].spy) * 0.8 + 10)
+                                                {
+                                                   this.puls[this.i].lastin = -this.i2 - 1;
+                                                   if(this.i3 == 1)
+                                                   {
+                                                      this.atox[this.mc2.b_left_top] = (this.atox[this.mc2.b_left_top] * 7 + this.puls[this.i].spx * this.puls[this.i].power) / (7 + this.puls[this.i].power);
+                                                      this.atoy[this.mc2.b_left_top] = (this.atoy[this.mc2.b_left_top] * 7 + this.puls[this.i].spy * this.puls[this.i].power) / (7 + this.puls[this.i].power);
+                                                      this.atox[this.mc2.b_right_top] = (this.atox[this.mc2.b_right_top] * 7 + this.puls[this.i].spx * this.puls[this.i].power) / (7 + this.puls[this.i].power);
+                                                      this.atoy[this.mc2.b_right_top] = (this.atoy[this.mc2.b_right_top] * 7 + this.puls[this.i].spy * this.puls[this.i].power) / (7 + this.puls[this.i].power);
+                                                      this.atox[this.mc2.b_right1] = (this.atox[this.mc2.b_right1] * 7 + this.puls[this.i].spx * this.puls[this.i].power) / (7 + this.puls[this.i].power);
+                                                      this.atoy[this.mc2.b_right1] = (this.atoy[this.mc2.b_right1] * 7 + this.puls[this.i].spy * this.puls[this.i].power) / (7 + this.puls[this.i].power);
+                                                      this.atox[this.mc2.b_left1] = (this.atox[this.mc2.b_left1] * 7 + this.puls[this.i].spx * this.puls[this.i].power) / (7 + this.puls[this.i].power);
+                                                      this.atoy[this.mc2.b_left1] = (this.atoy[this.mc2.b_left1] * 7 + this.puls[this.i].spy * this.puls[this.i].power) / (7 + this.puls[this.i].power);
+                                                      this.aio[this.mc2.b_left_top] = true;
+                                                      this.aio[this.mc2.b_right_top] = true;
+                                                      this.aio[this.mc2.b_right1] = true;
+                                                      this.aio[this.mc2.b_left1] = true;
+                                                   }
+                                                   else
+                                                   {
+                                                      this.atox[this.mc2.b_left2] = (this.atox[this.mc2.b_left2] * 7 + this.puls[this.i].spx * this.puls[this.i].power) / (7 + this.puls[this.i].power);
+                                                      this.atoy[this.mc2.b_left2] = (this.atoy[this.mc2.b_left2] * 7 + this.puls[this.i].spy * this.puls[this.i].power) / (7 + this.puls[this.i].power);
+                                                      this.atox[this.mc2.b_right2] = (this.atox[this.mc2.b_right2] * 7 + this.puls[this.i].spx * this.puls[this.i].power) / (7 + this.puls[this.i].power);
+                                                      this.atoy[this.mc2.b_right2] = (this.atoy[this.mc2.b_right2] * 7 + this.puls[this.i].spy * this.puls[this.i].power) / (7 + this.puls[this.i].power);
+                                                      this.atox[this.mc2.b_right_bottom] = (this.atox[this.mc2.b_right_bottom] * 7 + this.puls[this.i].spx * this.puls[this.i].power) / (7 + this.puls[this.i].power);
+                                                      this.atoy[this.mc2.b_right_bottom] = (this.atoy[this.mc2.b_right_bottom] * 7 + this.puls[this.i].spy * this.puls[this.i].power) / (7 + this.puls[this.i].power);
+                                                      this.atox[this.mc2.b_left_bottom] = (this.atox[this.mc2.b_left_bottom] * 7 + this.puls[this.i].spx * this.puls[this.i].power) / (7 + this.puls[this.i].power);
+                                                      this.atoy[this.mc2.b_left_bottom] = (this.atoy[this.mc2.b_left_bottom] * 7 + this.puls[this.i].spy * this.puls[this.i].power) / (7 + this.puls[this.i].power);
+                                                      this.aio[this.mc2.b_right_bottom] = true;
+                                                      this.aio[this.mc2.b_left_bottom] = true;
+                                                      this.aio[this.mc2.b_right2] = true;
+                                                      this.aio[this.mc2.b_left2] = true;
+                                                   }
+                                                   this.Effect(this.puls[this.i].x - this.puls[this.i].spx / 2,this.puls[this.i].y - this.puls[this.i].spy / 2,1,0,0);
+                                                   this.puls[this.i].power = Math.max(0,this.puls[this.i].power - 0.3);
+                                                   if(this.puls[this.i].power < 0.4)
+                                                   {
+                                                      this.puls[this.i].visible = false;
+                                                   }
+                                                   this.Effect(this.puls[this.i].x - this.puls[this.i].spx / 2,this.puls[this.i].y - this.puls[this.i].spy / 2,8,-this.puls[this.i].spx * this.puls[this.i].power * 0.04,-this.puls[this.i].spy * this.puls[this.i].power * 0.04);
+                                                   this.Effect(this.puls[this.i].x - this.puls[this.i].spx / 2,this.puls[this.i].y - this.puls[this.i].spy / 2,8,-this.puls[this.i].spx * this.puls[this.i].power * 0.05,-this.puls[this.i].spy * this.puls[this.i].power * 0.05);
+                                                   this.Effect(this.puls[this.i].x - this.puls[this.i].spx / 2,this.puls[this.i].y - this.puls[this.i].spy / 2,8,-this.puls[this.i].spx * this.puls[this.i].power * 0.1,-this.puls[this.i].spy * this.puls[this.i].power * 0.1);
+                                                }
+                                             }
+                                          }
+                                       }
+                                       ++this.i3;
+                                    }
+                                 }
+                              }
+                              ++this.i2;
+                           }
+                        }
+                        _loc1_ = this.MP_custom_events.length;
+                        _loc2_ = Number(this.mens[this.MP_myid].hea);
+                        if(this.puls[this.i].cclass != 6)
+                        {
+                           this.i2 = 0;
+                           while(this.i2 < this.playerstotal)
+                           {
+                              if(this.mens[this.i2].io)
+                              {
+                                 if(this.i2 != this.puls[this.i].master || this.puls[this.i].cclass == 2)
+                                 {
+                                    if(this.puls[this.i].lastin != this.i2)
+                                    {
+                                       if(Boolean(this.mens[this.i2].team != this.mens[this.puls[this.i].master].team || this.mens[this.i2].team != 0 && !this.PRO_BOTS && !this.MP_mode) || (Boolean(this.mens[this.i2].hea <= 0 || this.mens[this.i2].dying && !this.MP_mode)) || this.MP_mode && this.MP_type == 1)
+                                       {
+                                          if(this.mens[this.i2].incar == -1)
+                                          {
+                                             this.mc2 = this.mens[this.i2];
+                                             this.i3 = -1;
+                                             if(this.mc2.hea > 0 && this.mc2.stability > 0.3)
+                                             {
+                                                if(!this.stable)
+                                                {
+                                                   if(this.MP_mode)
+                                                   {
+                                                      if(Math.random() > 0.95)
+                                                      {
+                                                         if(Math.random() > 0.5)
+                                                         {
+                                                            this.puls[this.i].nx = this.mens[this.MP_myid].x;
+                                                            this.puls[this.i].ny = this.mens[this.MP_myid].y;
+                                                         }
+                                                         else
+                                                         {
+                                                            this.puls[this.i].lx = this.mens[this.MP_myid].x;
+                                                            this.puls[this.i].ly = this.mens[this.MP_myid].y;
+                                                         }
+                                                      }
+                                                   }
+                                                }
+                                                if(this.puls[this.i].nx > this.mc2.x - 15 - Math.abs(this.puls[this.i].lx - this.puls[this.i].nx))
+                                                {
+                                                   if(this.puls[this.i].nx < this.mc2.x + 15 + Math.abs(this.puls[this.i].lx - this.puls[this.i].nx))
+                                                   {
+                                                      if(this.puls[this.i].ny > this.mc2.y - 82 - Math.abs(this.puls[this.i].ly - this.puls[this.i].ny))
+                                                      {
+                                                         if(this.puls[this.i].ny < this.mc2.y - this.mc2.sit * this.sitmax * 0.5 + Math.abs(this.puls[this.i].ly - this.puls[this.i].ny))
+                                                         {
+                                                            if(this.CheckCross(this.puls[this.i].lx,this.puls[this.i].ly,this.puls[this.i].nx,this.puls[this.i].ny,this.mc2.x + (this.puls[this.i].spx > 0 ? -15 : 15),this.mc2.y - 82,this.mc2.x + (this.puls[this.i].spx > 0 ? -15 : 15),this.mc2.y - this.mc2.sit * this.sitmax * 0.5,this.i) || this.CheckCross(this.puls[this.i].lx,this.puls[this.i].ly,this.puls[this.i].nx,this.puls[this.i].ny,this.mc2.x - 15,this.mc2.y + (this.puls[this.i].spy > 0 ? -82 : -this.mc2.sit * this.sitmax * 0.5),this.mc2.x + 15,this.mc2.y + (this.puls[this.i].spy > 0 ? -82 : -this.mc2.sit * this.sitmax * 0.5),this.i))
+                                                            {
+                                                               this.u = this.retux;
+                                                               this.v = this.retuy;
+                                                               if(this.v - this.puls[this.i].spy < this.ay[this.mc2.b_head_start] + 5)
+                                                               {
+                                                                  this.str = "head";
+                                                               }
+                                                               else if(this.v - this.puls[this.i].spy < (this.ay[this.mc2.b_toe] + this.ay[this.mc2.b_head_start]) * 0.5 + 4 && (this.puls[this.i].spx > 0 && this.mc2.side < 0 || this.puls[this.i].spx < 0 && this.mc2.side > 0))
+                                                               {
+                                                                  this.str = "arms";
+                                                               }
+                                                               else if(this.v - this.puls[this.i].spy < this.ay[this.mc2.b_toe])
+                                                               {
+                                                                  this.str = "body";
+                                                               }
+                                                               else
+                                                               {
+                                                                  this.str = "legs";
+                                                               }
+                                                               this.yy = this.Dist2D(this.u,this.v,this.ax[this.mc2.b_head_end],this.ay[this.mc2.b_head_end]);
+                                                               this.xx = this.yy;
+                                                               this.i3 = this.mc2.b_head_end;
+                                                               this.yy = this.Dist2D(this.u,this.v,this.ax[this.mc2.b_head_start],this.ay[this.mc2.b_head_start]);
+                                                               if(this.yy < this.xx)
+                                                               {
+                                                                  this.xx = this.yy;
+                                                                  this.i3 = this.mc2.b_head_start;
+                                                               }
+                                                               this.yy = this.Dist2D(this.u,this.v,this.ax[this.mc2.b_body],this.ay[this.mc2.b_body]);
+                                                               if(this.yy < this.xx)
+                                                               {
+                                                                  this.xx = this.yy;
+                                                                  this.i3 = this.mc2.b_body;
+                                                               }
+                                                               this.yy = this.Dist2D(this.u,this.v,this.ax[this.mc2.b_toe],this.ay[this.mc2.b_toe]);
+                                                               if(this.yy < this.xx)
+                                                               {
+                                                                  this.xx = this.yy;
+                                                                  this.i3 = this.mc2.b_toe;
+                                                               }
+                                                               this.yy = this.Dist2D(this.u,this.v,this.ax[this.mc2.b_arm1],this.ay[this.mc2.b_arm1]);
+                                                               if(this.yy < this.xx)
+                                                               {
+                                                                  this.xx = this.yy;
+                                                                  this.i3 = this.mc2.b_arm1;
+                                                               }
+                                                               this.yy = this.Dist2D(this.u,this.v,this.ax[this.mc2.b_arm2],this.ay[this.mc2.b_arm2]);
+                                                               if(this.yy < this.xx)
+                                                               {
+                                                                  this.xx = this.yy;
+                                                                  this.i3 = this.mc2.b_arm2;
+                                                               }
+                                                               this.yy = this.Dist2D(this.u,this.v,this.ax[this.mc2.b_leg1],this.ay[this.mc2.b_leg1]);
+                                                               if(this.yy < this.xx)
+                                                               {
+                                                                  this.xx = this.yy;
+                                                                  this.i3 = this.mc2.b_leg1;
+                                                               }
+                                                               this.yy = this.Dist2D(this.u,this.v,this.ax[this.mc2.b_leg2],this.ay[this.mc2.b_leg2]);
+                                                               if(this.yy < this.xx)
+                                                               {
+                                                                  this.xx = this.yy;
+                                                                  this.i3 = this.mc2.b_leg2;
+                                                               }
+                                                            }
+                                                         }
+                                                      }
+                                                   }
+                                                }
+                                             }
+                                             else if(this.CheckHit(this.i,this.mc2.b_head_end) || this.CheckHit(this.i,this.mc2.b_head_start))
+                                             {
+                                                this.i3 = this.mc2.b_head_end;
+                                                this.str = "head";
+                                             }
+                                             else if(this.CheckHit(this.i,this.mc2.b_body) || !this.mc2.brk_body && this.CheckCross(this.puls[this.i].lx,this.puls[this.i].ly,this.puls[this.i].nx,this.puls[this.i].ny,this.ax[this.mc2.b_body],this.ay[this.mc2.b_body],this.ax[this.mc2.b_toe],this.ay[this.mc2.b_toe],this.i))
+                                             {
+                                                this.i3 = this.mc2.b_body;
+                                                this.str = "body";
+                                             }
+                                             else if(this.CheckHit(this.i,this.mc2.b_toe))
+                                             {
+                                                this.i3 = this.mc2.b_toe;
+                                                this.str = "legs";
+                                             }
+                                             else if(this.CheckHit(this.i,this.mc2.b_arm1))
+                                             {
+                                                this.i3 = this.mc2.b_arm1;
+                                                this.str = "arms";
+                                             }
+                                             else if(this.CheckHit(this.i,this.mc2.b_arm2))
+                                             {
+                                                this.i3 = this.mc2.b_arm2;
+                                                this.str = "arms";
+                                             }
+                                             else if(this.CheckHit(this.i,this.mc2.b_leg1) || this.CheckCross(this.puls[this.i].lx,this.puls[this.i].ly,this.puls[this.i].nx,this.puls[this.i].ny,this.ax[this.mc2.b_toe],this.ay[this.mc2.b_toe],this.ax[this.mc2.b_leg1],this.ay[this.mc2.b_leg1],this.i))
+                                             {
+                                                this.i3 = this.mc2.b_leg1;
+                                                this.str = "legs";
+                                             }
+                                             else if(this.CheckHit(this.i,this.mc2.b_leg2) || this.CheckCross(this.puls[this.i].lx,this.puls[this.i].ly,this.puls[this.i].nx,this.puls[this.i].ny,this.ax[this.mc2.b_toe],this.ay[this.mc2.b_toe],this.ax[this.mc2.b_leg2],this.ay[this.mc2.b_leg2],this.i))
+                                             {
+                                                this.i3 = this.mc2.b_leg2;
+                                                this.str = "legs";
+                                             }
+                                             else
+                                             {
+                                                this.i3 = -1;
+                                             }
+                                             if(this.i3 != -1)
+                                             {
+                                                if(this.MP_mode)
+                                                {
+                                                   if(this.mc2.hea > 0)
+                                                   {
+                                                      if(Boolean(this.mc2.isplayer) && this.MP_myid != this.i2)
+                                                      {
+                                                         if(this.INTRUDER_DATABASE[this.mc2.login_name] == undefined || this.INTRUDER_DATABASE[this.mc2.login_name] == null)
+                                                         {
+                                                            this.INTRUDER_DATABASE[this.mc2.login_name] = new Object();
+                                                            this.INTRUDER_DATABASE[this.mc2.login_name].unregistered_shots = 1;
+                                                            this.INTRUDER_DATABASE[this.mc2.login_name].registered_shots = 0;
+                                                            this.INTRUDER_DATABASE[this.mc2.login_name].activity_start = getTimer();
+                                                            this.INTRUDER_DATABASE[this.mc2.login_name].activity_end = getTimer();
+                                                            this.INTRUDER_DATABASE[this.mc2.login_name].ping_min = this.mc2.ping;
+                                                            this.INTRUDER_DATABASE[this.mc2.login_name].ping_max = this.mc2.ping;
+                                                            this.INTRUDER_DATABASE[this.mc2.login_name].seen_deaths = 0;
+                                                            this.INTRUDER_DATABASE[this.mc2.login_name].max_hea = this.mc2.hea;
+                                                            this.INTRUDER_DATABASE[this.mc2.login_name].min_hea = this.mc2.hea;
+                                                         }
+                                                         else
+                                                         {
+                                                            this.INTRUDER_DATABASE[this.mc2.login_name].unregistered_shots += 1;
+                                                            this.INTRUDER_DATABASE[this.mc2.login_name].activity_end = getTimer();
+                                                            this.INTRUDER_DATABASE[this.mc2.login_name].ping_min = Math.min(this.INTRUDER_DATABASE[this.mc2.login_name].ping_min,this.mc2.ping);
+                                                            this.INTRUDER_DATABASE[this.mc2.login_name].ping_max = Math.max(this.INTRUDER_DATABASE[this.mc2.login_name].ping_max,this.mc2.ping);
+                                                            this.INTRUDER_DATABASE[this.mc2.login_name].max_hea = Math.max(this.INTRUDER_DATABASE[this.mc2.login_name].max_hea,this.mc2.hea);
+                                                            this.INTRUDER_DATABASE[this.mc2.login_name].min_hea = Math.min(this.INTRUDER_DATABASE[this.mc2.login_name].min_hea,this.mc2.hea);
+                                                         }
+                                                      }
+                                                   }
+                                                }
+                                                if(this.MP_myid == this.i2 && !this.MP_spectator || !this.MP_mode || !this.mc2.isplayer)
+                                                {
+                                                   if(this.mc2.hea > 0)
+                                                   {
+                                                      this.xx = this.puls[this.i].x - this.puls[this.i].spx / 2 * this.thispulspeed;
+                                                      this.yy = this.puls[this.i].y - this.puls[this.i].spy / 2 * this.thispulspeed;
+                                                      if(this.xx < this.mc2.x - 10)
+                                                      {
+                                                         this.xx = this.mc2.x - 10;
+                                                      }
+                                                      if(this.xx > this.mc2.x + 10)
+                                                      {
+                                                         this.xx = this.mc2.x + 10;
+                                                      }
+                                                      if(this.yy < this.mc2.y - 82)
+                                                      {
+                                                         this.yy = this.mc2.y - 82;
+                                                      }
+                                                      if(this.yy > this.mc2.y - this.mc2.sit * this.sitmax)
+                                                      {
+                                                         this.yy = this.mc2.y - this.mc2.sit * this.sitmax;
+                                                      }
+                                                      this.effcolor = this.i2;
+                                                      if(this.str == "head")
+                                                      {
+                                                         this.FlowAt(this.xx,this.yy,0,this.puls[this.i].spx * Math.sqrt(this.puls[this.i].power) / 2,this.puls[this.i].spy * Math.sqrt(this.puls[this.i].power) / 2,Math.min(5 * this.puls[this.i].power,7));
+                                                         if(this.MP_mode)
+                                                         {
+                                                            if(this.MP_myid == this.i2)
+                                                            {
+                                                               this.MP_custom_events += ";gshot|" + this.i2 + "#" + this.r2(this.xx) + "#" + this.r2(this.yy) + "#" + this.r2(this.puls[this.i].spx * Math.sqrt(this.puls[this.i].power) / 2) + "#" + this.r2(this.puls[this.i].spy * Math.sqrt(this.puls[this.i].power) / 2) + "#" + this.r2(5 * this.puls[this.i].power) + "#" + this.puls[this.i].master + "#" + (this.puls[this.i].cclass == 3 ? "1" : "0");
+                                                            }
+                                                         }
+                                                      }
+                                                      else
+                                                      {
+                                                         this.FlowAt(this.xx,this.yy,0,this.puls[this.i].spx * Math.sqrt(this.puls[this.i].power) / 2,this.puls[this.i].spy * Math.sqrt(this.puls[this.i].power) / 2,Math.min(2 * this.puls[this.i].power,7));
+                                                         if(this.MP_mode)
+                                                         {
+                                                            if(this.MP_myid == this.i2)
+                                                            {
+                                                               this.MP_custom_events += ";gshot|" + this.i2 + "#" + this.r2(this.xx) + "#" + this.r2(this.yy) + "#" + this.r2(this.puls[this.i].spx * Math.sqrt(this.puls[this.i].power) / 2) + "#" + this.r2(this.puls[this.i].spy * Math.sqrt(this.puls[this.i].power) / 2) + "#" + this.r2(2 * this.puls[this.i].power) + "#" + this.puls[this.i].master + "#" + (this.puls[this.i].cclass == 3 ? "1" : "0");
+                                                            }
+                                                         }
+                                                      }
+                                                      this.mc2.tox += this.puls[this.i].spx * Math.sqrt(this.puls[this.i].power) * 0.05 * (this.mc2.mobility * this.mc2.mobility + 1) * 0.66;
+                                                      this.mc2.toy += this.puls[this.i].spy * Math.sqrt(this.puls[this.i].power) * 0.05 * (this.mc2.mobility * this.mc2.mobility + 1) * 0.66;
+                                                   }
+                                                   else
+                                                   {
+                                                      this.effcolor = this.i2;
+                                                      this.xx = this.ax[this.i3];
+                                                      this.yy = this.ay[this.i3];
+                                                      if(this.str == "head")
+                                                      {
+                                                         this.FlowAt(this.xx,this.yy,0,this.puls[this.i].spx * Math.sqrt(this.puls[this.i].power) / 2,this.puls[this.i].spy * Math.sqrt(this.puls[this.i].power) / 2,5 * this.puls[this.i].power);
+                                                         if(this.MP_mode)
+                                                         {
+                                                            if(this.MP_myid == this.i2)
+                                                            {
+                                                               this.MP_custom_events += ";gshot|" + this.i2 + "#" + this.r2(this.xx) + "#" + this.r2(this.yy) + "#" + this.r2(this.puls[this.i].spx * Math.sqrt(this.puls[this.i].power) / 2) + "#" + this.r2(this.puls[this.i].spy * Math.sqrt(this.puls[this.i].power) / 2) + "#" + this.r2(5 * this.puls[this.i].power) + "#" + this.puls[this.i].master + "#" + (this.puls[this.i].cclass == 3 ? "1" : "0");
+                                                            }
+                                                         }
+                                                      }
+                                                      else
+                                                      {
+                                                         this.FlowAt(this.xx,this.yy,0,this.puls[this.i].spx * Math.sqrt(this.puls[this.i].power) / 2,this.puls[this.i].spy * Math.sqrt(this.puls[this.i].power) / 2,2 * this.puls[this.i].power);
+                                                         if(this.MP_mode)
+                                                         {
+                                                            if(this.MP_myid == this.i2)
+                                                            {
+                                                               this.MP_custom_events += ";gshot|" + this.i2 + "#" + this.r2(this.xx) + "#" + this.r2(this.yy) + "#" + this.r2(this.puls[this.i].spx * Math.sqrt(this.puls[this.i].power) / 2) + "#" + this.r2(this.puls[this.i].spy * Math.sqrt(this.puls[this.i].power) / 2) + "#" + this.r2(2 * this.puls[this.i].power) + "#" + this.puls[this.i].master + "#" + (this.puls[this.i].cclass == 3 ? "1" : "0");
+                                                            }
+                                                         }
+                                                      }
+                                                   }
+                                                }
+                                                if(this.str == "arms")
+                                                {
+                                                   if(this.mc2.brk_arms)
+                                                   {
+                                                      this.str = "body";
+                                                   }
+                                                }
+                                                if(this.str == "body")
+                                                {
+                                                   if(this.mc2.brk_body)
+                                                   {
+                                                      if(this.mc2.brk_arms)
+                                                      {
+                                                         this.str = "head";
+                                                      }
+                                                      else
+                                                      {
+                                                         this.str = "arms";
+                                                      }
+                                                   }
+                                                }
+                                                if(this.mc2.brk_legs)
+                                                {
+                                                   if(this.str == "legs")
+                                                   {
+                                                      this.str = "body";
+                                                   }
+                                                }
+                                                if(this.mc2.brk_head)
+                                                {
+                                                   if(this.str == "head")
+                                                   {
+                                                      if(this.mc2.brk_body)
+                                                      {
+                                                         this.str = "arms";
+                                                      }
+                                                      else
+                                                      {
+                                                         this.str = "body";
+                                                      }
+                                                   }
+                                                }
+                                                if(this.MP_myid == this.i2 && !this.MP_spectator || !this.MP_mode || !this.mc2.isplayer)
+                                                {
+                                                   this.SimHitSound(this.mc2,this.puls[this.i].x,this.puls[this.i].y,this.puls[this.i].cclass == 3 ? 1 : 0);
+                                                }
+                                                this.v = this.puls[this.i].power;
+                                                this.u = this.Dist2D(this.puls[this.i].spx * 0.3,this.puls[this.i].spy * 0.3,-this.atox[this.i3],-this.atoy[this.i3]);
+                                                if(this.u > 25)
+                                                {
+                                                   this.v += this.u * 0.02;
+                                                }
+                                                if(this.mc2.curwea == -1 && this.i2 == this.MP_myid)
+                                                {
+                                                   this.v *= 1.5;
+                                                }
+                                                if(this.MP_mode)
+                                                {
+                                                   if(this.mens[this.puls[this.i].master].team == this.mens[this.MP_myid].team && this.puls[this.i].master != this.MP_myid)
+                                                   {
+                                                      this.v *= 0.1;
+                                                   }
+                                                }
+                                                if(this.puls[this.i].master == this.MP_myid)
+                                                {
+                                                   if(this.mc2.hea > -50)
+                                                   {
+                                                      ++this.FUN_NICE_BULLETS;
+                                                   }
+                                                }
+                                                if(this.mc2.hea > 0)
+                                                {
+                                                   this.mc2.lastshot = this.str;
+                                                   if(this.puls[this.i].master == this.i2)
+                                                   {
+                                                      if(this.mc2.whenlastshot < getTimer() - 7000)
+                                                      {
+                                                         this.mc2.lastshotby = this.puls[this.i].master;
+                                                      }
+                                                   }
+                                                   else
+                                                   {
+                                                      this.mc2.lastshotby = this.puls[this.i].master;
+                                                   }
+                                                   this.mc2.whenlastshot = getTimer();
+                                                   this.mc2.lastshotbygun = this.puls[this.i].thisis;
+                                                }
+                                                _loc12_ = 1;
+                                                if(!this.MP_mode)
+                                                {
+                                                   if(this.LOW_HPS)
+                                                   {
+                                                      if(this.STRICT_MODE)
+                                                      {
+                                                         if(this.mc2.team == this.mens[this.MP_myid].team)
+                                                         {
+                                                            if(this.mc2.hea > -50)
+                                                            {
+                                                               if(this.mc2.hea > 0)
+                                                               {
+                                                                  _loc12_ *= 0.2;
+                                                               }
+                                                               else
+                                                               {
+                                                                  _loc12_ *= 0.4;
+                                                               }
+                                                            }
+                                                         }
+                                                      }
+                                                   }
+                                                }
+                                                if(this.v < 1.1)
+                                                {
+                                                   this.v = 1.1;
+                                                }
+                                                if(this.str == "body")
+                                                {
+                                                   if(!this.MP_mode || this.MP_myid == this.i2 && !this.MP_spectator || !this.mc2.isplayer)
+                                                   {
+                                                      if(this.PLAZMA_GAME)
+                                                      {
+                                                         this.mc2.hp_body -= this.v * 25 * _loc12_;
+                                                      }
+                                                      this.mc2.hea -= this.v * 25;
+                                                      this.ablood[this.mc2.b_body] += this.v * 2;
+                                                      this.mc2.stability -= this.v * 0.1 * this.mc2.mobility;
+                                                      if(this.puls[this.i].master == this.MP_myid)
+                                                      {
+                                                         if(!this.mc2.dead)
+                                                         {
+                                                            this.FUN_DAMAGE_MADE += this.v * 25;
+                                                         }
+                                                      }
+                                                      if(this.MP_myid == this.i2)
+                                                      {
+                                                         this.FUN_DAMAGE_TAKEN += this.v * 25;
+                                                      }
+                                                   }
+                                                }
+                                                else if(this.str == "head")
+                                                {
+                                                   if(!this.MP_mode || this.MP_myid == this.i2 && !this.MP_spectator || !this.mc2.isplayer)
+                                                   {
+                                                      if(this.PLAZMA_GAME)
+                                                      {
+                                                         this.mc2.hp_head -= this.v * 25 * _loc12_;
+                                                      }
+                                                      this.mc2.hea -= this.v * 55;
+                                                      this.ablood[this.mc2.b_head_start] += this.v * 4;
+                                                      this.mc2.stability -= this.v * 0.19 * this.mc2.mobility;
+                                                      if(this.puls[this.i].master == this.MP_myid)
+                                                      {
+                                                         if(!this.mc2.dead)
+                                                         {
+                                                            ++this.FUN_HEADSHOTS_MADE;
+                                                            this.FUN_DAMAGE_MADE += this.v * 55;
+                                                         }
+                                                      }
+                                                      if(this.MP_myid == this.i2)
+                                                      {
+                                                         this.FUN_DAMAGE_TAKEN += this.v * 55;
+                                                      }
+                                                   }
+                                                }
+                                                else if(this.str == "legs")
+                                                {
+                                                   if(!this.MP_mode || this.MP_myid == this.i2 && !this.MP_spectator || !this.mc2.isplayer)
+                                                   {
+                                                      if(this.PLAZMA_GAME)
+                                                      {
+                                                         this.mc2.hp_legs -= this.v * 25 * _loc12_;
+                                                      }
+                                                      this.mc2.hea -= this.v * 30;
+                                                      if(Math.random() > 0.5)
+                                                      {
+                                                         this.ablood[this.mc2.b_leg1] += this.v * 2;
+                                                      }
+                                                      else
+                                                      {
+                                                         this.ablood[this.mc2.b_leg2] += this.v * 2;
+                                                      }
+                                                      this.mc2.stability -= this.v * 0.15 * this.mc2.mobility;
+                                                      if(this.puls[this.i].master == this.MP_myid)
+                                                      {
+                                                         if(!this.mc2.dead)
+                                                         {
+                                                            this.FUN_DAMAGE_MADE += this.v * 35;
+                                                         }
+                                                      }
+                                                      if(this.MP_myid == this.i2)
+                                                      {
+                                                         this.FUN_DAMAGE_TAKEN += this.v * 35;
+                                                      }
+                                                   }
+                                                }
+                                                else if(this.str == "arms")
+                                                {
+                                                   if(!this.MP_mode || this.MP_myid == this.i2 && !this.MP_spectator || !this.mc2.isplayer)
+                                                   {
+                                                      if(this.PLAZMA_GAME)
+                                                      {
+                                                         this.mc2.hp_arms -= this.v * 25 * _loc12_;
+                                                      }
+                                                      this.mc2.hea -= this.v * 20;
+                                                      if(Math.random() > 0.5)
+                                                      {
+                                                         this.ablood[this.mc2.b_arm1] += this.v * 2;
+                                                      }
+                                                      else
+                                                      {
+                                                         this.ablood[this.mc2.b_arm2] += this.v * 2;
+                                                      }
+                                                      this.mc2.stability -= this.v * 0.05 * this.mc2.mobility;
+                                                      if(this.puls[this.i].master == this.MP_myid)
+                                                      {
+                                                         if(!this.mc2.dead)
+                                                         {
+                                                            this.FUN_DAMAGE_MADE += this.v * 20;
+                                                         }
+                                                      }
+                                                      if(this.MP_myid == this.i2)
+                                                      {
+                                                         this.FUN_DAMAGE_TAKEN += this.v * 20;
+                                                      }
+                                                   }
+                                                }
+                                                if(!this.mc2.dead)
+                                                {
+                                                   if(this.mc2.hea <= 0)
+                                                   {
+                                                      if(this.puls[this.i].master != this.mc2.team)
+                                                      {
+                                                         this.i5 = 0;
+                                                         while(this.i5 < this.playerstotal)
+                                                         {
+                                                            if(this.i5 != this.i2)
+                                                            {
+                                                               if(this.mens[this.i5].io)
+                                                               {
+                                                                  if(this.mens[this.i5].hea > 0)
+                                                                  {
+                                                                     if(this.mens[this.i5].team == this.mc2.team)
+                                                                     {
+                                                                        if(this.mens[this.i5].hunt == -1)
+                                                                        {
+                                                                           if(this.mens[this.i5].x > this.mc2.x - 500)
+                                                                           {
+                                                                              if(this.mens[this.i5].x < this.mc2.x + 500)
+                                                                              {
+                                                                                 if(this.mens[this.i5].y > this.mc2.y - 300)
+                                                                                 {
+                                                                                    if(this.mens[this.i5].y < this.mc2.y + 300)
+                                                                                    {
+                                                                                       if(this.TraceLine(this.mens[this.i5].x,this.mens[this.i5].y - 50,this.mc2.x,this.mc2.y - 50))
+                                                                                       {
+                                                                                          if(this.mens[this.i5].last_contact > this.HUNT_LOST)
+                                                                                          {
+                                                                                             this.Alerted(this.mens[this.i5]);
+                                                                                          }
+                                                                                          if(this.mens[this.i5].last_contact > this.mc2.last_contact + 10)
+                                                                                          {
+                                                                                             this.mens[this.i5].last_contact = this.mc2.last_contact + 10;
+                                                                                             this.mens[this.i5].hunt = this.mc2.lastshotby;
+                                                                                             this.mens[this.i5].tarx = this.puls[this.i].x - this.puls[this.i].spx * 6 - 100 + Math.random() * 200;
+                                                                                             this.mens[this.i5].tary = this.puls[this.i].y - this.puls[this.i].spy * 6 - 50 + Math.random() * 100;
+                                                                                             if(this.mens[this.i5].enemy_vis_tim > this.mc2.enemy_vis_tim)
+                                                                                             {
+                                                                                                this.mens[this.i5].enemy_vis_tim = this.mc2.enemy_vis_tim;
+                                                                                             }
+                                                                                          }
+                                                                                       }
+                                                                                    }
+                                                                                 }
+                                                                              }
+                                                                           }
+                                                                        }
+                                                                     }
+                                                                  }
+                                                               }
+                                                            }
+                                                            ++this.i5;
+                                                         }
+                                                      }
+                                                      if(this.mc2.team != this.mens[this.MP_myid].team)
+                                                      {
+                                                         if(this.puls[this.i].master == this.MP_myid)
+                                                         {
+                                                            if(this.puls[this.i].thisis == "swords")
+                                                            {
+                                                               if(this.mc2.dying)
+                                                               {
+                                                                  this.incBadge(7);
+                                                               }
+                                                            }
+                                                            else if(this.str == "head")
+                                                            {
+                                                               this.incBadge(2);
+                                                            }
+                                                         }
+                                                      }
+                                                   }
+                                                }
+                                                if(this.i2 == this.MP_myid)
+                                                {
+                                                   this.HurtMyPlayer(-this.puls[this.i].spx,-this.puls[this.i].spy,this.v * 10);
+                                                }
+                                                if(!this.mens[this.puls[this.i].master].dead)
+                                                {
+                                                   if(!this.mc2.dead)
+                                                   {
+                                                      if(!this.mc2.isplayer || !this.MP_mode)
+                                                      {
+                                                         this.Alerted(this.mc2);
+                                                         this.mc2.hunt = this.puls[this.i].master;
+                                                         this.mc2.last_contact = 0;
+                                                      }
+                                                   }
+                                                }
+                                                this.i4 = 0;
+                                                while(this.i4 < this.atotal)
+                                                {
+                                                   if(this.aof[this.i4] == this.aof[this.i3])
+                                                   {
+                                                      if(this.i4 == this.i3 || this.Math_pow2(this.ax[this.i4] - this.ax[this.i3]) + this.Math_pow2(this.ay[this.i4] - this.ay[this.i3]) < 900)
+                                                      {
+                                                         this.atox[this.i4] += this.puls[this.i].spx * Math.sqrt(this.puls[this.i].power) * 0.05 * (Math.min(this.mc2.mobility * this.mc2.mobility,1) + 1);
+                                                         this.atoy[this.i4] += this.puls[this.i].spy * Math.sqrt(this.puls[this.i].power) * 0.05 * (Math.min(this.mc2.mobility * this.mc2.mobility,1) + 1);
+                                                         this.xx2 = this.ax[this.i4] + this.puls[this.i].spx * Math.sqrt(this.puls[this.i].power) * 0.05 * (Math.min(this.mc2.mobility * this.mc2.mobility,1) + 1) * this.GSPEED;
+                                                         this.yy2 = this.ay[this.i4] + this.puls[this.i].spy * Math.sqrt(this.puls[this.i].power) * 0.05 * (Math.min(this.mc2.mobility * this.mc2.mobility,1) + 1) * this.GSPEED;
+                                                         if(this.TraceLineF_nopushers(this.ax[this.i4],this.ay[this.i4],this.xx2,this.yy2))
+                                                         {
+                                                            this.ax[this.i4] = this.xx2;
+                                                            this.ay[this.i4] = this.yy2;
+                                                         }
+                                                         this.aio[this.i4] = true;
+                                                         this.atim[this.i4] = 0;
+                                                      }
+                                                   }
+                                                   ++this.i4;
+                                                }
+                                                if(!this.MP_mode || !this.mc2.isplayer)
+                                                {
+                                                   if(this.HQ && this.SCREEN_EFFECTS)
+                                                   {
+                                                      if(this.puls[this.i].master == this.MP_myid)
+                                                      {
+                                                         if(!this.mc2.dead)
+                                                         {
+                                                            this.whitness.alpha += Math.max(this.puls[this.i].power * 50 / this.mc2.hmax,0.3);
+                                                            if(this.mc2.hea <= 0)
+                                                            {
+                                                               this.whitness.alpha += 0.5;
+                                                            }
+                                                            this.whitness.visible = true;
+                                                         }
+                                                      }
+                                                   }
+                                                }
+                                                if(this.puls[this.i].cclass == 1 || this.puls[this.i].cclass == 4 || this.puls[this.i].cclass == 5)
+                                                {
+                                                   this.puls[this.i].visible = false;
+                                                }
+                                                else
+                                                {
+                                                   if(this.mc2.hea > 0)
+                                                   {
+                                                      this.puls[this.i].power = Math.max(0,this.puls[this.i].power * 0.3);
+                                                   }
+                                                   else
+                                                   {
+                                                      this.puls[this.i].power = Math.max(0,this.puls[this.i].power * 0.6);
+                                                   }
+                                                   this.puls[this.i].lastin = this.i2;
+                                                   if(this.puls[this.i].power < 0.4)
+                                                   {
+                                                      this.puls[this.i].visible = false;
+                                                   }
+                                                }
+                                                if(this.aio[this.i3] == false)
+                                                {
+                                                   this.aio[this.i3] = true;
+                                                }
+                                                if(Boolean(this.i2 == this.MP_myid || !this.mc2.isplayer) || Boolean(this.mc2.dead) || !this.MP_mode)
+                                                {
+                                                   this.Hurt(this.i2);
+                                                }
+                                                if(this.MP_gamestate == 0)
+                                                {
+                                                   if(this.MP_mode && !this.mc2.isplayer && this.puls[this.i].master == this.MP_myid)
+                                                   {
+                                                      this.MP_custom_events += ";eh|" + this.i2 + "#" + this.mc2.hea + "#" + this.mc2.hp_head + "#" + this.mc2.hp_body + "#" + this.mc2.hp_arms + "#" + this.mc2.hp_legs;
+                                                      _loc2_ = -1;
+                                                   }
+                                                }
+                                             }
+                                          }
+                                       }
+                                    }
+                                 }
+                              }
+                              ++this.i2;
+                           }
+                        }
+                        if(this.MP_mode)
+                        {
+                           if(_loc1_ != this.MP_custom_events.length && this.MP_custom_events.indexOf(";gshot|") != -1)
+                           {
+                              if(_loc2_ == this.mens[this.MP_myid].hea)
+                              {
+                                 if(_loc2_ > 0)
+                                 {
+                                    if(this.MP_app || !this.MP_app && _loc2_ < 1000000)
+                                    {
+                                       this.stable = false;
+                                       this.unstable = 3;
+                                       this.unstable_m = _loc1_ + " != " + this.MP_custom_events.length + " :: " + _loc2_ + " == " + this.mens[this.MP_myid].hea + " :: " + this.MP_custom_events;
+                                    }
+                                 }
+                              }
+                           }
+                        }
+                        if(this.puls[this.i].cclass == 1)
+                        {
+                           this.puls[this.i].spx *= Math.pow(1.02,this.thispulspeed);
+                           this.puls[this.i].spy *= Math.pow(1.02,this.thispulspeed);
+                           if(this.puls[this.i].visible == false)
+                           {
+                              this.expl_hurt_full = true;
+                              if(this.i6 == -1)
+                              {
+                                 this.PhysicsExplosion(this.puls[this.i].x - this.puls[this.i].spx * 0.5,this.puls[this.i].y - this.puls[this.i].spy * 0.5,50 * this.puls[this.i].maxpower,5 * this.puls[this.i].maxpower,40 * this.puls[this.i].maxpower,this.puls[this.i].master);
+                              }
+                              else
+                              {
+                                 this.PhysicsExplosion(this.rx - this.puls[this.i].spx * 0.5 * this.thispulspeed,this.ry - this.puls[this.i].spy * 0.5 * this.thispulspeed,50 * this.puls[this.i].maxpower,5 * this.puls[this.i].maxpower,40 * this.puls[this.i].maxpower,this.puls[this.i].master);
+                              }
+                              this.expl_hurt_full = false;
+                              this.ExplosionSound(this.puls[this.i].x - this.puls[this.i].spx * this.thispulspeed,this.puls[this.i].y - this.puls[this.i].spy * this.thispulspeed);
+                           }
+                        }
+                        if(this.puls[this.i].cclass == 5)
+                        {
+                           if(this.puls[this.i].visible == false)
+                           {
+                              if(this.puls[this.i].currentFrame == 10)
+                              {
+                                 this.expl_hurt_full = true;
+                              }
+                              if(this.i6 == -1)
+                              {
+                                 this.PhysicsExplosionNoSprite(this.puls[this.i].x - this.puls[this.i].spx * this.thispulspeed,this.puls[this.i].y - this.puls[this.i].spy * this.thispulspeed,44 * this.puls[this.i].maxpower,3 * this.puls[this.i].maxpower,35 * this.puls[this.i].maxpower,this.puls[this.i].master);
+                                 if(this.puls[this.i].currentFrame == 10)
+                                 {
+                                    this.Effect(this.puls[this.i].x - this.puls[this.i].spx * 0.5,this.puls[this.i].y - this.puls[this.i].spy * 0.5,11,1,0);
+                                 }
+                                 if(this.puls[this.i].currentFrame == 12)
+                                 {
+                                    this.Effect(this.puls[this.i].x - this.puls[this.i].spx * 0.5,this.puls[this.i].y - this.puls[this.i].spy * 0.5,16,1,0);
+                                 }
+                              }
+                              else
+                              {
+                                 this.PhysicsExplosionNoSprite(this.rx - this.puls[this.i].spx * 0.5 * this.thispulspeed,this.ry - this.puls[this.i].spy * 0.5 * this.thispulspeed,44 * this.puls[this.i].maxpower,3 * this.puls[this.i].maxpower,35 * this.puls[this.i].maxpower,this.puls[this.i].master);
+                                 if(this.puls[this.i].currentFrame == 10)
+                                 {
+                                    this.Effect(this.rx - this.puls[this.i].spx * 0.5 * this.thispulspeed,this.ry - this.puls[this.i].spy * 0.5 * this.thispulspeed,11,1,0);
+                                 }
+                                 if(this.puls[this.i].currentFrame == 12)
+                                 {
+                                    this.Effect(this.rx - this.puls[this.i].spx * 0.5 * this.thispulspeed,this.ry - this.puls[this.i].spy * 0.5 * this.thispulspeed,16,1,0);
+                                 }
+                              }
+                              if(this.puls[this.i].currentFrame == 10)
+                              {
+                                 this.expl_hurt_full = false;
+                              }
+                              if(this.puls[this.i].currentFrame == 10)
+                              {
+                                 this.PlaySound(this.s_explode_bfg,this.puls[this.i].x,this.puls[this.i].y);
+                              }
+                              if(this.puls[this.i].currentFrame == 12)
+                              {
+                                 this.PlaySound(this.s_plasma_explosion,this.puls[this.i].x,this.puls[this.i].y);
+                              }
+                           }
+                           else if(this.puls[this.i].currentFrame == 10)
+                           {
+                              if(this.puls[this.i].life > 3 / this.thispulspeed)
+                              {
+                                 this.expl_hurt_full = true;
+                                 this.PhysicsExplosionNoSprite(this.puls[this.i].x,this.puls[this.i].y,80,0.5 * this.puls[this.i].maxpower * this.thispulspeed,15 * this.puls[this.i].maxpower * this.thispulspeed,this.puls[this.i].master);
+                                 this.expl_hurt_full = false;
+                              }
+                           }
+                        }
+                        if(this.puls[this.i].cclass == 4 || this.puls[this.i].cclass == 6)
+                        {
+                           if(this.puls[this.i].currentFrame == 14)
+                           {
+                              if(this.puls[this.i].dead)
+                              {
+                                 this.puls[this.i].visible = false;
+                              }
+                              if(this.puls[this.i].visible == false)
+                              {
+                                 this.aio[this.puls[this.i].attached] = -1;
+                                 this.effcolor = -1;
+                                 this.FlowAt(this.puls[this.i].x,this.puls[this.i].y,0,-30 + Math.random() * 60,-30 + Math.random() * 60 - 5,2);
+                                 this.FlowAt(this.puls[this.i].x,this.puls[this.i].y,0,-30 + Math.random() * 60,-30 + Math.random() * 60 - 10,2);
+                                 this.FlowAt(this.puls[this.i].x,this.puls[this.i].y,0,-40 + Math.random() * 80,-40 + Math.random() * 80 - 10,3);
+                                 if(Math.random() > 0.5)
+                                 {
+                                    this.PlaySound(this.s_blood_head,this.puls[this.i].x,this.puls[this.i].y);
+                                 }
+                                 else
+                                 {
+                                    this.PlaySound(this.s_blood_head2,this.puls[this.i].x,this.puls[this.i].y);
+                                 }
+                              }
+                              else
+                              {
+                                 this.puls[this.i].rotation += this.puls[this.i].spx;
+                                 this.aio[this.puls[this.i].attached] = true;
+                                 this.atim[this.puls[this.i].attached] = 0;
+                                 if(!this.TracePointNoRagdolls(this.puls[this.i].x,this.puls[this.i].y + 10))
+                                 {
+                                    if(Math.random() < 0.5 * this.GSPEED)
+                                    {
+                                       this.i3 = -1;
+                                       this.xx = 0;
+                                       this.i2 = 0;
+                                       while(this.i2 < this.playerstotal)
+                                       {
+                                          if(this.mens[this.i2].io)
+                                          {
+                                             if(!this.mens[this.i2].dead)
+                                             {
+                                                if(this.mens[this.i2].team != this.mens[this.puls[this.i].master].team)
+                                                {
+                                                   if(this.TraceLine(this.puls[this.i].x,this.puls[this.i].y - 20,this.mens[this.i2].x,this.mens[this.i2].y - 40))
+                                                   {
+                                                      this.mc2 = this.mens[this.i2];
+                                                      this.yy = this.Dist2D(this.puls[this.i].x,this.puls[this.i].y,this.mc2.x,this.mc2.y);
+                                                      if(this.i3 == -1 || this.yy < this.xx)
+                                                      {
+                                                         this.i3 = this.i2;
+                                                         this.xx = this.yy;
+                                                      }
+                                                   }
+                                                }
+                                             }
+                                          }
+                                          ++this.i2;
+                                       }
+                                       if(this.i3 != -1)
+                                       {
+                                          if(this.xx > 1)
+                                          {
+                                             this.atox[this.puls[this.i].attached] = (this.mens[this.i3].x - this.puls[this.i].x) / this.xx * 15 * 0.8;
+                                             this.atoy[this.puls[this.i].attached] = (this.mens[this.i3].y - this.puls[this.i].y) / this.xx * 15 * 1.3 - 4;
+                                             this.PlaySound(this.s_robo_bug_jump,this.puls[this.i].x,this.puls[this.i].y);
+                                          }
+                                       }
+                                       else
+                                       {
+                                          this.atox[this.puls[this.i].attached] *= 0.5;
+                                          this.atoy[this.puls[this.i].attached] *= 0.5;
+                                       }
+                                    }
+                                 }
+                                 else
+                                 {
+                                    this.i2 = 0;
+                                    while(this.i2 < this.playerstotal)
+                                    {
+                                       if(this.mens[this.i2].io)
+                                       {
+                                          if(!this.mens[this.i2].dead)
+                                          {
+                                             if(this.mens[this.i2].team != this.mens[this.puls[this.i].master].team)
+                                             {
+                                                if(this.Dist2D(this.puls[this.i].x,this.puls[this.i].y * 0.5,this.mens[this.i2].x,(this.mens[this.i2].y - 40) * 0.5) < 25)
+                                                {
+                                                   if(this.TraceLine(this.puls[this.i].x,this.puls[this.i].y - 20,this.mens[this.i2].x,this.mens[this.i2].y - 40))
+                                                   {
+                                                      this.atox[this.puls[this.i].attached] = (this.atox[this.puls[this.i].attached] + this.atox[this.mens[this.i2].b_body] * 3) / 4;
+                                                      this.atoy[this.puls[this.i].attached] = (this.atoy[this.puls[this.i].attached] + this.atoy[this.mens[this.i2].b_body] * 3) / 4;
+                                                      if(Math.random() < 0.2 * this.GSPEED)
+                                                      {
+                                                         this.mens[this.i2].hea -= 15 * this.puls[this.i].power;
+                                                         this.PlaySound(this.s_blood_hit,this.puls[this.i].x,this.puls[this.i].y);
+                                                         this.effcolor = this.i2;
+                                                         this.FlowAt(this.puls[this.i].x,this.puls[this.i].y,0,-this.puls[this.i].spx,-this.puls[this.i].spy,2);
+                                                         if(this.HQ && this.SCREEN_EFFECTS)
+                                                         {
+                                                            if(this.puls[this.i].master == this.MP_myid)
+                                                            {
+                                                               if(!this.mens[this.i2].dead)
+                                                               {
+                                                                  this.whitness.alpha += 15 * this.puls[this.i].power / this.mens[this.i2].hmax;
+                                                                  if(this.mens[this.i2].hea <= 0)
+                                                                  {
+                                                                     this.whitness.alpha += 0.5;
+                                                                  }
+                                                                  this.whitness.visible = true;
+                                                               }
+                                                            }
+                                                         }
+                                                         this.Hurt(this.i2);
+                                                         if(this.i2 == this.MP_myid)
+                                                         {
+                                                            this.HurtMyPlayer(this.puls[this.i].x - this.mens[this.i2].x,this.puls[this.i].y - this.mens[this.i2].y + 40,15 * this.puls[this.i].power);
+                                                         }
+                                                      }
+                                                   }
+                                                }
+                                             }
+                                          }
+                                       }
+                                       ++this.i2;
+                                    }
+                                 }
+                              }
+                           }
+                           else if(this.puls[this.i].visible == false)
+                           {
+                              this.aio[this.puls[this.i].attached] = -1;
+                              if(this.puls[this.i].cclass == 4)
+                              {
+                                 this.PhysicsExplosion(this.puls[this.i].x - this.puls[this.i].spx * 0.5 * this.thispulspeed,this.puls[this.i].y - this.puls[this.i].spy * 0.5 * this.thispulspeed,50 * this.puls[this.i].maxpower,5 * this.puls[this.i].maxpower,40 * this.puls[this.i].maxpower,this.puls[this.i].master);
+                                 this.ExplosionSound(this.puls[this.i].x - this.puls[this.i].spx * 0.5 * this.thispulspeed,this.puls[this.i].y - this.puls[this.i].spy * 0.5 * this.thispulspeed);
+                              }
+                              else if(this.puls[this.i].cclass == 6)
+                              {
+                                 if(this.puls[this.i].nadekind == 1)
+                                 {
+                                    if(this.MP_mode)
+                                    {
+                                       this.PhysicsExplosion(this.puls[this.i].x - this.puls[this.i].spx * 0.5 * this.thispulspeed,this.puls[this.i].y - this.puls[this.i].spy * 0.5 * this.thispulspeed,50 * this.puls[this.i].maxpower,5 * this.puls[this.i].maxpower,50 * this.puls[this.i].maxpower,this.puls[this.i].master);
+                                    }
+                                    else
+                                    {
+                                       this.PhysicsExplosion(this.puls[this.i].x - this.puls[this.i].spx * 0.5 * this.thispulspeed,this.puls[this.i].y - this.puls[this.i].spy * 0.5 * this.thispulspeed,50 * this.puls[this.i].maxpower,5 * this.puls[this.i].maxpower,100 * this.puls[this.i].maxpower,this.puls[this.i].master);
+                                    }
+                                    this.ExplosionSound(this.puls[this.i].x - this.puls[this.i].spx * 0.5 * this.thispulspeed,this.puls[this.i].y - this.puls[this.i].spy * 0.5 * this.thispulspeed);
+                                 }
+                                 if(this.puls[this.i].nadekind == 2)
+                                 {
+                                    this.PlaySound(this.s_portnade_explode,this.puls[this.i].x,this.puls[this.i].y);
+                                    this.mcc = this.mens[this.puls[this.i].master];
+                                    if(this.mcc.hea > 0)
+                                    {
+                                       this.mcc.stability = -1;
+                                       this.u = this.ax[this.mcc.b_toe] - this.puls[this.i].x;
+                                       this.v = this.ay[this.mcc.b_toe] - this.puls[this.i].y;
+                                       this.mcc.tox += this.puls[this.i].spx;
+                                       this.mcc.toy += this.puls[this.i].spy;
+                                       if(this.puls[this.i].master == this.MP_myid)
+                                       {
+                                          this.game.x += this.u;
+                                          this.game.y += this.v;
+                                       }
+                                       this.i4 = 0;
+                                       while(this.i4 < this.atotal)
+                                       {
+                                          if(this.aof[this.i4] == this.mcc.idd)
+                                          {
+                                             this.ax[this.i4] -= this.u;
+                                             this.ay[this.i4] -= this.v;
+                                             this.atox[this.i4] += this.puls[this.i].spx;
+                                             this.atoy[this.i4] += this.puls[this.i].spy;
+                                             if(this.LITE_PHYS)
+                                             {
+                                                this.lax[this.i4] -= this.u;
+                                                this.lay[this.i4] -= this.v;
+                                             }
+                                          }
+                                          ++this.i4;
+                                       }
+                                       this.Effect(this.mcc.x,this.mcc.y - 41,14,1,0);
+                                       this.mcc.x -= this.u;
+                                       this.mcc.y -= this.v;
+                                       this.Effect(this.mcc.x,this.mcc.y - 41,14,1,0);
+                                       this.i4 = 0;
+                                       while(this.i4 < this.vehiclestotal)
+                                       {
+                                          if(this.vehicles[this.i4].io)
+                                          {
+                                             if(this.vehicles[this.i4].master == this.mcc.idd)
+                                             {
+                                                if(this.vehicles[this.i4].typ == 5 || this.vehicles[this.i4].typ == 6)
+                                                {
+                                                   this.vehicles[this.i4].master = -1;
+                                                }
+                                             }
+                                          }
+                                          ++this.i4;
+                                       }
+                                       if(this.mcc.incar != -1)
+                                       {
+                                          PutOutCar(this.mcc.incar);
+                                       }
+                                    }
+                                 }
+                              }
+                           }
+                           else
+                           {
+                              this.puls[this.i].rotation += this.puls[this.i].spx;
+                           }
+                        }
+                        if(this.puls[this.i].cclass == 2)
+                        {
+                           if(this.puls[this.i].currentFrame != 15)
+                           {
+                              this.PAlert(this.puls[this.i].x,this.puls[this.i].y);
+                              if(this.puls[this.i].visible)
+                              {
+                                 if(this.puls[this.i].maxpower < 5)
+                                 {
+                                    this.Effect(this.puls[this.i].x,this.puls[this.i].y,5,this.puls[this.i].rotation,0);
+                                 }
+                                 else
+                                 {
+                                    this.Effect(this.puls[this.i].x,this.puls[this.i].y,17,this.puls[this.i].rotation,0);
+                                 }
+                              }
+                              else
+                              {
+                                 this.Effect(this.puls[this.i].x - this.puls[this.i].spx / 2,this.puls[this.i].y - this.puls[this.i].spy / 2,6,0,0);
+                                 this.cx = (this.puls[this.i].maxpower + this.puls[this.i].power) / 2;
+                                 this.i2 = 0;
+                                 while(this.i2 < Math.sqrt(this.cx) * 2 || this.i2 < 3)
+                                 {
+                                    this.Effect(this.puls[this.i].x - this.puls[this.i].spx,this.puls[this.i].y - this.puls[this.i].spy,8,-this.puls[this.i].spx * this.cx * 0.03 * Math.random(),-this.puls[this.i].spy * this.cx * 0.03 * Math.random());
+                                    ++this.i2;
+                                 }
+                              }
+                           }
+                           else if(!this.puls[this.i].visible)
+                           {
+                              this.Effect(this.puls[this.i].x - this.puls[this.i].spx,this.puls[this.i].y - this.puls[this.i].spy,8,-this.puls[this.i].spx * this.puls[this.i].maxpower * 0.03,-this.puls[this.i].spy * this.puls[this.i].maxpower * 0.03);
+                              this.Effect(this.puls[this.i].x - this.puls[this.i].spx,this.puls[this.i].y - this.puls[this.i].spy,8,-this.puls[this.i].spx * this.puls[this.i].maxpower * 0.03,-this.puls[this.i].spy * this.puls[this.i].maxpower * 0.03);
+                              this.Effect(this.puls[this.i].x - this.puls[this.i].spx,this.puls[this.i].y - this.puls[this.i].spy,8,-this.puls[this.i].spx * this.puls[this.i].maxpower * 0.03,-this.puls[this.i].spy * this.puls[this.i].maxpower * 0.03);
+                           }
+                        }
+                        if(this.DEBUG_MODE)
+                        {
+                           this.debug_screen.graphics.lineStyle(4,0);
+                           this.debug_screen.graphics.moveTo(this.puls[this.i].lx,this.puls[this.i].ly);
+                           this.debug_screen.graphics.lineTo(this.puls[this.i].nx,this.puls[this.i].ny);
+                           this.debug_screen.graphics.lineStyle(2,65280);
+                           this.debug_screen.graphics.moveTo(this.puls[this.i].lx,this.puls[this.i].ly);
+                           this.debug_screen.graphics.lineTo(this.puls[this.i].nx,this.puls[this.i].ny);
+                        }
+                        ++this.i7;
+                     }
+                  }
+                  else
+                  {
+                     --this.puls[this.i].lag;
+                     if(this.puls[this.i].lag <= 0)
+                     {
+                        this.puls[this.i].lag = 0;
+                     }
+                  }
+               }
+            }
+            ++this.i;
+         }
+      }
+      
+      public function Logic_eff_blood(param1:MovieClip) : void
+      {
+         var _loc2_:Number = NaN;
+         param1.float_frame += param1.framespeed * this.GSPEED;
+         if(param1.float_frame > 90)
+         {
+            param1.visible = false;
+         }
+         else
+         {
+            if(param1.float_frame < 6)
+            {
+               param1.inner_blood_cloud.alpha = 1 - param1.float_frame / 6;
+            }
+            else if(param1.inner_blood_cloud.visible)
+            {
+               param1.inner_blood_cloud.visible = false;
+            }
+            if(param1.float_frame < 20)
+            {
+               param1.inner_blood_detail1.alpha = 1 - param1.float_frame / 20;
+               param1.inner_blood_detail1.x = param1.inner_blood_detail1.y = -6 * (1 - param1.float_frame / 20);
+            }
+            else if(param1.inner_blood_detail1.visible)
+            {
+               param1.inner_blood_detail1.visible = false;
+            }
+            if(param1.float_frame < 15)
+            {
+               param1.inner_blood_detail2.alpha = 1 - param1.float_frame / 15;
+               param1.inner_blood_detail2.y = -8 * (1 - param1.float_frame / 15);
+            }
+            else if(param1.inner_blood_detail2.visible)
+            {
+               param1.inner_blood_detail2.visible = false;
+            }
+            if(param1.float_frame < 20)
+            {
+               _loc2_ = param1.float_frame / 20;
+               param1.inner_blood_detail3.scaleX = param1.inner_blood_detail3.scaleY = 2 * (1 - _loc2_) + 1 * _loc2_;
+            }
+            else if(param1.float_frame < 85)
+            {
+               if(param1.inner_blood_detail3.scaleY != 1)
+               {
+                  param1.inner_blood_detail3.scaleX = param1.inner_blood_detail3.scaleY = 1;
+               }
+            }
+            else
+            {
+               param1.inner_blood_detail3.alpha = 1 - (param1.float_frame - 85) / 5;
+            }
+         }
+      }
+      
+      public function Logic_eff_blood_sprite(param1:MovieClip) : void
+      {
+         var _loc2_:Number = NaN;
+         param1.float_frame += param1.framespeed * this.GSPEED;
+         if(param1.float_frame > 35)
+         {
+            param1.visible = false;
+         }
+         else
+         {
+            _loc2_ = 1 - Math.pow(1 - param1.float_frame / 35,2);
+            param1.inner_blood_splat1.scaleX = 0.179 * (1 - _loc2_) + 0.864 * _loc2_;
+            param1.inner_blood_splat1.scaleY = 0.179 * (1 - _loc2_) + 1.163 * _loc2_;
+            param1.inner_blood_splat1.alpha = 1 - _loc2_;
+            if(param1.float_frame < 5)
+            {
+               _loc2_ = param1.float_frame / 5;
+               param1.inner_blood_splat2.scaleX = param1.inner_blood_splat2.scaleY = 1 - _loc2_ + 1.88 * _loc2_;
+               param1.inner_blood_splat2.alpha = 1 - _loc2_ + 0.59 * _loc2_;
+            }
+            else if(param1.float_frame < 15)
+            {
+               _loc2_ = (param1.float_frame - 5) / 10;
+               param1.inner_blood_splat2.scaleX = param1.inner_blood_splat2.scaleY = 1.88 * (1 - _loc2_) + 3.11 * _loc2_;
+               param1.inner_blood_splat2.alpha = 0.59 * (1 - _loc2_);
+            }
+            else if(param1.inner_blood_splat2.visible)
+            {
+               param1.inner_blood_splat2.visible = false;
+            }
+            if(param1.float_frame < 4)
+            {
+               _loc2_ = param1.float_frame / 4;
+               param1.inner_blood_splat3.scaleX = 0.307 * (1 - _loc2_) + 0.554 * _loc2_;
+               param1.inner_blood_splat3.scaleY = 0.307 * (1 - _loc2_) + 0.636 * _loc2_;
+               param1.inner_blood_splat3.alpha = 1 - _loc2_ + 0.71 * _loc2_;
+            }
+            else if(param1.float_frame < 4)
+            {
+               _loc2_ = (param1.float_frame - 4) / 31;
+               param1.inner_blood_splat3.scaleX = 0.554 * (1 - _loc2_) + 0.815 * _loc2_;
+               param1.inner_blood_splat3.scaleY = 0.636 * (1 - _loc2_) + 1.096 * _loc2_;
+               param1.inner_blood_splat3.alpha = 0.71 * (1 - _loc2_);
+            }
+         }
+      }
+      
+      public function EffectsLogic() : void
+      {
+         var _loc1_:* = 0;
+         this.i = 0;
+         while(this.i < this.maxef)
+         {
+            if(this.ef[this.i] != null)
+            {
+               if(this.ef[this.i].visible)
+               {
+                  if(this.ef[this.i].typ == 0)
+                  {
+                     if(this.ef[this.i].framespeed == 2)
+                     {
+                        if(this.ef[this.i].expl != undefined)
+                        {
+                           if(this.ef[this.i].expl != null)
+                           {
+                              if(this.ef[this.i].contains(this.ef[this.i].expl))
+                              {
+                                 this.MeasureStart(9);
+                                 this.ef[this.i].expl.gotoAndStop(Math.min(this.ef[this.i].expl.totalFrames,this.ef[this.i].expl.currentFrame + Math.ceil(this.ef[this.i].framespeed * this.GSPEED)));
+                                 this.MeasureStop(9);
+                              }
+                           }
+                        }
+                     }
+                  }
+                  if(this.ef[this.i].typ == 1 || this.ef[this.i].typ == 4)
+                  {
+                     this.ok = true;
+                     for each(this.i2 in this.GetNearBoxBSP_at(this.ef[this.i].x,this.ef[this.i].y))
+                     {
+                        if(this.ef[this.i].x > this.boxx[this.i2])
+                        {
+                           if(this.ef[this.i].x < this.boxx[this.i2] + this.boxw[this.i2])
+                           {
+                              if(this.ef[this.i].y > this.boxy[this.i2])
+                              {
+                                 if(this.ef[this.i].y < this.boxy[this.i2] + this.boxh[this.i2])
+                                 {
+                                    this.ok = false;
+                                    break;
+                                 }
+                              }
+                           }
+                        }
+                     }
+                     if(this.ok)
+                     {
+                        this.ef[this.i].x += this.ef[this.i].tox * this.GSPEED;
+                        this.ef[this.i].y += this.ef[this.i].toy * this.GSPEED;
+                        this.ef[this.i].toy += this.gravity * this.GSPEED;
+                        if(this.ef[this.i].typ == 1)
+                        {
+                           this.ef[this.i].rotation += this.ef[this.i].toang * this.GSPEED;
+                        }
+                        else
+                        {
+                           this.ef[this.i].rotation = -Math.atan2(this.ef[this.i].tox,this.ef[this.i].toy) / Math.PI * 180;
+                        }
+                     }
+                     this.ok = false;
+                     this.i2 = 0;
+                     while(this.i2 < this.watertotal && !this.ok)
+                     {
+                        if(this.ef[this.i].x > this.wax[this.i2])
+                        {
+                           if(this.ef[this.i].x < this.wax[this.i2] + this.waw[this.i2])
+                           {
+                              if(this.ef[this.i].y > this.way[this.i2])
+                              {
+                                 if(this.ef[this.i].y < this.way[this.i2] + this.wah[this.i2])
+                                 {
+                                    this.ok = true;
+                                 }
+                              }
+                           }
+                        }
+                        ++this.i2;
+                     }
+                     if(this.ok)
+                     {
+                        if(this.ef[this.i].typ == 1)
+                        {
+                           this.ef[this.i].tox *= Math.pow(0.9,this.GSPEED);
+                           this.ef[this.i].toy *= Math.pow(0.9,this.GSPEED);
+                           this.ef[this.i].toy -= this.gravity * 1.1 * this.GSPEED;
+                           this.ef[this.i].toang = Math.pow(0.9,this.GSPEED);
+                        }
+                        else
+                        {
+                           this.ef[this.i].visible = false;
+                        }
+                     }
+                     if(this.ef[this.i].typ == 1)
+                     {
+                        this.MeasureStart(10);
+                        if(this.ef[this.i].inner_blood_cloud == undefined)
+                        {
+                           _loc1_ = int(Math.ceil(this.ef[this.i].framespeed * this.GSPEED));
+                           while(_loc1_ > 0)
+                           {
+                              this.ef[this.i].nextFrame();
+                              _loc1_--;
+                           }
+                        }
+                        else
+                        {
+                           this.Logic_eff_blood(this.ef[this.i]);
+                        }
+                        this.MeasureStop(10);
+                     }
+                  }
+                  if(this.ef[this.i].typ == 2)
+                  {
+                     this.ef[this.i].x += -1 + Math.random() * 2;
+                     this.ef[this.i].y -= this.gravity * 5;
+                     this.ok = false;
+                     this.i2 = 0;
+                     while(this.i2 < this.watertotal && !this.ok)
+                     {
+                        if(this.ef[this.i].x > this.wax[this.i2])
+                        {
+                           if(this.ef[this.i].x < this.wax[this.i2] + this.waw[this.i2])
+                           {
+                              if(this.ef[this.i].y > this.way[this.i2])
+                              {
+                                 if(this.ef[this.i].y < this.way[this.i2] + this.wah[this.i2])
+                                 {
+                                    this.ok = true;
+                                    break;
+                                 }
+                              }
+                           }
+                        }
+                        ++this.i2;
+                     }
+                     if(this.ok)
+                     {
+                        for each(this.i2 in this.GetNearBoxBSP_at(this.ef[this.i].x,this.ef[this.i].y))
+                        {
+                           if(this.ef[this.i].x > this.boxx[this.i2])
+                           {
+                              if(this.ef[this.i].x < this.boxx[this.i2] + this.boxw[this.i2])
+                              {
+                                 if(this.ef[this.i].y > this.boxy[this.i2])
+                                 {
+                                    if(this.ef[this.i].y < this.boxy[this.i2] + this.boxh[this.i2])
+                                    {
+                                       this.ok = false;
+                                       break;
+                                    }
+                                 }
+                              }
+                           }
+                        }
+                     }
+                     if(!this.ok)
+                     {
+                        this.ef[this.i].visible = false;
+                     }
+                  }
+                  if(this.ef[this.i].typ == 3)
+                  {
+                     this.ef[this.i].x += this.ef[this.i].tox * this.GSPEED;
+                     this.ef[this.i].y += this.ef[this.i].toy * this.GSPEED;
+                     this.ef[this.i].toy += this.gravity * this.GSPEED;
+                     this.ok = true;
+                     this.i2 = 0;
+                     while(this.i2 < this.watertotal && Boolean(this.ok))
+                     {
+                        if(this.ef[this.i].x > this.wax[this.i2])
+                        {
+                           if(this.ef[this.i].x < this.wax[this.i2] + this.waw[this.i2])
+                           {
+                              if(this.ef[this.i].y > this.way[this.i2])
+                              {
+                                 if(this.ef[this.i].y < this.way[this.i2] + this.wah[this.i2])
+                                 {
+                                    this.ef[this.i].visible = false;
+                                    this.ok = false;
+                                 }
+                              }
+                           }
+                        }
+                        ++this.i2;
+                     }
+                     this.ok = true;
+                     for each(this.i2 in this.GetNearBoxBSP_at(this.ef[this.i].x,this.ef[this.i].y))
+                     {
+                        if(this.ef[this.i].x > this.boxx[this.i2])
+                        {
+                           if(this.ef[this.i].x < this.boxx[this.i2] + this.boxw[this.i2])
+                           {
+                              if(this.ef[this.i].y > this.boxy[this.i2])
+                              {
+                                 if(this.ef[this.i].y < this.boxy[this.i2] + this.boxh[this.i2])
+                                 {
+                                    this.ef[this.i].tox = 0;
+                                    this.ef[this.i].toy = 0;
+                                    this.ok = false;
+                                    break;
+                                 }
+                              }
+                           }
+                        }
+                     }
+                  }
+                  if(this.ef[this.i].typ == 5)
+                  {
+                     this.ok = false;
+                     for each(this.i2 in this.GetNearBoxBSP_at(this.ef[this.i].x,this.ef[this.i].y))
+                     {
+                        if(this.ef[this.i].x > this.boxx[this.i2])
+                        {
+                           if(this.ef[this.i].x < this.boxx[this.i2] + this.boxw[this.i2])
+                           {
+                              if(this.ef[this.i].y > this.boxy[this.i2])
+                              {
+                                 if(this.ef[this.i].y < this.boxy[this.i2] + this.boxh[this.i2])
+                                 {
+                                    this.ok = true;
+                                    break;
+                                 }
+                              }
+                           }
+                        }
+                     }
+                     if(this.ok)
+                     {
+                        this.ef[this.i].tox *= Math.pow(0.5,this.GSPEED);
+                        this.ef[this.i].toy *= Math.pow(0.5,this.GSPEED);
+                        this.ef[this.i].alpha -= 50 * this.GSPEED;
+                        if(this.ef[this.i].alpha < 0)
+                        {
+                           this.ef[this.i].visible = false;
+                        }
+                     }
+                     this.ef[this.i].x += this.ef[this.i].tox * this.GSPEED;
+                     this.ef[this.i].y += this.ef[this.i].toy * this.GSPEED;
+                     this.ef[this.i].toy += this.gravity * this.GSPEED;
+                     this.MeasureStart(11);
+                     if(this.ef[this.i].inner_blood_splat1 == undefined)
+                     {
+                        _loc1_ = int(Math.ceil(this.ef[this.i].framespeed * this.GSPEED));
+                        while(_loc1_ > 0)
+                        {
+                           this.ef[this.i].nextFrame();
+                           _loc1_--;
+                        }
+                     }
+                     else
+                     {
+                        this.Logic_eff_blood_sprite(this.ef[this.i]);
+                     }
+                     this.MeasureStop(11);
+                  }
+                  if(this.ef[this.i].typ == 6)
+                  {
+                     if(Math.abs(this.ef[this.i].x - this.ax[this.mens[this.ef[this.i].attached].b_head_start]) < 200)
+                     {
+                        if(Math.abs(this.ef[this.i].y - (this.ay[this.mens[this.ef[this.i].attached].b_head_start] - 30)) < 200)
+                        {
+                           this.ef[this.i].x = (this.ax[this.mens[this.ef[this.i].attached].b_head_start] * this.GSPEED + this.ef[this.i].x * 5) / (5 + this.GSPEED);
+                           this.ef[this.i].y = ((this.ay[this.mens[this.ef[this.i].attached].b_head_start] - 30) * this.GSPEED + this.ef[this.i].y * 5) / (5 + this.GSPEED);
+                        }
+                     }
+                     if(this.ef[this.i].totalFrames < 90)
+                     {
+                        if(this.ef[this.i].currentFrame > 20 + this.ef[this.i].msgtext.text.length * 2)
+                        {
+                           this.ef[this.i].alpha -= this.GSPEED * 0.1;
+                           if(this.ef[this.i].alpha < 0)
+                           {
+                              this.ef[this.i].visible = false;
+                           }
+                        }
+                     }
+                  }
+               }
+            }
+            ++this.i;
+         }
+      }
+      
+      public function PlayerLogic() : void
+      {
+         var betterdist:Number = NaN;
+         var betteri:int = 0;
+         var newdis:Number = NaN;
+         this.i = 0;
+         while(this.i < this.playerstotal)
+         {
+            if(this.mens[this.i].io)
+            {
+               if(this.i == this.MP_myid)
+               {
+                  this.thispulspeed = this.GSPEED2;
+               }
+               else
+               {
+                  this.thispulspeed = this.GSPEED;
+               }
+               if(this.mens[this.i].team == this.mens[this.MP_myid].team || this.PRO_BOTS)
+               {
+                  if(!this.mens[this.i].dying)
+                  {
+                     if(!this.mens[this.i].dead)
+                     {
+                        if(this.mens[this.i].hea > 0)
+                        {
+                           if(this.mens[this.i].regentim * this.thispulspeed < 180)
+                           {
+                              ++this.mens[this.i].regentim;
+                           }
+                           if(this.mens[this.i].regentim * this.thispulspeed > 30)
+                           {
+                              if(this.mens[this.i].hea < this.mens[this.i].hmax)
+                              {
+                                 if(!this.ARCADE_GAME_MODE)
+                                 {
+                                    if(this.mens[this.i].regentim * this.thispulspeed > 60)
+                                    {
+                                       this.mens[this.i].hea = Math.min(this.mens[this.i].hea + 1,this.mens[this.i].hmax);
+                                    }
+                                 }
+                                 else if(this.mens[this.i].regentim * this.thispulspeed < 60)
+                                 {
+                                    this.mens[this.i].hea = Math.min(this.mens[this.i].hea + 1,this.mens[this.i].hmax);
+                                 }
+                                 else if(this.mens[this.i].regentim * this.thispulspeed < 90)
+                                 {
+                                    this.mens[this.i].hea = Math.min(this.mens[this.i].hea + 2,this.mens[this.i].hmax);
+                                 }
+                                 else
+                                 {
+                                    this.mens[this.i].hea = Math.min(this.mens[this.i].hea + 4,this.mens[this.i].hmax);
+                                 }
+                              }
+                           }
+                        }
+                     }
+                  }
+               }
+               if(Boolean(this.mens[this.i].brk_body && (this.ax[this.mens[this.i].b_body] > this.render_minX && this.ax[this.mens[this.i].b_body] < this.render_maxX && this.ay[this.mens[this.i].b_body] > this.render_minY && this.ay[this.mens[this.i].b_body] < this.render_maxY || this.ax[this.mens[this.i].b_toe] > this.render_minX && this.ax[this.mens[this.i].b_toe] < this.render_maxX && this.ay[this.mens[this.i].b_toe] > this.render_minY && this.ay[this.mens[this.i].b_toe] < this.render_maxY) || !this.mens[this.i].brk_body && this.ax[this.mens[this.i].b_body] > this.render_minX && this.ax[this.mens[this.i].b_body] < this.render_maxX && this.ay[this.mens[this.i].b_body] > this.render_minY && this.ay[this.mens[this.i].b_body] < this.render_maxY || this.mens[this.i].x > this.render_minX && this.mens[this.i].x < this.render_maxX && this.mens[this.i].y > this.render_minY && this.mens[this.i].y < this.render_maxY || this.mens[this.i].isplayer || this.mens[this.i].hunt != -1) || Boolean(!this.mens[this.i].isplayer && this
+               .mens[this.i].botaction == 1) || Boolean(this.mens[this.i].incar != -1) && Boolean(this.aactive[-200 - this.mens[this.i].incar]))
+               {
+                  this.aactive[this.i] = true;
+                  this.mc = this.mens[this.i];
+                  if(this.mc.notspawned)
+                  {
+                     this.SpawnPlayerImmediately(this.mc);
+                  }
+                  if(this.MP_mode)
+                  {
+                     this.VeriftMP(this.mc.b_body,-7);
+                     this.VeriftMP(this.mc.b_toe,-7);
+                     this.VeriftMP(this.mc.b_leg1,-7);
+                     this.VeriftMP(this.mc.b_leg2,-7);
+                     this.VeriftMP(this.mc.b_arm1,-7);
+                     this.VeriftMP(this.mc.b_arm2,-7);
+                     this.VeriftMP(this.mc.b_head_start,-7);
+                     this.VeriftMP(this.mc.b_head_end,-7);
+                  }
+                  if(this.MP_gamestate != 1 || !this.mc.dead)
+                  {
+                     if(!this.mc.dead || !this.mc.brk_body && !this.mc.brk_head)
+                     {
+                        if(this.mc.isplayer)
+                        {
+                           if(this.mc.mp_controlled)
+                           {
+                              this.u = this.mens[this.i].mp_x - this.ax[this.mens[this.i].b_toe];
+                              this.v = this.mens[this.i].mp_y - this.ay[this.mens[this.i].b_toe];
+                              this.u2 = this.mens[this.i].mp_x2 - this.ax[this.mens[this.i].b_body];
+                              this.v2 = this.mens[this.i].mp_y2 - this.ay[this.mens[this.i].b_body];
+                              this.u += this.mens[this.i].mp_tox * this.mc.mp_time;
+                              this.v += this.mens[this.i].mp_toy * this.mc.mp_time;
+                              this.u2 += this.mens[this.i].mp_tox2 * this.mc.mp_time;
+                              this.v2 += this.mens[this.i].mp_toy2 * this.mc.mp_time;
+                              this.xx2 = Math.cos(this.mc.mp_time) * 0.5 + 0.5;
+                              this.mc.mp_time += this.GSPEED * 0.2;
+                              if(this.mc.mp_time > Math.PI)
+                              {
+                                 this.mc.mp_controlled = false;
+                              }
+                              this.xx = this.VectorDist2D(this.u,this.v);
+                              if(Boolean(isNaN(this.u)) || Boolean(isNaN(this.v)) || this.u == undefined || this.v == undefined)
+                              {
+                              }
+                              if(this.xx < 200)
+                              {
+                                 this.xx2 = this.xx2 / 200 * this.xx;
+                                 if(this.xx > 5)
+                                 {
+                                    this.TurnMPBone(this.mens[this.i].b_toe,this.mens[this.i].mp_tox,this.mens[this.i].mp_toy,this.u,this.v);
+                                    this.TurnMPBone(this.mens[this.i].b_leg1,this.mens[this.i].mp_tox,this.mens[this.i].mp_toy,this.u,this.v);
+                                    this.TurnMPBone(this.mens[this.i].b_leg2,this.mens[this.i].mp_tox,this.mens[this.i].mp_toy,this.u,this.v);
+                                    this.TurnMPBone(this.mens[this.i].b_body,this.mens[this.i].mp_tox2,this.mens[this.i].mp_toy2,this.u2,this.v2);
+                                    this.TurnMPBone(this.mens[this.i].b_head_start,this.mens[this.i].mp_tox2,this.mens[this.i].mp_toy2,this.u2,this.v2);
+                                    this.TurnMPBone(this.mens[this.i].b_head_end,this.mens[this.i].mp_tox2,this.mens[this.i].mp_toy2,this.u2,this.v2);
+                                    this.TurnMPBone(this.mens[this.i].b_arm1,this.mens[this.i].mp_tox2,this.mens[this.i].mp_toy2,this.u2,this.v2);
+                                    this.TurnMPBone(this.mens[this.i].b_arm2,this.mens[this.i].mp_tox2,this.mens[this.i].mp_toy2,this.u2,this.v2);
+                                 }
+                              }
+                              else
+                              {
+                                 this.ax[this.mens[this.i].b_toe] += this.u;
+                                 this.ay[this.mens[this.i].b_toe] += this.v;
+                                 this.ax[this.mens[this.i].b_body] += this.u;
+                                 this.ay[this.mens[this.i].b_body] += this.v;
+                                 this.ax[this.mens[this.i].b_head_start] += this.u;
+                                 this.ay[this.mens[this.i].b_head_start] += this.v;
+                                 this.ax[this.mens[this.i].b_head_end] += this.u;
+                                 this.ay[this.mens[this.i].b_head_end] += this.v;
+                                 this.ax[this.mens[this.i].b_arm1] += this.u;
+                                 this.ay[this.mens[this.i].b_arm1] += this.v;
+                                 this.ax[this.mens[this.i].b_arm2] += this.u;
+                                 this.ay[this.mens[this.i].b_arm2] += this.v;
+                                 this.ax[this.mens[this.i].b_leg1] += this.u;
+                                 this.ay[this.mens[this.i].b_leg1] += this.v;
+                                 this.ax[this.mens[this.i].b_leg2] += this.u;
+                                 this.ay[this.mens[this.i].b_leg2] += this.v;
+                                 if(this.mc.b_brk1 != this.mc.b_body)
+                                 {
+                                    this.ax[this.mens[this.i].b_brk1] += this.u;
+                                    this.ay[this.mens[this.i].b_brk1] += this.v;
+                                 }
+                                 if(this.mc.b_brk2 != this.mc.b_body)
+                                 {
+                                    this.ax[this.mens[this.i].b_brk2] += this.u;
+                                    this.ay[this.mens[this.i].b_brk2] += this.v;
+                                 }
+                                 if(this.LITE_PHYS)
+                                 {
+                                    this.lax[this.mens[this.i].b_toe] += this.u;
+                                    this.lay[this.mens[this.i].b_toe] += this.v;
+                                    this.lax[this.mens[this.i].b_body] += this.u;
+                                    this.lay[this.mens[this.i].b_body] += this.v;
+                                    this.lax[this.mens[this.i].b_head_start] += this.u;
+                                    this.lay[this.mens[this.i].b_head_start] += this.v;
+                                    this.lax[this.mens[this.i].b_head_end] += this.u;
+                                    this.lay[this.mens[this.i].b_head_end] += this.v;
+                                    this.lax[this.mens[this.i].b_arm1] += this.u;
+                                    this.lay[this.mens[this.i].b_arm1] += this.v;
+                                    this.lax[this.mens[this.i].b_arm2] += this.u;
+                                    this.lay[this.mens[this.i].b_arm2] += this.v;
+                                    this.lax[this.mens[this.i].b_leg1] += this.u;
+                                    this.lay[this.mens[this.i].b_leg1] += this.v;
+                                    this.lax[this.mens[this.i].b_leg2] += this.u;
+                                    this.lay[this.mens[this.i].b_leg2] += this.v;
+                                    if(this.mc.b_brk1 != this.mc.b_body)
+                                    {
+                                       this.lax[this.mens[this.i].b_brk1] += this.u;
+                                       this.lay[this.mens[this.i].b_brk1] += this.v;
+                                    }
+                                    if(this.mc.b_brk2 != this.mc.b_body)
+                                    {
+                                       this.lax[this.mens[this.i].b_brk2] += this.u;
+                                       this.lay[this.mens[this.i].b_brk2] += this.v;
+                                    }
+                                 }
+                              }
+                           }
+                        }
+                     }
+                  }
+                  if(this.MP_mode)
+                  {
+                     this.VeriftMP(this.mc.b_body,-6);
+                     this.VeriftMP(this.mc.b_toe,-6);
+                     this.VeriftMP(this.mc.b_leg1,-6);
+                     this.VeriftMP(this.mc.b_leg2,-6);
+                     this.VeriftMP(this.mc.b_arm1,-6);
+                     this.VeriftMP(this.mc.b_arm2,-6);
+                     this.VeriftMP(this.mc.b_head_start,-6);
+                     this.VeriftMP(this.mc.b_head_end,-6);
+                  }
+                  if(this.mc.hea > 0)
+                  {
+                     this.i2 = 0;
+                     while(this.i2 < this.regionstotal)
+                     {
+                        if(this.regions[this.i2].use_on != 0)
+                        {
+                           if(this.mc.x > this.regions[this.i2].x)
+                           {
+                              if(this.mc.x < this.regions[this.i2].x + this.regions[this.i2].w)
+                              {
+                                 if(this.mc.y - 41 > this.regions[this.i2].y)
+                                 {
+                                    if(this.mc.y - 41 < this.regions[this.i2].y + this.regions[this.i2].h)
+                                    {
+                                       if(Boolean(this.regions[this.i2].use_on == 1 && (this.i == this.MP_myid && this.key_pick && this.mc.incar == -1) || this.regions[this.i2].use_on == 2 && this.mc.incar == -1 || this.regions[this.i2].use_on == 3 && this.mc.incar != -1 || this.regions[this.i2].use_on == 4 || (this.regions[this.i2].use_on == 6 || this.regions[this.i2].use_on == 7) && this.mc.isplayer && (!this.MP_mode || this.i == this.MP_myid) && this.mc.hea > 0 || this.regions[this.i2].use_on == 9 && (this.i == this.MP_myid && this.key_pick && this.mc.team == 12 && this.mc.incar == -1) || this.regions[this.i2].use_on == 10 && (this.i == this.MP_myid && this.key_pick && this.mc.team == 13 && this.mc.incar == -1)) || Boolean(this.regions[this.i2].use_on == 13 && (this.i == this.MP_myid && this.mc.team == 12 && this.mc.incar == -1 && this.mc.hea > 0)) || this.regions[this.i2].use_on == 14 && (this.i == this.MP_myid && this.mc.team == 13 && this.mc.incar == -1 && this.mc.hea > 0))
+                                       {
+                                          if(this.regions[this.i2].use_on == 7)
+                                          {
+                                             this.ok2 = true;
+                                             this.i4 = 0;
+                                             this.i3 = 0;
+                                             while(this.i3 < this.playerstotal)
+                                             {
+                                                if(this.mens[this.i3].team == this.mc.team)
+                                                {
+                                                   if(this.mens[this.i3].char == 1 || this.mens[this.i3].char == 3 || this.mens[this.i3].char == 13)
+                                                   {
+                                                      if(this.mens[this.i3].x > this.regions[this.i2].x && this.mens[this.i3].x < this.regions[this.i2].x + this.regions[this.i2].w && this.mens[this.i3].y - 41 > this.regions[this.i2].y && this.mens[this.i3].y - 41 < this.regions[this.i2].y + this.regions[this.i2].h && !this.mens[this.i3].dying)
+                                                      {
+                                                         ++this.i4;
+                                                      }
+                                                      else
+                                                      {
+                                                         this.ok2 = false;
+                                                      }
+                                                   }
+                                                }
+                                                ++this.i3;
+                                             }
+                                          }
+                                          if(Boolean(this.regions[this.i2].use_on == 6 || this.regions[this.i2].use_on < 6 || this.ok2 || this.regions[this.i2].use_on == 9 || this.regions[this.i2].use_on == 10) || Boolean(this.regions[this.i2].use_on == 13) || this.regions[this.i2].use_on == 14)
+                                          {
+                                             if(this.regions[this.i2].use_target != -1)
+                                             {
+                                                if(this.regions[this.i2].use_on == 1 || this.regions[this.i2].use_on == 9 || this.regions[this.i2].use_on == 10)
+                                                {
+                                                   if(Boolean(this.triggers[this.regions[this.i2].use_target].enabledd) && (this.triggers[this.regions[this.i2].use_target].maxcalls > 0 || this.triggers[this.regions[this.i2].use_target].maxcalls == -1))
+                                                   {
+                                                      this.PlaySound(this.s_t_switch2,this.regions[this.i2].x + this.regions[this.i2].w / 2,this.regions[this.i2].y + this.regions[this.i2].h / 2);
+                                                   }
+                                                   else
+                                                   {
+                                                      this.PlaySound(this.s_t_switch_denied,this.regions[this.i2].x + this.regions[this.i2].w / 2,this.regions[this.i2].y + this.regions[this.i2].h / 2);
+                                                   }
+                                                   this.key_pick = false;
+                                                }
+                                                if(Boolean(this.MP_mode && this.i == this.MP_myid) && Boolean(this.triggers[this.regions[this.i2].use_target].enabledd) && (this.triggers[this.regions[this.i2].use_target].maxcalls > 0 || this.triggers[this.regions[this.i2].use_target].maxcalls == -1))
+                                                {
+                                                   this.MP_custom_events += ";exec|" + this.regions[this.i2].use_target + "#" + this.i + "#" + this.i2;
+                                                }
+                                                if(!this.MP_mode || this.regions[this.i2].use_on != 1)
+                                                {
+                                                   this.TRIGGER_PLAYER_INITIATOR = this.i;
+                                                   this.triggers[this.regions[this.i2].use_target].forcehyperjump = false;
+                                                   this.EXEC_TRIGGER(this.regions[this.i2].use_target);
+                                                }
+                                                if(this.regions[this.i2].use_on == 1 || this.regions[this.i2].use_on == 9 || this.regions[this.i2].use_on == 10)
+                                                {
+                                                   if(this.regions[this.i2].mc != undefined)
+                                                   {
+                                                      if(Boolean(this.triggers[this.regions[this.i2].use_target].enabledd) && (this.triggers[this.regions[this.i2].use_target].maxcalls > 0 || this.triggers[this.regions[this.i2].use_target].maxcalls == -1))
+                                                      {
+                                                         this.regions[this.i2].mc.gotoAndStop(2);
+                                                      }
+                                                      else
+                                                      {
+                                                         this.regions[this.i2].mc.gotoAndStop(3);
+                                                      }
+                                                   }
+                                                }
+                                             }
+                                          }
+                                       }
+                                    }
+                                 }
+                              }
+                           }
+                        }
+                        ++this.i2;
+                     }
+                     if(this.i == this.MP_myid && !this.MP_half_bot)
+                     {
+                        if(!this.MP_spectator)
+                        {
+                           if(this.MP_gamestate != 2)
+                           {
+                              if(this.key_left)
+                              {
+                                 this.mc.act_movex = -1;
+                              }
+                              else if(this.key_right)
+                              {
+                                 this.mc.act_movex = 1;
+                              }
+                              else
+                              {
+                                 this.mc.act_movex = 0;
+                              }
+                              if(this.key_up)
+                              {
+                                 this.mc.act_movey = -1;
+                              }
+                              else if(this.key_down)
+                              {
+                                 this.mc.act_movey = 1;
+                              }
+                              else
+                              {
+                                 this.mc.act_movey = 0;
+                              }
+                           }
+                           else
+                           {
+                              this.mc.act_movex = 0;
+                              this.mc.act_movey = 0;
+                           }
+                           this.mc.tarx = (this.mouse_x - this.game.x) / this.game_scale;
+                           this.mc.tary = (this.mouse_y - this.game.y) / this.game_scale;
+                           if(this.fire && this.MP_gamestate == 0)
+                           {
+                              if(this.mc.act_fire == false)
+                              {
+                                 this.MP_custom_events += ";ss|" + this.MP_myid + "#" + this.mc.tarx + "#" + this.mc.tary;
+                              }
+                              this.mc.act_fire = true;
+                           }
+                           else
+                           {
+                              this.mc.act_fire = false;
+                           }
+                           if(Boolean(this.mc.act_fire) || Boolean(this.MP_mode) || Math.random() > 0.97)
+                           {
+                              this.i2 = 0;
+                              while(this.i2 < this.playerstotal)
+                              {
+                                 if(this.mens[this.i2].io)
+                                 {
+                                    if(this.mens[this.i2].team != this.mc.team)
+                                    {
+                                       if(!this.mens[this.i2].dead)
+                                       {
+                                          if(this.aactive[this.i2])
+                                          {
+                                             if(this.Dist2D(this.mc.tarx,this.mc.tary,this.mens[this.i2].x,this.mens[this.i2].y) < 150)
+                                             {
+                                                if(this.mc.hunt != this.i2)
+                                                {
+                                                   this.mc.hunt = -1;
+                                                   this.Alerted(this.mc);
+                                                   this.mc.hunt = this.i2;
+                                                }
+                                                this.i2 = this.playerstotal;
+                                             }
+                                          }
+                                       }
+                                    }
+                                 }
+                                 ++this.i2;
+                              }
+                           }
+                           if(this.mc.hunt != -1)
+                           {
+                              if(this.mc.hunt >= 0 && this.mc.hunt < this.playerstotal)
+                              {
+                                 if(this.mens[this.mc.hunt].io)
+                                 {
+                                    if(this.mens[this.mc.hunt].dead)
+                                    {
+                                       this.MakeHappy(this.mc);
+                                       this.mc.hunt = -1;
+                                    }
+                                    else if(this.Dist2D(this.mc.tarx,this.mc.tary,this.mens[this.mc.hunt].x,this.mens[this.mc.hunt].y) > 250)
+                                    {
+                                       this.mc.hunt = -1;
+                                    }
+                                 }
+                              }
+                           }
+                        }
+                     }
+                     else if(this.mc.botaction != 4)
+                     {
+                        if(this.MP_gamestate != 2)
+                        {
+                           if(!this.mc.isplayer || this.MP_myid == this.i && this.MP_half_bot)
+                           {
+                              if(this.DEBUG_MODE)
+                              {
+                              }
+                              this.mc.act_fire = false;
+                              this.bugs = false;
+                              this.injured = false;
+                              this.mc.act_movex = 0;
+                              this.mc.act_movey = 0;
+                              if(this.mc.team == this.mens[this.MP_myid].team || !this.EASY_MODE)
+                              {
+                                 this.i2 = 0;
+                                 while(this.i2 <= this.pulsmax)
+                                 {
+                                    if(this.puls[this.i2] != null)
+                                    {
+                                       if(this.puls[this.i2].visible == true)
+                                       {
+                                          if(this.mens[this.puls[this.i2].master].team != this.mc.team)
+                                          {
+                                             if(this.puls[this.i2].currentFrame == 14)
+                                             {
+                                                if(this.Dist2D(this.mc.x,this.mc.y,this.puls[this.i2].x,this.puls[this.i2].y) < 100)
+                                                {
+                                                   this.bugs = true;
+                                                   this.mc.tarx = (this.mc.tarx + this.puls[this.i2].x) / 2;
+                                                   this.mc.tary = (this.mc.tary + this.puls[this.i2].y) / 2;
+                                                }
+                                             }
+                                          }
+                                       }
+                                    }
+                                    ++this.i2;
+                                 }
+                                 if(this.CASUAL_MODE && this.AUTO_REVIVE || this.mc.team != this.mens[this.MP_myid].team)
+                                 {
+                                    if(this.mc.hunt == -1 || this.PRO_BOTS && (this.mc.hunt != -1 && this.mens[this.mc.hunt] != this.i))
+                                    {
+                                       this.i2 = this.mc.dying ? this.i : 0;
+                                       while(this.i2 < this.playerstotal && !this.injured)
+                                       {
+                                          if(this.mens[this.i2].io)
+                                          {
+                                             if(this.mens[this.i2].team == this.mc.team)
+                                             {
+                                                if(Boolean(this.mens[this.i2].dead) || Boolean(this.mens[this.i2].dying))
+                                                {
+                                                   if(!this.mens[this.i2].brk_head && !this.mens[this.i2].brk_arms && !this.mens[this.i2].brk_legs && !this.mens[this.i2].brk_body || this.i2 == this.i && (this.mens[this.i].hunt == -1 || this.mens[this.i].hea <= 15))
+                                                   {
+                                                      if(this.Dist2D(this.ax[this.mens[this.i2].b_body],this.ay[this.mens[this.i2].b_body],this.mc.x,this.mc.y) < 400)
+                                                      {
+                                                         this.ok = true;
+                                                         if(this.mc.curwea == -1 || this.guns[this.mc.curwea].stat_class != 7)
+                                                         {
+                                                            this.i3 = 0;
+                                                            while(this.i3 < this.gunstotal && Boolean(this.ok))
+                                                            {
+                                                               if(this.guns[this.i3].io)
+                                                               {
+                                                                  if(!this.guns[this.i3].forcars)
+                                                                  {
+                                                                     if(this.guns[this.i3].stat_class == 7)
+                                                                     {
+                                                                        if(this.guns[this.i3].picken_by == this.i)
+                                                                        {
+                                                                           this.ok = false;
+                                                                           this.mc.curwea = this.i3;
+                                                                           this.ChangedGun(this.i);
+                                                                        }
+                                                                     }
+                                                                  }
+                                                               }
+                                                               ++this.i3;
+                                                            }
+                                                         }
+                                                         if(this.mc.curwea != -1)
+                                                         {
+                                                            if(this.guns[this.mc.curwea].stat_class == 7)
+                                                            {
+                                                               if(this.mc.x < this.ax[this.mens[this.i2].b_body])
+                                                               {
+                                                                  this.mc.act_movex = 1;
+                                                               }
+                                                               else
+                                                               {
+                                                                  this.mc.act_movex = -1;
+                                                               }
+                                                               this.mc.act_movey = 1;
+                                                               if(this.i2 == this.i)
+                                                               {
+                                                                  this.mc.tarx = (this.mc.tarx + this.ax[this.mens[this.i2].b_leg1]) / 2;
+                                                                  this.mc.tary = (this.mc.tary + this.ay[this.mens[this.i2].b_leg1] + 20) / 2;
+                                                               }
+                                                               else
+                                                               {
+                                                                  this.mc.tarx = (this.mc.tarx + this.ax[this.mens[this.i2].b_body]) / 2;
+                                                                  this.mc.tary = (this.mc.tary + this.ay[this.mens[this.i2].b_body]) / 2;
+                                                               }
+                                                               if(this.Dist2D(this.ax[this.mens[this.i2].b_body],this.ay[this.mens[this.i2].b_body],this.mc.x,this.mc.y) < 100 || this.i2 == this.i)
+                                                               {
+                                                                  this.mc.act_fire = true;
+                                                               }
+                                                               this.mens[this.i2].deadtim = 0;
+                                                               this.mens[this.i2].alpha = 1;
+                                                               this.injured = true;
+                                                            }
+                                                         }
+                                                      }
+                                                   }
+                                                }
+                                             }
+                                          }
+                                          ++this.i2;
+                                       }
+                                    }
+                                 }
+                              }
+                              if(Boolean(this.bugs) || this.injured)
+                              {
+                                 if(this.bugs)
+                                 {
+                                    if(this.mc.curwea != -1)
+                                    {
+                                       this.mc.curwea = -1;
+                                       this.ChangedGun(this.i);
+                                    }
+                                    else if(this.mc.team != this.mens[this.MP_myid].team || Math.random() > 0.95 || this.PRO_BOTS)
+                                    {
+                                       if(this.injured && Boolean(this.mc.act_fire))
+                                       {
+                                          this.mc.act_movex = -this.mc.side;
+                                       }
+                                       else
+                                       {
+                                          this.mc.act_fire = true;
+                                       }
+                                    }
+                                 }
+                                 this.ok = false;
+                              }
+                              else
+                              {
+                                 if(Boolean(this.mc.isplayer) && Boolean(Math.random() > 0.5) || !this.mc.isplayer && Math.random() > 0.92)
+                                 {
+                                    this.mc.rand = Math.random();
+                                    this.mc.rand2 = Math.random();
+                                    this.mc.rand3 = Math.random();
+                                    if(!this.mc.dying)
+                                    {
+                                       if(this.mc.curwea != -1 && this.Dist2D(this.mc.x,this.mc.y,this.mc.tarx,this.mc.tary) < 100 && this.mc.hunt != -1)
+                                       {
+                                          this.mc.curwea = -1;
+                                          this.ChangedGun(this.i);
+                                       }
+                                       else if(Math.random() > 0.8 || this.mc.curwea == -1 && this.Dist2D(this.mc.x,this.mc.y,this.mc.tarx,this.mc.tary) > 100)
+                                       {
+                                          this.i2 = 0;
+                                          while(this.i2 < this.gunstotal)
+                                          {
+                                             if(this.guns[this.i2].io)
+                                             {
+                                                if(this.guns[this.i2].picken_by == this.i)
+                                                {
+                                                   if(!this.guns[this.i2].forcars)
+                                                   {
+                                                      if(this.i2 != this.mc.curwea)
+                                                      {
+                                                         if(this.guns[this.i2].wep > 0)
+                                                         {
+                                                            if(this.mc.curwea == -1 || this.CalcWepPriority(this.guns[this.mc.curwea]) < this.CalcWepPriority(this.guns[this.i2]))
+                                                            {
+                                                               this.mc.curwea = this.i2;
+                                                               this.ChangedGun(this.i);
+                                                               this.i2 = this.gunstotal;
+                                                            }
+                                                         }
+                                                      }
+                                                   }
+                                                }
+                                             }
+                                             ++this.i2;
+                                          }
+                                       }
+                                    }
+                                 }
+                                 this.ok = true;
+                                 if(this.mc.hunt != -1)
+                                 {
+                                    if(this.mens[this.mc.hunt].io)
+                                    {
+                                       this.mc2 = this.mens[this.mc.hunt];
+                                       this.mc.act_movex = 0;
+                                       this.mc.act_movey = 0;
+                                       this.mc.last_contact += 1;
+                                       this.xx = this.Dist2D(this.ax[this.mc.b_arm1],this.ay[this.mc.b_arm1],this.ax[this.mc2.b_body],this.ay[this.mc2.b_body]);
+                                       if(this.mc.curwea != -1)
+                                       {
+                                          this.i3 = this.guns[this.mc.curwea].stat_class;
+                                       }
+                                       else
+                                       {
+                                          this.i3 = -1;
+                                       }
+                                       if(this.mc2.hea > 0 && this.mc2.stability > 0)
+                                       {
+                                          if(this.i3 != 2)
+                                          {
+                                             this.rx = this.mc2.x - 30 + this.mc.rand * 60;
+                                             this.ry = this.mc2.y + 10 - this.mc.rand2 * 102;
+                                          }
+                                          else
+                                          {
+                                             this.rx = this.mc2.x - 20 + this.mc.rand * 40;
+                                             this.ry = this.mc2.y - this.mc.rand2 * 82;
+                                          }
+                                          if(!this.EASY_MODE || this.i == this.MP_myid)
+                                          {
+                                             if(this.xx < 270)
+                                             {
+                                                if(this.mc.rand3 > 0.9)
+                                                {
+                                                   this.ry = this.mc2.y - 82;
+                                                }
+                                             }
+                                          }
+                                       }
+                                       else
+                                       {
+                                          this.rx = this.ax[this.mc2.b_body] - 25 + this.mc.rand * 50;
+                                          this.ry = this.ay[this.mc2.b_body] - 25 + this.mc.rand2 * 50;
+                                       }
+                                       if(this.mc2.incar == -1)
+                                       {
+                                          if(this.i3 == 0)
+                                          {
+                                             this.rx += this.atox[this.mc2.b_toe] * this.xx / this.pspeed;
+                                             this.ry += this.atoy[this.mc2.b_toe] * this.xx / this.pspeed;
+                                             if(!this.TraceLine(this.mc.tarx,this.mc.tary,this.ax[this.mc.b_arm1],this.ay[this.mc.b_arm1]))
+                                             {
+                                                this.rx += (this.ax[this.mc.b_arm1] - this.ax[this.mc2.b_body]) / this.xx * 100;
+                                                this.ry += (this.ay[this.mc.b_arm1] - this.ay[this.mc2.b_body]) / this.xx * 100;
+                                             }
+                                          }
+                                          if(this.i3 == 1)
+                                          {
+                                             this.rx += this.atox[this.mc2.b_toe] * this.xx / this.pspeed;
+                                             this.ry += this.atoy[this.mc2.b_toe] * this.xx / this.pspeed;
+                                          }
+                                          if(this.i3 == 2)
+                                          {
+                                          }
+                                          if(this.i3 == 4 || this.i3 == 6)
+                                          {
+                                             this.rx += this.atox[this.mc2.b_toe] * this.xx / this.pspeed;
+                                             this.ry += this.atoy[this.mc2.b_toe] * this.xx / this.pspeed + (this.ay[this.mc.b_arm1] - this.ay[this.mc2.b_body]) * 0.5 - this.Math_abs(this.ax[this.mc.b_arm1] - this.ax[this.mc2.b_body]) * 0.5;
+                                          }
+                                       }
+                                       if(this.PRO_BOTS && (!this.LOW_HPS || this.FORCE_CUSTOM_MAP || this.MP_mode))
+                                       {
+                                          this.ok2 = true;
+                                       }
+                                       else
+                                       {
+                                          this.ok2 = (this.mc.side == 1 && this.mc.x < this.rx + 100 || this.mc.side == -1 && this.mc.x > this.rx - 100) && (this.mens[this.mc.hunt].alpha > 0.1 || this.mens[this.mc.hunt].incar != -1) && this.TraceLine(this.rx,this.ry,this.ax[this.mc.b_arm1],this.ay[this.mc.b_arm1]) || this.xx < 100 || this.i == this.MP_myid;
+                                       }
+                                       if(this.mc.enemy_vis_tim > 0 || Boolean(this.ok2))
+                                       {
+                                          --this.mc.enemy_vis_tim;
+                                          if(this.ok2)
+                                          {
+                                             this.mc.enemy_vis_tim = 45 / this.thispulspeed;
+                                          }
+                                          if(this.EASY_MODE && this.i != this.MP_myid)
+                                          {
+                                             this.mc.tarx = (this.mc.tarx * 13 + this.rx) / 14;
+                                             this.mc.tary = (this.mc.tary * 13 + this.ry) / 14;
+                                          }
+                                          else
+                                          {
+                                             this.mc.tarx = (this.mc.tarx * 1 + this.rx) / 2;
+                                             this.mc.tary = (this.mc.tary * 1 + this.ry) / 2;
+                                          }
+                                          this.ok = false;
+                                       }
+                                       else
+                                       {
+                                          if(this.TraceLine(this.rx,this.ry,this.ax[this.mc.b_arm1],this.ay[this.mc.b_arm1]))
+                                          {
+                                             this.mc.tarx = (this.mc.tarx * 5 + this.rx) / 6;
+                                             this.mc.tary = (this.mc.tary * 5 + this.ry) / 6;
+                                          }
+                                          if(this.Dist2D(this.mc.tarx,this.mc.tary,this.rx,this.ry) > 500)
+                                          {
+                                             this.mc.tarx = (this.mc.tarx * 10 + this.rx) / 11;
+                                             this.mc.tary = (this.mc.tary * 50 + this.ry) / 51;
+                                          }
+                                          this.mc.act_movey = 1;
+                                       }
+                                       if((Boolean(this.mc.curwea != -1 && this.guns[this.mc.curwea].ready || this.mc.arm1.lower.psi.visible)) && (Boolean(!this.mc.dying || !this.EASY_MODE && Math.random() > 0.85 || this.mc.incar != -1)) && (this.mc.stability >= -0.1 || !this.EASY_MODE))
+                                       {
+                                          this.cx = this.mc.rand3 * 200;
+                                          if(!this.ok && ((this.TraceLine(this.mc.tarx,this.mc.tary,this.ax[this.mc.b_arm1],this.ay[this.mc.b_arm1]) || this.mens[this.mc.hunt].alpha <= 0.1) && this.TraceAllyLine(this.i,this.mc.tarx,this.mc.tary,this.ax[this.mc.b_arm1],this.ay[this.mc.b_arm1])))
+                                          {
+                                             this.mc.last_contact = 0;
+                                             if(this.mc.curwea == -1 && Boolean(this.mc.arm1.lower.psi.visible))
+                                             {
+                                                if(this.Dist2D(this.mc.tarx,this.mc.tary,this.ax[this.mc.b_arm1],this.ay[this.mc.b_arm1]) > 50)
+                                                {
+                                                   if(this.ax[this.mc.b_arm1] > this.mc.tarx)
+                                                   {
+                                                      this.mc.act_movex = -1;
+                                                   }
+                                                   else
+                                                   {
+                                                      this.mc.act_movex = 1;
+                                                   }
+                                                }
+                                                if(this.Dist2D(this.mc.tarx,this.mc.tary,this.rx,this.ry) < 200)
+                                                {
+                                                   if(this.Dist2D(this.rx,this.ry,this.mc.x,this.mc.y - 41) < 70)
+                                                   {
+                                                      this.mc.act_fire = true;
+                                                   }
+                                                }
+                                             }
+                                             else
+                                             {
+                                                if(this.xx > 570 / this.game_scale + this.cx && this.EASY_MODE || this.xx > 1400 / this.game_scale)
+                                                {
+                                                   this.mc.act_fire = false;
+                                                }
+                                                else if(this.i3 != 2 && this.Dist2D(this.mc.tarx,this.mc.tary,this.rx,this.ry) < 50 + this.cx * 0.1 || this.i3 == 2 && this.Dist2D(this.mc.tarx,this.mc.tary,this.rx,this.ry) < 30 || this.xx > 600 / this.game_scale && this.Dist2D(this.mc.tarx,this.mc.tary,this.rx,this.ry) < 100 + this.cx || this.mens[this.mc.hunt].alpha <= 0.1)
+                                                {
+                                                   if(this.EASY_MODE && this.i != this.MP_myid)
+                                                   {
+                                                      if(Math.random() < Math.pow(0.2,this.GSPEED))
+                                                      {
+                                                         this.mc.act_fire = true;
+                                                      }
+                                                   }
+                                                   else
+                                                   {
+                                                      this.mc.tarx = this.rx;
+                                                      this.mc.tary = this.ry;
+                                                      this.mc.act_fire = true;
+                                                   }
+                                                }
+                                                if(this.mc.hea > this.mc.hmax * 0.5)
+                                                {
+                                                   if(this.Dist2D(this.mc.tarx,this.mc.tary,this.ax[this.mc.b_arm1],this.ay[this.mc.b_arm1]) > 250 + this.cx)
+                                                   {
+                                                      if(this.ax[this.mc.b_arm1] > this.mc.tarx)
+                                                      {
+                                                         this.mc.act_movex = -1;
+                                                      }
+                                                      else
+                                                      {
+                                                         this.mc.act_movex = 1;
+                                                      }
+                                                   }
+                                                }
+                                                else if(this.Dist2D(this.mc.tarx,this.mc.tary,this.ax[this.mc.b_arm1],this.ay[this.mc.b_arm1]) < 350 + this.cx)
+                                                {
+                                                   if(this.ax[this.mc.b_arm1] < this.mc.tarx)
+                                                   {
+                                                      this.mc.act_movex = -1;
+                                                   }
+                                                   else
+                                                   {
+                                                      this.mc.act_movex = 1;
+                                                   }
+                                                   if(this.mens[this.mc.hunt].curwea == -1 && !this.mens[this.mc.hunt].dying)
+                                                   {
+                                                      this.mc.act_movex = -this.mc.act_movex;
+                                                   }
+                                                }
+                                             }
+                                          }
+                                          else if(this.mc.hea > this.mc.hmax * 0.2 && this.mc.team != this.mens[this.MP_myid].team || this.mc.hea > this.mc.hmax * 0.5)
+                                          {
+                                             if(this.TraceLine(this.mc.tarx,this.mc.tary,this.ax[this.mc.b_arm1] - (100 + this.mc.rand * 100) - this.cx,this.ay[this.mc.b_arm1]) && this.TraceAllyLine(this.i,this.mc.tarx,this.mc.tary,this.ax[this.mc.b_arm1],this.ay[this.mc.b_arm1]))
+                                             {
+                                                this.mc.act_movex = -1;
+                                             }
+                                             else if(this.TraceLine(this.mc.tarx,this.mc.tary,this.ax[this.mc.b_arm1] + (100 + this.mc.rand * 100) + this.cx,this.ay[this.mc.b_arm1]) && this.TraceAllyLine(this.i,this.mc.tarx,this.mc.tary,this.ax[this.mc.b_arm1] + 50 + this.cx,this.ay[this.mc.b_arm1]))
+                                             {
+                                                this.mc.act_movex = 1;
+                                             }
+                                             else if(this.TraceLine(this.mc.tarx,this.mc.tary,this.ax[this.mc.b_arm1] - (100 + this.mc.rand * 100),this.ay[this.mc.b_arm1] - 100 * this.mc.mobility) && this.TraceAllyLine(this.i,this.mc.tarx,this.mc.tary,this.ax[this.mc.b_arm1] - (100 + this.mc.rand * 100),this.ay[this.mc.b_arm1] - 100 * this.mc.mobility))
+                                             {
+                                                this.mc.act_movex = -1;
+                                                this.mc.act_movey = -1;
+                                             }
+                                             else if(this.TraceLine(this.mc.tarx,this.mc.tary,this.ax[this.mc.b_arm1] + (100 + this.mc.rand * 100),this.ay[this.mc.b_arm1] - 100 * this.mc.mobility) && this.TraceAllyLine(this.i,this.mc.tarx,this.mc.tary,this.ax[this.mc.b_arm1] + (100 + this.mc.rand * 100),this.ay[this.mc.b_arm1] - 100 * this.mc.mobility))
+                                             {
+                                                this.mc.act_movex = 1;
+                                                this.mc.act_movey = -1;
+                                             }
+                                             else if(this.TraceLine(this.mc.tarx,this.mc.tary,this.ax[this.mc.b_arm1],this.ay[this.mc.b_arm1] - 100 * this.mc.mobility) && this.TraceAllyLine(this.i,this.mc.tarx,this.mc.tary,this.ax[this.mc.b_arm1],this.ay[this.mc.b_arm1] - 100 * this.mc.mobility))
+                                             {
+                                                this.mc.act_movey = -1;
+                                             }
+                                             else if(this.mc.sit < 0.5 && this.TraceLine(this.mc.tarx,this.mc.tary,this.ax[this.mc.b_arm1],this.ay[this.mc.b_arm1] + 50) && this.TraceAllyLine(this.i,this.mc.tarx,this.mc.tary,this.ax[this.mc.b_arm1],this.ay[this.mc.b_arm1] + 50))
+                                             {
+                                                this.mc.act_movey = 1;
+                                             }
+                                             else if(this.TraceLine(this.ax[this.mc.b_arm1],this.ay[this.mc.b_arm1],this.ax[this.mc.b_arm1] + (this.mc.rand - 0.5) * 800,this.ay[this.mc.b_arm1] - this.mc.rand2 * 200) && this.TraceLine(this.mc.tarx,this.mc.tary,this.ax[this.mc.b_arm1] + (this.mc.rand - 0.5) * 800,this.ay[this.mc.b_arm1] - this.mc.rand2 * 200) && this.TraceAllyLine(this.i,this.mc.tarx,this.mc.tary,this.ax[this.mc.b_arm1] + (this.mc.rand - 0.5) * 800,this.ay[this.mc.b_arm1] - this.mc.rand2 * 200))
+                                             {
+                                                if(this.mc.rand > 0.5)
+                                                {
+                                                   this.mc.act_movex = 1;
+                                                }
+                                                else
+                                                {
+                                                   this.mc.act_movex = -1;
+                                                }
+                                                if(this.mc.rand2 > 0.5)
+                                                {
+                                                   this.mc.act_movey = -1;
+                                                }
+                                             }
+                                             else if(this.cx > 80)
+                                             {
+                                                if(this.mc.tarx > this.mc.x)
+                                                {
+                                                   this.mc.act_movex = 1;
+                                                }
+                                                else
+                                                {
+                                                   this.mc.act_movex = -1;
+                                                }
+                                             }
+                                          }
+                                       }
+                                       else if(this.mc.curwea != -1)
+                                       {
+                                          if(this.TraceLine(this.ax[this.mc.b_body],this.ay[this.mc.b_body],this.ax[this.mc2.b_arm1],this.ay[this.mc2.b_arm1]))
+                                          {
+                                             if(!this.TraceLine(this.ax[this.mc.b_body] + 30 + this.mc.rand3 * 100,this.ay[this.mc.b_body],this.ax[this.mc2.b_arm1],this.ay[this.mc2.b_arm1]))
+                                             {
+                                                this.mc.act_movex = 1;
+                                             }
+                                             else if(!this.TraceLine(this.ax[this.mc.b_body] - 30 - this.mc.rand3 * 100,this.ay[this.mc.b_body],this.ax[this.mc2.b_arm1],this.ay[this.mc2.b_arm1]))
+                                             {
+                                                this.mc.act_movex = -1;
+                                             }
+                                             else if(!this.TraceLine(this.ax[this.mc.b_body],this.ay[this.mc.b_body] - 100,this.ax[this.mc2.b_arm1],this.ay[this.mc2.b_arm1]))
+                                             {
+                                                this.mc.act_movey = -1;
+                                             }
+                                             else if(!this.TraceLine(this.ax[this.mc.b_body],this.ay[this.mc.b_body] + 50,this.ax[this.mc2.b_arm1],this.ay[this.mc2.b_arm1]))
+                                             {
+                                                this.mc.act_movey = 1;
+                                             }
+                                             else if(!this.TraceLine(this.ax[this.mc.b_body] - 200,this.ay[this.mc.b_body] - 100,this.ax[this.mc2.b_arm1],this.ay[this.mc2.b_arm1]))
+                                             {
+                                                this.mc.act_movey = -1;
+                                                this.mc.act_movex = -1;
+                                             }
+                                             else if(!this.TraceLine(this.ax[this.mc.b_body] + 200,this.ay[this.mc.b_body] - 100,this.ax[this.mc2.b_arm1],this.ay[this.mc2.b_arm1]))
+                                             {
+                                                this.mc.act_movey = -1;
+                                                this.mc.act_movex = 1;
+                                             }
+                                          }
+                                       }
+                                       else
+                                       {
+                                          this.i3 = -1;
+                                          this.xx = 0;
+                                          if(this.mc2.incar == -1)
+                                          {
+                                             this.i2 = 0;
+                                             while(this.i2 < this.gunstotal)
+                                             {
+                                                if(this.guns[this.i2].io)
+                                                {
+                                                   this.mc2 = this.guns[this.i2];
+                                                   this.yy = this.Dist2D(this.mc.x,this.mc.y,this.mc2.x,this.mc2.y);
+                                                   if(this.yy < 800)
+                                                   {
+                                                      if(this.mc2.forcars == false)
+                                                      {
+                                                         if((this.mc2.picken_by == -1 || this.mens[this.mc2.picken_by].hea < 50) && (this.i3 == -1 || this.yy < this.xx) && (Boolean(this.mc2.command == -1) || Boolean(this.mc2.command != -1 && this.mc2.command == this.mc.team && (this.mc.isplayer || this.mens[this.MP_myid].team != this.mc.team))))
+                                                         {
+                                                            if(this.mc.x < this.mc2.x - 20)
+                                                            {
+                                                               this.mc.act_movex = 1;
+                                                            }
+                                                            else if(this.mc.x > this.mc2.x + 20)
+                                                            {
+                                                               this.mc.act_movex = -1;
+                                                            }
+                                                            else if(this.mc.y > this.mc2.y)
+                                                            {
+                                                               this.mc.act_movey = -1;
+                                                            }
+                                                            else
+                                                            {
+                                                               this.mc.act_movey = 1;
+                                                            }
+                                                            this.xx = this.yy;
+                                                            this.i3 = this.i2;
+                                                         }
+                                                      }
+                                                   }
+                                                }
+                                                ++this.i2;
+                                             }
+                                          }
+                                       }
+                                       if(Math.random() > 0.5)
+                                       {
+                                          this.i2 = 0;
+                                          while(this.i2 < this.playerstotal)
+                                          {
+                                             if(this.i2 != this.i)
+                                             {
+                                                if(this.mens[this.i2].io)
+                                                {
+                                                   if(this.mens[this.i2].hea > 0)
+                                                   {
+                                                      if(this.mens[this.i2].team == this.mc.team)
+                                                      {
+                                                         if(this.mens[this.i2].hunt == -1)
+                                                         {
+                                                            if(this.mens[this.i2].x > this.mc.x - 500)
+                                                            {
+                                                               if(this.mens[this.i2].x < this.mc.x + 500)
+                                                               {
+                                                                  if(this.mens[this.i2].y > this.mc.y - 300)
+                                                                  {
+                                                                     if(this.mens[this.i2].y < this.mc.y + 300)
+                                                                     {
+                                                                        if(this.PRO_BOTS || this.TraceLine(this.mens[this.i2].x,this.mens[this.i2].y - 50,this.mc.x,this.mc.y - 50))
+                                                                        {
+                                                                           if(this.mens[this.i2].last_contact > this.HUNT_LOST)
+                                                                           {
+                                                                              this.Alerted(this.mens[this.i2]);
+                                                                           }
+                                                                           if(this.mens[this.i2].last_contact > this.mc.last_contact + 10)
+                                                                           {
+                                                                              this.mens[this.i2].last_contact = this.mc.last_contact + 10;
+                                                                              this.mens[this.i2].hunt = this.mc.hunt;
+                                                                              this.mens[this.i2].tarx = this.mc.tarx - 100 + Math.random() * 200;
+                                                                              this.mens[this.i2].tary = this.mc.tary - 50 + Math.random() * 100;
+                                                                              if(this.mens[this.i2].enemy_vis_tim > this.mc.enemy_vis_tim)
+                                                                              {
+                                                                                 this.mens[this.i2].enemy_vis_tim = this.mc.enemy_vis_tim;
+                                                                              }
+                                                                           }
+                                                                        }
+                                                                     }
+                                                                  }
+                                                               }
+                                                            }
+                                                         }
+                                                      }
+                                                   }
+                                                }
+                                             }
+                                             ++this.i2;
+                                          }
+                                       }
+                                       if(this.mc.incar != -1 && !this.vehicles[this.mc.incar].ecosystem)
+                                       {
+                                          if(this.mc.x < this.mens[this.mc.hunt].x)
+                                          {
+                                             this.mc.act_movex = 1;
+                                          }
+                                          else
+                                          {
+                                             this.mc.act_movex = -1;
+                                          }
+                                       }
+                                       if(this.mens[this.mc.hunt].team == this.mc.team)
+                                       {
+                                          if(this.mc.team == 0 || this.PRO_BOTS)
+                                          {
+                                             this.mc.hunt = -1;
+                                          }
+                                          if(this.DEBUG_MODE)
+                                          {
+                                          }
+                                       }
+                                       if(Boolean(this.mc2.dying && (Math.random() > 0.9 && this.mc.team != this.mens[this.MP_myid].team) || !this.mc2.io) || Boolean(this.mc2.hea < -30) || this.mc2.hea <= 0 && this.mc2.incar != -1)
+                                       {
+                                          if(!this.PRO_BOTS || Boolean(this.mc2.dead))
+                                          {
+                                             this.mc.hunt = -1;
+                                          }
+                                          if(this.DEBUG_MODE)
+                                          {
+                                          }
+                                          if(this.mc.botaction == 0)
+                                          {
+                                             if(Math.random() > 0.5)
+                                             {
+                                                this.mc.botaction = 2;
+                                             }
+                                             else
+                                             {
+                                                this.mc.botaction = 3;
+                                             }
+                                          }
+                                          this.MakeHappy(this.mc);
+                                       }
+                                       if(this.mc.hunt == this.i)
+                                       {
+                                          this.mc.hunt = -1;
+                                          if(this.DEBUG_MODE)
+                                          {
+                                          }
+                                          if(this.mc.botaction == 0)
+                                          {
+                                             this.mc.botaction = 3;
+                                          }
+                                       }
+                                       if(this.mc.last_contact > this.HUNT_LOST && !this.PRO_BOTS)
+                                       {
+                                          this.mc.hunt = -1;
+                                          if(this.mc.botaction == 0)
+                                          {
+                                             this.mc.botaction = 3;
+                                          }
+                                       }
+                                    }
+                                 }
+                              }
+                              if(this.DEBUG_MODE)
+                              {
+                              }
+                              if(this.ok)
+                              {
+                                 if(this.mc.botaction == 1 && this.mc.team == this.mens[this.MP_myid].team && this.mens[this.MP_myid].hea > 0)
+                                 {
+                                    this.xx = this.mens[this.MP_myid].x + this.mc.side * 100;
+                                    if(this.mens[this.MP_myid].act_movey == 1 && this.mens[this.MP_myid].side == this.mc.side)
+                                    {
+                                       this.xx = this.mens[this.MP_myid].x - this.mc.side * 100;
+                                    }
+                                    if(this.Math_abs(this.mc.x - this.xx) * (Math.sin(this.i) * 0.25 + 0.75) + this.Math_abs(this.mc.y - this.mens[this.MP_myid].y) > 100 || this.Math_abs(this.mc.x - this.mens[this.MP_myid].x) < 30)
+                                    {
+                                       if(this.mc.inwater)
+                                       {
+                                          if(this.mc.y > this.mens[this.MP_myid].y)
+                                          {
+                                             this.mc.act_movey = -1;
+                                          }
+                                          else
+                                          {
+                                             this.mc.act_movey = 1;
+                                          }
+                                       }
+                                       if(this.mc.x > this.xx)
+                                       {
+                                          this.mc.act_movex = -1;
+                                       }
+                                       else
+                                       {
+                                          this.mc.act_movex = 1;
+                                       }
+                                    }
+                                    else if(!this.mc.inwater)
+                                    {
+                                       if(this.mens[this.MP_myid].side == this.mc.side)
+                                       {
+                                          if(this.mens[this.MP_myid].act_movey != 1)
+                                          {
+                                             this.mc.act_movey = 1;
+                                          }
+                                       }
+                                    }
+                                    if(this.mens[this.MP_myid].hunt != -1 || Boolean(this.mens[this.MP_myid].act_fire))
+                                    {
+                                       this.mc.tarx = (this.mc.tarx * 3 + this.mens[this.MP_myid].tarx) / 4;
+                                       this.mc.tary = (this.mc.tary * 3 + this.mens[this.MP_myid].tary) / 4;
+                                    }
+                                    else
+                                    {
+                                       if(this.mc.rand3 > 0.95)
+                                       {
+                                          this.mc.randtim = -this.mc.randtim;
+                                          this.mc.rand3 = Math.random() * 0.95;
+                                       }
+                                       if(this.mc.randtim == 0)
+                                       {
+                                          this.mc.randtim = this.mc.side;
+                                       }
+                                       this.mc.tarx = (this.mc.tarx * 7 + this.mc.x + (this.mc.rand2 * 400 + 200) * this.mc.randtim) / 8;
+                                       this.mc.tary = (this.mc.tary * 7 + this.mc.y - 50 + (this.mc.rand3 * 100 - 50)) / 8;
+                                    }
+                                 }
+                                 else if(this.mc.hunt == -1)
+                                 {
+                                    if(this.mc.botaction == 2 || this.mc.botaction == 3)
+                                    {
+                                       if(this.mc.rand3 > 0.95)
+                                       {
+                                          this.mc.randtim = -this.mc.randtim;
+                                       }
+                                       else
+                                       {
+                                          if(this.mc.randtim == 0)
+                                          {
+                                             this.mc.randtim = this.mc.side;
+                                          }
+                                          this.mc.tarx = (this.mc.tarx * 10 + (this.mc.x + this.mc.randtim * 200)) / 11;
+                                          this.mc.tary = (this.mc.tary * 10 + (this.mc.y - 41 + this.mc.rand2 * 100 - 50)) / 11;
+                                       }
+                                       if(this.mc.botaction == 3)
+                                       {
+                                          if(!this.TracePoint(this.mc.x + this.mc.side * 50,this.mc.y + 20) || !this.TracePoint(this.mc.x + this.mc.side * 50,this.mc.y + 150))
+                                          {
+                                             if(this.TracePoint(this.mc.x + this.mc.side * 100,this.mc.y - 40) || this.TracePoint(this.mc.x + this.mc.side * 100,this.mc.y - 100))
+                                             {
+                                                this.mc.act_movex = this.mc.side;
+                                             }
+                                          }
+                                       }
+                                    }
+                                    else
+                                    {
+                                       this.mc.tarx = (this.mc.tarx * 10 + (this.mc.x + this.mc.side * 200)) / 11;
+                                       this.mc.tary = (this.mc.tary * 10 + (this.mc.y - 41)) / 11;
+                                    }
+                                 }
+                              }
+                              if(this.mc.hunt == -1 || this.mc.act_movex == 0 && this.mc.act_movey == 0 && !this.mc.act_fire)
+                              {
+                                 this.i2 = 0;
+                                 while(this.i2 < this.playerstotal)
+                                 {
+                                    if(this.i2 != this.i)
+                                    {
+                                       if(this.mens[this.i2].io)
+                                       {
+                                          this.mc2 = this.mens[this.i2];
+                                          if(this.mc2.hea > 0 && !this.mc2.dying)
+                                          {
+                                             if(this.mc2.x > this.mc.x - this.hscreenX * 1.5 / this.game_scale)
+                                             {
+                                                if(this.mc2.x < this.mc.x + this.hscreenX * 1.5 / this.game_scale)
+                                                {
+                                                   if(this.mc2.y > this.mc.y - this.hscreenY * 1.5 / this.game_scale)
+                                                   {
+                                                      if(this.mc2.y < this.mc.y + this.hscreenY * 1.5 / this.game_scale)
+                                                      {
+                                                         if(this.mc2.x > this.mc.x - 100 && this.mc.side > 0 || this.mc2.x < this.mc.x + 100 && this.mc.side < 0 || this.PRO_BOTS)
+                                                         {
+                                                            if(this.mc2.team != this.mc.team)
+                                                            {
+                                                               if(this.PRO_BOTS || this.TraceLine(this.mc2.x - 25 + Math.random() * 50,this.mc2.y - Math.random() * 82,this.ax[this.mc.b_head_start] - 30 + Math.random() * 60,this.ay[this.mc.b_head_start] - 30 + Math.random() * 60))
+                                                               {
+                                                                  if(this.mc.hunt == -1)
+                                                                  {
+                                                                     this.Alerted(this.mc);
+                                                                  }
+                                                                  this.mc.hunt = this.i2;
+                                                               }
+                                                            }
+                                                         }
+                                                      }
+                                                   }
+                                                }
+                                             }
+                                          }
+                                       }
+                                    }
+                                    ++this.i2;
+                                 }
+                              }
+                              if(!this.injured)
+                              {
+                                 this.i4 = 0;
+                                 this.i3 = 0;
+                                 this.i2 = 0;
+                                 while(this.i2 < this.playerstotal)
+                                 {
+                                    if(this.i2 != this.i)
+                                    {
+                                       if(this.mens[this.i2].io)
+                                       {
+                                          this.mc2 = this.mens[this.i2];
+                                          if(this.mc2.io)
+                                          {
+                                             if(this.mc2.hea > 0 && !this.mc2.dying)
+                                             {
+                                                if(this.mc2.x > this.mc.x - this.screenX / this.game_scale)
+                                                {
+                                                   if(this.mc2.x < this.mc.x + this.screenX / this.game_scale)
+                                                   {
+                                                      if(this.mc2.y > this.mc.y - this.screenY / this.game_scale)
+                                                      {
+                                                         if(this.mc2.y < this.mc.y + this.screenY / this.game_scale)
+                                                         {
+                                                            if(this.mc2.team == this.mc.team || this.TraceLine(this.mc2.x - 25,this.mc2.y - 41,this.ax[this.mc.b_head_start],this.ay[this.mc.b_head_start]))
+                                                            {
+                                                               if(this.mc2.team != this.mc.team)
+                                                               {
+                                                                  --this.i4;
+                                                                  if(this.i2 != this.mc.hunt)
+                                                                  {
+                                                                     this.i3 = this.i2;
+                                                                  }
+                                                               }
+                                                               else
+                                                               {
+                                                                  this.i4 += 1;
+                                                               }
+                                                            }
+                                                         }
+                                                      }
+                                                   }
+                                                }
+                                             }
+                                          }
+                                       }
+                                    }
+                                    ++this.i2;
+                                 }
+                                 if(this.i4 < -1)
+                                 {
+                                    if(this.mc.x > this.mens[this.i3].x)
+                                    {
+                                       this.mc.act_movex = 1;
+                                    }
+                                    else
+                                    {
+                                       this.mc.act_movex = -1;
+                                    }
+                                    if(this.mc.act_movey == 1)
+                                    {
+                                       this.mc.act_movey = 0;
+                                    }
+                                 }
+                              }
+                              if(this.mc.incar == -1)
+                              {
+                                 this.ok = true;
+                                 this.i4 = -1;
+                                 this.i2 = 0;
+                                 while(this.i2 <= this.pulsmax)
+                                 {
+                                    if(this.puls[this.i2] != null)
+                                    {
+                                       if(this.puls[this.i2].visible == true)
+                                       {
+                                          if(this.mens[this.puls[this.i2].master].team != this.mc.team)
+                                          {
+                                             if(this.puls[this.i2].master >= 0)
+                                             {
+                                                if(this.puls[this.i2].cclass == 0 || this.puls[this.i2].cclass == 1 || this.puls[this.i2].cclass == 2)
+                                                {
+                                                   if((this.puls[this.i2].x > this.mc.x && this.mc.side > 0 || this.puls[this.i2].x < this.mc.x && this.mc.side < 0) && this.TraceLine(this.puls[this.i2].x,this.puls[this.i2].y,this.ax[this.mc.b_head_start],this.ay[this.mc.b_head_start]))
+                                                   {
+                                                      if(this.CheckCross(this.puls[this.i2].x,this.puls[this.i2].y,this.puls[this.i2].x + this.puls[this.i2].spx * 10,this.puls[this.i2].y + this.puls[this.i2].spy * 10,this.mc.x,this.mc.y,this.mc.x,this.mc.y - 60,this.i2))
+                                                      {
+                                                         this.mc.act_movey = -1;
+                                                         if(!this.mens[this.puls[this.i2].master].dead)
+                                                         {
+                                                            if(this.mc.hunt == -1)
+                                                            {
+                                                               this.Alerted(this.mc);
+                                                               this.mc.hunt = this.puls[this.i2].master;
+                                                            }
+                                                         }
+                                                         this.ok = false;
+                                                         this.i4 = this.i2;
+                                                      }
+                                                      if(this.CheckCross(this.puls[this.i2].x - this.puls[this.i2].spx * 5,this.puls[this.i2].y - this.puls[this.i2].spy * 5,this.puls[this.i2].x + this.puls[this.i2].spx * 20,this.puls[this.i2].y + this.puls[this.i2].spy * 20,this.mc.x,this.mc.y - 60,this.mc.x,this.mc.y - 102,this.i2))
+                                                      {
+                                                         this.mc.act_movey = 1;
+                                                         if(!this.mens[this.puls[this.i2].master].dead)
+                                                         {
+                                                            if(this.mc.hunt == -1)
+                                                            {
+                                                               this.Alerted(this.mc);
+                                                               this.mc.hunt = this.puls[this.i2].master;
+                                                            }
+                                                         }
+                                                         this.ok = false;
+                                                         this.i4 = this.i2;
+                                                      }
+                                                   }
+                                                }
+                                                if(this.puls[this.i2].cclass == 4 || this.puls[this.i2].cclass == 6)
+                                                {
+                                                   if(this.mc.x > this.puls[this.i2].x - 150)
+                                                   {
+                                                      if(this.mc.x < this.puls[this.i2].x + 150)
+                                                      {
+                                                         if(this.mc.y > this.puls[this.i2].y - 150)
+                                                         {
+                                                            if(this.mc.y < this.puls[this.i2].y + 150)
+                                                            {
+                                                               if(this.TraceLine(this.ax[this.mc.b_head_start],this.ay[this.mc.b_head_start],this.puls[this.i2].x,this.puls[this.i2].y))
+                                                               {
+                                                                  if(this.mc.x > this.puls[this.i2].x)
+                                                                  {
+                                                                     this.mc.act_movex = 1;
+                                                                  }
+                                                                  else
+                                                                  {
+                                                                     this.mc.act_movex = -1;
+                                                                  }
+                                                                  if(Math.random() > 0.9)
+                                                                  {
+                                                                     this.mc.act_movey = -1;
+                                                                  }
+                                                                  if(!this.mens[this.puls[this.i2].master].dead)
+                                                                  {
+                                                                     if(this.mc.hunt == -1)
+                                                                     {
+                                                                        this.Alerted(this.mc);
+                                                                        this.mc.hunt = this.puls[this.i2].master;
+                                                                     }
+                                                                  }
+                                                               }
+                                                            }
+                                                         }
+                                                      }
+                                                   }
+                                                }
+                                                if(this.mc.hunt == -1)
+                                                {
+                                                   if(this.Dist2D(this.ax[this.mc.b_head_start],this.ay[this.mc.b_head_start],this.puls[this.i2].x,this.puls[this.i2].y) < 350)
+                                                   {
+                                                      if(this.puls[this.i2].x > this.mc.x && this.mc.side == 1 || this.puls[this.i2].x < this.mc.x && this.mc.side == -1)
+                                                      {
+                                                         if(this.TraceLine(this.ax[this.mc.b_head_start],this.ay[this.mc.b_head_start],this.puls[this.i2].x,this.puls[this.i2].y))
+                                                         {
+                                                            if(!this.mens[this.puls[this.i2].master].dead)
+                                                            {
+                                                               this.Alerted(this.mc);
+                                                               this.mc.hunt = this.puls[this.i2].master;
+                                                            }
+                                                         }
+                                                      }
+                                                   }
+                                                }
+                                             }
+                                          }
+                                       }
+                                    }
+                                    ++this.i2;
+                                 }
+                                 if(!this.ok)
+                                 {
+                                    if(this.i4 >= 0 && this.i4 <= this.pulsmax)
+                                    {
+                                       if(this.mc.curwea == -1 && Boolean(this.mc.arm1.lower.psi.visible))
+                                       {
+                                          if(Math.random() < Math.pow(0.3,this.GSPEED))
+                                          {
+                                             if(this.Dist2D(this.ax[this.mc.b_arm1],this.ay[this.mc.b_arm1],this.puls[this.i4].x,this.puls[this.i4].y) < 150)
+                                             {
+                                                this.mc.act_fire = true;
+                                             }
+                                          }
+                                       }
+                                    }
+                                 }
+                                 if(!this.mc.inwater)
+                                 {
+                                    if(this.TraceLineF(this.ax[this.mc.b_toe] + this.mc.act_movex * 50,this.ay[this.mc.b_toe] - 50,this.ax[this.mc.b_toe] + this.mc.act_movex * 100 + this.mc.tox * 10,this.ay[this.mc.b_toe] + 250))
+                                    {
+                                       if(this.TraceLineF(this.ax[this.mc.b_toe] + this.mc.act_movex * 50,this.ay[this.mc.b_toe] + 25,this.ax[this.mc.b_toe] + this.mc.act_movex * 150,this.ay[this.mc.b_toe] + 25))
+                                       {
+                                          this.mc.act_movey = -1;
+                                       }
+                                       else
+                                       {
+                                          this.mc.act_movex = -this.mc.act_movex;
+                                          if(this.mc.act_movey == -1)
+                                          {
+                                             this.mc.act_movey = 0;
+                                          }
+                                       }
+                                    }
+                                    if(this.TraceLineF(this.ax[this.mc.b_toe],this.ay[this.mc.b_toe] - 50,this.ax[this.mc.b_toe] + this.mc.tox * 10,this.ay[this.mc.b_toe] + 250))
+                                    {
+                                       if(!this.TraceLineF(this.ax[this.mc.b_toe],this.ay[this.mc.b_toe] - 50,this.ax[this.mc.b_toe] + this.mc.tox * 10 + 100,this.ay[this.mc.b_toe] + 250))
+                                       {
+                                          this.mc.act_movex = 1;
+                                       }
+                                       if(!this.TraceLineF(this.ax[this.mc.b_toe],this.ay[this.mc.b_toe] - 50,this.ax[this.mc.b_toe] + this.mc.tox * 10 - 100,this.ay[this.mc.b_toe] + 250))
+                                       {
+                                          this.mc.act_movex = -1;
+                                       }
+                                    }
+                                    if(this.mc.act_movex != 0)
+                                    {
+                                       if(!this.TracePointNoRagdolls(this.ax[this.mc.b_toe] + this.mc.act_movex * 50,this.ay[this.mc.b_toe] + 5) || this.Math_abs(this.mc.tox) < 4 && Math.random() > 0.9)
+                                       {
+                                          if(this.TracePointNoRagdolls(this.ax[this.mc.b_toe] + this.mc.act_movex * 50,this.ay[this.mc.b_toe] - 70) || this.TracePointNoRagdolls(this.ax[this.mc.b_toe] + this.mc.act_movex * 50,this.ay[this.mc.b_toe] - 170))
+                                          {
+                                             this.mc.act_movey = -1;
+                                          }
+                                          else
+                                          {
+                                             this.mc.act_movex = 0;
+                                          }
+                                       }
+                                    }
+                                 }
+                              }
+                              if(this.mc.botaction == 1)
+                              {
+                                 if(!this.mc.inwater)
+                                 {
+                                    if(this.mc.act_movex != 0)
+                                    {
+                                       if(this.mc.x == this.mc.walk_x)
+                                       {
+                                          if(this.mc.walk_bug == undefined)
+                                          {
+                                             this.mc.walk_bug = 0;
+                                          }
+                                          this.mc.walk_bug += this.GSPEED;
+                                          if(this.mc.walk_bug > 5)
+                                          {
+                                             this.mc.act_movey = -1;
+                                          }
+                                       }
+                                       else
+                                       {
+                                          this.mc.walk_bug = 0;
+                                          this.mc.walk_x = this.mc.x;
+                                       }
+                                    }
+                                 }
+                              }
+                              if(this.MP_half_bot)
+                              {
+                                 if(this.i == this.MP_myid)
+                                 {
+                                    if(this.fire)
+                                    {
+                                       this.mc.tarx = (this.mouse_x - this.game.x) / this.game_scale;
+                                       this.mc.tary = (this.mouse_y - this.game.y) / this.game_scale;
+                                    }
+                                    if(this.key_up)
+                                    {
+                                       this.mc.act_movey = -1;
+                                    }
+                                    else if(this.key_down)
+                                    {
+                                       this.mc.act_movey = 1;
+                                    }
+                                    if(this.key_left)
+                                    {
+                                       this.mc.act_movex = -1;
+                                    }
+                                    else if(this.key_right)
+                                    {
+                                       this.mc.act_movex = 1;
+                                    }
+                                    if(this.MP_gamestate == 2)
+                                    {
+                                       this.mc.act_movex = 0;
+                                       this.mc.act_movey = 0;
+                                    }
+                                 }
+                              }
+                           }
+                        }
+                     }
+                  }
+                  if(this.MP_mode)
+                  {
+                     this.VeriftMP(this.mc.b_body,-5);
+                     this.VeriftMP(this.mc.b_toe,-5);
+                     this.VeriftMP(this.mc.b_leg1,-5);
+                     this.VeriftMP(this.mc.b_leg2,-5);
+                     this.VeriftMP(this.mc.b_arm1,-5);
+                     this.VeriftMP(this.mc.b_arm2,-5);
+                     this.VeriftMP(this.mc.b_head_start,-5);
+                     this.VeriftMP(this.mc.b_head_end,-5);
+                  }
+                  if(this.mc.hea <= 0)
+                  {
+                     if(!this.mc.dead)
+                     {
+                        if(this.mc.hmax > 0 && (!this.MP_mode || !this.spawn))
+                        {
+                           if(this.mc.char == 1 || this.mc.char >= 40 && this.mc.char <= 49 || this.mc.char == 83 || this.mc.char == 84)
+                           {
+                              if(Math.random() > 0.5)
+                              {
+                                 this.Say(this.mc,this.s_hero_death1);
+                              }
+                              else
+                              {
+                                 this.Say(this.mc,this.s_hero_death2);
+                              }
+                           }
+                           else if(this.mc.char == 3 || this.mc.char == 61 || this.mc.char == 72 || this.mc.char == 75 || this.mc.char == 76)
+                           {
+                              this.Say(this.mc,this.s_crash_death1);
+                           }
+                           else if(this.mc.char != 5)
+                           {
+                              if(this.mc.char == 7 || this.mc.char == 8 || this.mc.char == 77 || this.mc.char == 78 || this.mc.char == 11 || this.mc.char == 17)
+                              {
+                                 if(Math.random() > 0.6666)
+                                 {
+                                    this.Say(this.mc,this.s_marine_death1);
+                                 }
+                                 else if(Math.random() > 0.5)
+                                 {
+                                    this.Say(this.mc,this.s_marine_death2);
+                                 }
+                                 else
+                                 {
+                                    this.Say(this.mc,this.s_marine_death3);
+                                 }
+                              }
+                              else if(this.mc.char == 12)
+                              {
+                                 this.Say(this.mc,this.s_slicer_die);
+                              }
+                              else if(this.mc.char == 9 || this.mc.char == 4 || this.mc.char == 81 || this.mc.char == 82)
+                              {
+                                 this.Say(this.mc,this.s_android_die);
+                              }
+                              else if(this.mc.char == 13 || this.mc.char == 73 || this.mc.char == 74)
+                              {
+                                 this.Say(this.mc,this.s_noir_die);
+                              }
+                              else if(this.mc.char == 14 || this.mc.char == 85 || this.mc.char == 86)
+                              {
+                                 if(Math.random() > 0.6666)
+                                 {
+                                    this.Say(this.mc,this.s_f_death1);
+                                 }
+                                 else if(Math.random() > 0.5)
+                                 {
+                                    this.Say(this.mc,this.s_f_death2);
+                                 }
+                                 else
+                                 {
+                                    this.Say(this.mc,this.s_f_death3);
+                                 }
+                              }
+                              else if(this.mc.char == 15)
+                              {
+                                 if(Math.random() > 0.6666)
+                                 {
+                                    this.Say(this.mc,this.s_fp_death1);
+                                 }
+                                 else if(Math.random() > 0.5)
+                                 {
+                                    this.Say(this.mc,this.s_fp_death2);
+                                 }
+                                 else
+                                 {
+                                    this.Say(this.mc,this.s_fp_death3);
+                                 }
+                              }
+                              else if(this.mc.char == 16)
+                              {
+                                 if(Math.random() > 0.6666)
+                                 {
+                                    this.Say(this.mc,this.s_g_death1);
+                                 }
+                                 else if(Math.random() > 0.5)
+                                 {
+                                    this.Say(this.mc,this.s_g_death2);
+                                 }
+                                 else
+                                 {
+                                    this.Say(this.mc,this.s_g_death3);
+                                 }
+                              }
+                              else if(this.mc.char == 70)
+                              {
+                                 if(Math.random() > 0.5)
+                                 {
+                                    this.Say(this.mc,this.s_usurpation_death2);
+                                 }
+                                 else
+                                 {
+                                    this.Say(this.mc,this.s_usurpation_death3);
+                                 }
+                              }
+                              else if(Math.random() > 0.8)
+                              {
+                                 this.Say(this.mc,this.s_enemy_die_4);
+                              }
+                              else if(Math.random() > 0.75)
+                              {
+                                 this.Say(this.mc,this.s_enemy_die1);
+                              }
+                              else if(Math.random() > 0.6666)
+                              {
+                                 this.Say(this.mc,this.s_enemy_die_1);
+                              }
+                              else if(Math.random() > 0.5)
+                              {
+                                 this.Say(this.mc,this.s_enemy_die_2);
+                              }
+                              else
+                              {
+                                 this.Say(this.mc,this.s_enemy_die_3);
+                              }
+                           }
+                        }
+                        if(this.i == this.MP_myid)
+                        {
+                           if(this.CASUAL_MODE)
+                           {
+                              this.ok = true;
+                              betterdist = 0;
+                              betteri = -1;
+                              this.i4 = 0;
+                              while(this.i4 < this.playerstotal && Boolean(this.ok))
+                              {
+                                 if(this.mens[this.i4].io)
+                                 {
+                                    if(this.mens[this.i4].team == this.mc.team)
+                                    {
+                                       if(this.mens[this.i4].hea > 0)
+                                       {
+                                          if(!this.mens[this.i4].dying)
+                                          {
+                                             newdis = this.Dist2D(this.mens[this.i4].x,this.mens[this.i4].y,this.mens[this.MP_myid].x,this.mens[this.MP_myid].y);
+                                             if(betteri == -1 || betterdist > newdis)
+                                             {
+                                                betteri = this.i4;
+                                                betterdist = newdis;
+                                             }
+                                          }
+                                       }
+                                    }
+                                 }
+                                 ++this.i4;
+                              }
+                              if(betteri != -1)
+                              {
+                                 this.ok = false;
+                                 this.MP_myid = betteri;
+                                 this.GSPEED = 0.01;
+                                 this.new_active.visible = true;
+                                 this.new_active.gotoAndPlay(1);
+                                 this.PlaySound_full(this.s_team_switch);
+                                 this.mens[betteri].isplayer = true;
+                                 this.mens[this.i].isplayer = false;
+                                 this.UpdateWeps();
+                              }
+                              if(this.ok)
+                              {
+                                 this.darkness.visible = true;
+                                 if(!this.MP_spectator)
+                                 {
+                                    this.xx = Math.random() * Math.PI * 2;
+                                    if(this.MP_mode)
+                                    {
+                                       this.xx *= 0.1;
+                                    }
+                                    this.game.x += Math.sin(this.xx) * 200;
+                                    this.game.y += Math.cos(this.xx) * 200;
+                                 }
+                                 if(!this.MP_mode)
+                                 {
+                                    this.LEVEL_END_FORCE = "failed";
+                                    this.LAST_ERROR = "YOUR TEAM IS DEAD.";
+                                    if(this.HINTS)
+                                    {
+                                       this.SetHint("Your team is dead.");
+                                    }
+                                 }
+                              }
+                           }
+                           else
+                           {
+                              this.darkness.visible = true;
+                              if(!this.MP_spectator)
+                              {
+                                 this.xx = Math.random() * Math.PI * 2;
+                                 if(this.MP_mode)
+                                 {
+                                    this.xx *= 0.1;
+                                 }
+                                 this.game.x += Math.sin(this.xx) * 200;
+                                 this.game.y += Math.cos(this.xx) * 200;
+                              }
+                              if(!this.MP_mode)
+                              {
+                                 this.LEVEL_END_FORCE = "failed";
+                                 if(this.mens[this.MP_myid].lastshotby == this.MP_myid || this.mens[this.MP_myid].lastshotby == -1)
+                                 {
+                                    this.LAST_ERROR = "BAD LUCK, YOU DIED.";
+                                    if(this.HINTS)
+                                    {
+                                       this.SetHint("Try not to kill yourself.");
+                                    }
+                                 }
+                                 else
+                                 {
+                                    this.LAST_ERROR = "YOU ARE DEAD.";
+                                    if(this.HINTS)
+                                    {
+                                       this.SetHint("You are dead.");
+                                    }
+                                 }
+                              }
+                           }
+                        }
+                        if(this.mc.hp_legs > 100)
+                        {
+                           this.mc.hp_legs = 100;
+                        }
+                        if(this.mc.hp_arms > 100)
+                        {
+                           this.mc.hp_arms = 100;
+                        }
+                        if(this.mc.hp_body > 100)
+                        {
+                           this.mc.hp_body = 100;
+                        }
+                        if(this.mc.hp_head > 100)
+                        {
+                           this.mc.hp_head = 100;
+                        }
+                        if(this.MP_mode && this.MP_myid == this.i)
+                        {
+                           if(!this.spawn)
+                           {
+                              if(this.MP_enc_deaths >= 0)
+                              {
+                                 ++this.MP_enc_deaths;
+                              }
+                              this.MP_gbd = this.mc.curwea;
+                              try
+                              {
+                                 if(getTimer() - this.mc.whenlastshot > 7000)
+                                 {
+                                    this.mc.lastshotby = -1;
+                                 }
+                              }
+                              catch(error:Error)
+                              {
+                                 LAST_ERROR = "Oh! Something terrible happend :(\nData sent incorrectly (1):\n" + error.errorID + " :: " + error.message;
+                                 DropGameTimer();
+                                 gotoAndStop("menu");
+                              }
+                              try
+                              {
+                                 this.MP_custom_events += ";frag|" + this.i + "#" + this.mc.lastshotby + "#" + this.mc.lastshotbygun + "#" + this.mc.lastshot;
+                              }
+                              catch(error:Error)
+                              {
+                                 LAST_ERROR = "Oh! Something terrible happend :(\nData sent incorrectly (2):\n" + error.errorID + " :: " + error.message;
+                                 DropGameTimer();
+                                 gotoAndStop("menu");
+                              }
+                              if(this.MP_real_deaths == this.MP_enc_deaths - 1)
+                              {
+                                 this.MP_custom_events += ";dd|" + this.i + "#" + this.r2(this.ax[this.mc.b_leg1]) + "#" + this.r2(this.ay[this.mc.b_leg1]) + "#" + this.r2(this.atox[this.mc.b_leg1]) + "#" + this.r2(this.atoy[this.mc.b_leg1]) + "#" + this.r2(this.ax[this.mc.b_leg2]) + "#" + this.r2(this.ay[this.mc.b_leg2]) + "#" + this.r2(this.atox[this.mc.b_leg2]) + "#" + this.r2(this.atoy[this.mc.b_leg2]) + "#" + this.r2(this.ax[this.mc.b_arm1]) + "#" + this.r2(this.ay[this.mc.b_arm1]) + "#" + this.r2(this.atox[this.mc.b_arm1]) + "#" + this.r2(this.atoy[this.mc.b_arm1]) + "#" + this.r2(this.ax[this.mc.b_arm2]) + "#" + this.r2(this.ay[this.mc.b_arm2]) + "#" + this.r2(this.atox[this.mc.b_arm2]) + "#" + this.r2(this.atoy[this.mc.b_arm2]) + "#" + this.r2(this.ax[this.mc.b_body]) + "#" + this.r2(this.ay[this.mc.b_body]) + "#" + this.r2(this.atox[this.mc.b_body]) + "#" + this.r2(this.atoy[this.mc.b_body]) + "#" + this.r2(this.ax[this.mc.b_toe]) + "#" + this.r2(this.ay[this.mc.b_toe]) + "#" + this.r2(this.atox[this.mc.b_toe]) + "#" + this
+                                 .r2(this.atoy[this.mc.b_toe]) + "#" + this.r2(this.ax[this.mc.b_head_start]) + "#" + this.r2(this.ay[this.mc.b_head_start]) + "#" + this.r2(this.atox[this.mc.b_head_start]) + "#" + this.r2(this.atoy[this.mc.b_head_start]) + "#" + this.r2(this.ax[this.mc.b_head_end]) + "#" + this.r2(this.ay[this.mc.b_head_end]) + "#" + this.r2(this.atox[this.mc.b_head_end]) + "#" + this.r2(this.atoy[this.mc.b_head_end]) + "#" + this.r2(this.ax[this.mc.b_brk1]) + "#" + this.r2(this.ay[this.mc.b_brk1]) + "#" + this.r2(this.atox[this.mc.b_brk1]) + "#" + this.r2(this.atoy[this.mc.b_brk1]) + "#" + this.r2(this.ax[this.mc.b_brk2]) + "#" + this.r2(this.ay[this.mc.b_brk2]) + "#" + this.r2(this.atox[this.mc.b_brk2]) + "#" + this.r2(this.atoy[this.mc.b_brk2]);
+                              }
+                              else
+                              {
+                                 this.MP_enc_deaths = -1;
+                              }
+                              this.GCTime();
+                           }
+                           else
+                           {
+                              this.mc.alpha = 0;
+                              this.spawn = false;
+                           }
+                        }
+                        this.mc.dead = true;
+                        if(this.mc.char == 12)
+                        {
+                           this.mc.alpha = 1;
+                        }
+                        if(this.mc.hmax > 0)
+                        {
+                           if(this.mc.team != this.mens[this.MP_myid].team)
+                           {
+                              ++this.FUN_ELEMINATED;
+                              if(this.mc.lastshotby == this.MP_myid)
+                              {
+                                 this.incBadge(0);
+                                 if(this.PRO_BOTS)
+                                 {
+                                    this.incBadge(19);
+                                 }
+                                 if(this.mc.lastshotbygun == "swords")
+                                 {
+                                    this.incBadge(1);
+                                    if(this.mc.char == 12)
+                                    {
+                                       this.incBadge(18);
+                                    }
+                                 }
+                                 if(this.mens[this.MP_myid].dead)
+                                 {
+                                    this.incBadge(3);
+                                 }
+                                 else if(this.mens[this.MP_myid].dying)
+                                 {
+                                    this.incBadge(4);
+                                 }
+                                 if(!this.mens[this.MP_myid].dead)
+                                 {
+                                    if(this.mens[this.MP_myid].stability <= 0)
+                                    {
+                                       this.incBadge(5);
+                                    }
+                                 }
+                              }
+                           }
+                        }
+                        this.mc.dying = true;
+                        this.mc.stability = -2;
+                        this.mc.arm1.lower.psi.visible = false;
+                        this.mc.arm2.lower.psi.visible = false;
+                        if(this.mc.ondeath != -1)
+                        {
+                           this.TRIGGER_PLAYER_INITIATOR = this.i;
+                           this.triggers[this.mc.ondeath].forcehyperjump = false;
+                           this.EXEC_TRIGGER(this.mc.ondeath);
+                        }
+                     }
+                  }
+                  if(this.MP_mode)
+                  {
+                     this.VeriftMP(this.mc.b_body,-4);
+                     this.VeriftMP(this.mc.b_toe,-4);
+                     this.VeriftMP(this.mc.b_leg1,-4);
+                     this.VeriftMP(this.mc.b_leg2,-4);
+                     this.VeriftMP(this.mc.b_arm1,-4);
+                     this.VeriftMP(this.mc.b_arm2,-4);
+                     this.VeriftMP(this.mc.b_head_start,-4);
+                     this.VeriftMP(this.mc.b_head_end,-4);
+                  }
+                  if(this.mc.hea > 0 && this.mc.stability > -1)
+                  {
+                     if(this.i == this.MP_myid && this.key_grab || Boolean(this.mc.brk_arms))
+                     {
+                        if(this.mc.curwea != -1)
+                        {
+                           this.mc2 = this.guns[this.mc.curwea];
+                           this.mc2.picken_by = -1;
+                           if(!this.mc.brk_arms)
+                           {
+                              this.atox[this.mc2.b_p1] += Math.sin(this.mc.ang) * 7;
+                              this.atoy[this.mc2.b_p1] += Math.cos(this.mc.ang) * 7 - 2;
+                              this.atox[this.mc2.b_p2] += Math.sin(this.mc.ang) * 1;
+                              this.atoy[this.mc2.b_p2] += Math.cos(this.mc.ang) * 1 + 2;
+                              this.ax[this.mc2.b_p1] += this.mc.side * 20;
+                              this.ax[this.mc2.b_p2] += this.mc.side * 20;
+                           }
+                           this.aio[this.mc2.b_p1] = true;
+                           this.aio[this.mc2.b_p2] = true;
+                           this.atim[this.mc2.b_p1] = 0;
+                           this.atim[this.mc2.b_p2] = 0;
+                           this.mc.curwea = -1;
+                           this.ChangedGun(this.i);
+                        }
+                     }
+                     if(!this.mc.brk_arms)
+                     {
+                        if(Boolean(this.mc.act_fire) && this.mc.wep_pause <= 0)
+                        {
+                           if(this.mc.curwea != -1)
+                           {
+                              this.mc2 = this.guns[this.mc.curwea];
+                              if(this.mc2.ready)
+                              {
+                                 if(Boolean(this.mc2.forcars) && Boolean(this.mc.incar != -1) || !this.mc2.forcars && this.mc.incar == -1)
+                                 {
+                                    this.PAlert(this.ax[this.mc2.b_p2],this.ay[this.mc2.b_p2]);
+                                    if(this.mc2.onshot != -1)
+                                    {
+                                       this.TRIGGER_PLAYER_INITIATOR = this.i;
+                                       if(this.i == this.MP_myid)
+                                       {
+                                          if(this.EXEC_TRIGGER(this.mc2.onshot))
+                                          {
+                                             if(this.i == this.MP_myid && this.MP_mode)
+                                             {
+                                                this.MP_custom_events += ";exec|" + this.mc2.onshot + "#" + this.i + "#" + -1;
+                                             }
+                                          }
+                                       }
+                                    }
+                                    this.u = (Math.random() * 2 - 1) * this.mc2.av * this.mc2.av * 2;
+                                    this.mc2.av += this.mc2.stat_averange_add;
+                                    this.i3 = 0;
+                                    while(this.i3 < this.mc2.stat_count)
+                                    {
+                                       if(this.puls[this.pulscur] != null)
+                                       {
+                                          if(this.game.contains(this.puls[this.pulscur]))
+                                          {
+                                             this.puls[this.pulscur].visible = false;
+                                             this.game.removeChild(this.puls[this.pulscur]);
+                                             this.puls[this.pulscur] = null;
+                                          }
+                                          else if(this.graphics_3d_front.contains(this.puls[this.pulscur]))
+                                          {
+                                             this.puls[this.pulscur].visible = false;
+                                             this.graphics_3d_front.removeChild(this.puls[this.pulscur]);
+                                             this.puls[this.pulscur] = null;
+                                          }
+                                       }
+                                       if(this.mc2.stat_class == 0 || this.mc2.stat_class == 5 || this.mc2.stat_class == 2 || this.mc2.stat_bullets == 9)
+                                       {
+                                          this.puls[this.pulscur] = this.graphics_3d_front.addChildAt(new lazer(),this.graphics_3d_front.numChildren);
+                                       }
+                                       else
+                                       {
+                                          this.puls[this.pulscur] = this.game.addChildAt(new lazer(),this.game.numChildren);
+                                       }
+                                       if(Boolean(this.MP_mode) && Boolean(this.mc.isplayer) && this.mc2.stat_class != 4)
+                                       {
+                                          if(this.i == this.MP_myid)
+                                          {
+                                             this.puls[this.pulscur].lag = this.MP_ping2 / this.c_sim_rt2;
+                                          }
+                                          else
+                                          {
+                                             this.puls[this.pulscur].lag = -this.MP_ping2 / this.c_sim_rt2;
+                                          }
+                                       }
+                                       else
+                                       {
+                                          this.puls[this.pulscur].lag = 0;
+                                       }
+                                       if(this.i == this.MP_myid)
+                                       {
+                                          ++this.FUN_SPENT_BULLETS;
+                                       }
+                                       this.NoMouse(this.puls[this.pulscur]);
+                                       if(this.mc.stability < 0.5)
+                                       {
+                                          this.xx = this.u - Math.PI / 2 - this.mc2.rotation / 180 * Math.PI;
+                                       }
+                                       else
+                                       {
+                                          this.xx = this.u + this.mc.ang + Math.PI;
+                                       }
+                                       this.xx += this.mc2.stat_averange / this.mc2.stat_count * this.i3 + Math.random() * this.mc2.stat_averange / this.mc2.stat_count - this.mc2.stat_averange / 2;
+                                       this.puls[this.pulscur].attached = -1;
+                                       this.puls[this.pulscur].alpha = 0;
+                                       this.puls[this.pulscur].thisis = this.mc2.model;
+                                       this.puls[this.pulscur].cclass = this.mc2.stat_class;
+                                       this.puls[this.pulscur].x = this.ax[this.mc2.b_p2] - this.mc.mp_offset_x;
+                                       this.puls[this.pulscur].y = this.ay[this.mc2.b_p2] - this.mc.mp_offset_y;
+                                       this.puls[this.pulscur].nx = this.ax[this.mc.b_body];
+                                       this.puls[this.pulscur].ny = this.ay[this.mc.b_body];
+                                       this.puls[this.pulscur].power = this.mc2.stat_power;
+                                       this.puls[this.pulscur].maxpower = this.mc2.stat_power;
+                                       this.puls[this.pulscur].inwater = this.ainwater[this.mc.b_arm1];
+                                       this.puls[this.pulscur].lastin = this.i;
+                                       this.puls[this.pulscur].lastinbox = this.boxestotal;
+                                       this.puls[this.pulscur].master = this.i;
+                                       this.puls[this.pulscur].gotoAndStop(this.mc2.stat_bullets);
+                                       this.puls[this.pulscur].rotation = 90 - this.xx / Math.PI * 180;
+                                       this.yy = Math.cos(this.xx);
+                                       this.xx = Math.sin(this.xx);
+                                       this.x4 = this.mc2.stat_power;
+                                       if(this.x4 > 3 / this.mc2.stat_count)
+                                       {
+                                          this.x4 = 3 / this.mc2.stat_count;
+                                       }
+                                       this.atox[this.mc.b_arm1] += this.xx * 5 * this.x4;
+                                       this.atoy[this.mc.b_arm1] += this.yy * 5 * this.x4 - 3 * this.x4;
+                                       this.atox[this.mc.b_arm2] += this.xx * 5 * this.x4;
+                                       this.atoy[this.mc.b_arm2] += this.yy * 5 * this.x4;
+                                       this.atox[this.mc.b_body] += this.xx * 2 * this.x4;
+                                       this.atoy[this.mc.b_body] += this.yy * 2 * this.x4;
+                                       this.atox[this.mc.b_toe] += this.xx * 1 * this.x4;
+                                       this.atoy[this.mc.b_toe] += this.yy * 1 * this.x4;
+                                       this.atox[this.mc.b_head_start] += this.xx * 1 * this.x4;
+                                       this.atoy[this.mc.b_head_start] += this.yy * 1 * this.x4;
+                                       this.atox[this.mc.b_head_end] += this.xx * 1 * this.x4;
+                                       this.atoy[this.mc.b_head_end] += this.yy * 1 * this.x4;
+                                       this.puls[this.pulscur].life = 0;
+                                       this.puls[this.pulscur].maxbulletlife = this.maxbulletlife;
+                                       if(this.mc2.stat_class == 0 || this.mc2.stat_class == 2)
+                                       {
+                                          this.puls[this.pulscur].spx = -this.xx * this.pspeed;
+                                          this.puls[this.pulscur].spy = -this.yy * this.pspeed;
+                                          this.puls[this.pulscur].x += this.xx * 25;
+                                          this.puls[this.pulscur].y += this.yy * 25;
+                                       }
+                                       else if(this.mc2.stat_class == 5)
+                                       {
+                                          this.puls[this.pulscur].spx = -this.xx * 30;
+                                          this.puls[this.pulscur].spy = -this.yy * 30;
+                                          this.puls[this.pulscur].maxbulletlife = this.maxbulletlife * 1.5;
+                                       }
+                                       else if(this.mc2.stat_class == 1)
+                                       {
+                                          this.puls[this.pulscur].spx = -this.xx * 25;
+                                          this.puls[this.pulscur].spy = -this.yy * 25;
+                                          this.puls[this.pulscur].maxbulletlife = this.maxbulletlife * 1.4;
+                                          if(this.mc2.stat_bullets == 9)
+                                          {
+                                             this.puls[this.pulscur].spx = -this.xx * 35;
+                                             this.puls[this.pulscur].spy = -this.yy * 35;
+                                             this.puls[this.pulscur].maxbulletlife = 180;
+                                          }
+                                       }
+                                       else if(this.mc2.stat_class == 4 || this.mc2.stat_class == 6)
+                                       {
+                                          if(this.mc2.stat_bullets == 14)
+                                          {
+                                             this.puls[this.pulscur].maxbulletlife = 300 + Math.random() * 60;
+                                             this.puls[this.pulscur].spx = -this.xx * 19 * (Math.random() * 0.3 + 0.7);
+                                             this.puls[this.pulscur].spy = -this.yy * 19 * (Math.random() * 0.3 + 0.7) - 2;
+                                             this.puls[this.pulscur].dead = false;
+                                             this.puls[this.pulscur].attached = this.CreatePoint(this.puls[this.pulscur].x,this.puls[this.pulscur].y,this.puls[this.pulscur].spx,this.puls[this.pulscur].spy,6,true,10,-1);
+                                             this.aactive[this.puls[this.pulscur].attached] = 1000;
+                                          }
+                                          else
+                                          {
+                                             this.puls[this.pulscur].spx = -this.xx * 19;
+                                             this.puls[this.pulscur].spy = -this.yy * 19;
+                                             this.puls[this.pulscur].maxbulletlife = 90;
+                                             if(this.mc2.stat_bullets == 19)
+                                             {
+                                                this.puls[this.pulscur].nadekind = 3;
+                                                this.puls[this.pulscur].gotoAndStop(19);
+                                                this.puls[this.pulscur].maxbulletlife = 60 + 30 * 60;
+                                                this.puls[this.pulscur].hasexploded = false;
+                                                this.puls[this.pulscur].radius = 0;
+                                                this.puls[this.pulscur].hea = 10;
+                                                this.puls[this.pulscur].heapo = 90;
+                                                this.puls[this.pulscur].losthea = 0;
+                                                this.puls[this.pulscur].spx = this.mc.side * 0.5;
+                                                this.puls[this.pulscur].spy = 4;
+                                             }
+                                             this.puls[this.pulscur].attached = this.CreatePoint(this.puls[this.pulscur].x,this.puls[this.pulscur].y,this.puls[this.pulscur].spx,this.puls[this.pulscur].spy,6,true,8,-1);
+                                             this.aactive[this.puls[this.pulscur].attached] = 1000;
+                                          }
+                                       }
+                                       this.nextpul();
+                                       ++this.i3;
+                                    }
+                                    if(this.mc.stability > 0 && (!this.mc.stand || this.mc2.stat_power * this.mc2.stat_count > 5 / this.mc.mobility))
+                                    {
+                                       if(this.mc.sit > 0.5 && Boolean(this.mc.stand))
+                                       {
+                                          this.mc.tox += this.xx * 0.2 * this.mc2.stat_power * this.mc2.stat_count * this.mc.mobility;
+                                          this.mc.toy += this.yy * 0.2 * this.mc2.stat_power * this.mc2.stat_count * this.mc.mobility;
+                                       }
+                                       else
+                                       {
+                                          this.mc.tox += this.xx * 0.5 * this.mc2.stat_power * this.mc2.stat_count * this.mc.mobility;
+                                          this.mc.toy += this.yy * 0.5 * this.mc2.stat_power * this.mc2.stat_count * this.mc.mobility;
+                                       }
+                                       if(this.mc.stand)
+                                       {
+                                          if(this.mc.sit > 0.5)
+                                          {
+                                             this.mc.stability = Math.max(0.5,this.mc.stability - this.mc2.stat_power * this.mc2.stat_count * this.mc.mobility * 0.1);
+                                          }
+                                          else
+                                          {
+                                             this.mc.stability = Math.max(0.2,this.mc.stability - this.mc2.stat_power * this.mc2.stat_count * this.mc.mobility * 0.1);
+                                          }
+                                       }
+                                       else
+                                       {
+                                          this.mc.stability -= this.mc2.stat_power * this.mc2.stat_count * this.mc.mobility * 0.1;
+                                          if(this.mc.stability <= 0)
+                                          {
+                                             this.mc.stability = -1;
+                                          }
+                                       }
+                                    }
+                                    if(this.mc2.stat_class == 7)
+                                    {
+                                       this.i3 = 0;
+                                       while(this.i3 < this.playerstotal)
+                                       {
+                                          if(this.mens[this.i3].io)
+                                          {
+                                             if(this.ax[this.mc.b_arm1] > this.ax[this.mens[this.i3].b_body] - 60)
+                                             {
+                                                if(this.ax[this.mc.b_arm1] < this.ax[this.mens[this.i3].b_body] + 60)
+                                                {
+                                                   if(this.ay[this.mc.b_arm1] > this.ay[this.mens[this.i3].b_body] - 40)
+                                                   {
+                                                      if(this.ay[this.mc.b_arm1] < this.ay[this.mens[this.i3].b_body] + 80)
+                                                      {
+                                                         if(!this.MP_mode || this.i3 == this.MP_myid || !this.mens[this.i3].isplayer)
+                                                         {
+                                                            if(this.mens[this.i3].team == this.mc.team)
+                                                            {
+                                                               if(this.mens[this.i3].hea <= 0 || Boolean(this.mens[this.i3].dying) && Boolean(this.mens[this.i3].hea > 0))
+                                                               {
+                                                                  if(!this.mens[this.i3].dead || !this.MP_app || this.mens[this.i3].defih < 7 || Math.random() * (this.mens[this.i3].defih - 7) < 0.1)
+                                                                  {
+                                                                     if(this.mens[this.i3].dead)
+                                                                     {
+                                                                        if(this.MP_mode)
+                                                                        {
+                                                                           this.mens[this.i3].defih += 1;
+                                                                        }
+                                                                     }
+                                                                     if(!this.mens[this.i3].brk_head)
+                                                                     {
+                                                                        if(!this.mens[this.i3].brk_body)
+                                                                        {
+                                                                           if(this.mens[this.i3].brk_legs)
+                                                                           {
+                                                                              if(this.mens[this.i3].hea < 5)
+                                                                              {
+                                                                                 this.mens[this.i3].hea = 10;
+                                                                              }
+                                                                              else
+                                                                              {
+                                                                                 this.mens[this.i3].hea = Math.min(this.mens[this.i3].hea + 15,this.mens[this.i3].hmax / 2);
+                                                                              }
+                                                                              if(this.mens[this.i3].hea > 0)
+                                                                              {
+                                                                                 this.mens[this.i3].dead = false;
+                                                                                 this.MakeDying(this.mens[this.i3]);
+                                                                                 this.ChangedGun(this.i3);
+                                                                              }
+                                                                           }
+                                                                           else if(this.mens[this.i3].brk_arms)
+                                                                           {
+                                                                              if(this.mens[this.i3].hea < 5)
+                                                                              {
+                                                                                 this.mens[this.i3].hea = 10;
+                                                                              }
+                                                                              else
+                                                                              {
+                                                                                 this.mens[this.i3].hea = Math.min(this.mens[this.i3].hea + 15,this.mens[this.i3].hmax / 2);
+                                                                              }
+                                                                              if(this.mens[this.i3].hea > 0)
+                                                                              {
+                                                                                 this.mens[this.i3].dead = false;
+                                                                                 this.MakeDying(this.mens[this.i3]);
+                                                                                 this.ChangedGun(this.i3);
+                                                                              }
+                                                                           }
+                                                                           else
+                                                                           {
+                                                                              this.mc2 = this.mens[this.i3];
+                                                                              if(this.mc2.dead)
+                                                                              {
+                                                                                 this.mc2.stability = 0.01;
+                                                                                 this.mc2.sit = 1;
+                                                                                 this.mc2.tox = this.atox[this.mc2.b_toe];
+                                                                                 this.mc2.toy = this.atoy[this.mc2.b_toe];
+                                                                              }
+                                                                              if(this.mens[this.i3].hea < 5)
+                                                                              {
+                                                                                 this.mens[this.i3].hea = 10;
+                                                                              }
+                                                                              else
+                                                                              {
+                                                                                 this.mens[this.i3].hea = Math.max(Math.min(this.mens[this.i3].hea + 15,this.mens[this.i3].hmax / 2),this.mens[this.i3].hea);
+                                                                              }
+                                                                              if(this.mens[this.i3].hea > 0)
+                                                                              {
+                                                                                 this.mens[this.i3].dead = false;
+                                                                                 this.mens[this.i3].dying = false;
+                                                                                 this.ChangedGun(this.i3);
+                                                                              }
+                                                                              this.u = this.mc.x - this.ax[this.mc2.b_toe];
+                                                                              this.v = this.mc.y - this.ay[this.mc2.b_toe];
+                                                                              this.u = -this.u;
+                                                                              this.v = -this.v;
+                                                                              this.mc2.x = this.ax[this.mc2.b_toe];
+                                                                              this.mc2.y = this.ay[this.mc2.b_toe];
+                                                                           }
+                                                                        }
+                                                                     }
+                                                                     if(Boolean(this.mens[this.i3].isplayer) || this.mens[this.i3].team == this.mens[this.MP_myid].team)
+                                                                     {
+                                                                        if(this.mens[this.i3].hea > 0)
+                                                                        {
+                                                                           this.mens[this.i3].gui.alpha = 1;
+                                                                           this.mens[this.i3].gui.visible = true;
+                                                                           this.mens[this.i3].hunt = -1;
+                                                                        }
+                                                                     }
+                                                                  }
+                                                                  this.atoy[this.mens[this.i3].b_body] -= 8;
+                                                                  this.atoy[this.mens[this.i3].b_body] -= 4;
+                                                                  this.aio[this.mens[this.i3].b_body] = true;
+                                                                  this.atim[this.mens[this.i3].b_body] = 0;
+                                                               }
+                                                            }
+                                                            else if(!this.mens[this.i3].dead)
+                                                            {
+                                                               this.mens[this.i3].hea -= 30;
+                                                               this.Hurt(this.i3);
+                                                               if(this.mens[this.i3].hea < 200)
+                                                               {
+                                                                  this.MakeDying(this.mens[this.i3]);
+                                                               }
+                                                               this.mens[this.i3].lastshot = "body";
+                                                               this.mens[this.i3].lastshotby = this.i;
+                                                               this.mens[this.i3].whenlastshot = getTimer();
+                                                               this.mens[this.i3].lastshotbygun = this.mc2.model;
+                                                            }
+                                                         }
+                                                      }
+                                                   }
+                                                }
+                                             }
+                                          }
+                                          ++this.i3;
+                                       }
+                                    }
+                                    this.mc2.ready = false;
+                                    this.mc2.floatframe = 2;
+                                    this.mc2.gotoAndStop(2);
+                                    if(this.mc2.sou != null)
+                                    {
+                                       this.PlaySound(this.mc2.sou,this.mc2.x,this.mc2.y);
+                                    }
+                                 }
+                              }
+                           }
+                           if(this.mc.curwea == -1 && this.mc.incar == -1)
+                           {
+                              if(this.mc.arm1.lower.psi.visible)
+                              {
+                                 this.xx = this.mc.ang + Math.PI;
+                                 this.yy = Math.cos(this.xx);
+                                 this.xx = Math.sin(this.xx);
+                                 if(!this.mc.stand && this.atoy[this.mc.b_body] < 0 && !this.mc.dying && this.mc.boost > 0)
+                                 {
+                                    this.xx2 = 0.33;
+                                    this.xx2 *= this.mc.boost;
+                                    this.mc.boost = Math.max(0,this.mc.boost - 0.45 * this.thispulspeed * this.xx2);
+                                    this.xx2 *= 2;
+                                    this.xx2 *= Math.min(1,this.mc.mobility);
+                                    this.mc.tox -= this.xx * this.xx2 * this.thispulspeed;
+                                    this.mc.toy -= this.yy * this.xx2 * this.thispulspeed;
+                                    this.atox[this.mc.b_body] -= this.xx * this.xx2 * this.thispulspeed * 2;
+                                    this.atoy[this.mc.b_body] -= this.yy * this.xx2 * this.thispulspeed * 2;
+                                    this.atox[this.mc.b_head_start] -= this.xx * this.xx2 * this.thispulspeed * 2;
+                                    this.atoy[this.mc.b_head_start] -= this.yy * this.xx2 * this.thispulspeed * 2;
+                                    this.atox[this.mc.b_head_end] -= this.xx * this.xx2 * this.thispulspeed * 2;
+                                    this.atoy[this.mc.b_head_end] -= this.yy * this.xx2 * this.thispulspeed * 2;
+                                    this.atox[this.mc.b_arm1] -= this.xx * this.xx2 * this.thispulspeed;
+                                    this.atoy[this.mc.b_arm1] -= this.yy * this.xx2 * this.thispulspeed;
+                                    this.atox[this.mc.b_arm2] -= this.xx * this.xx2 * this.thispulspeed;
+                                    this.atoy[this.mc.b_arm2] -= this.yy * this.xx2 * this.thispulspeed;
+                                 }
+                                 this.mc.melee_ani += 0.4 * this.thispulspeed;
+                                 this.mc.melee_tim += 0.4 * this.thispulspeed;
+                                 if(this.mc.melee_ani > Math.PI * 2)
+                                 {
+                                    this.mc.melee_ani -= Math.PI * 2;
+                                 }
+                                 if(this.mc.melee_tim > Math.PI)
+                                 {
+                                    this.mc.melee_tim = 0;
+                                    if(this.last_psi == 1)
+                                    {
+                                       this.PlaySound(this.s_psi1,this.mc.x,this.mc.y - 50);
+                                       if(Math.random() > 0.5)
+                                       {
+                                          this.last_psi = 2;
+                                       }
+                                       else
+                                       {
+                                          this.last_psi = 3;
+                                       }
+                                    }
+                                    else if(this.last_psi == 2)
+                                    {
+                                       this.PlaySound(this.s_psi2,this.mc.x,this.mc.y - 50);
+                                       if(Math.random() > 0.5)
+                                       {
+                                          this.last_psi = 1;
+                                       }
+                                       else
+                                       {
+                                          this.last_psi = 3;
+                                       }
+                                    }
+                                    else
+                                    {
+                                       this.PlaySound(this.s_psi3,this.mc.x,this.mc.y - 50);
+                                       if(Math.random() > 0.5)
+                                       {
+                                          this.last_psi = 1;
+                                       }
+                                       else
+                                       {
+                                          this.last_psi = 2;
+                                       }
+                                    }
+                                    if(this.puls[this.pulscur] != null)
+                                    {
+                                       if(this.game.contains(this.puls[this.pulscur]))
+                                       {
+                                          this.game.removeChild(this.puls[this.pulscur]);
+                                          this.puls[this.pulscur] = null;
+                                       }
+                                    }
+                                    this.puls[this.pulscur] = this.game.addChildAt(new lazer(),0);
+                                    this.NoMouse(this.puls[this.pulscur]);
+                                    if(this.MP_mode && this.i == this.MP_myid)
+                                    {
+                                       this.puls[this.pulscur].lag = this.MP_ping2 / this.c_sim_rt2 * 2;
+                                    }
+                                    else
+                                    {
+                                       this.puls[this.pulscur].lag = 0;
+                                    }
+                                    this.puls[this.pulscur].life = 0;
+                                    this.puls[this.pulscur].thisis = "swords";
+                                    this.puls[this.pulscur].maxbulletlife = 6;
+                                    this.puls[this.pulscur].cclass = 3;
+                                    this.puls[this.pulscur].x = this.ax[this.mc.b_body];
+                                    this.puls[this.pulscur].y = this.ay[this.mc.b_body];
+                                    this.puls[this.pulscur].nx = this.ax[this.mc.b_body];
+                                    this.puls[this.pulscur].ny = this.ay[this.mc.b_body];
+                                    this.puls[this.pulscur].power = 3.5;
+                                    this.puls[this.pulscur].inwater = this.ainwater[this.mc.b_arm2];
+                                    this.puls[this.pulscur].alpha = 0;
+                                    this.puls[this.pulscur].master = this.i;
+                                    this.puls[this.pulscur].gotoAndStop(1);
+                                    this.puls[this.pulscur].lastin = this.i;
+                                    this.puls[this.pulscur].lastinbox = this.boxestotal;
+                                    this.puls[this.pulscur].spx = -this.xx * 10;
+                                    this.puls[this.pulscur].spy = -this.yy * 10;
+                                    this.nextpul();
+                                 }
+                              }
+                           }
+                        }
+                        else
+                        {
+                           this.mc.melee_ani += Math.PI / 2;
+                           this.mc.melee_tim = Math.PI * 2 + 1;
+                           if(this.mc.wep_pause > 0)
+                           {
+                              this.mc.wep_pause -= 0.4 * this.thispulspeed;
+                           }
+                        }
+                     }
+                  }
+                  if(this.MP_mode)
+                  {
+                     this.VeriftMP(this.mc.b_body,-3);
+                     this.VeriftMP(this.mc.b_toe,-3);
+                     this.VeriftMP(this.mc.b_leg1,-3);
+                     this.VeriftMP(this.mc.b_leg2,-3);
+                     this.VeriftMP(this.mc.b_arm1,-3);
+                     this.VeriftMP(this.mc.b_arm2,-3);
+                     this.VeriftMP(this.mc.b_head_start,-3);
+                     this.VeriftMP(this.mc.b_head_end,-3);
+                  }
+                  if(this.mc.y > this.g_maxy)
+                  {
+                     this.mc.hea = 0;
+                     this.mc.lastshot = "body";
+                     this.mc.lastshotbygun = "nothing";
+                  }
+                  if(!this.OpenTop)
+                  {
+                     if(this.mc.y < this.g_miny || this.mc.x < this.g_minx || this.mc.x > this.g_maxx)
+                     {
+                        this.mc.hea = 0;
+                        this.mc.lastshot = "body";
+                        this.mc.lastshotbygun = "nothing";
+                     }
+                  }
+                  this.i2 = 0;
+                  while(this.i2 < this.pushstotal)
+                  {
+                     if(this.mc.x > this.pushx[this.i2] - 150)
+                     {
+                        if(this.mc.x < this.pushw[this.i2] + 150)
+                        {
+                           if(this.mc.y > this.pushy[this.i2] - 150)
+                           {
+                              if(this.mc.y < this.pushh[this.i2] + 240)
+                              {
+                                 this.cx = Math.min(this.ax[this.mc.b_leg1],Math.min(this.ax[this.mc.b_leg2],Math.min(this.ax[this.mc.b_head_end],Math.min(this.ax[this.mc.b_body],Math.min(this.ax[this.mc.b_toe]))))) - 10;
+                                 this.xx = Math.max(this.ax[this.mc.b_leg1],Math.max(this.ax[this.mc.b_leg2],Math.max(this.ax[this.mc.b_head_end],Math.min(this.ax[this.mc.b_body],Math.max(this.ax[this.mc.b_toe]))))) + 10;
+                                 this.cy = Math.min(this.ay[this.mc.b_leg1],Math.min(this.ay[this.mc.b_leg2],Math.min(this.ay[this.mc.b_head_end],Math.min(this.ay[this.mc.b_body],Math.min(this.ay[this.mc.b_toe]))))) - 10;
+                                 this.yy = Math.max(this.ay[this.mc.b_leg1],Math.max(this.ay[this.mc.b_leg2],Math.max(this.ay[this.mc.b_head_end],Math.min(this.ay[this.mc.b_body],Math.max(this.ay[this.mc.b_toe]))))) + 10;
+                                 if(!(this.xx < this.pushx[this.i2] || this.cx > this.pushw[this.i2] || (this.yy < this.pushy[this.i2] || this.cy > this.pushh[this.i2])))
+                                 {
+                                    this.mc.tox += this.pushtox[this.i2] * this.thispulspeed;
+                                    this.mc.toy += this.pushtoy[this.i2] * this.thispulspeed;
+                                    this.mc.stability -= this.pushstab[this.i2] * 0.01 * this.thispulspeed;
+                                    if(this.pushdamage[this.i2] != 0 && !this.mc.dead)
+                                    {
+                                       if(!this.MP_mode || this.MP_myid == this.i || !this.mc.isplayer)
+                                       {
+                                          this.mc.hea -= Math.abs(this.pushdamage[this.i2] * this.thispulspeed);
+                                          this.mc.lastshot = "body";
+                                          this.mc.lastshotbygun = "nothing";
+                                       }
+                                       if(this.pushdamage[this.i2] < 0)
+                                       {
+                                          this.u = this.mc.x - 20 + Math.random() * 40;
+                                          this.v = this.mc.y - Math.random() * 80;
+                                          if(this.u < this.pushx[this.i2])
+                                          {
+                                             this.u = this.pushx[this.i2];
+                                          }
+                                          if(this.u > this.pushw[this.i2])
+                                          {
+                                             this.u = this.pushw[this.i2];
+                                          }
+                                          if(this.v < this.pushy[this.i2])
+                                          {
+                                             this.v = this.pushy[this.i2];
+                                          }
+                                          if(this.v > this.pushh[this.i2])
+                                          {
+                                             this.v = this.pushh[this.i2];
+                                          }
+                                          if(this.mc.hea <= 0)
+                                          {
+                                             if(this.MP_myid == this.i && !this.CASUAL_MODE || this.mc.team != this.mens[this.MP_myid].team)
+                                             {
+                                                if(this.mc.hp_body > 0)
+                                                {
+                                                   this.mc.hp_body = 0;
+                                                }
+                                             }
+                                          }
+                                          this.effcolor = this.i;
+                                          this.FlowAt(this.u,this.v,0,-3 + Math.random() * 6,-3 + Math.random() * 6,5);
+                                       }
+                                       if(Math.random() > 0.95 || this.pushdamage[this.i2] < 0)
+                                       {
+                                          this.Hurt(this.i);
+                                       }
+                                    }
+                                 }
+                              }
+                           }
+                        }
+                     }
+                     ++this.i2;
+                  }
+                  if(this.mc.hea > 0)
+                  {
+                     this.mc.x += this.mc.tox * this.thispulspeed;
+                     this.mc.y += this.mc.toy * this.thispulspeed;
+                     this.mc.toy += this.gravity * this.thispulspeed;
+                     this.mc.stand = false;
+                     this.hup = false;
+                     if(this.MP_mode)
+                     {
+                        this.VeriftMP(this.mc.b_body,-2);
+                        this.VeriftMP(this.mc.b_toe,-2);
+                        this.VeriftMP(this.mc.b_leg1,-2);
+                        this.VeriftMP(this.mc.b_leg2,-2);
+                        this.VeriftMP(this.mc.b_arm1,-2);
+                        this.VeriftMP(this.mc.b_arm2,-2);
+                        this.VeriftMP(this.mc.b_head_start,-2);
+                        this.VeriftMP(this.mc.b_head_end,-2);
+                     }
+                     if(this.mc.incar == -1)
+                     {
+                        if(this.mc.stability >= 0)
+                        {
+                           this.x4 = 0;
+                           this.y4 = 0;
+                           this.retux = 0;
+                           this.retuy = 0;
+                           this.rx = 0;
+                           this.ry = 0;
+                           this.ok3 = true;
+                           for each(this.i2 in this.GetNearBoxBSP_at(this.mc.x,this.mc.y - 40))
+                           {
+                              this.cx = this.boxx[this.i2] - this.PLAYER_WIDTH;
+                              this.xx = this.boxx[this.i2] + this.boxw[this.i2] + this.PLAYER_WIDTH;
+                              this.cy = this.boxy[this.i2] + this.mc.sit * this.sitmax;
+                              this.yy = this.boxy[this.i2] + this.boxh[this.i2] + 82;
+                              this.xx2 = this.boxw[this.i2];
+                              this.yy2 = this.boxh[this.i2];
+                              this.Collision(this.mc,this.mc.idd,this.cx,this.xx,this.cy,this.yy,this.xx2,this.yy2,this.ok3,this.x4,this.y4);
+                           }
+                           this.ok2 = false;
+                           this.i2 = 0;
+                           while(this.i2 < this.doorstotal)
+                           {
+                              this.x4 = this.doors[this.i2].tox;
+                              this.y4 = this.doors[this.i2].toy;
+                              this.cx = this.doors[this.i2].x - this.PLAYER_WIDTH;
+                              this.xx = this.doors[this.i2].x + this.doors[this.i2].w + this.PLAYER_WIDTH;
+                              this.cy = this.doors[this.i2].y + this.mc.sit * this.sitmax;
+                              this.yy = this.doors[this.i2].y + this.doors[this.i2].h + 82;
+                              this.xx2 = this.doors[this.i2].w;
+                              this.yy2 = this.doors[this.i2].h;
+                              this.Collision(this.mc,this.mc.idd,this.cx,this.xx,this.cy,this.yy,this.xx2,this.yy2,this.ok3,this.x4,this.y4);
+                              ++this.i2;
+                           }
+                           if(this.retux == 1 && this.rx == 1 || this.retuy == 1 && this.ry == 1)
+                           {
+                              if(this.retuy == 1 && this.ry == 1 && this.mc.sit < 0.8)
+                              {
+                                 this.mc.sit = 1;
+                              }
+                              else
+                              {
+                                 this.mc.stability = Math.min(-0.1,this.mc.stability);
+                              }
+                           }
+                           if(this.mc.pressure > 0)
+                           {
+                              --this.mc.pressure;
+                           }
+                           this.i2 = 0;
+                           while(this.i2 < this.barrelstotal)
+                           {
+                              this.mc2 = this.barrels[this.i2];
+                              if(this.barrels[this.i2].hea > 0)
+                              {
+                                 this.x4 = (this.atox[this.mc2.b_left_top] + this.atox[this.mc2.b_right_bottom]) / 2;
+                                 this.y4 = (this.atoy[this.mc2.b_left_top] + this.atoy[this.mc2.b_right_bottom]) / 2;
+                                 this.cx = this.mc2.x - 7 - this.PLAYER_WIDTH - this.Math_abs(this.x4) / 2;
+                                 this.xx = this.mc2.x + 7 + this.PLAYER_WIDTH + this.Math_abs(this.x4) / 2;
+                                 this.cy = this.mc2.y - 15 + this.mc.sit * this.sitmax - this.Math_abs(this.y4) / 2;
+                                 this.yy = this.mc2.y + 15 + 82 + this.Math_abs(this.y4) / 2;
+                                 this.xx2 = 20;
+                                 this.yy2 = 30;
+                                 this.ok3 = true;
+                                 this.Collision(this.mc,this.mc.idd,this.cx,this.xx,this.cy,this.yy,this.xx2,this.yy2,this.ok3,this.x4,this.y4);
+                              }
+                              else
+                              {
+                                 this.ok3 = false;
+                                 this.xx2 = 20;
+                                 this.yy2 = 20;
+                                 this.x4 = (this.atox[this.mc2.b_left_top] + this.atox[this.mc2.b_right1]) / 2;
+                                 this.y4 = (this.atoy[this.mc2.b_left_top] + this.atoy[this.mc2.b_right1]) / 2;
+                                 if(Math.abs(this.x4) + Math.abs(this.y4) > 3)
+                                 {
+                                    this.cx = (this.ax[this.mc2.b_left_top] + this.ax[this.mc2.b_right1]) / 2 - 10 - this.Math_abs(this.x4) / 2;
+                                    this.xx = (this.ax[this.mc2.b_left_top] + this.ax[this.mc2.b_right1]) / 2 + 10 + this.Math_abs(this.x4) / 2;
+                                    this.cy = (this.ay[this.mc2.b_left_top] + this.ay[this.mc2.b_right1]) / 2 - 10 + this.mc.sit * this.sitmax - this.Math_abs(this.y4) / 2;
+                                    this.yy = (this.ay[this.mc2.b_left_top] + this.ay[this.mc2.b_right1]) / 2 + 10 + 82 - this.Math_abs(this.y4) / 2;
+                                    this.Collision(this.mc,this.mc.idd,this.cx,this.xx,this.cy,this.yy,this.xx2,this.yy2,this.ok3,this.x4,this.y4);
+                                 }
+                                 this.x4 = (this.atox[this.mc2.b_left_bottom] + this.atox[this.mc2.b_right2]) / 2;
+                                 this.y4 = (this.atoy[this.mc2.b_left_bottom] + this.atoy[this.mc2.b_right2]) / 2;
+                                 if(Math.abs(this.x4) + Math.abs(this.y4) > 3)
+                                 {
+                                    this.cx = (this.ax[this.mc2.b_left_bottom] + this.ax[this.mc2.b_right2]) / 2 - 10 - this.Math_abs(this.x4) / 2;
+                                    this.xx = (this.ax[this.mc2.b_left_bottom] + this.ax[this.mc2.b_right2]) / 2 + 10 + this.Math_abs(this.x4) / 2;
+                                    this.cy = (this.ay[this.mc2.b_left_bottom] + this.ay[this.mc2.b_right2]) / 2 - 10 + this.mc.sit * this.sitmax - this.Math_abs(this.y4) / 2;
+                                    this.yy = (this.ay[this.mc2.b_left_bottom] + this.ay[this.mc2.b_right2]) / 2 + 10 + 82 + this.Math_abs(this.y4) / 2;
+                                    this.Collision(this.mc,this.mc.idd,this.cx,this.xx,this.cy,this.yy,this.xx2,this.yy2,this.ok3,this.x4,this.y4);
+                                 }
+                              }
+                              ++this.i2;
+                           }
+                           this.i3 = 0;
+                           while(this.i3 < this.vehiclestotal)
+                           {
+                              if(this.vehicles[this.i3].io)
+                              {
+                                 if((this.vehicles[this.i3].typ != 3 || this.vehicles[this.i3].typ == 3 && !this.vehicles[this.i3].dead) && this.vehicles[this.i3].typ != 2)
+                                 {
+                                    this.ok3 = true;
+                                    if(this.vehicles[this.i3].typ == 4 || this.vehicles[this.i3].typ == 7)
+                                    {
+                                       this.i4 = 0;
+                                       while(this.i4 < 2)
+                                       {
+                                          if(this.i4 == 0)
+                                          {
+                                             this.i2 = this.vehicles[this.i3].b_c;
+                                          }
+                                          if(this.i4 == 1)
+                                          {
+                                             this.i2 = this.vehicles[this.i3].b_c1;
+                                          }
+                                          this.x4 = this.atox[this.i2];
+                                          this.y4 = this.atoy[this.i2];
+                                          this.cx = this.ax[this.i2] - this.arad[this.i2] - this.PLAYER_WIDTH - this.Math_abs(this.x4);
+                                          this.xx = this.ax[this.i2] + this.arad[this.i2] + this.PLAYER_WIDTH + this.Math_abs(this.x4);
+                                          this.cy = this.ay[this.i2] - this.arad[this.i2] + this.mc.sit * this.sitmax - this.Math_abs(this.y4);
+                                          this.yy = this.ay[this.i2] + this.arad[this.i2] + 82 + this.Math_abs(this.y4);
+                                          this.xx2 = this.arad[this.i2] * 2;
+                                          this.yy2 = this.arad[this.i2] * 2;
+                                          this.Collision(this.mc,this.mc.idd,this.cx,this.xx,this.cy,this.yy,this.xx2,this.yy2,this.ok3,this.x4,this.y4);
+                                          ++this.i4;
+                                       }
+                                    }
+                                    if(this.vehicles[this.i3].typ == 3)
+                                    {
+                                       this.i2 = this.vehicles[this.i3].b_c;
+                                       this.x4 = this.atox[this.i2];
+                                       this.y4 = this.atoy[this.i2];
+                                       this.cx = this.ax[this.i2] - this.arad[this.i2] - this.PLAYER_WIDTH - this.Math_abs(this.x4);
+                                       this.xx = this.ax[this.i2] + this.arad[this.i2] + this.PLAYER_WIDTH + this.Math_abs(this.x4);
+                                       this.cy = this.ay[this.i2] - this.arad[this.i2] + this.mc.sit * this.sitmax - this.Math_abs(this.y4);
+                                       this.yy = this.ay[this.i2] + this.arad[this.i2] + 82 + this.Math_abs(this.y4);
+                                       this.xx2 = this.arad[this.i2] * 2;
+                                       this.yy2 = this.arad[this.i2] * 2;
+                                       this.Collision(this.mc,this.mc.idd,this.cx,this.xx,this.cy,this.yy,this.xx2,this.yy2,this.ok3,this.x4,this.y4);
+                                    }
+                                    if(this.vehicles[this.i3].typ == 0)
+                                    {
+                                       this.i4 = 0;
+                                       while(this.i4 < 7)
+                                       {
+                                          if(this.i4 == 0)
+                                          {
+                                             this.i2 = this.vehicles[this.i3].b_w1;
+                                          }
+                                          if(this.i4 == 1)
+                                          {
+                                             this.i2 = this.vehicles[this.i3].b_w2;
+                                          }
+                                          if(this.i4 == 2)
+                                          {
+                                             this.i2 = this.vehicles[this.i3].b_c;
+                                          }
+                                          if(this.i4 == 3)
+                                          {
+                                             this.i2 = this.vehicles[this.i3].b_c2;
+                                          }
+                                          if(this.i4 == 4)
+                                          {
+                                             this.i2 = this.vehicles[this.i3].b_c3;
+                                          }
+                                          if(this.i4 == 5)
+                                          {
+                                             this.i2 = this.vehicles[this.i3].b_w1b;
+                                          }
+                                          if(this.i4 == 6)
+                                          {
+                                             this.i2 = this.vehicles[this.i3].b_w2b;
+                                          }
+                                          this.x4 = this.atox[this.i2];
+                                          this.y4 = this.atoy[this.i2];
+                                          this.cx = this.ax[this.i2] - this.arad[this.i2] - this.PLAYER_WIDTH - this.Math_abs(this.x4);
+                                          this.xx = this.ax[this.i2] + this.arad[this.i2] + this.PLAYER_WIDTH + this.Math_abs(this.x4);
+                                          this.cy = this.ay[this.i2] - this.arad[this.i2] + this.mc.sit * this.sitmax - this.Math_abs(this.y4);
+                                          this.yy = this.ay[this.i2] + this.arad[this.i2] + 82 + this.Math_abs(this.y4);
+                                          this.xx2 = this.arad[this.i2] * 2;
+                                          this.yy2 = this.arad[this.i2] * 2;
+                                          this.Collision(this.mc,this.mc.idd,this.cx,this.xx,this.cy,this.yy,this.xx2,this.yy2,this.ok3,this.x4,this.y4);
+                                          ++this.i4;
+                                       }
+                                    }
+                                    if(this.vehicles[this.i3].typ == 1)
+                                    {
+                                       this.i4 = 0;
+                                       while(this.i4 < 7)
+                                       {
+                                          if(this.i4 == 0)
+                                          {
+                                             this.i2 = this.vehicles[this.i3].b_w1;
+                                          }
+                                          if(this.i4 == 1)
+                                          {
+                                             this.i2 = this.vehicles[this.i3].b_w2;
+                                          }
+                                          if(this.i4 == 2)
+                                          {
+                                             this.i2 = this.vehicles[this.i3].b_p1;
+                                          }
+                                          if(this.i4 == 3)
+                                          {
+                                             this.i2 = this.vehicles[this.i3].b_p2;
+                                          }
+                                          if(this.i4 == 4)
+                                          {
+                                             this.i2 = this.vehicles[this.i3].b_p3;
+                                          }
+                                          if(this.i4 == 5)
+                                          {
+                                             this.i2 = this.vehicles[this.i3].b_w1b;
+                                          }
+                                          if(this.i4 == 6)
+                                          {
+                                             this.i2 = this.vehicles[this.i3].b_w2b;
+                                          }
+                                          this.x4 = this.atox[this.i2];
+                                          this.y4 = this.atoy[this.i2];
+                                          this.cx = this.ax[this.i2] - this.arad[this.i2] - this.PLAYER_WIDTH - this.Math_abs(this.x4) / 2;
+                                          this.xx = this.ax[this.i2] + this.arad[this.i2] + this.PLAYER_WIDTH + this.Math_abs(this.x4) / 2;
+                                          this.cy = this.ay[this.i2] - this.arad[this.i2] + this.mc.sit * this.sitmax - this.Math_abs(this.y4) / 2;
+                                          this.yy = this.ay[this.i2] + this.arad[this.i2] + 82 + this.Math_abs(this.y4) / 2;
+                                          this.xx2 = this.arad[this.i2] * 2;
+                                          this.yy2 = this.arad[this.i2] * 2;
+                                          this.Collision(this.mc,this.mc.idd,this.cx,this.xx,this.cy,this.yy,this.xx2,this.yy2,this.ok3,this.x4,this.y4);
+                                          ++this.i4;
+                                       }
+                                    }
+                                 }
+                              }
+                              ++this.i3;
+                           }
+                           if(this.ok2)
+                           {
+                              if(this.retux == 1 && this.rx == 1 || this.retuy == 1 && this.ry == 1)
+                              {
+                                 this.mc.stability = Math.min(-0.1,this.mc.stability);
+                              }
+                           }
+                        }
+                     }
+                     this.mc.inwater = false;
+                     this.i2 = 0;
+                     while(this.i2 < this.watertotal && !this.mc.inwater)
+                     {
+                        if(this.ax[this.mc.b_toe] > this.wax[this.i2] - 10)
+                        {
+                           if(this.ax[this.mc.b_toe] < this.wax[this.i2] + this.waw[this.i2] + 10)
+                           {
+                              if(this.ay[this.mc.b_toe] > this.way[this.i2] - 10)
+                              {
+                                 if(this.ay[this.mc.b_toe] < this.way[this.i2] + this.wah[this.i2] + 40)
+                                 {
+                                    this.mc.inwater = true;
+                                    if(this.ay[this.mc.b_toe] < this.way[this.i2] + this.mc.sit * this.sitmax + 50 && this.TracePointNoRagdolls(this.ax[this.mc.b_toe],this.way[this.i2] - 10))
+                                    {
+                                       this.mc.stand = true;
+                                    }
+                                    else
+                                    {
+                                       this.mc.stand = false;
+                                    }
+                                    if(!this.MP_mode || !this.mc.isplayer || this.MP_myid == this.i)
+                                    {
+                                       if(this.mc.stability > -0.1)
+                                       {
+                                          this.mc.stability = -0.1;
+                                       }
+                                    }
+                                    if(this.wadamage[this.i2] > 0)
+                                    {
+                                       if(!this.MP_mode || this.MP_myid == this.i || !this.mc.isplayer)
+                                       {
+                                          this.mc.hea -= this.wadamage[this.i2] * this.thispulspeed;
+                                          this.mc.lastshot = "body";
+                                          this.mc.lastshotbygun = "acid";
+                                       }
+                                       this.mc.regentim = 0;
+                                       if(Math.random() > 0.95)
+                                       {
+                                          this.Hurt(this.i);
+                                       }
+                                       if(this.i == this.MP_myid)
+                                       {
+                                          this.HurtMyPlayer(-1,0,this.wadamage[this.i2] / 4 * this.thispulspeed);
+                                          this.HurtMyPlayer(1,0,this.wadamage[this.i2] / 4 * this.thispulspeed);
+                                          this.HurtMyPlayer(0,-1,this.wadamage[this.i2] / 4 * this.thispulspeed);
+                                          this.HurtMyPlayer(0,1,this.wadamage[this.i2] / 4 * this.thispulspeed);
+                                       }
+                                    }
+                                 }
+                              }
+                           }
+                        }
+                        ++this.i2;
+                     }
+                     if(this.MP_mode)
+                     {
+                        this.VeriftMP(this.mc.b_body,-1);
+                        this.VeriftMP(this.mc.b_toe,-1);
+                        this.VeriftMP(this.mc.b_leg1,-1);
+                        this.VeriftMP(this.mc.b_leg2,-1);
+                        this.VeriftMP(this.mc.b_arm1,-1);
+                        this.VeriftMP(this.mc.b_arm2,-1);
+                        this.VeriftMP(this.mc.b_head_start,-1);
+                        this.VeriftMP(this.mc.b_head_end,-1);
+                     }
+                     if(Boolean(this.mc.stability > -0.1 && this.mc.isplayer) || Boolean(this.mc.stability >= 0.3) || Boolean(this.mc.inwater))
+                     {
+                        if(!this.mc.dying)
+                        {
+                           if(this.mc.tarx > this.mc.x)
+                           {
+                              this.mc.side = 1;
+                           }
+                           else
+                           {
+                              this.mc.side = -1;
+                           }
+                        }
+                     }
+                     if(Boolean(this.mc.isplayer) && this.i != this.MP_myid)
+                     {
+                        if(!this.TraceLineF_nopushers(this.ax[this.mc.b_p2],this.ay[this.mc.b_p2],this.ax[this.mc.b_p2] - this.mc.mp_offset_x,this.ay[this.mc.b_p2] - this.mc.mp_offset_y))
+                        {
+                           this.mc.mp_offset_x = 0;
+                           this.mc.mp_offset_y = 0;
+                        }
+                        this.mc.ang = Math.atan2(this.mc.tarx - this.ax[this.mc.b_body] + this.mc.mp_offset_x,this.mc.tary - this.ay[this.mc.b_body] + this.mc.mp_offset_y);
+                     }
+                     else
+                     {
+                        this.mc.ang = Math.atan2(this.mc.tarx - this.ax[this.mc.b_body],this.mc.tary - this.ay[this.mc.b_body]);
+                     }
+                     if(this.mc.stability > 0)
+                     {
+                        if(this.mc.stability < 0.2)
+                        {
+                           this.mc.sit = 1;
+                           this.mc.x = this.ax[this.mc.b_toe] * (1 - this.mc.stability) + this.mc.x * this.mc.stability;
+                           this.mc.y = (this.ay[this.mc.b_toe] + this.mc.sit * this.sitmax + 10) * (1 - this.mc.stability) + this.mc.y * this.mc.stability;
+                        }
+                        if(this.MP_mode)
+                        {
+                           this.VeriftMP(this.mc.b_body,100);
+                           this.VeriftMP(this.mc.b_toe,100);
+                           this.VeriftMP(this.mc.b_leg1,100);
+                           this.VeriftMP(this.mc.b_leg2,100);
+                           this.VeriftMP(this.mc.b_arm1,100);
+                           this.VeriftMP(this.mc.b_arm2,100);
+                           this.VeriftMP(this.mc.b_head_start,100);
+                           this.VeriftMP(this.mc.b_head_end,100);
+                        }
+                        this.i2 = 0;
+                        while(this.i2 < this.playerstotal)
+                        {
+                           if(this.i2 != this.i)
+                           {
+                              if(this.mens[this.i2].io)
+                              {
+                                 this.mc2 = this.mens[this.i2];
+                                 if(this.mc2.team != this.mc.team || this.mc.team > 0 || this.mc2.team > 0)
+                                 {
+                                    if(this.mc2.stability > 0)
+                                    {
+                                       if(this.mc2.hea > 0)
+                                       {
+                                          if(this.mc.x > this.mc2.x - 20 - 10)
+                                          {
+                                             if(this.mc.x < this.mc2.x + 20 + 10)
+                                             {
+                                                if(this.mc.y > this.mc2.y - 82 + this.mc.sit * this.sitmax)
+                                                {
+                                                   if(this.mc.y < this.mc2.y - this.mc2.sit * this.sitmax + 82)
+                                                   {
+                                                      this.cx = this.Math_abs(this.mc2.x - this.mc.x) * 2.5;
+                                                      this.cy = this.Math_abs(this.mc2.y - this.mc.y);
+                                                      if(this.mc.y < this.mc2.y - 82 + this.mc.sit * this.sitmax + 32)
+                                                      {
+                                                         this.cx = 0;
+                                                         this.cy = 1;
+                                                      }
+                                                      if(this.cx > this.cy)
+                                                      {
+                                                         this.u = (this.mc.x + this.mc2.x) / 2;
+                                                         this.v = (this.mc.tox * this.mc.mobility + this.mc2.tox * this.mc2.mobility) / (this.mc.mobility + this.mc2.mobility);
+                                                         if(this.mc.x < this.mc2.x)
+                                                         {
+                                                            this.mc.x = this.u - 15;
+                                                            this.mc2.x = this.u + 15;
+                                                            this.mc.tox = this.v - 0.1;
+                                                            this.mc2.tox = this.v + 0.1;
+                                                         }
+                                                         else
+                                                         {
+                                                            this.mc2.x = this.u - 15;
+                                                            this.mc.x = this.u + 15;
+                                                            this.mc2.tox = this.v - 0.1;
+                                                            this.mc.tox = this.v + 0.1;
+                                                         }
+                                                      }
+                                                      else
+                                                      {
+                                                         this.u = (this.mc.y - (82 - this.mc.sit * this.sitmax) / 2 + this.mc2.y - (82 - this.mc2.sit * this.sitmax) / 2) / 2;
+                                                         this.v = (this.mc.toy * this.mc.mobility + this.mc2.toy * this.mc2.mobility) / (this.mc.mobility + this.mc2.mobility);
+                                                         if(this.mc.y < this.mc2.y)
+                                                         {
+                                                            if(this.mc.toy >= this.mc2.toy)
+                                                            {
+                                                               this.mc.y = this.u + this.mc.sit * this.sitmax / 2;
+                                                               if(!this.mc2.stand)
+                                                               {
+                                                                  this.mc2.y = this.u + 82 - this.mc.sit * this.sitmax / 2;
+                                                               }
+                                                               this.mc.toy = this.v;
+                                                               this.mc2.toy = this.v;
+                                                               if(!this.mc.stand)
+                                                               {
+                                                                  this.mc.stand = true;
+                                                                  this.x4 = this.mc2.tox;
+                                                                  this.mc.tox += (this.x4 / 6 - this.mc.tox * 1 / 6) * this.thispulspeed;
+                                                                  if(this.mc.tox > this.x4 + 0.5 * 3 * this.thispulspeed)
+                                                                  {
+                                                                     this.mc.tox -= 0.5 * 3 * this.thispulspeed;
+                                                                  }
+                                                                  else if(this.mc.tox < this.x4 - 0.5 * 3 * this.thispulspeed)
+                                                                  {
+                                                                     this.mc.tox += 0.5 * 3 * this.thispulspeed;
+                                                                  }
+                                                                  else
+                                                                  {
+                                                                     this.mc.tox = this.x4;
+                                                                  }
+                                                               }
+                                                            }
+                                                         }
+                                                         else if(this.mc.toy <= this.mc2.toy)
+                                                         {
+                                                            this.mc2.y = this.u + this.mc2.sit * this.sitmax / 2;
+                                                            if(!this.mc.stand)
+                                                            {
+                                                               this.mc.y = this.u + 82 - this.mc2.sit * this.sitmax / 2;
+                                                            }
+                                                            this.mc2.toy = this.v;
+                                                            this.mc.toy = this.v;
+                                                            if(!this.mc2.stand)
+                                                            {
+                                                               this.mc2.stand = true;
+                                                               this.x4 = this.mc.tox;
+                                                               this.mc2.tox += (this.x4 / 6 - this.mc2.tox * 1 / 6) * this.thispulspeed;
+                                                               if(this.mc2.tox > this.x4 + 0.5 * 3 * this.thispulspeed)
+                                                               {
+                                                                  this.mc2.tox -= 0.5 * 3 * this.thispulspeed;
+                                                               }
+                                                               else if(this.mc2.tox < this.x4 - 0.5 * 3 * this.thispulspeed)
+                                                               {
+                                                                  this.mc2.tox += 0.5 * 3 * this.thispulspeed;
+                                                               }
+                                                               else
+                                                               {
+                                                                  this.mc2.tox = this.x4;
+                                                               }
+                                                            }
+                                                         }
+                                                      }
+                                                   }
+                                                }
+                                             }
+                                          }
+                                       }
+                                    }
+                                 }
+                              }
+                           }
+                           ++this.i2;
+                        }
+                        if(this.MP_mode)
+                        {
+                           this.VeriftMP(this.mc.b_body,110);
+                           this.VeriftMP(this.mc.b_toe,110);
+                           this.VeriftMP(this.mc.b_leg1,110);
+                           this.VeriftMP(this.mc.b_leg2,110);
+                           this.VeriftMP(this.mc.b_arm1,110);
+                           this.VeriftMP(this.mc.b_arm2,110);
+                           this.VeriftMP(this.mc.b_head_start,110);
+                           this.VeriftMP(this.mc.b_head_end,110);
+                        }
+                        if(this.mc.tox * this.mc.tox + this.mc.toy * this.mc.toy > 400)
+                        {
+                           if(this.mc.stability > 0)
+                           {
+                              this.mc.stability *= Math.pow(0.9,this.thispulspeed);
+                           }
+                           this.mc.stability -= 0.05 * this.thispulspeed;
+                        }
+                        if(this.mc.act_movey == 1 || !this.mc.stand && (!this.MP_mode || (this.MP_myid != this.i || !this.mc.isplayer)) || Boolean(this.hup))
+                        {
+                           if(this.mc.sit < 1)
+                           {
+                              this.mc.sit += this.gravity / this.sitmax * this.thispulspeed * 5;
+                              if(this.mc.stand)
+                              {
+                                 if(this.mc.stability >= 0)
+                                 {
+                                    this.mc.y += this.gravity * this.thispulspeed * 5;
+                                 }
+                              }
+                           }
+                           if(this.mc.sit > 1)
+                           {
+                              this.mc.sit = 1;
+                           }
+                        }
+                        else
+                        {
+                           if(this.mc.sit > 0)
+                           {
+                              this.mc.sit -= 0.3 * this.thispulspeed;
+                           }
+                           if(this.mc.sit < 0)
+                           {
+                              this.mc.sit = 0;
+                           }
+                        }
+                        if(this.MP_mode)
+                        {
+                           this.VeriftMP(this.mc.b_body,120);
+                           this.VeriftMP(this.mc.b_toe,120);
+                           this.VeriftMP(this.mc.b_leg1,120);
+                           this.VeriftMP(this.mc.b_leg2,120);
+                           this.VeriftMP(this.mc.b_arm1,120);
+                           this.VeriftMP(this.mc.b_arm2,120);
+                           this.VeriftMP(this.mc.b_head_start,120);
+                           this.VeriftMP(this.mc.b_head_end,120);
+                        }
+                        this.mc.waiting += 0.1;
+                        if(this.mc.waiting > Math.PI * 2)
+                        {
+                           this.mc.waiting -= Math.PI * 2;
+                        }
+                        if(this.MP_mode)
+                        {
+                           this.VeriftMP(this.mc.b_body,121);
+                           this.VeriftMP(this.mc.b_toe,121);
+                           this.VeriftMP(this.mc.b_leg1,121);
+                           this.VeriftMP(this.mc.b_leg2,121);
+                           this.VeriftMP(this.mc.b_arm1,121);
+                           this.VeriftMP(this.mc.b_arm2,121);
+                           this.VeriftMP(this.mc.b_head_start,121);
+                           this.VeriftMP(this.mc.b_head_end,121);
+                        }
+                        this.TurnBone(this.mc.b_toe,this.mc.x,this.mc.y - 31 - 3,this.mc,0.2 + 0.6 * this.mc.stability);
+                        if(this.MP_mode)
+                        {
+                           this.VeriftMP(this.mc.b_body,122);
+                           this.VeriftMP(this.mc.b_toe,122);
+                           this.VeriftMP(this.mc.b_leg1,122);
+                           this.VeriftMP(this.mc.b_leg2,122);
+                           this.VeriftMP(this.mc.b_arm1,122);
+                           this.VeriftMP(this.mc.b_arm2,122);
+                           this.VeriftMP(this.mc.b_head_start,122);
+                           this.VeriftMP(this.mc.b_head_end,122);
+                        }
+                        this.TurnBone(this.mc.b_body,this.ax[this.mc.b_toe] + this.mc.tox * 1 + Math.sin(this.mc.waiting),this.mc.y - 31 - 3 - 24 + this.mc.sit * 7,this.mc,0.1 + 0.6 * this.mc.stability);
+                        if(this.MP_mode)
+                        {
+                           this.VeriftMP(this.mc.b_body,123);
+                           this.VeriftMP(this.mc.b_toe,123);
+                           this.VeriftMP(this.mc.b_leg1,123);
+                           this.VeriftMP(this.mc.b_leg2,123);
+                           this.VeriftMP(this.mc.b_arm1,123);
+                           this.VeriftMP(this.mc.b_arm2,123);
+                           this.VeriftMP(this.mc.b_head_start,123);
+                           this.VeriftMP(this.mc.b_head_end,123);
+                        }
+                        if(this.mc.act_fire)
+                        {
+                           this.xx = 2;
+                        }
+                        else
+                        {
+                           this.xx = 0;
+                        }
+                        this.TurnBone(this.mc.b_head_start,this.ax[this.mc.b_body] + this.mc.tox * 0.3 + this.mc.side * this.xx,this.ay[this.mc.b_body] - 1 - 4,this.mc,0.1 + 0.8 * this.mc.stability);
+                        this.TurnBone(this.mc.b_head_end,this.ax[this.mc.b_body] + this.mc.tox * 0.3 - Math.sin(this.mc.ang - Math.PI / 2) * this.mc.side * 5 + this.mc.side * this.xx,this.ay[this.mc.b_body] - 1 - 4 - 9 + Math.cos(this.mc.ang - Math.PI / 2) * 5,this.mc,0.1 + 0.8 * this.mc.stability);
+                        if(this.MP_mode)
+                        {
+                           this.VeriftMP(this.mc.b_body,1);
+                           this.VeriftMP(this.mc.b_toe,1);
+                           this.VeriftMP(this.mc.b_leg1,1);
+                           this.VeriftMP(this.mc.b_leg2,1);
+                           this.VeriftMP(this.mc.b_arm1,1);
+                           this.VeriftMP(this.mc.b_arm2,1);
+                           this.VeriftMP(this.mc.b_head_start,1);
+                           this.VeriftMP(this.mc.b_head_end,1);
+                        }
+                        if(this.mc.act_movex == 1)
+                        {
+                           this.mc.moving_speed = 1 * Math.min((this.mc.mobility + 1) / 2,2);
+                        }
+                        else if(this.mc.act_movex == -1)
+                        {
+                           this.mc.moving_speed = -1 * Math.min((this.mc.mobility + 1) / 2,2);
+                        }
+                        else
+                        {
+                           this.mc.moving_speed = 0;
+                        }
+                        if(this.mc.curwea == -1 && this.i == this.MP_myid)
+                        {
+                           this.mc.moving_speed *= 1.1;
+                        }
+                        if(this.mc.stability < 0.5)
+                        {
+                           this.mc.moving_speed *= 0.4;
+                        }
+                        if(this.i == this.MP_myid && this.key_shift)
+                        {
+                           this.mc.moving_speed *= 0.5;
+                        }
+                        if(this.mc.stand)
+                        {
+                           if(this.mc.moving_speed == 0)
+                           {
+                              this.mc.idle_phase += Math.sin(this.mc.idle_phase - 0.3) * 0.5;
+                           }
+                           if(this.mc.sit == 0)
+                           {
+                              this.xx = (1 - this.mc.stability) * 10;
+                              this.TurnBone(this.mc.b_leg1,this.mc.x + this.xx + Math.sin(this.mc.idle_phase) * 13,this.mc.y - 3 + Math.cos(this.mc.idle_phase) * 5 * this.Math_abs(this.mc.moving_speed) * 2 - this.mc.sit * this.sitmax,this.mc,0.4 + 0.2 * this.mc.stability);
+                              this.TurnBone(this.mc.b_leg2,this.mc.x - this.xx - Math.sin(this.mc.idle_phase) * 13,this.mc.y - 3 - Math.cos(this.mc.idle_phase) * 5 * this.Math_abs(this.mc.moving_speed) * 2 - this.mc.sit * this.sitmax,this.mc,0.4 + 0.2 * this.mc.stability);
+                           }
+                           else
+                           {
+                              this.i3 = this.mc.b_leg2;
+                              this.i2 = this.mc.b_leg1;
+                              if(this.ax[this.mc.b_leg1] * this.mc.side > this.ax[this.mc.b_leg2] * this.mc.side)
+                              {
+                                 this.i3 = this.mc.b_leg1;
+                                 this.i2 = this.mc.b_leg2;
+                              }
+                              if(this.mc.act_movex == 0)
+                              {
+                                 this.TurnBone(this.i3,this.mc.x + this.mc.side * 15,this.mc.y - 3 - this.mc.sit * this.sitmax,this.mc,0.4 + 0.2 * this.mc.stability);
+                                 this.TurnBone(this.i2,this.mc.x - this.mc.side * 15,this.mc.y - 3 - this.mc.sit * this.sitmax,this.mc,0.4 + 0.2 * this.mc.stability);
+                              }
+                              else
+                              {
+                                 this.TurnBone(this.i3,this.mc.x + Math.sin(this.mc.idle_phase) * 10 + this.mc.side * 10,this.mc.y - 3 + Math.min(Math.cos(this.mc.idle_phase),0) * 5 * this.Math_abs(this.mc.moving_speed) - this.mc.sit * this.sitmax,this.mc,0.4 + 0.2 * this.mc.stability);
+                                 this.TurnBone(this.i2,this.mc.x - Math.sin(this.mc.idle_phase) * 10 - this.mc.side * 5,this.mc.y - 3 - Math.min(Math.cos(this.mc.idle_phase),0) * 5 * this.Math_abs(this.mc.moving_speed) - this.mc.sit * this.sitmax,this.mc,0.4 + 0.2 * this.mc.stability);
+                              }
+                           }
+                           if(this.mc.act_movey == -1 && !this.hup)
+                           {
+                              this.mc.toy = -8 * this.mc.stability * Math.min((this.mc.mobility + 1) / 2,2);
+                              --this.mc.y;
+                              if(this.mc.curwea == -1 && this.i == this.MP_myid)
+                              {
+                                 this.mc.toy -= 2;
+                              }
+                              if(this.mc.moving_speed > 0 && this.mc.tox > 0.3 || this.mc.moving_speed < 0 && this.mc.tox < -0.3)
+                              {
+                                 this.mc.tox += this.mc.moving_speed;
+                              }
+                              this.TurnBone(this.mc.b_leg1,this.mc.x - this.mc.tox - 5,this.mc.y,this.mc,this.mc.stability);
+                              this.TurnBone(this.mc.b_leg2,this.mc.x - this.mc.tox + 5,this.mc.y,this.mc,this.mc.stability);
+                           }
+                           if(this.mc.moving_speed != 0)
+                           {
+                              this.mc.idle_phase -= 0.2 * (2 - this.mc.sit * 0.75) * this.mc.moving_speed * this.thispulspeed;
+                              this.mc.tox += this.mc.moving_speed * (2 - this.mc.sit * 0.75) / 2 * 3 * this.thispulspeed;
+                              this.mc.step_sound_phase -= 0.2 * (2 - this.mc.sit * 0.75) * this.mc.moving_speed * this.thispulspeed;
+                              if(this.mc.step_sound_phase > Math.PI || this.mc.step_sound_phase < -Math.PI)
+                              {
+                                 if(this.mc.step_sound_phase > 0)
+                                 {
+                                    this.mc.step_sound_phase -= Math.PI;
+                                 }
+                                 else
+                                 {
+                                    this.mc.step_sound_phase += Math.PI;
+                                 }
+                                 if(this.mc.sit == 0)
+                                 {
+                                    this.i3 = int(Math.random() * 4);
+                                    if(this.mc.armored == 2)
+                                    {
+                                       if(this.i3 == 0)
+                                       {
+                                          this.PlaySound(this.s_robo_step1,this.mc.x,this.mc.y);
+                                       }
+                                       else if(this.i3 == 1)
+                                       {
+                                          this.PlaySound(this.s_robo_step2,this.mc.x,this.mc.y);
+                                       }
+                                       else if(this.i3 == 2)
+                                       {
+                                          this.PlaySound(this.s_robo_step3,this.mc.x,this.mc.y);
+                                       }
+                                       else if(this.i3 == 3)
+                                       {
+                                          this.PlaySound(this.s_robo_step4,this.mc.x,this.mc.y);
+                                       }
+                                    }
+                                    else if(this.i3 == 0)
+                                    {
+                                       this.PlaySound(this.s_step1,this.mc.x,this.mc.y);
+                                    }
+                                    else if(this.i3 == 1)
+                                    {
+                                       this.PlaySound(this.s_step2,this.mc.x,this.mc.y);
+                                    }
+                                    else if(this.i3 == 2)
+                                    {
+                                       this.PlaySound(this.s_step3,this.mc.x,this.mc.y);
+                                    }
+                                    else if(this.i3 == 3)
+                                    {
+                                       this.PlaySound(this.s_step4,this.mc.x,this.mc.y);
+                                    }
+                                 }
+                              }
+                           }
+                        }
+                        else
+                        {
+                           this.u = (Number(this.mc.tox) * 2 + this.mc.tox * 3) * (this.mc.toy + 5) * 0.1;
+                           this.v = -15 + (this.mc.toy + 5) * 2 + 31;
+                           this.u2 = this.VectorDist2D(this.u,this.v);
+                           if(this.u2 > 31)
+                           {
+                              this.u /= this.u2 / 31;
+                              this.v /= this.u2 / 31;
+                           }
+                           this.TurnBone(this.mc.b_leg1,this.mc.x + this.u,this.mc.y - 31 + this.v,this.mc,0.8 * this.mc.stability);
+                           this.u = (-this.mc.tox * 1 + this.mc.tox * 3) * this.mc.toy * 0.1;
+                           this.v = -10 + 31;
+                           this.u2 = this.VectorDist2D(this.u,this.v);
+                           if(this.u2 > 31)
+                           {
+                              this.u /= this.u2 / 31;
+                              this.v /= this.u2 / 31;
+                           }
+                           this.TurnBone(this.mc.b_leg2,this.mc.x + this.u,this.mc.y - 31 + this.v,this.mc,0.8 * this.mc.stability);
+                           if(this.mc.tox * this.mc.moving_speed < 3)
+                           {
+                              this.mc.tox += this.mc.moving_speed * 0.4 * this.thispulspeed;
+                           }
+                        }
+                     }
+                     else
+                     {
+                        this.mc.x = this.ax[this.mc.b_toe];
+                        this.mc.y = (this.ay[this.mc.b_leg1] + this.ay[this.mc.b_leg2]) / 2;
+                        this.mc.sit = 1;
+                        this.mc.tox = this.atox[this.mc.b_toe];
+                        this.mc.toy = this.atoy[this.mc.b_toe];
+                     }
+                     if(this.MP_mode)
+                     {
+                        this.VeriftMP(this.mc.b_body,2);
+                        this.VeriftMP(this.mc.b_toe,2);
+                        this.VeriftMP(this.mc.b_leg1,2);
+                        this.VeriftMP(this.mc.b_leg2,2);
+                        this.VeriftMP(this.mc.b_arm1,2);
+                        this.VeriftMP(this.mc.b_arm2,2);
+                        this.VeriftMP(this.mc.b_head_start,2);
+                        this.VeriftMP(this.mc.b_head_end,2);
+                     }
+                     if(this.mc.hea > 0)
+                     {
+                        if(this.mc.dying)
+                        {
+                           if(this.mc.inwater)
+                           {
+                              if(Math.random() > 0.8)
+                              {
+                                 this.Effect(this.ax[this.mc.b_head_start],this.ay[this.mc.b_head_start],2,0,0);
+                              }
+                           }
+                           if(this.mc.isplayer)
+                           {
+                              this.mc.hea -= 0.1 * this.thispulspeed;
+                              if(this.MP_gamestate != 0)
+                              {
+                                 if(this.MP_type == 3)
+                                 {
+                                    if(this.mc.hea < 1)
+                                    {
+                                       this.mc.hea = 1;
+                                    }
+                                 }
+                              }
+                           }
+                           else if(this.mc.team == this.mens[this.MP_myid].team)
+                           {
+                              if(this.mc.x < this.mens[this.MP_myid].x - 600 || this.mc.x > this.mens[this.MP_myid].x + 600 || this.mc.y < this.mens[this.MP_myid].y - 600 || this.mc.y > this.mens[this.MP_myid].y + 600)
+                              {
+                                 this.mc.hea -= 0.01 * this.thispulspeed;
+                              }
+                           }
+                           else
+                           {
+                              this.mc.hea -= 0.05 * this.thispulspeed;
+                           }
+                           if(this.mc.stability > -0.2)
+                           {
+                              this.mc.stability = -0.2;
+                           }
+                           this.atox[this.mc.b_toe] -= this.mc.side * 0.2 * this.thispulspeed;
+                           this.atox[this.mc.b_leg1] += this.mc.side * 0.1 * this.thispulspeed;
+                           this.atox[this.mc.b_leg2] += this.mc.side * 0.1 * this.thispulspeed;
+                           this.atoy[this.mc.b_body] -= 0.8 * this.thispulspeed;
+                           this.atoy[this.mc.b_toe] += 0.8 * this.thispulspeed;
+                           this.atoy[this.mc.b_head_end] -= (0.7 - 0.5 - Math.sin(this.mc.hea * 0.3)) * this.thispulspeed;
+                           this.atoy[this.mc.b_toe] += (0.7 - 0.5 - Math.sin(this.mc.hea * 0.3)) * this.thispulspeed;
+                           this.atox[this.mc.b_body] += this.mc.side * 0.2 * this.thispulspeed;
+                           this.atox[this.mc.b_arm1] += Math.sin(this.mc.hea * 0.9) * 0.7 * this.mc.side * this.thispulspeed;
+                           this.atoy[this.mc.b_arm1] += Math.cos(this.mc.hea * 0.9) * 0.4 * this.thispulspeed;
+                           this.atox[this.mc.b_arm2] -= Math.sin(this.mc.hea * 0.9) * 0.7 * this.mc.side * this.thispulspeed;
+                           this.atoy[this.mc.b_arm2] -= Math.cos(this.mc.hea * 0.9) * 0.4 * this.thispulspeed;
+                           this.atoy[this.mc.b_toe] += Math.cos(this.mc.hea * 0.9) * 0.8 * this.thispulspeed;
+                           if(this.ay[this.mc.b_body] > this.ay[this.mc.b_leg1] - 20)
+                           {
+                              if(this.ay[this.mc.b_body] > this.ay[this.mc.b_leg2] - 20)
+                              {
+                                 if(this.ax[this.mc.b_body] > this.ax[this.mc.b_toe])
+                                 {
+                                    this.mc.side = 1;
+                                 }
+                                 else
+                                 {
+                                    this.mc.side = -1;
+                                 }
+                              }
+                           }
+                        }
+                        else if(this.mc.team == this.mens[this.MP_myid].team)
+                        {
+                           this.mc.hp_head = Math.max(this.mc.hea * 0.9 - 30,this.mc.hp_head);
+                           this.mc.hp_body = Math.max(this.mc.hea * 0.9 - 30,this.mc.hp_body);
+                           this.mc.hp_legs = Math.max(this.mc.hea * 0.9 - 30,this.mc.hp_legs);
+                           this.mc.hp_arms = Math.max(this.mc.hea * 0.9 - 30,this.mc.hp_arms);
+                        }
+                        else if(this.PRO_BOTS)
+                        {
+                           this.mc.hp_head = (Math.max(this.mc.hea * 0.9 - 30,this.mc.hp_head) + this.mc.hp_head * 20) / 21;
+                           this.mc.hp_body = (Math.max(this.mc.hea * 0.9 - 30,this.mc.hp_body) + this.mc.hp_body * 20) / 21;
+                           this.mc.hp_legs = (Math.max(this.mc.hea * 0.9 - 30,this.mc.hp_legs) + this.mc.hp_legs * 20) / 21;
+                           this.mc.hp_arms = (Math.max(this.mc.hea * 0.9 - 30,this.mc.hp_arms) + this.mc.hp_arms * 20) / 21;
+                        }
+                        this.aio[this.mc.b_body] = true;
+                        this.aio[this.mc.b_toe] = true;
+                        this.aio[this.mc.b_leg1] = true;
+                        this.aio[this.mc.b_leg2] = true;
+                        this.aio[this.mc.b_arm1] = true;
+                        this.aio[this.mc.b_arm2] = true;
+                        this.aio[this.mc.b_head_start] = true;
+                        this.aio[this.mc.b_head_end] = true;
+                        this.atim[this.mc.b_body] = 0;
+                        this.atim[this.mc.b_toe] = 0;
+                        this.atim[this.mc.b_leg1] = 0;
+                        this.atim[this.mc.b_leg2] = 0;
+                        this.atim[this.mc.b_arm1] = 0;
+                        this.atim[this.mc.b_arm2] = 0;
+                        this.atim[this.mc.b_head_start] = 0;
+                        this.atim[this.mc.b_head_end] = 0;
+                        if(this.MP_mode)
+                        {
+                           this.VeriftMP(this.mc.b_body,3);
+                           this.VeriftMP(this.mc.b_toe,3);
+                           this.VeriftMP(this.mc.b_leg1,3);
+                           this.VeriftMP(this.mc.b_leg2,3);
+                           this.VeriftMP(this.mc.b_arm1,3);
+                           this.VeriftMP(this.mc.b_arm2,3);
+                           this.VeriftMP(this.mc.b_head_start,3);
+                           this.VeriftMP(this.mc.b_head_end,3);
+                        }
+                     }
+                     if(this.mc.stability > -1)
+                     {
+                        this.xx = 0.8;
+                        if(this.mc.stability > 0 || Boolean(this.mc.inwater))
+                        {
+                           this.xx = 1;
+                        }
+                        if(this.mc.dying)
+                        {
+                           if(this.mc.isplayer)
+                           {
+                              this.xx *= 0.9;
+                           }
+                           else
+                           {
+                              this.xx *= 0.7;
+                           }
+                        }
+                        if(this.key_kinetic && this.i == this.MP_myid)
+                        {
+                           this.TurnBone(this.mc.b_arm2,this.ax[this.mc.b_body] + Math.sin(this.mc.ang + this.mc.side * 0.2) * 30,this.ay[this.mc.b_body] + Math.cos(this.mc.ang + this.mc.side * 0.2) * 30,this.mc,1);
+                           if(this.mc.wep_pause < 1)
+                           {
+                              this.mc.wep_pause = 1;
+                           }
+                           this.u = this.Dist2D(this.ax[this.mc.b_arm2],this.ay[this.mc.b_arm2],this.mc.tarx,this.mc.tary);
+                           if(this.u < 70)
+                           {
+                           }
+                           if(this.u > 300)
+                           {
+                              this.u = 300;
+                           }
+                           if(!this.mc.stand)
+                           {
+                              this.cinetic_target = -1;
+                           }
+                           if(this.cinetic_target != -1)
+                           {
+                              if(this.aio[this.cinetic_target] == true || this.aio[this.cinetic_target] == false)
+                              {
+                                 if(this.TraceLine(this.ax[this.mc.b_arm2],this.ay[this.mc.b_arm2],this.ax[this.cinetic_target],this.ay[this.cinetic_target]))
+                                 {
+                                    if(this.Dist2D(this.atox[this.mc.b_body],this.atoy[this.mc.b_body],this.atox[this.cinetic_target],this.atoy[this.cinetic_target]) < 8 || this.VectorDist2D(this.atox[this.mc.b_body],this.atoy[this.mc.b_body]) < 8)
+                                    {
+                                       if(this.u < 350)
+                                       {
+                                          if(this.u < 1)
+                                          {
+                                             this.u = 1;
+                                          }
+                                          this.cx = this.ax[this.mc.b_arm2] + Math.sin(this.mc.ang) * this.u;
+                                          this.cy = this.ay[this.mc.b_arm2] + Math.cos(this.mc.ang) * this.u;
+                                          this.cx = (this.cx - this.ax[this.cinetic_target]) / this.u * 4;
+                                          this.cy = (this.cy - this.ay[this.cinetic_target]) / this.u * 4;
+                                          this.u = this.Dist2D(this.cx,this.cy,0,0);
+                                          if(this.u < 1)
+                                          {
+                                             this.u = 1;
+                                          }
+                                          this.cx /= this.u / 1 / this.u;
+                                          this.cy /= this.u / 1 / this.u;
+                                          if(this.u < 50)
+                                          {
+                                             this.atoy[this.cinetic_target] -= this.gravity * this.thispulspeed;
+                                             this.atox[this.cinetic_target] *= 0.7;
+                                             this.atoy[this.cinetic_target] *= 0.7;
+                                          }
+                                          else
+                                          {
+                                             this.cx = 0;
+                                             this.cy = 0;
+                                          }
+                                          if(this.aof[this.cinetic_target] < 0 && this.aof[this.cinetic_target] > -100)
+                                          {
+                                             if(this.guns[-this.aof[this.cinetic_target] - 1].picken_by != -1)
+                                             {
+                                                if(!this.guns[-this.aof[this.cinetic_target] - 1].forcars)
+                                                {
+                                                   if(this.guns[-this.aof[this.cinetic_target] - 1].picken_by != this.MP_myid)
+                                                   {
+                                                      if(this.mens[this.guns[-this.aof[this.cinetic_target] - 1].picken_by].team == this.mens[this.MP_myid].team)
+                                                      {
+                                                         if(this.mens[this.guns[-this.aof[this.cinetic_target] - 1].picken_by].curwea == -this.aof[this.cinetic_target] - 1)
+                                                         {
+                                                            this.mens[this.guns[-this.aof[this.cinetic_target] - 1].picken_by].curwea = -1;
+                                                         }
+                                                         this.guns[-this.aof[this.cinetic_target] - 1].picken_by = -1;
+                                                      }
+                                                   }
+                                                }
+                                             }
+                                          }
+                                          this.atox[this.cinetic_target] += this.cx / this.arad[this.cinetic_target] * this.arad[this.mc.b_body] * this.thispulspeed;
+                                          this.atoy[this.cinetic_target] += this.cy / this.arad[this.cinetic_target] * this.arad[this.mc.b_body] * this.thispulspeed;
+                                          if(Math.random() > 0.7)
+                                          {
+                                             this.Effect(this.ax[this.cinetic_target],this.ay[this.cinetic_target],13,0,0);
+                                             this.Effect(this.ax[this.mc.b_arm2],this.ay[this.mc.b_arm2],13,0,0);
+                                          }
+                                          this.aio[this.cinetic_target] = true;
+                                          this.atim[this.cinetic_target] = 0;
+                                          if(!this.key_kinetic)
+                                          {
+                                             this.cinetic_target = -1;
+                                          }
+                                       }
+                                    }
+                                 }
+                              }
+                           }
+                        }
+                        if(this.mc.curwea != -1)
+                        {
+                           if(this.mc.act_fire)
+                           {
+                              this.xx *= 0.7;
+                           }
+                           if(Boolean(this.i != this.MP_myid) || Boolean(this.mc.act_fire) || !this.key_kinetic)
+                           {
+                              this.TurnBone(this.mc.b_arm1,this.ax[this.mc.b_body] + Math.sin(this.mc.ang) * 30 * this.guns[this.mc.curwea].xpos1,this.ay[this.mc.b_body] + Math.cos(this.mc.ang) * 30 * this.guns[this.mc.curwea].xpos1,this.mc,this.xx * 1.5);
+                              if(this.i != this.MP_myid || !this.key_kinetic)
+                              {
+                                 this.TurnBone(this.mc.b_arm2,this.ax[this.mc.b_body] + Math.sin(this.mc.ang) * 30 * this.guns[this.mc.curwea].xpos2,this.ay[this.mc.b_body] + Math.cos(this.mc.ang) * 30 * this.guns[this.mc.curwea].xpos2,this.mc,this.xx * 1.5);
+                              }
+                           }
+                           else if(this.key_kinetic)
+                           {
+                              this.TurnBone(this.mc.b_arm1,this.ax[this.mc.b_body] + Math.sin(this.mc.ang) * 15 * this.guns[this.mc.curwea].xpos1,this.ay[this.mc.b_body] + Math.cos(this.mc.ang) * 15 * this.guns[this.mc.curwea].xpos1 + 15,this.mc,this.xx * 1.5);
+                           }
+                        }
+                        else if(Boolean(this.mc.act_fire) && (this.i != this.MP_myid || !this.key_kinetic))
+                        {
+                           this.xx = 0.6;
+                           if(this.NO_PSI)
+                           {
+                              this.xx *= 0.9;
+                              this.u = 30 + Math.sin(this.mc.melee_ani) * 15;
+                              this.v = 30 - Math.sin(this.mc.melee_ani) * 15;
+                           }
+                           else
+                           {
+                              this.u = 25 + Math.sin(this.mc.melee_ani) * 20;
+                              this.v = 25 - Math.sin(this.mc.melee_ani) * 20;
+                           }
+                           if(this.u > 30)
+                           {
+                              this.u = 30;
+                           }
+                           if(this.v > 30)
+                           {
+                              this.v = 30;
+                           }
+                           this.TurnBone(this.mc.b_arm1,this.ax[this.mc.b_body] + Math.sin(this.mc.ang - 0.1 + Math.sin(this.mc.melee_ani) * 0.3) * this.u,this.ay[this.mc.b_body] + Math.cos(this.mc.ang - 0.1 + Math.sin(this.mc.melee_ani) * 0.3) * this.u,this.mc,this.xx);
+                           this.TurnBone(this.mc.b_arm2,this.ax[this.mc.b_body] + Math.sin(this.mc.ang + 0.1 + Math.cos(this.mc.melee_ani) * 0.3) * this.v,this.ay[this.mc.b_body] + Math.cos(this.mc.ang + 0.1 + Math.sin(this.mc.melee_ani) * 0.3) * this.v,this.mc,this.xx);
+                        }
+                        else
+                        {
+                           this.TurnBone(this.mc.b_arm1,this.ax[this.mc.b_body] + 5 + this.mc.tox * 2 * Math.sin(this.mc.idle_phase * 0.5),this.ay[this.mc.b_body] + 25 + this.mc.toy * 1,this.mc,this.xx * 0.3);
+                           if(this.i != this.MP_myid || !this.key_kinetic)
+                           {
+                              this.TurnBone(this.mc.b_arm2,this.ax[this.mc.b_body] - 5 - this.mc.tox * 2 * Math.sin(this.mc.idle_phase * 0.5),this.ay[this.mc.b_body] + 25 - this.mc.toy * 1,this.mc,this.xx * 0.3);
+                           }
+                        }
+                        if(this.mc.stability <= 0)
+                        {
+                           this.atoy[this.mc.b_head_end] += Math.cos(this.mc.ang + Math.PI / 2 * this.mc.side) * this.thispulspeed;
+                           this.atoy[this.mc.b_head_start] -= Math.cos(this.mc.ang + Math.PI / 2 * this.mc.side) * this.thispulspeed;
+                           this.atox[this.mc.b_head_end] += Math.sin(this.mc.ang + Math.PI / 2 * this.mc.side) * this.thispulspeed;
+                           this.atox[this.mc.b_head_start] -= Math.sin(this.mc.ang + Math.PI / 2 * this.mc.side) * this.thispulspeed;
+                        }
+                        if(this.mc.inwater)
+                        {
+                           this.u = 0.75;
+                           if(this.MP_mode)
+                           {
+                              if(this.MP_type != 2)
+                              {
+                                 this.u = 1;
+                              }
+                           }
+                           this.u *= this.thispulspeed;
+                           if(this.mc.act_movex != 0 && this.mc.act_movey != 0)
+                           {
+                              this.u *= 0.7071;
+                           }
+                           if(this.mc.act_movex == 1)
+                           {
+                              this.atox[this.mc.b_body] += 3 * this.u;
+                              this.atox[this.mc.b_toe] += 1 * this.u;
+                              this.atox[this.mc.b_head_start] += 1 * this.u;
+                              this.atox[this.mc.b_head_end] += 1 * this.u;
+                              this.mc.idle_phase += 0.1 * this.thispulspeed;
+                           }
+                           if(this.mc.act_movex == -1)
+                           {
+                              this.atox[this.mc.b_body] -= 3 * this.u;
+                              this.atox[this.mc.b_toe] -= 1 * this.u;
+                              this.atox[this.mc.b_head_start] -= 1 * this.u;
+                              this.atox[this.mc.b_head_end] -= 1 * this.u;
+                              this.mc.idle_phase += 0.1 * this.thispulspeed;
+                           }
+                           if(this.mc.act_movey == -1)
+                           {
+                              this.atoy[this.mc.b_body] -= 3 * this.u;
+                              this.atoy[this.mc.b_toe] -= 2 * this.u;
+                              this.atoy[this.mc.b_head_start] -= 1 * this.u;
+                              this.atoy[this.mc.b_head_end] -= 1 * this.u;
+                           }
+                           if(this.mc.act_movey == 1)
+                           {
+                              this.atoy[this.mc.b_body] += 3 * this.u;
+                              this.atoy[this.mc.b_toe] += 2 * this.u;
+                              this.atoy[this.mc.b_head_start] += 1 * this.u;
+                              this.atoy[this.mc.b_head_end] += 1 * this.u;
+                           }
+                           this.atoy[this.mc.b_leg1] += Math.sin(this.mc.idle_phase * 2) * 0.3 * this.thispulspeed;
+                           this.atoy[this.mc.b_leg2] -= Math.sin(this.mc.idle_phase * 2) * 0.3 * this.thispulspeed;
+                           if(this.mc.stand)
+                           {
+                              if(this.mc.act_movey == -1)
+                              {
+                                 this.atoy[this.mc.b_body] = -8;
+                                 this.mc.toy = -8;
+                                 this.mc.stability = 0.7;
+                              }
+                           }
+                        }
+                     }
+                     if(this.i == this.MP_myid && this.key_fall || Boolean(this.i != this.MP_myid && this.mc.isplayer) && Boolean(this.mc.stability == -0.1))
+                     {
+                        if(!this.MP_mode || this.MP_type != 2 || this.MP_gamestate != 2)
+                        {
+                           if(this.mc.stability > 0)
+                           {
+                              this.mc.stability *= 0.7;
+                              this.mc.stability -= 0.1;
+                           }
+                           if(this.mc.stability > -0.1)
+                           {
+                              this.mc.stability = -0.1;
+                           }
+                           this.xx = Math.atan2(this.ax[this.mc.b_toe] - this.ax[this.mc.b_body],this.ay[this.mc.b_toe] - this.ay[this.mc.b_body]) + Math.PI / 2;
+                           this.atox[this.mc.b_head_start] += Math.sin(this.xx) * this.mc.act_movex / 4 * this.thispulspeed;
+                           this.atoy[this.mc.b_head_start] += Math.cos(this.xx) * this.mc.act_movex / 4 * this.thispulspeed;
+                           this.atox[this.mc.b_head_end] += Math.sin(this.xx) * this.mc.act_movex / 4 * this.thispulspeed;
+                           this.atoy[this.mc.b_head_end] += Math.cos(this.xx) * this.mc.act_movex / 4 * this.thispulspeed;
+                           this.atox[this.mc.b_body] += (Math.sin(this.xx) * this.mc.act_movex / 4 + this.mc.act_movex / 2) * this.thispulspeed;
+                           this.atoy[this.mc.b_body] += Math.cos(this.xx) * this.mc.act_movex / 4 * this.thispulspeed;
+                           this.atox[this.mc.b_toe] -= Math.sin(this.xx) * this.mc.act_movex / 4 * this.thispulspeed;
+                           this.atoy[this.mc.b_toe] -= Math.cos(this.xx) * this.mc.act_movex / 4 * this.thispulspeed;
+                           this.atox[this.mc.b_leg1] -= Math.sin(this.xx) * this.mc.act_movex / 4 * this.thispulspeed;
+                           this.atoy[this.mc.b_leg1] -= Math.cos(this.xx) * this.mc.act_movex / 4 * this.thispulspeed;
+                           this.atox[this.mc.b_leg2] -= Math.sin(this.xx) * this.mc.act_movex / 4 * this.thispulspeed;
+                           this.atoy[this.mc.b_leg2] -= Math.cos(this.xx) * this.mc.act_movex / 4 * this.thispulspeed;
+                        }
+                     }
+                     if(this.mc.stand)
+                     {
+                        this.mc.boost = Math.min(this.mc.boost + 0.4 * this.thispulspeed,this.mc.stability);
+                     }
+                     if(this.mc.stability < 0)
+                     {
+                        this.xx = 1;
+                        if((this.ay[this.mc.b_leg1] + this.ay[this.mc.b_leg2]) / 2 > this.ay[this.mc.b_body] - 70)
+                        {
+                           this.xx = 2;
+                        }
+                        if(!this.mc.dying)
+                        {
+                           if(this.i != this.MP_myid || this.i == this.MP_myid && !this.key_fall)
+                           {
+                              if(Math.sqrt(this.atox[this.mc.b_toe] * this.atox[this.mc.b_toe] + this.atoy[this.mc.b_toe] * this.atoy[this.mc.b_toe]) < 4 * this.xx)
+                              {
+                                 this.mc.stability += 0.02 * this.thispulspeed;
+                                 if(!this.MP_mode || this.MP_myid == this.i || !this.mc.isplayer)
+                                 {
+                                    if(this.TraceLine(this.ax[this.mc.b_toe],this.ay[this.mc.b_toe],this.ax[this.mc.b_toe],this.ay[this.mc.b_toe] - 20))
+                                    {
+                                       if(!this.TraceLine(this.ax[this.mc.b_toe] + 30,this.ay[this.mc.b_toe],this.ax[this.mc.b_toe] - 30,this.ay[this.mc.b_toe] + 60) || !this.TraceLine(this.ax[this.mc.b_toe] - 30,this.ay[this.mc.b_toe],this.ax[this.mc.b_toe] + 60,this.ay[this.mc.b_toe] + 60))
+                                       {
+                                          this.mc.stability += this.xx * 0.04 * Math.min(1,this.mc.mobility) * this.thispulspeed;
+                                          this.mc.sit = 1;
+                                       }
+                                    }
+                                 }
+                                 if(!this.mc.inwater)
+                                 {
+                                    if(this.mc.stability != -0.1)
+                                    {
+                                       if(!this.TracePointNoRagdolls(this.ax[this.mc.b_leg1],this.ay[this.mc.b_leg1] + this.arad[this.mc.b_leg1] + 5) || !this.TracePointNoRagdolls(this.ax[this.mc.b_leg2],this.ay[this.mc.b_leg2] + this.arad[this.mc.b_leg2] + 5) || !this.TracePointNoRagdolls(this.ax[this.mc.b_arm1],this.ay[this.mc.b_arm1] + this.arad[this.mc.b_arm1] + 5) || !this.TracePointNoRagdolls(this.ax[this.mc.b_arm2],this.ay[this.mc.b_arm2] + this.arad[this.mc.b_arm2] + 5) || !this.TracePointNoRagdolls(this.ax[this.mc.b_toe],this.ay[this.mc.b_toe] + this.arad[this.mc.b_toe] + 5))
+                                       {
+                                          this.atoy[this.mc.b_toe] -= 0.5 * this.thispulspeed;
+                                          this.atoy[this.mc.b_body] -= 0.5 * this.thispulspeed;
+                                          this.atoy[this.mc.b_arm1] -= 1 * this.thispulspeed;
+                                          this.atoy[this.mc.b_arm2] += 1 * this.thispulspeed;
+                                          this.atoy[this.mc.b_head_start] -= 1 * this.thispulspeed;
+                                          this.atoy[this.mc.b_head_end] -= 1 * this.thispulspeed;
+                                          this.atox[this.mc.b_leg1] -= 0.3 * this.thispulspeed;
+                                          this.atox[this.mc.b_leg2] += 0.3 * this.thispulspeed;
+                                          this.atoy[this.mc.b_leg1] += 0.5 * this.thispulspeed;
+                                          this.atoy[this.mc.b_leg2] += 0.5 * this.thispulspeed;
+                                       }
+                                    }
+                                 }
+                              }
+                           }
+                        }
+                     }
+                     else if(this.mc.stability < 1)
+                     {
+                        this.mc.stability += Math.max(0.1,this.mc.stability) * 0.1 * this.thispulspeed;
+                     }
+                     if(this.mc.stability > 1)
+                     {
+                        this.mc.stability = 1;
+                     }
+                     if(this.mc.stability < -0.5)
+                     {
+                        this.mc.stability = -0.5;
+                     }
+                  }
+                  if(this.mc.notseen)
+                  {
+                     this.mc.notseen = false;
+                     this.aio[this.mc.b_toe] = true;
+                     this.aio[this.mc.b_body] = true;
+                  }
+                  if(Boolean(this.aio[this.mc.b_toe]) || Boolean(this.aio[this.mc.b_body]))
+                  {
+                     this.mc.leg1.scaleX = this.mc.side;
+                     this.mc.leg1.x = this.ax[this.mc.b_toe] - this.mc.x;
+                     this.mc.leg1.y = this.ay[this.mc.b_toe] - this.mc.y;
+                     this.mc.leg1.rotation = 180 - Math.atan2(this.ax[this.mc.b_toe] - this.ax[this.mc.b_leg1],this.ay[this.mc.b_toe] - this.ay[this.mc.b_leg1]) / Math.PI * 180;
+                     this.mc.leg2.scaleX = this.mc.side;
+                     this.mc.leg2.x = this.ax[this.mc.b_toe] - this.mc.x + 2;
+                     this.mc.leg2.y = this.ay[this.mc.b_toe] - this.mc.y;
+                     this.mc.leg2.rotation = 180 - Math.atan2(this.ax[this.mc.b_toe] - this.ax[this.mc.b_leg2],this.ay[this.mc.b_toe] - this.ay[this.mc.b_leg2]) / Math.PI * 180;
+                     if(this.mc.brk_legs)
+                     {
+                        this.LegBone(this.mc.leg1,120);
+                        this.LegBone(this.mc.leg2,120);
+                     }
+                     else
+                     {
+                        this.LegBone(this.mc.leg1,Math.max(1,Math.min(120,this.Dist2D(this.ax[this.mc.b_toe],this.ay[this.mc.b_toe],this.ax[this.mc.b_leg1],this.ay[this.mc.b_leg1]) / 31 * 120)));
+                        this.LegBone(this.mc.leg2,Math.max(1,Math.min(120,this.Dist2D(this.ax[this.mc.b_toe],this.ay[this.mc.b_toe],this.ax[this.mc.b_leg2],this.ay[this.mc.b_leg2]) / 31 * 120)));
+                     }
+                     this.mc.arm1.scaleX = this.mc.side;
+                     this.mc.arm1.x = this.ax[this.mc.b_body] - this.mc.x;
+                     this.mc.arm1.y = this.ay[this.mc.b_body] - this.mc.y;
+                     this.mc.arm1.rotation = 180 - Math.atan2(this.ax[this.mc.b_body] - this.ax[this.mc.b_arm1],this.ay[this.mc.b_body] - this.ay[this.mc.b_arm1]) / Math.PI * 180;
+                     this.mc.arm2.scaleX = this.mc.side;
+                     this.mc.arm2.x = this.ax[this.mc.b_body] - this.mc.x + 2;
+                     this.mc.arm2.y = this.ay[this.mc.b_body] - this.mc.y;
+                     this.mc.arm2.rotation = 180 - Math.atan2(this.ax[this.mc.b_body] - this.ax[this.mc.b_arm2],this.ay[this.mc.b_body] - this.ay[this.mc.b_arm2]) / Math.PI * 180;
+                     if(this.mc.brk_arms)
+                     {
+                        this.ArmBone(this.mc.arm1,60);
+                        this.ArmBone(this.mc.arm2,60);
+                     }
+                     else
+                     {
+                        this.ArmBone(this.mc.arm1,Math.max(1,Math.min(60,this.Dist2D(this.ax[this.mc.b_body],this.ay[this.mc.b_body],this.ax[this.mc.b_arm1],this.ay[this.mc.b_arm1]) / 30 * 60)));
+                        this.ArmBone(this.mc.arm2,Math.max(1,Math.min(60,this.Dist2D(this.ax[this.mc.b_body],this.ay[this.mc.b_body],this.ax[this.mc.b_arm2],this.ay[this.mc.b_arm2]) / 30 * 60)));
+                     }
+                     this.mc.toe.scaleX = this.mc.side;
+                     this.mc.toe.x = this.ax[this.mc.b_toe] - this.mc.x;
+                     this.mc.toe.y = this.ay[this.mc.b_toe] - this.mc.y;
+                     if(Boolean(this.mc.brk_body) && (this.VIOLENCE || this.MP_mode))
+                     {
+                        this.mc.toe.rotation = -Math.atan2(this.ax[this.mc.b_toe] - this.ax[this.mc.b_brk2],this.ay[this.mc.b_toe] - this.ay[this.mc.b_brk2]) / Math.PI * 180;
+                     }
+                     else
+                     {
+                        this.mc.toe.rotation = -Math.atan2(this.ax[this.mc.b_toe] - this.ax[this.mc.b_body],this.ay[this.mc.b_toe] - this.ay[this.mc.b_body]) / Math.PI * 180;
+                     }
+                     if(Boolean(this.mc.brk_body) && (this.VIOLENCE || this.MP_mode))
+                     {
+                        this.xx = Math.atan2(this.ax[this.mc.b_brk1] - this.ax[this.mc.b_body],this.ay[this.mc.b_brk1] - this.ay[this.mc.b_body]);
+                     }
+                     else
+                     {
+                        this.xx = Math.atan2(this.ax[this.mc.b_toe] - this.ax[this.mc.b_body],this.ay[this.mc.b_toe] - this.ay[this.mc.b_body]);
+                     }
+                     this.mc.body.scaleX = this.mc.side;
+                     this.mc.body.x = this.ax[this.mc.b_body] - this.mc.x + Math.sin(this.xx) * 26;
+                     this.mc.body.y = this.ay[this.mc.b_body] - this.mc.y + Math.cos(this.xx) * 26;
+                     this.mc.body.rotation = -this.xx / Math.PI * 180;
+                     this.mc.head.scaleX = this.mc.side;
+                     this.mc.head.x = this.ax[this.mc.b_head_start] - this.mc.x;
+                     this.mc.head.y = this.ay[this.mc.b_head_start] - this.mc.y;
+                     this.mc.head.rotation = -Math.atan2(this.ax[this.mc.b_head_start] - this.ax[this.mc.b_head_end],this.ay[this.mc.b_head_start] - this.ay[this.mc.b_head_end]) / Math.PI * 180;
+                  }
+                  if(this.mc.io)
+                  {
+                     if(this.mc.gui.visible)
+                     {
+                        this.mc.gui.x = this.ax[this.mc.b_head_start] - this.mc.x;
+                        this.mc.gui.y = this.ay[this.mc.b_head_start] - this.mc.y - 50;
+                        if(this.mc.hea > 0)
+                        {
+                           if(this.mc.hea > this.mc.hmax)
+                           {
+                              this.mc.gui.h.scaleX = 1;
+                           }
+                           else
+                           {
+                              this.mc.gui.h.scaleX = this.mc.hea / this.mc.hmax;
+                           }
+                        }
+                        else if(this.mc.gui.alpha > 0)
+                        {
+                           this.mc.gui.h.scaleX = 0;
+                           this.mc.gui.alpha -= 0.1 * this.GSPEED;
+                        }
+                        else
+                        {
+                           this.mc.gui.visible = false;
+                        }
+                     }
+                     if(!this.mens[this.i].visible)
+                     {
+                        this.mens[this.i].visible = true;
+                     }
+                     if(this.mc.char == 12)
+                     {
+                        if(!this.mc.dead)
+                        {
+                           if(!this.MP_mode || !this.MP_app)
+                           {
+                              if(this.mc.alpha > 0)
+                              {
+                                 this.mc.alpha -= 0.02;
+                              }
+                              if(this.mc.dying)
+                              {
+                                 this.mc.alpha = 0.05 + Math.random() * 0.1;
+                              }
+                           }
+                        }
+                     }
+                     if(this.mc.dead)
+                     {
+                        if(!this.mc.isplayer || this.MP_mode && (this.MP_type == 1 || this.MP_type == 3))
+                        {
+                           if(this.mc.team != this.mens[this.MP_myid].team || this.MP_mode || this.mc.team != 0)
+                           {
+                              if(!this.SUPER_COMPUTER && !this.HQ || this.MEAT_MODE || this.MP_mode)
+                              {
+                                 this.mc.deadtim += this.GSPEED;
+                              }
+                              if(this.c_sim_stress && !this.MP_mode)
+                              {
+                                 if(this.mc.deadtim > 100)
+                                 {
+                                    this.mc.alpha -= 0.4;
+                                 }
+                              }
+                              else if(this.mc.alpha >= 0)
+                              {
+                                 if(this.mc.deadtim > 200)
+                                 {
+                                    this.mc.alpha -= 0.1;
+                                 }
+                              }
+                              if(this.mc.alpha < 0)
+                              {
+                                 this.mc.io = false;
+                                 this.mc.visible = false;
+                                 this.aactive[this.i] = false;
+                                 if(!this.MP_mode)
+                                 {
+                                    if(this.i != this.MP_myid)
+                                    {
+                                       this.aactive[this.i] = false;
+                                       this.aio[this.mc.b_toe] = -1;
+                                       this.aio[this.mc.b_body] = -1;
+                                       this.aio[this.mc.b_arm1] = -1;
+                                       this.aio[this.mc.b_arm2] = -1;
+                                       this.aio[this.mc.b_leg1] = -1;
+                                       this.aio[this.mc.b_leg2] = -1;
+                                       this.aio[this.mc.b_head_start] = -1;
+                                       this.aio[this.mc.b_head_end] = -1;
+                                       this.aio[this.mc.b_brk1] = -1;
+                                       this.aio[this.mc.b_brk2] = -1;
+                                       this.mc.x = -10000;
+                                       this.mc.y = -10000;
+                                       this.mc.scaleX = 0;
+                                       this.mc.scaleY = 0;
+                                       this.game.removeChild(this.mc);
+                                       this.mens[this.i] = new Object();
+                                       this.mens[this.i].io = false;
+                                    }
+                                 }
+                              }
+                           }
+                        }
+                     }
+                  }
+               }
+               else
+               {
+                  this.aactive[this.i] = false;
+                  if(this.mens[this.i].visible)
+                  {
+                     this.mens[this.i].visible = false;
+                     this.mens[this.i].notseen = true;
+                  }
+               }
+            }
+            ++this.i;
+         }
+      }
+      
       public function onEnterFrame(param1:Event) : void
       {
-         /*
-          * Decompilation error
-          * Timeout (1 minute) was reached
-          * Instruction count: 70618
-          */
-         throw new flash.errors.IllegalOperationError("Not decompiled due to timeout");
+         var _loc2_:Number = NaN;
+         var _loc3_:Number = NaN;
+         var _loc4_:Number = NaN;
+         var _loc5_:Number = NaN;
+         var _loc6_:int = 0;
+         var _loc7_:Number = NaN;
+         var _loc8_:Number = NaN;
+         var _loc9_:Number = NaN;
+         var _loc10_:Number = NaN;
+         var _loc11_:* = undefined;
+         var _loc12_:int = 0;
+         var _loc13_:Number = NaN;
+         if(this.MP_get_done_HAP)
+         {
+            this.MP_get_done(this.MP_get_done_STR);
+         }
+         else if(this.MP_mode)
+         {
+            if(!this.MP_force_disconnect)
+            {
+               if(getTimer() - this.MP_ping1 > 3500)
+               {
+                  this.MP_get();
+               }
+            }
+         }
+         if(mouseX != 0 || mouseY != 0)
+         {
+            this.mouse_x = mouseX;
+            this.mouse_y = mouseY;
+         }
+         this.c_sim_rt = getTimer();
+         this.c_sim_rt2 = getTimer() - this.c_sim_rt2;
+         if(this.DEBUG_MODE)
+         {
+            this.debug_screen.graphics.clear();
+         }
+         if(this.firstframe)
+         {
+            this.system_non_stop = true;
+         }
+         if(this.MP_mode)
+         {
+            if(this.MP_app && getTimer() - this.MP_ping1 > 500 || getTimer() - this.MP_ping1 > 2500)
+            {
+               this.INLAG = true;
+               if(!this.lags.visible)
+               {
+                  if(getTimer() - this.MP_ping_last > 500)
+                  {
+                     this.lags.visible = true;
+                  }
+               }
+               this.lags.val.text = "Your ping: " + this._mp_ping_rl;
+            }
+            else
+            {
+               this.INLAG = false;
+               if(this.lags.visible)
+               {
+                  this.lags.visible = false;
+               }
+            }
+         }
+         if(this.system_non_stop)
+         {
+            this.render_minX = (-this.game.x - 300) / this.game_scale;
+            this.render_minY = (-this.game.y - 200) / this.game_scale;
+            this.render_maxX = (-this.game.x + this.screenX + 300) / this.game_scale;
+            this.render_maxY = (-this.game.y + this.screenY + 200) / this.game_scale;
+            this.FUN_TIME_SPEND += this.GSPEED;
+            if(this.PLAZMA_GAME)
+            {
+               if(this.energy <= 0 || Boolean(this.mens[this.MP_myid].dead))
+               {
+                  if(this.timeshift != 0)
+                  {
+                     this.timeshift = 0;
+                     this.timeshiftch = this.s_slow_up.play(0,0,this.vol);
+                     if(this.HQ && this.SCREEN_EFFECTS)
+                     {
+                        this.whitness.alpha += 1;
+                        this.whitness.visible = true;
+                     }
+                  }
+               }
+               if(this.timeshift == 0)
+               {
+                  if(this.energy < this.energy_max)
+                  {
+                     this.energy += 0.2 * this.GSPEED2;
+                  }
+                  if(this.energy >= this.energy_max)
+                  {
+                     this.energy = this.energy_max;
+                  }
+               }
+               else
+               {
+                  this.energy -= 0.4 * this.GSPEED2;
+               }
+            }
+            if(this.LITE_PHYS)
+            {
+               this.Physics();
+               this.LITE_PHYS_tim = !this.LITE_PHYS_tim;
+            }
+            else
+            {
+               this.Physics();
+            }
+            this.ThinkOfFlakes();
+            this.DoorLogic();
+            this.BulletLogic();
+            this.EffectsLogic();
+            this.PlayerLogic();
+            if(Boolean(this.MP_mode) && Boolean(this.mens[this.MP_myid].dead) || this.MP_spectator)
+            {
+               if(this.death_cam >= 0 && this.death_cam < this.playerstotal)
+               {
+                  _loc4_ = this.game.x;
+                  _loc5_ = this.game.y;
+                  if(this.MP_spectator)
+                  {
+                     if(this.MP_myid != this.death_cam)
+                     {
+                        this.MP_myid = this.death_cam;
+                        _loc6_ = 0;
+                        while(_loc6_ < this.playerstotal)
+                        {
+                           this.UpdateTeamColor(this.mens[_loc6_]);
+                           _loc6_++;
+                        }
+                     }
+                     _loc2_ = this.mens[this.death_cam].tarx + this.game.x;
+                     _loc3_ = this.mens[this.death_cam].tary + this.game.y;
+                  }
+                  else
+                  {
+                     _loc2_ = this.min_max(0,this.mouse_x,this.screenX);
+                     _loc3_ = this.min_max(0,this.mouse_y,this.screenY);
+                  }
+                  if(this.SOFT_SCREEN)
+                  {
+                     this.game.x = Math.round((-this.ax[this.mens[this.death_cam].b_toe] * this.game_scale + this.hscreenX - _loc2_ + this.hscreenX + this.game.x * 10 / this.GSPEED2) / (1 + 10 / this.GSPEED2));
+                     this.game.y = Math.round((-this.ay[this.mens[this.death_cam].b_toe] * this.game_scale + this.hscreenY - _loc3_ + this.hscreenY + this.game.y * 10 / this.GSPEED2) / (1 + 10 / this.GSPEED2) + Math.sin(getTimer() * 0.05) * this.SHAKEAMMOUT * this.game_scale);
+                  }
+                  else
+                  {
+                     this.game.x = Math.round((-this.ax[this.mens[this.death_cam].b_toe] * this.game_scale + this.hscreenX - _loc2_ + this.hscreenX + this.game.x) / 2);
+                     this.game.y = Math.round((-this.ay[this.mens[this.death_cam].b_toe] * this.game_scale + this.hscreenY - _loc3_ + this.hscreenY + this.game.y) / 2 + Math.sin(getTimer() * 0.05) * this.SHAKEAMMOUT * this.game_scale);
+                  }
+                  if(this.MP_spectator)
+                  {
+                     this.myCursor.x = (this.myCursor.x + _loc2_) / 2 - this.game.x + _loc4_;
+                     this.myCursor.y = (this.myCursor.y + _loc3_) / 2 - this.game.y + _loc5_;
+                  }
+               }
+               else
+               {
+                  if(this.key_left)
+                  {
+                     this.game.x += 15;
+                  }
+                  if(this.key_right)
+                  {
+                     this.game.x -= 15;
+                  }
+                  if(this.key_up)
+                  {
+                     this.game.y += 15;
+                  }
+                  if(this.key_down)
+                  {
+                     this.game.y -= 15;
+                  }
+               }
+               if(this.darkness.alpha >= 0.25 || this.MP_spectator || this.death_cam == -1 || this.death_cam != this.MP_myid)
+               {
+                  if(this.fire)
+                  {
+                     this.fire = false;
+                     ++this.death_cam;
+                     while(this.death_cam < this.playerstotal && this.death_cam >= 0 && this.death_cam != this.MP_myid && Boolean(this.mens[this.death_cam].dead))
+                     {
+                        ++this.death_cam;
+                     }
+                     if(this.death_cam >= this.playerstotal)
+                     {
+                        this.death_cam = -1;
+                     }
+                  }
+               }
+            }
+            else
+            {
+               if(this.SOFT_SCREEN)
+               {
+                  this.game.x = Math.round((-this.ax[this.mens[this.MP_myid].b_toe] * this.game_scale + this.hscreenX - this.min_max(0,this.mouse_x,this.screenX) + this.hscreenX + this.game.x * 10 / this.GSPEED2) / (1 + 10 / this.GSPEED2));
+                  this.game.y = Math.round((-this.ay[this.mens[this.MP_myid].b_toe] * this.game_scale + this.hscreenY - this.min_max(0,this.mouse_y,this.screenY) + this.hscreenY + this.game.y * 10 / this.GSPEED2) / (1 + 10 / this.GSPEED2) + Math.sin(getTimer() * 0.05) * this.SHAKEAMMOUT * this.game_scale);
+               }
+               else
+               {
+                  this.game.x = Math.round((-this.ax[this.mens[this.MP_myid].b_toe] * this.game_scale + this.hscreenX - this.min_max(0,this.mouse_x,this.screenX) + this.hscreenX + this.game.x) / 2);
+                  this.game.y = Math.round((-this.ay[this.mens[this.MP_myid].b_toe] * this.game_scale + this.hscreenY - this.min_max(0,this.mouse_y,this.screenY) + this.hscreenY + this.game.y) / 2 + Math.sin(getTimer() * 0.05) * this.SHAKEAMMOUT * this.game_scale);
+               }
+               this.death_cam = this.MP_myid;
+            }
+            if(this.SHAKEAMMOUT > 0.05)
+            {
+               this.SHAKEAMMOUT -= 0.05;
+               this.SHAKEAMMOUT *= 0.93;
+               if(this.SHAKEAMMOUT > 30)
+               {
+                  this.SHAKEAMMOUT = 30;
+               }
+            }
+            else
+            {
+               this.SHAKEAMMOUT = 0;
+            }
+            if(this.new_active.visible)
+            {
+               this.new_active.x = this.mens[this.MP_myid].x + this.game.x;
+               this.new_active.y = this.mens[this.MP_myid].y - 90 + this.game.y;
+            }
+            if(!this.MP_spectator)
+            {
+               this.mc = this.mens[this.MP_myid];
+               this.ok = false;
+               if(!this.mc.dead)
+               {
+                  if(this.mc.hunt == -1 || this.mc.curwea != -1 && this.guns[this.mc.curwea].stat_class == 7)
+                  {
+                     this.i2 = 0;
+                     while(this.i2 < this.playerstotal && !this.ok)
+                     {
+                        if(this.i2 != this.MP_myid)
+                        {
+                           if(this.mens[this.i2].io)
+                           {
+                              if(this.mens[this.i2].team == this.mc.team)
+                              {
+                                 if(Boolean(this.mens[this.i2].dead) || Boolean(this.mens[this.i2].dying))
+                                 {
+                                    if(!this.mens[this.i2].brk_head && !this.mens[this.i2].brk_arms && !this.mens[this.i2].brk_legs && !this.mens[this.i2].brk_body)
+                                    {
+                                       if(this.Dist2D(this.ax[this.mens[this.i2].b_body],this.ay[this.mens[this.i2].b_body],this.mc.x,this.mc.y) < 350)
+                                       {
+                                          this.i3 = 0;
+                                          while(this.i3 < this.gunstotal && !this.ok)
+                                          {
+                                             if(this.guns[this.i3].io)
+                                             {
+                                                if(!this.guns[this.i3].forcars)
+                                                {
+                                                   if(this.guns[this.i3].stat_class == 7)
+                                                   {
+                                                      if(this.guns[this.i3].picken_by == this.MP_myid)
+                                                      {
+                                                         this.ok = true;
+                                                         this.need_heal.visible = true;
+                                                         this.need_heal.x = this.ax[this.mens[this.i2].b_body] * this.game_scale + this.game.x;
+                                                         this.need_heal.y = (this.ay[this.mens[this.i2].b_body] - 41) * this.game_scale + this.game.y;
+                                                      }
+                                                   }
+                                                }
+                                             }
+                                             ++this.i3;
+                                          }
+                                       }
+                                    }
+                                 }
+                              }
+                           }
+                        }
+                        ++this.i2;
+                     }
+                  }
+               }
+               if(!this.ok)
+               {
+                  this.need_heal.visible = false;
+               }
+            }
+            if(this.game_scale != this.lgame_scale)
+            {
+               this.game.scaleX = this.game_scale;
+               this.game.scaleY = this.game_scale;
+               this.graphics_3d_front.scaleX = this.graphics_3d.scaleX = this.game_scale;
+               this.graphics_3d_front.scaleY = this.graphics_3d.scaleY = this.game_scale;
+               this.lgame_scale = this.game_scale;
+               this.game.x = Math.round(-this.ax[this.mens[this.MP_myid].b_toe] * this.game_scale + this.hscreenX - this.mouse_x + this.hscreenX);
+               this.game.y = Math.round(-this.ay[this.mens[this.MP_myid].b_toe] * this.game_scale + this.hscreenY - this.mouse_y + this.hscreenY);
+            }
+            this.graphics_3d_front.x = this.graphics_3d.x = this.game.x;
+            this.graphics_3d_front.y = this.graphics_3d.y = this.game.y;
+            _loc6_ = 0;
+            while(_loc6_ < this.surf_lnk.length)
+            {
+               this.surf_lnk[_loc6_].x = this.doors[this.surf_lnk_to[_loc6_]].x;
+               this.surf_lnk[_loc6_].y = this.doors[this.surf_lnk_to[_loc6_]].y;
+               _loc6_++;
+            }
+            _loc6_ = 0;
+            while(_loc6_ < this.vehiclestotal)
+            {
+               if(this.vehicles[_loc6_].io)
+               {
+                  if(Boolean(this.vehicles[_loc6_].x > this.render_minX - 400 && this.vehicles[_loc6_].x < this.render_maxX + 400 && this.vehicles[_loc6_].y > this.render_minY - 400 && this.vehicles[_loc6_].y < this.render_maxY + 400) || Boolean(this.vehicles[_loc6_].master != -1 && this.aactive[this.vehicles[_loc6_].master]) || this.vehicles[_loc6_].typ == 6 && this.MP_mode)
+                  {
+                     this.mc = this.vehicles[_loc6_];
+                     this.aactive[-200 - _loc6_] = true;
+                     if(this.mc.typ == 0)
+                     {
+                        this.xx = Math.atan2(this.ax[this.mc.b_w1] - this.ax[this.mc.b_w2],this.ay[this.mc.b_w1] - this.ay[this.mc.b_w2]);
+                        if(this.mc.wep0 == -1)
+                        {
+                           this.i2 = 0;
+                           while(this.i2 < this.gunstotal)
+                           {
+                              if(this.guns[this.i2].io)
+                              {
+                                 if(this.guns[this.i2].forcars)
+                                 {
+                                    if(this.guns[this.i2].picken_by == -1)
+                                    {
+                                       if(this.guns[this.i2].x > this.mc.x - 100 && this.guns[this.i2].x < this.mc.x + 100 && this.guns[this.i2].y > this.mc.y - 100 && this.guns[this.i2].y < this.mc.y + 100)
+                                       {
+                                          this.guns[this.i2].picken_by = _loc6_;
+                                          this.mc.wep0 = this.i2;
+                                          this.ChangedGun(this.mc.master);
+                                       }
+                                    }
+                                 }
+                              }
+                              ++this.i2;
+                           }
+                        }
+                        else
+                        {
+                           this.mc2 = this.guns[this.mc.wep0];
+                           if(this.mc.master != -1)
+                           {
+                              this.yy = this.mens[this.mc.master].ang;
+                              this.mens[this.mc.master].curwea = this.mc.wep0;
+                              if(Math.sin(this.yy) > 0)
+                              {
+                                 this.mc2.scaleY = 1;
+                              }
+                              else
+                              {
+                                 this.mc2.scaleY = -1;
+                              }
+                              this.TurnBone3(this.mc2.b_p1,this.ax[this.mc.b_c],this.ay[this.mc.b_c],this.atox[this.mc.b_c],this.atoy[this.mc.b_c],1);
+                              this.TurnBone3(this.mc2.b_p2,this.ax[this.mc.b_c] + Math.sin(this.yy) * this.mc2.len2,this.ay[this.mc.b_c] + Math.cos(this.yy) * this.mc2.len2,this.atox[this.mc.b_c],this.atoy[this.mc.b_c],1);
+                              if(this.mens[this.mc.master].dead)
+                              {
+                                 this.PutoutCar(_loc6_);
+                              }
+                           }
+                           else
+                           {
+                              this.mc2.scaleY = this.mc.side;
+                              this.TurnBone3(this.mc2.b_p1,this.ax[this.mc.b_c],this.ay[this.mc.b_c],this.atox[this.mc.b_c],this.atoy[this.mc.b_c],1);
+                              this.TurnBone3(this.mc2.b_p2,this.ax[this.mc.b_c] - Math.sin(this.xx) * this.mc2.len2,this.ay[this.mc.b_c] - Math.cos(this.xx) * this.mc2.len2,this.atox[this.mc.b_c],this.atoy[this.mc.b_c],1);
+                           }
+                        }
+                        if(this.mc.hea <= 0)
+                        {
+                           if(!this.mc.dead)
+                           {
+                              this.mc.dead = true;
+                              this.mc.gotoAndStop(3);
+                              this.PlaySound(this.s_steel_hard,this.mc.x,this.mc.y);
+                              this.mc.carbody.scaleY = this.mc.side;
+                              if(this.mc.master != -1)
+                              {
+                                 this.PutoutCar(_loc6_);
+                              }
+                              this.ExplosionSound(this.ax[this.mc.b_c],this.ay[this.mc.b_c] + 30);
+                              this.PhysicsExplosion(this.ax[this.mc.b_c],this.ay[this.mc.b_c] + 30,300,20,100,-1);
+                              this.atoy[this.mc.b_c] -= 10;
+                              this.atoy[this.mc.b_c2] -= 15;
+                              this.atoy[this.mc.b_c3] -= 5;
+                              this.atoy[this.mc.b_w1] -= 8;
+                              this.atoy[this.mc.b_w2] -= 6;
+                              this.mc.b_w1b = this.CreatePoint(this.ax[this.mc.b_w1],this.ay[this.mc.b_w1],this.atox[this.mc.b_w1],this.atoy[this.mc.b_w1],this.arad[this.mc.b_w1],true,4,-_loc6_ - 200);
+                              this.mc.b_w2b = this.CreatePoint(this.ax[this.mc.b_w2],this.ay[this.mc.b_w2],this.atox[this.mc.b_w1],this.atoy[this.mc.b_w1],this.arad[this.mc.b_w2],true,4,-_loc6_ - 200);
+                              this.arad[this.mc.b_w1] = 8;
+                              this.arad[this.mc.b_w2] = 8;
+                              this.amat[this.mc.b_w1] = 5;
+                              this.amat[this.mc.b_w2] = 5;
+                              this.around[this.mc.b_w1] = false;
+                              this.around[this.mc.b_w2] = false;
+                           }
+                        }
+                        else if(this.mc.master != -1)
+                        {
+                           this.mc2 = this.mens[this.mc.master];
+                           this.mc2.stability = -0.1;
+                           this.mc2.side = this.mc.side;
+                           this.TurnBone3(this.mc2.b_leg1,this.ax[this.mc.b_c3],this.ay[this.mc.b_c3],this.atox[this.mc.b_c3],this.atoy[this.mc.b_c3],1);
+                           this.TurnBone3(this.mc2.b_leg2,this.ax[this.mc.b_c3],this.ay[this.mc.b_c3],this.atox[this.mc.b_c3],this.atoy[this.mc.b_c3],1);
+                           this.TurnBone3(this.mc2.b_body,this.ax[this.mc.b_c],this.ay[this.mc.b_c] - this.chdef[this.mc2.ch_body],this.atox[this.mc.b_c3],this.atoy[this.mc.b_c3],1);
+                           if(this.mc2.act_movex != 0)
+                           {
+                              if(this.acollided[this.mc.b_w1] > 0 || this.aio[this.mc.b_w1] == false)
+                              {
+                                 this.atox[this.mc.b_w1] -= Math.sin(this.xx) * 3 * this.mc2.act_movex * this.mc.side;
+                                 this.atoy[this.mc.b_w1] -= Math.cos(this.xx) * 3 * this.mc2.act_movex * this.mc.side;
+                                 this.aio[this.mc.b_w1] = true;
+                              }
+                              if(this.acollided[this.mc.b_w2] > 0 || this.aio[this.mc.b_w2] == false)
+                              {
+                                 this.atox[this.mc.b_w2] -= Math.sin(this.xx) * 3 * this.mc2.act_movex * this.mc.side;
+                                 this.atoy[this.mc.b_w2] -= Math.cos(this.xx) * 3 * this.mc2.act_movex * this.mc.side;
+                                 this.aio[this.mc.b_w2] = true;
+                              }
+                           }
+                           if(this.key_pick && this.mens[this.mc.master].hea > 0 && this.mc.master == this.MP_myid)
+                           {
+                              this.PutoutCar(_loc6_);
+                           }
+                        }
+                        else if(this.key_pick && this.mens[this.MP_myid].hea > 0)
+                        {
+                           if(this.mens[this.MP_myid].x > this.mc.x - 200 && this.mens[this.MP_myid].x < this.mc.x + 200 && this.mens[this.MP_myid].y > this.mc.y - 100 && this.mens[this.MP_myid].y < this.mc.y + 100)
+                           {
+                              if(this.mens[this.MP_myid].stability >= 1)
+                              {
+                                 this.key_pick = false;
+                                 this.PutinCar(0,_loc6_);
+                              }
+                           }
+                        }
+                        this.mc.x = this.ax[this.mc.b_c];
+                        this.mc.y = this.ay[this.mc.b_c];
+                        if(this.mc.dead)
+                        {
+                           this.mc.w1.x = this.ax[this.mc.b_w1b] - this.ax[this.mc.b_c];
+                           this.mc.w1.y = this.ay[this.mc.b_w1b] - this.ay[this.mc.b_c];
+                           this.mc.w2.x = this.ax[this.mc.b_w2b] - this.ax[this.mc.b_c];
+                           this.mc.w2.y = this.ay[this.mc.b_w2b] - this.ay[this.mc.b_c];
+                           this.mc.w1.rotation = (this.mc.x + this.mc.w1.x) * 1;
+                           this.mc.w2.rotation = (this.mc.x + this.mc.w2.x) * 1;
+                        }
+                        else
+                        {
+                           this.mc.w1.x = this.ax[this.mc.b_w1] - this.ax[this.mc.b_c];
+                           this.mc.w1.y = this.ay[this.mc.b_w1] - this.ay[this.mc.b_c];
+                           this.mc.w2.x = this.ax[this.mc.b_w2] - this.ax[this.mc.b_c];
+                           this.mc.w2.y = this.ay[this.mc.b_w2] - this.ay[this.mc.b_c];
+                           this.mc.w1.rotation = (this.mc.x + this.mc.w1.x) * 1;
+                           this.mc.w2.rotation = (this.mc.x + this.mc.w2.x) * 1;
+                        }
+                        this.mc.carbody.rotation = 270 - this.xx / Math.PI * 180;
+                     }
+                     if(this.mc.typ == 1)
+                     {
+                        this.xx = Math.atan2(this.ax[this.mc.b_p1] - this.ax[this.mc.b_p2],this.ay[this.mc.b_p1] - this.ay[this.mc.b_p2]);
+                        if(this.mc.wep0 == -1)
+                        {
+                           this.i2 = 0;
+                           while(this.i2 < this.gunstotal)
+                           {
+                              if(this.guns[this.i2].io)
+                              {
+                                 if(this.guns[this.i2].forcars)
+                                 {
+                                    if(this.guns[this.i2].picken_by == -1)
+                                    {
+                                       if(this.guns[this.i2].x > this.mc.x - 200 && this.guns[this.i2].x < this.mc.x + 200 && this.guns[this.i2].y > this.mc.y - 100 && this.guns[this.i2].y < this.mc.y + 300)
+                                       {
+                                          this.guns[this.i2].picken_by = _loc6_;
+                                          this.mc.wep0 = this.i2;
+                                          this.ChangedGun(this.mc.master);
+                                       }
+                                    }
+                                 }
+                              }
+                              ++this.i2;
+                           }
+                        }
+                        else
+                        {
+                           this.mc2 = this.guns[this.mc.wep0];
+                           if(this.mc.master != -1)
+                           {
+                              if(this.mc.side == 1)
+                              {
+                                 if(this.mens[this.mc.master].tarx < this.mc.x + 300)
+                                 {
+                                    this.mens[this.mc.master].tarx = this.mc.x + 300;
+                                 }
+                              }
+                              else if(this.mens[this.mc.master].tarx > this.mc.x - 300)
+                              {
+                                 this.mens[this.mc.master].tarx = this.mc.x - 300;
+                              }
+                              this.yy = this.mens[this.mc.master].ang;
+                              this.mens[this.mc.master].curwea = this.mc.wep0;
+                              if(Math.sin(this.yy) > 0)
+                              {
+                                 this.mc2.scaleY = 1;
+                              }
+                              else
+                              {
+                                 this.mc2.scaleY = -1;
+                              }
+                              this.TurnBone3(this.mc2.b_p1,this.ax[this.mc.b_p2],this.ay[this.mc.b_p2],this.atox[this.mc.b_p2],this.atoy[this.mc.b_p2],1);
+                              this.TurnBone3(this.mc2.b_p2,this.ax[this.mc.b_p2] + Math.sin(this.yy) * this.mc2.len2,this.ay[this.mc.b_p2] + Math.cos(this.yy) * this.mc2.len2,this.atox[this.mc.b_p2],this.atoy[this.mc.b_p2],1);
+                              if(this.mens[this.mc.master].dead)
+                              {
+                                 this.PutoutCar(_loc6_);
+                              }
+                           }
+                           else
+                           {
+                              this.mc2.scaleY = this.mc.side;
+                              this.TurnBone3(this.mc2.b_p1,this.ax[this.mc.b_p2],this.ay[this.mc.b_p2],this.atox[this.mc.b_p2],this.atoy[this.mc.b_p2],1);
+                              this.TurnBone3(this.mc2.b_p2,this.ax[this.mc.b_p2] - Math.sin(this.xx) * this.mc2.len2,this.ay[this.mc.b_p2] - Math.cos(this.xx) * this.mc2.len2,this.atox[this.mc.b_p2],this.atoy[this.mc.b_p2],1);
+                           }
+                        }
+                        if(this.mc.hea <= 0)
+                        {
+                           if(!this.mc.dead)
+                           {
+                              this.mc.dead = true;
+                              this.mc.deadtim = 0;
+                              this.mc.leg1.x = 0;
+                              this.mc.leg1.y = 0;
+                              this.mc.leg2.x = 0;
+                              this.mc.leg2.y = 0;
+                              this.mc.leg1.scaleX = this.mc.side;
+                              this.mc.leg2.scaleX = this.mc.side;
+                              this.mc.leg1b.scaleX = this.mc.side;
+                              this.mc.leg2b.scaleX = this.mc.side;
+                              this.mc.carbody.scaleY = this.mc.side;
+                              this.PlaySound(this.s_walker_die,this.mc.x,this.mc.y);
+                              this.chdef[this.mc.ch_cross2] = 70;
+                              if(this.mc.master != -1)
+                              {
+                                 this.PutoutCar(_loc6_);
+                              }
+                              if(this.mc.hea < -100)
+                              {
+                                 this.ExplosionSound(this.ax[this.mc.b_p1],this.ay[this.mc.b_p1] + 30);
+                                 this.PhysicsExplosion(this.ax[this.mc.b_p1],this.ay[this.mc.b_p1] + 30,300,20,100,-1);
+                                 this.atoy[this.mc.b_p2] -= 10;
+                                 this.atox[this.mc.b_p1] += 5 * this.mc.side;
+                                 this.atox[this.mc.b_p3] += 5 * this.mc.side;
+                                 this.atox[this.mc.b_w1] -= 10 * this.mc.side;
+                                 this.atox[this.mc.b_w2] -= 5 * this.mc.side;
+                              }
+                           }
+                           else if(this.mc.io)
+                           {
+                              if(this.mc.deadtim > 1000)
+                              {
+                                 if(this.mc.alpha > 0.7)
+                                 {
+                                    this.mc.alpha = 0.7;
+                                 }
+                                 else
+                                 {
+                                    this.mc.alpha -= 0.05 * this.GSPEED;
+                                 }
+                                 if(this.mc.alpha < 0.3)
+                                 {
+                                    this.aio[this.mc.b_p1] = -1;
+                                    this.aio[this.mc.b_p2] = -1;
+                                    this.aio[this.mc.b_p3] = -1;
+                                    this.aio[this.mc.b_w1] = -1;
+                                    this.aio[this.mc.b_w2] = -1;
+                                    this.aio[this.mc.b_w1b] = -1;
+                                    this.aio[this.mc.b_w2b] = -1;
+                                    this.mc.io = false;
+                                 }
+                              }
+                              this.mc.deadtim += 10 * this.GSPEED;
+                           }
+                        }
+                        else if(this.mc.master != -1)
+                        {
+                           this.mc2 = this.mens[this.mc.master];
+                           this.mc2.stability = -0.1;
+                           this.mc2.side = this.mc.side;
+                           this.TurnBone3(this.mc2.b_leg1,this.ax[this.mc.b_p2],this.ay[this.mc.b_p2],this.atox[this.mc.b_p2],this.atoy[this.mc.b_p2],1);
+                           this.TurnBone3(this.mc2.b_leg2,this.ax[this.mc.b_p2],this.ay[this.mc.b_p2],this.atox[this.mc.b_p2],this.atoy[this.mc.b_p2],1);
+                           this.TurnBone3(this.mc2.b_body,this.ax[this.mc.b_p3],this.ay[this.mc.b_p3],this.atox[this.mc.b_p3],this.atoy[this.mc.b_p3],1);
+                           this.TurnBone3(this.mc2.b_toe,this.ax[this.mc.b_p1],this.ay[this.mc.b_p1],this.atox[this.mc.b_p1],this.atoy[this.mc.b_p1],1);
+                           this.x3 = Math.sin(this.mc.move_state) * 30;
+                           this.y3 = Math.cos(this.mc.move_state) * 10 * this.mc.move_height;
+                           if(this.mc.move_height > 1)
+                           {
+                              this.y3 = Math.cos(this.mc.move_state) * 40 * (this.mc.move_height - 0.75);
+                           }
+                           this.x4 = 1;
+                           if(this.mc2.act_movex == 0)
+                           {
+                              if(this.mc.move_height > 0.05)
+                              {
+                                 this.mc.move_height -= 0.05 * this.GSPEED;
+                              }
+                              else
+                              {
+                                 this.mc.move_height = 0;
+                              }
+                           }
+                           if(this.mc2.act_movey == 1)
+                           {
+                              if(this.mc.corpse_h > 60)
+                              {
+                                 this.mc.corpse_h -= 5 * this.GSPEED;
+                                 if(this.acollided[this.mc.b_w1] > 0 || this.acollided[this.mc.b_w2] > 0)
+                                 {
+                                    this.atoy[this.mc.b_p1] += 1 * this.GSPEED;
+                                    this.atoy[this.mc.b_p2] += 1 * this.GSPEED;
+                                    this.atoy[this.mc.b_p3] += 1 * this.GSPEED;
+                                    this.atoy[this.mc.b_w1] += 1 * this.GSPEED;
+                                    this.atoy[this.mc.b_w1] += 1 * this.GSPEED;
+                                 }
+                              }
+                           }
+                           else if(this.mc2.act_movey == -1)
+                           {
+                              if(this.mc.corpse_h < 100)
+                              {
+                                 this.mc.corpse_h += 5;
+                                 if(this.acollided[this.mc.b_w1] > 0 || this.acollided[this.mc.b_w2] > 0)
+                                 {
+                                    this.atoy[this.mc.b_p1] -= 2 * this.GSPEED;
+                                    this.atoy[this.mc.b_p2] -= 2 * this.GSPEED;
+                                    this.atoy[this.mc.b_p3] -= 2 * this.GSPEED;
+                                    this.atox[this.mc.b_p1] += this.mc2.act_movex * 3 * this.GSPEED;
+                                    this.atox[this.mc.b_p2] += this.mc2.act_movex * 1 * this.GSPEED;
+                                    this.atox[this.mc.b_p3] += this.mc2.act_movex * 2 * this.GSPEED;
+                                    this.atox[this.mc.b_w1] += this.mc2.act_movex * 1 * this.GSPEED;
+                                    this.atox[this.mc.b_w2] += this.mc2.act_movex * 2 * this.GSPEED;
+                                 }
+                              }
+                           }
+                           else if(this.mc.corpse_h < 90)
+                           {
+                              this.mc.corpse_h += 1 * this.GSPEED;
+                           }
+                           else if(this.mc.corpse_h > 90)
+                           {
+                              this.mc.corpse_h -= 1 * this.GSPEED;
+                           }
+                           this.xx2 = (this.ax[this.mc.b_p1] + this.ax[this.mc.b_w1]) / 2;
+                           this.yy2 = (this.ay[this.mc.b_p1] + this.ay[this.mc.b_w1]) / 2;
+                           this.TurnBone4(this.mc.b_p1,this.xx2 + this.x3,this.yy2 - this.mc.corpse_h + this.y3,this.x4);
+                           this.TurnBone4(this.mc.b_w1,this.xx2 - this.x3,this.yy2 + this.mc.corpse_h - this.y3,this.x4);
+                           this.xx2 = (this.ax[this.mc.b_p1] + this.ax[this.mc.b_w2]) / 2;
+                           this.yy2 = (this.ay[this.mc.b_p1] + this.ay[this.mc.b_w2]) / 2;
+                           this.TurnBone4(this.mc.b_p1,this.xx2 - this.x3,this.yy2 - this.mc.corpse_h - this.y3,this.x4);
+                           this.TurnBone4(this.mc.b_w2,this.xx2 + this.x3,this.yy2 + this.mc.corpse_h + this.y3,this.x4);
+                           this.xx2 = (this.ax[this.mc.b_p1] + this.ax[this.mc.b_p2]) / 2;
+                           this.yy2 = (this.ay[this.mc.b_p1] + this.ay[this.mc.b_p2]) / 2;
+                           this.TurnBone4(this.mc.b_p1,this.xx2 - 25 * this.mc.side,this.yy2,this.x4);
+                           this.TurnBone4(this.mc.b_p2,this.xx2 + 25 * this.mc.side,this.yy2,this.x4);
+                           this.aio[this.mc.b_p1] = true;
+                           this.atim[this.mc.b_p1] = 0;
+                           this.aio[this.mc.b_w1] = true;
+                           this.atim[this.mc.b_w1] = 0;
+                           this.aio[this.mc.b_w2] = true;
+                           this.atim[this.mc.b_w2] = 0;
+                           if(this.mc2.act_movex != 0)
+                           {
+                              if(this.mc.move_height < 1)
+                              {
+                                 this.xx2 = -this.mc2.act_movex * 0.08 * this.mc.move_height;
+                              }
+                              else
+                              {
+                                 this.xx2 = -this.mc2.act_movex * 0.08 * (2 - this.mc.move_height);
+                              }
+                              this.mc.move_state += this.xx2 * this.GSPEED;
+                              this.mc.jump_state += this.xx2 * this.GSPEED;
+                              if(this.mc.jump_state > Math.PI)
+                              {
+                                 this.PlaySound(this.s_walker_phase1,this.mc.x,this.mc.y);
+                                 this.mc.jump_state -= Math.PI;
+                              }
+                              if(this.mc.jump_state < -Math.PI)
+                              {
+                                 this.PlaySound(this.s_walker_phase1,this.mc.x,this.mc.y);
+                                 this.mc.jump_state += Math.PI;
+                              }
+                              this.mc.jump_state2 += this.xx2 * this.GSPEED;
+                              if(this.mc.jump_state2 > Math.PI)
+                              {
+                                 this.PlaySound(this.s_walker_phase2,this.mc.x,this.mc.y);
+                                 this.mc.jump_state2 -= Math.PI;
+                              }
+                              if(this.mc.jump_state2 < -Math.PI)
+                              {
+                                 this.PlaySound(this.s_walker_phase2,this.mc.x,this.mc.y);
+                                 this.mc.jump_state2 += Math.PI;
+                              }
+                              if(this.acollided[this.mc.b_w1] > 0 || this.acollided[this.mc.b_w2] > 0)
+                              {
+                                 this.atox[this.mc.b_p1] += this.mc2.act_movex * 1.5 * this.GSPEED;
+                              }
+                              if(this.mc.move_height < 0.95)
+                              {
+                                 this.mc.move_height += 0.05 * this.GSPEED;
+                              }
+                              if(!this.TracePoint((this.ax[this.mc.b_w1] + this.ax[this.mc.b_w1]) / 2 + this.mc2.act_movex * 150,(this.ay[this.mc.b_w1] + this.ay[this.mc.b_w1]) / 2))
+                              {
+                                 if(this.mc.move_height < 1.45)
+                                 {
+                                    this.mc.move_height += 0.05 * this.GSPEED;
+                                 }
+                                 else
+                                 {
+                                    this.mc.move_height = 1.5 * this.GSPEED;
+                                 }
+                              }
+                              else if(this.mc.move_height > 1.05)
+                              {
+                                 this.mc.move_height -= 0.05 * this.GSPEED;
+                              }
+                           }
+                           if(this.key_pick && this.mens[this.mc.master].hea > 0 && this.mc.master == this.MP_myid)
+                           {
+                              this.PutoutCar(_loc6_);
+                           }
+                        }
+                        else
+                        {
+                           this.x4 = 1;
+                           this.x3 = Math.sin(this.mc.move_state) * 25;
+                           this.y3 = Math.cos(this.mc.move_state) * 10 * this.mc.move_height;
+                           if(this.mc.move_height > 0.05)
+                           {
+                              this.mc.move_height -= 0.05;
+                           }
+                           else
+                           {
+                              this.mc.move_height = 0;
+                           }
+                           this.xx2 = (this.ax[this.mc.b_p1] + this.ax[this.mc.b_w1]) / 2;
+                           this.yy2 = (this.ay[this.mc.b_p1] + this.ay[this.mc.b_w1]) / 2;
+                           this.TurnBone4(this.mc.b_p1,this.xx2 + this.x3,this.yy2 - 90 + this.y3,this.x4);
+                           this.TurnBone4(this.mc.b_w1,this.xx2 - this.x3,this.yy2 + 90 - this.y3,this.x4);
+                           this.xx2 = (this.ax[this.mc.b_p1] + this.ax[this.mc.b_w2]) / 2;
+                           this.yy2 = (this.ay[this.mc.b_p1] + this.ay[this.mc.b_w2]) / 2;
+                           this.TurnBone4(this.mc.b_p1,this.xx2 - 10 - this.x3,this.yy2 - 90 - this.y3,this.x4);
+                           this.TurnBone4(this.mc.b_w2,this.xx2 + 10 + this.x3,this.yy2 + 90 + this.y3,this.x4);
+                           this.xx2 = (this.ax[this.mc.b_p1] + this.ax[this.mc.b_p2]) / 2;
+                           this.yy2 = (this.ay[this.mc.b_p1] + this.ay[this.mc.b_p2]) / 2;
+                           this.TurnBone4(this.mc.b_p1,this.xx2 - 23 * this.mc.side,this.yy2 - 10,this.x4);
+                           this.TurnBone4(this.mc.b_p2,this.xx2 + 23 * this.mc.side,this.yy2 + 10,this.x4);
+                           if(this.key_pick && this.mens[this.MP_myid].hea > 0)
+                           {
+                              if(this.mens[this.MP_myid].x > this.mc.x - 200 && this.mens[this.MP_myid].x < this.mc.x + 200 && this.mens[this.MP_myid].y > this.mc.y - 100 && this.mens[this.MP_myid].y < this.mc.y + 300)
+                              {
+                                 if(this.mens[this.MP_myid].stability >= 1)
+                                 {
+                                    this.PutinCar(0,_loc6_);
+                                 }
+                              }
+                           }
+                        }
+                        this.chdef[this.mc.ch_leg1upper] = this.chdef[this.mc.ch_leg1lower] = this.Dist2D(this.ax[this.mc.b_p1],this.ay[this.mc.b_p1],this.ax[this.mc.b_w1],this.ay[this.mc.b_w1]) / 3;
+                        this.chdef[this.mc.ch_leg2upper] = this.chdef[this.mc.ch_leg2lower] = this.Dist2D(this.ax[this.mc.b_p1],this.ay[this.mc.b_p1],this.ax[this.mc.b_w2],this.ay[this.mc.b_w2]) / 3;
+                        this.mc.x = this.ax[this.mc.b_p1];
+                        this.mc.y = this.ay[this.mc.b_p1];
+                        this.MeasureStart(12);
+                        this.mc.carbody.rotation = 270 - this.xx / Math.PI * 180;
+                        this.mc.leg1.rotation = 180 - Math.atan2(this.ax[this.mc.b_p1] - this.ax[this.mc.b_w1],this.ay[this.mc.b_p1] - this.ay[this.mc.b_w1]) / Math.PI * 180;
+                        this.mc.leg1.gotoAndStop(Math.max(1,Math.min(100,Math.round(this.Dist2D(this.ax[this.mc.b_p1],this.ay[this.mc.b_p1],this.ax[this.mc.b_w1],this.ay[this.mc.b_w1]) / 210 * 100))));
+                        this.mc.leg2.rotation = 180 - Math.atan2(this.ax[this.mc.b_p1] - this.ax[this.mc.b_w2],this.ay[this.mc.b_p1] - this.ay[this.mc.b_w2]) / Math.PI * 180;
+                        this.mc.leg2.gotoAndStop(Math.max(1,Math.min(100,Math.round(this.Dist2D(this.ax[this.mc.b_p1],this.ay[this.mc.b_p1],this.ax[this.mc.b_w2],this.ay[this.mc.b_w2]) / 210 * 100))));
+                        this.mc.leg1b.x = this.ax[this.mc.b_w1] - this.ax[this.mc.b_p1];
+                        this.mc.leg1b.y = this.ay[this.mc.b_w1] - this.ay[this.mc.b_p1];
+                        this.mc.leg2b.x = this.ax[this.mc.b_w2] - this.ax[this.mc.b_p1];
+                        this.mc.leg2b.y = this.ay[this.mc.b_w2] - this.ay[this.mc.b_p1];
+                        if(Boolean(this.acollided[this.mc.b_w1]) && !this.mc.dead)
+                        {
+                           this.mc.leg1b.rotation /= 2;
+                        }
+                        else
+                        {
+                           this.mc.leg1b.rotation = (this.mc.leg1.rotation + this.mc.leg1b.rotation * 5) / 6;
+                        }
+                        if(Boolean(this.acollided[this.mc.b_w2]) && !this.mc.dead)
+                        {
+                           this.mc.leg2b.rotation /= 2;
+                        }
+                        else
+                        {
+                           this.mc.leg2b.rotation = (this.mc.leg2.rotation + this.mc.leg2b.rotation * 5) / 6;
+                        }
+                        this.MeasureStop(12);
+                     }
+                     if(this.mc.typ == 2)
+                     {
+                        this.xx = (this.ax[this.mc.b_lt] + this.ax[this.mc.b_rb]) / 2;
+                        this.yy = (this.ay[this.mc.b_lt] + this.ay[this.mc.b_rb]) / 2;
+                        if(this.mc.hea <= 0)
+                        {
+                           if(!this.mc.dead)
+                           {
+                              this.mc.dead = true;
+                              this.mc.gotoAndStop(3);
+                              this.chio[this.mc.ch_t0] = -1;
+                              this.chio[this.mc.ch_t1] = -1;
+                              this.chio[this.mc.ch_t2] = -1;
+                              this.chio[this.mc.ch_t3] = -1;
+                              this.chio[this.mc.ch_t4] = -1;
+                              this.chio[this.mc.ch_t5] = -1;
+                              this.chio[this.mc.ch_t6] = -1;
+                              this.chio[this.mc.ch_t7] = -1;
+                              this.atox[this.mc.b_lt] = 0;
+                              this.atoy[this.mc.b_lt] = 0;
+                              this.atox[this.mc.b_lt2] = 0;
+                              this.atoy[this.mc.b_lt2] = 0;
+                              this.atox[this.mc.b_rt] = 0;
+                              this.atoy[this.mc.b_rt] = 0;
+                              this.atox[this.mc.b_rt2] = 0;
+                              this.atoy[this.mc.b_rt2] = 0;
+                              this.atox[this.mc.b_lb] = 0;
+                              this.atoy[this.mc.b_lb] = 0;
+                              this.atox[this.mc.b_lb2] = 0;
+                              this.atoy[this.mc.b_lb2] = 0;
+                              this.atox[this.mc.b_rb] = 0;
+                              this.atoy[this.mc.b_rb] = 0;
+                              this.atox[this.mc.b_rb2] = 0;
+                              this.atoy[this.mc.b_rb2] = 0;
+                              this.atox[this.mc.b_lb2] -= 5;
+                              this.atox[this.mc.b_lt2] -= 10;
+                              this.atox[this.mc.b_rb2] += 5;
+                              this.atox[this.mc.b_rt2] += 10;
+                              this.atoy[this.mc.b_rt] -= 2 + Math.random() * 10;
+                              this.atoy[this.mc.b_lt] -= 2 + Math.random() * 10;
+                              this.xx2 = 3 + Math.random() * 4;
+                              this.atox[this.mc.b_rt] += this.xx2;
+                              this.atox[this.mc.b_lt] += this.xx2;
+                              if(this.mc.master != -1)
+                              {
+                                 this.i2 = this.mc.master;
+                                 this.PutoutCar(_loc6_);
+                                 this.mens[this.i2].stability = -1;
+                                 this.mens[this.i2].x = this.xx;
+                                 this.mens[this.i2].y = this.yy;
+                                 this.mens[this.i2].tox = 0;
+                                 this.mens[this.i2].toy = 0;
+                              }
+                           }
+                        }
+                        else if(this.mc.master != -1)
+                        {
+                           this.mc2 = this.mens[this.mc.master];
+                           this.mc2.stability = -0.1;
+                           this.mc2.side = this.mc.side;
+                           this.mc2.x = this.mc.x;
+                           this.mc2.y = this.mc.y;
+                           this.mc2.tox = 0;
+                           this.mc2.toy = 0;
+                           this.xx2 = 0;
+                           this.yy2 = 0;
+                           this.TurnBone3(this.mc2.b_leg1,this.xx,this.yy + 30,this.xx2,this.yy2,1);
+                           this.TurnBone3(this.mc2.b_leg2,this.xx,this.yy + 30,this.xx2,this.yy2,1);
+                           this.TurnBone3(this.mc2.b_toe,this.xx,this.yy,this.xx2,this.yy2,1);
+                           this.TurnBone3(this.mc2.b_head_end,this.xx,this.yy - 30,this.xx2,this.yy2,1);
+                        }
+                        this.mc.x = this.xx;
+                        this.mc.y = this.yy;
+                        this.xx2 = Math.atan2(this.ax[this.mc.b_lb] - this.ax[this.mc.b_rb],this.ay[this.mc.b_lb] - this.ay[this.mc.b_rb]);
+                        this.mc.cap_b.rotation = 270 - this.xx2 / Math.PI * 180;
+                        this.mc.cap_b.x = (this.ax[this.mc.b_lb] + this.ax[this.mc.b_rb]) / 2 - this.xx;
+                        this.mc.cap_b.y = (this.ay[this.mc.b_lb] + this.ay[this.mc.b_rb]) / 2 - this.yy;
+                        this.xx2 = Math.atan2(this.ax[this.mc.b_lt] - this.ax[this.mc.b_rt],this.ay[this.mc.b_lt] - this.ay[this.mc.b_rt]);
+                        this.mc.cap_t.rotation = 90 - this.xx2 / Math.PI * 180;
+                        this.mc.cap_t.x = (this.ax[this.mc.b_lt] + this.ax[this.mc.b_rt]) / 2 - this.xx;
+                        this.mc.cap_t.y = (this.ay[this.mc.b_lt] + this.ay[this.mc.b_rt]) / 2 - this.yy;
+                        this.xx2 = Math.atan2(this.ax[this.mc.b_lt2] - this.ax[this.mc.b_lb2],this.ay[this.mc.b_lt2] - this.ay[this.mc.b_lb2]);
+                        this.mc.cap_l.rotation = 180 - this.xx2 / Math.PI * 180;
+                        this.mc.cap_l.x = (this.ax[this.mc.b_lt2] + this.ax[this.mc.b_lb2]) / 2 - this.xx;
+                        this.mc.cap_l.y = (this.ay[this.mc.b_lt2] + this.ay[this.mc.b_lb2]) / 2 - this.yy;
+                        this.xx2 = Math.atan2(this.ax[this.mc.b_rt2] - this.ax[this.mc.b_rb2],this.ay[this.mc.b_rt2] - this.ay[this.mc.b_rb2]);
+                        this.mc.cap_r.rotation = -this.xx2 / Math.PI * 180;
+                        this.mc.cap_r.x = (this.ax[this.mc.b_rt2] + this.ax[this.mc.b_rb2]) / 2 - this.xx;
+                        this.mc.cap_r.y = (this.ay[this.mc.b_rt2] + this.ay[this.mc.b_rb2]) / 2 - this.yy;
+                     }
+                     else if(this.mc.typ == 3)
+                     {
+                        if(this.mc.hea <= 0)
+                        {
+                           if(!this.mc.dead)
+                           {
+                              this.mc.dead = true;
+                              this.PlaySound(this.s_box_die,this.mc.x,this.mc.y);
+                              this.mc.rotation = 0;
+                              this.mc.gotoAndStop(2);
+                              this.n2 = 0;
+                              while(this.n2 < 10)
+                              {
+                                 this.mc["b_g" + this.n2] = this.CreatePoint(this.mc.x + this.mc["g" + this.n2].x,this.mc.y + this.mc["g" + this.n2].y,(Math.random() - 0.5) * 10,(Math.random() - 0.5) * 10,0,false,9,-_loc6_ - 200);
+                                 if(Math.random() < 0.33)
+                                 {
+                                    this.mc["g" + this.n2].gotoAndStop(1);
+                                 }
+                                 else if(Math.random() > 0.5)
+                                 {
+                                    this.mc["g" + this.n2].gotoAndStop(2);
+                                 }
+                                 else
+                                 {
+                                    this.mc["g" + this.n2].gotoAndStop(3);
+                                 }
+                                 ++this.n2;
+                              }
+                              this.aio[this.mc.b_c] = -1;
+                              this.aio[this.mc.b_lt] = -1;
+                              this.aio[this.mc.b_rt] = -1;
+                              this.aio[this.mc.b_lb] = -1;
+                              this.aio[this.mc.b_rb] = -1;
+                              if(this.mc.wep0 != -1)
+                              {
+                                 this.i2 = this.mc.wep0;
+                                 this.guns[this.i2].picken_by = -1;
+                                 this.guns[this.i2].forcars = false;
+                                 this.aio[this.guns[this.i2].b_p1] = true;
+                                 this.atim[this.guns[this.i2].b_p1] = 0;
+                                 this.aio[this.guns[this.i2].b_p2] = true;
+                                 this.atim[this.guns[this.i2].b_p2] = 0;
+                                 this.atox[this.guns[this.i2].b_p1] = -3 + Math.random() * 6;
+                                 this.atoy[this.guns[this.i2].b_p1] = -3 + Math.random() * 6;
+                                 this.atox[this.guns[this.i2].b_p2] = -3 + Math.random() * 6;
+                                 this.atoy[this.guns[this.i2].b_p2] = -3 + Math.random() * 6;
+                                 this.guns[this.i2].alpha = 1;
+                              }
+                              if(this.mc.wep1 != -1)
+                              {
+                                 this.i2 = this.mc.wep1;
+                                 this.guns[this.i2].picken_by = -1;
+                                 this.guns[this.i2].forcars = false;
+                                 this.aio[this.guns[this.i2].b_p1] = true;
+                                 this.atim[this.guns[this.i2].b_p1] = 0;
+                                 this.aio[this.guns[this.i2].b_p2] = true;
+                                 this.atim[this.guns[this.i2].b_p2] = 0;
+                                 this.atox[this.guns[this.i2].b_p1] = -3 + Math.random() * 6;
+                                 this.atoy[this.guns[this.i2].b_p1] = -3 + Math.random() * 6;
+                                 this.atox[this.guns[this.i2].b_p2] = -3 + Math.random() * 6;
+                                 this.atoy[this.guns[this.i2].b_p2] = -3 + Math.random() * 6;
+                                 this.guns[this.i2].alpha = 1;
+                              }
+                              if(this.mc.wep2 != -1)
+                              {
+                                 this.i2 = this.mc.wep2;
+                                 this.guns[this.i2].picken_by = -1;
+                                 this.guns[this.i2].forcars = false;
+                                 this.aio[this.guns[this.i2].b_p1] = true;
+                                 this.atim[this.guns[this.i2].b_p1] = 0;
+                                 this.aio[this.guns[this.i2].b_p2] = true;
+                                 this.atim[this.guns[this.i2].b_p2] = 0;
+                                 this.atox[this.guns[this.i2].b_p1] = -3 + Math.random() * 6;
+                                 this.atoy[this.guns[this.i2].b_p1] = -3 + Math.random() * 6;
+                                 this.atox[this.guns[this.i2].b_p2] = -3 + Math.random() * 6;
+                                 this.atoy[this.guns[this.i2].b_p2] = -3 + Math.random() * 6;
+                                 this.guns[this.i2].alpha = 1;
+                              }
+                           }
+                        }
+                        else
+                        {
+                           if(this.mc.grabtim > 0)
+                           {
+                              --this.mc.grabtim;
+                              if(this.mc.wep0 == -1)
+                              {
+                                 this.i2 = 0;
+                                 while(this.i2 < this.gunstotal && this.mc.wep0 == -1)
+                                 {
+                                    if(this.guns[this.i2].io)
+                                    {
+                                       if(!this.guns[this.i2].forcars)
+                                       {
+                                          if(this.guns[this.i2].picken_by == -1)
+                                          {
+                                             if(this.guns[this.i2].x > this.mc.x - 100 && this.guns[this.i2].x < this.mc.x + 100 && this.guns[this.i2].y > this.mc.y - 100 && this.guns[this.i2].y < this.mc.y + 100)
+                                             {
+                                                this.guns[this.i2].picken_by = _loc6_;
+                                                this.guns[this.i2].forcars = true;
+                                                this.guns[this.i2].alpha = 0;
+                                                this.mc.wep0 = this.i2;
+                                             }
+                                          }
+                                       }
+                                    }
+                                    ++this.i2;
+                                 }
+                              }
+                              else if(this.mc.wep1 == -1)
+                              {
+                                 this.i2 = 0;
+                                 while(this.i2 < this.gunstotal && this.mc.wep1 == -1)
+                                 {
+                                    if(this.guns[this.i2].io)
+                                    {
+                                       if(!this.guns[this.i2].forcars)
+                                       {
+                                          if(this.guns[this.i2].picken_by == -1)
+                                          {
+                                             if(this.guns[this.i2].x > this.mc.x - 100 && this.guns[this.i2].x < this.mc.x + 100 && this.guns[this.i2].y > this.mc.y - 100 && this.guns[this.i2].y < this.mc.y + 100)
+                                             {
+                                                this.guns[this.i2].picken_by = _loc6_;
+                                                this.guns[this.i2].forcars = true;
+                                                this.guns[this.i2].alpha = 0;
+                                                this.mc.wep1 = this.i2;
+                                             }
+                                          }
+                                       }
+                                    }
+                                    ++this.i2;
+                                 }
+                              }
+                              else if(this.mc.wep2 == -1)
+                              {
+                                 this.i2 = 0;
+                                 while(this.i2 < this.gunstotal && this.mc.wep2 == -1)
+                                 {
+                                    if(this.guns[this.i2].io)
+                                    {
+                                       if(!this.guns[this.i2].forcars)
+                                       {
+                                          if(this.guns[this.i2].picken_by == -1)
+                                          {
+                                             if(this.guns[this.i2].x > this.mc.x - 100 && this.guns[this.i2].x < this.mc.x + 100 && this.guns[this.i2].y > this.mc.y - 100 && this.guns[this.i2].y < this.mc.y + 100)
+                                             {
+                                                this.guns[this.i2].picken_by = _loc6_;
+                                                this.guns[this.i2].forcars = true;
+                                                this.guns[this.i2].alpha = 0;
+                                                this.mc.wep2 = this.i2;
+                                             }
+                                          }
+                                       }
+                                    }
+                                    ++this.i2;
+                                 }
+                              }
+                           }
+                           if(this.mc.wep0 != -1)
+                           {
+                              this.mc2 = this.guns[this.mc.wep0];
+                              this.TurnBone3(this.mc2.b_p1,this.ax[this.mc.b_lt],this.ay[this.mc.b_lt],this.atox[this.mc.b_lt],this.atoy[this.mc.b_lt],1);
+                              this.TurnBone3(this.mc2.b_p2,this.ax[this.mc.b_rb],this.ay[this.mc.b_rb],this.atox[this.mc.b_rb],this.atoy[this.mc.b_rb],1);
+                           }
+                           if(this.mc.wep1 != -1)
+                           {
+                              this.mc2 = this.guns[this.mc.wep1];
+                              this.TurnBone3(this.mc2.b_p1,this.ax[this.mc.b_lt],this.ay[this.mc.b_lt],this.atox[this.mc.b_lt],this.atoy[this.mc.b_lt],1);
+                              this.TurnBone3(this.mc2.b_p2,this.ax[this.mc.b_rb],this.ay[this.mc.b_rb],this.atox[this.mc.b_rb],this.atoy[this.mc.b_rb],1);
+                           }
+                           if(this.mc.wep2 != -1)
+                           {
+                              this.mc2 = this.guns[this.mc.wep2];
+                              this.TurnBone3(this.mc2.b_p1,this.ax[this.mc.b_lt],this.ay[this.mc.b_lt],this.atox[this.mc.b_lt],this.atoy[this.mc.b_lt],1);
+                              this.TurnBone3(this.mc2.b_p2,this.ax[this.mc.b_rb],this.ay[this.mc.b_rb],this.atox[this.mc.b_rb],this.atoy[this.mc.b_rb],1);
+                           }
+                        }
+                        if(this.mc.currentFrame == 1)
+                        {
+                           this.mc.x = this.ax[this.mc.b_c];
+                           this.mc.y = this.ay[this.mc.b_c];
+                           this.xx2 = Math.atan2(this.ax[this.mc.b_lb] - this.ax[this.mc.b_rb],this.ay[this.mc.b_lb] - this.ay[this.mc.b_rb]);
+                           this.mc.rotation = 180 - this.xx2 / Math.PI * 180;
+                        }
+                        else
+                        {
+                           this.n2 = 0;
+                           while(this.n2 < 10)
+                           {
+                              if(this.mc["g" + this.n2].visible == true)
+                              {
+                                 this.mc["g" + this.n2].x = this.ax[this.mc["b_g" + this.n2]] - this.mc.x;
+                                 this.mc["g" + this.n2].y = this.ay[this.mc["b_g" + this.n2]] - this.mc.y;
+                                 this.mc["g" + this.n2].rotation = this.mc["g" + this.n2].x * 3 + this.n2 * 60;
+                                 if(this.aio[this.mc["b_g" + this.n2]] == false)
+                                 {
+                                    if(this.mc["g" + this.n2].alpha > 0)
+                                    {
+                                       this.mc["g" + this.n2].alpha -= 0.1;
+                                    }
+                                    else
+                                    {
+                                       this.mc["g" + this.n2].visible = false;
+                                       this.aio[this.mc["b_g" + this.n2]] = -1;
+                                    }
+                                 }
+                                 else if(this.mc["g" + this.n2].alpha < 1)
+                                 {
+                                    this.mc["g" + this.n2].alpha += 0.1;
+                                 }
+                              }
+                              ++this.n2;
+                           }
+                        }
+                     }
+                     else if(this.mc.typ == 4 || this.mc.typ == 7)
+                     {
+                        this.xx2 = Math.atan2(this.ax[this.mc.b_c] - this.ax[this.mc.b_c1],this.ay[this.mc.b_c] - this.ay[this.mc.b_c1]);
+                        if(this.mc.wep0 == -1)
+                        {
+                           this.i2 = 0;
+                           while(this.i2 < this.gunstotal)
+                           {
+                              if(this.guns[this.i2].io)
+                              {
+                                 if(this.guns[this.i2].forcars)
+                                 {
+                                    if(this.guns[this.i2].picken_by == -1)
+                                    {
+                                       if(this.guns[this.i2].x > this.mc.x - 100 && this.guns[this.i2].x < this.mc.x + 100 && this.guns[this.i2].y > this.mc.y - 100 && this.guns[this.i2].y < this.mc.y + 100)
+                                       {
+                                          this.guns[this.i2].picken_by = _loc6_;
+                                          this.mc.wep0 = this.i2;
+                                          this.ChangedGun(this.mc.master);
+                                       }
+                                    }
+                                 }
+                              }
+                              ++this.i2;
+                           }
+                        }
+                        else
+                        {
+                           this.mc2 = this.guns[this.mc.wep0];
+                           this.mc2.scaleY = this.mc.side;
+                           if(this.mc.master != -1 && this.mc.hea > 0)
+                           {
+                              this.yy = this.mens[this.mc.master].ang;
+                              this.mens[this.mc.master].curwea = this.mc.wep0;
+                              this.TurnBone3(this.mc2.b_p1,this.ax[this.mc.b_c2],this.ay[this.mc.b_c2],this.atox[this.mc.b_c2],this.atoy[this.mc.b_c2],1);
+                              this.TurnBone3(this.mc2.b_p2,this.ax[this.mc.b_c2] + Math.sin(this.yy) * this.mc2.len2,this.ay[this.mc.b_c2] + Math.cos(this.yy) * this.mc2.len2,this.atox[this.mc.b_c2],this.atoy[this.mc.b_c2],1);
+                           }
+                           else
+                           {
+                              this.TurnBone3(this.mc2.b_p1,this.ax[this.mc.b_c2],this.ay[this.mc.b_c2],this.atox[this.mc.b_c2],this.atoy[this.mc.b_c2],1);
+                              this.TurnBone3(this.mc2.b_p2,this.ax[this.mc.b_c2] - Math.sin(this.xx2) * this.mc2.len2,this.ay[this.mc.b_c2] - Math.cos(this.xx2) * this.mc2.len2,this.atox[this.mc.b_c2],this.atoy[this.mc.b_c2],1);
+                           }
+                        }
+                        if(this.mc.master != -1)
+                        {
+                           if(this.mens[this.mc.master].io)
+                           {
+                              this.mc2 = this.mens[this.mc.master];
+                              if(this.mc2.dead)
+                              {
+                                 this.mc.hea = 0;
+                              }
+                              if(this.mc.hea > 0)
+                              {
+                                 if(!this.mc2.isplayer)
+                                 {
+                                    if(this.mc.typ == 4)
+                                    {
+                                       if(this.TraceLine(this.mc.x,this.mc.y,this.mc.x,this.mc.y + 400))
+                                       {
+                                          this.mc2.act_movey = 1;
+                                       }
+                                    }
+                                    if(this.mc.typ == 7)
+                                    {
+                                       if(!this.TraceLine(this.mc.x,this.mc.y,this.mc.x + this.mc2.act_movex * 200,this.mc.y - 100))
+                                       {
+                                          this.mc2.act_movey = 1;
+                                       }
+                                    }
+                                    if(!this.TraceLine(this.mc.x,this.mc.y,this.mc.x + this.mc2.act_movex * 200,this.mc.y + 100))
+                                    {
+                                       this.mc2.act_movey = -1;
+                                    }
+                                 }
+                                 this.u = 1;
+                                 this.v = 1;
+                                 if(this.mc.typ == 7)
+                                 {
+                                    this.u = 2;
+                                    this.v = 1.5;
+                                 }
+                                 this.atoy[this.mc.b_c] -= 0.8 * this.GSPEED;
+                                 this.atoy[this.mc.b_c1] -= 0.8 * this.GSPEED;
+                                 this.atoy[this.mc.b_c2] += 0.8 * this.GSPEED;
+                                 this.atoy[this.mc.b_c3] += 0.8 * this.GSPEED;
+                                 this.atox[this.mc.b_c] *= Math.pow(0.9,this.GSPEED);
+                                 this.atoy[this.mc.b_c] *= Math.pow(0.9,this.GSPEED);
+                                 this.atox[this.mc.b_c1] *= Math.pow(0.9,this.GSPEED);
+                                 this.atoy[this.mc.b_c1] *= Math.pow(0.9,this.GSPEED);
+                                 this.atox[this.mc.b_c2] *= Math.pow(0.9,this.GSPEED);
+                                 this.atoy[this.mc.b_c2] *= Math.pow(0.9,this.GSPEED);
+                                 this.atox[this.mc.b_c3] *= Math.pow(0.9,this.GSPEED);
+                                 this.atoy[this.mc.b_c3] *= Math.pow(0.9,this.GSPEED);
+                                 this.atoy[this.mc.b_c] += this.mc2.act_movey * 2 * this.GSPEED * this.v;
+                                 this.atoy[this.mc.b_c1] += this.mc2.act_movey * 2 * this.GSPEED * this.v;
+                                 this.atox[this.mc.b_c] += this.mc2.act_movex * 1 * this.GSPEED * this.u;
+                                 this.atox[this.mc.b_c1] += this.mc2.act_movex * 1 * this.GSPEED * this.u;
+                                 this.atox[this.mc.b_c2] += this.mc2.act_movex * 0.5 * this.GSPEED * this.u;
+                                 this.atox[this.mc.b_c3] += this.mc2.act_movex * 0.5 * this.GSPEED * this.u;
+                                 this.aio[this.mc.b_c] = true;
+                                 this.aio[this.mc.b_c1] = true;
+                                 this.aio[this.mc.b_c2] = true;
+                                 this.aio[this.mc.b_c3] = true;
+                                 this.atim[this.mc.b_c] = 0;
+                                 this.atim[this.mc.b_c1] = 0;
+                                 this.atim[this.mc.b_c2] = 0;
+                                 this.atim[this.mc.b_c3] = 0;
+                                 if(this.mc2.tarx > this.mc.x + 50 && this.mc.side == -1 || this.mc2.tarx < this.mc.x - 50 && this.mc.side == 1)
+                                 {
+                                    this.i2 = this.mc.b_c;
+                                    this.mc.b_c = this.mc.b_c1;
+                                    this.mc.b_c1 = this.i2;
+                                    this.i2 = this.mc.b_c2;
+                                    this.mc.b_c2 = this.mc.b_c3;
+                                    this.mc.b_c3 = this.i2;
+                                    if(this.mc2.tarx > this.mc.x)
+                                    {
+                                       this.mc.side = 1;
+                                    }
+                                    else
+                                    {
+                                       this.mc.side = -1;
+                                    }
+                                    this.mc.carbody.scaleY = this.mc.side;
+                                    this.xx2 = Math.atan2(this.ax[this.mc.b_c] - this.ax[this.mc.b_c1],this.ay[this.mc.b_c] - this.ay[this.mc.b_c1]);
+                                 }
+                              }
+                              else
+                              {
+                                 this.mc.hea = 0;
+                              }
+                              this.mc2.stability = -0.1;
+                              this.xx = this.ax[this.mc.b_c];
+                              this.yy = this.ay[this.mc.b_c];
+                              this.TurnBone3(this.mc2.b_toe,this.xx,this.yy,0,0,1);
+                              this.mc2.x = this.xx;
+                              this.mc2.y = this.yy;
+                              this.mc2.tox = 0;
+                              this.mc2.toy = 0;
+                           }
+                        }
+                        if(this.mc.hea <= 0)
+                        {
+                           if(!this.mc.dead)
+                           {
+                              this.mc.dead = true;
+                              if(this.mc.master != -1)
+                              {
+                                 this.mc2.hea = 0;
+                                 this.mc2.visible = false;
+                                 this.mc2.alpha = 0;
+                              }
+                              this.mc.gotoAndStop(3);
+                              this.mc.carbody.scaleY = this.mc.side;
+                              if(this.mc.typ == 4)
+                              {
+                                 this.PlaySound(this.s_drone_die,this.mc.x,this.mc.y);
+                              }
+                              else
+                              {
+                                 this.PlaySound(this.s_corvett_die,this.mc.x,this.mc.y);
+                              }
+                              if(this.mc.typ == 4)
+                              {
+                                 this.PhysicsExplosion(this.ax[this.mc.b_c1],this.ay[this.mc.b_c1],200,8,30,-1);
+                              }
+                              else
+                              {
+                                 this.PhysicsExplosion(this.ax[this.mc.b_c1],this.ay[this.mc.b_c1],400,11,80,-1);
+                              }
+                           }
+                        }
+                        this.mc.x = this.ax[this.mc.b_c];
+                        this.mc.y = this.ay[this.mc.b_c] + 100;
+                        this.mc.carbody.y = -100;
+                        this.mc.carbody.rotation = 270 - this.xx2 / Math.PI * 180;
+                     }
+                     else if(this.mc.typ == 5)
+                     {
+                        this.ax[this.mc.b_c0] = this.mc.x;
+                        this.ay[this.mc.b_c0] = this.mc.y;
+                        this.atox[this.mc.b_c0] = 0;
+                        this.atoy[this.mc.b_c0] = 0;
+                        if(this.mc.resttim > 0)
+                        {
+                           --this.mc.resttim;
+                        }
+                        this.i2 = 0;
+                        while(this.i2 < 9)
+                        {
+                           this.mc["ch" + this.i2].x = this.ax[this.mc["b_c" + this.i2]] - this.mc.x;
+                           this.mc["ch" + this.i2].y = this.ay[this.mc["b_c" + this.i2]] - this.mc.y;
+                           this.aio[this.mc["b_c" + this.i2]] = true;
+                           this.atim[this.mc["b_c" + this.i2]] = 0;
+                           this.mc["ch" + this.i2].rotation = 180 - Math.atan2(this.ax[this.mc["b_c" + this.i2]] - this.ax[this.mc["b_c" + (this.i2 + 1)]],this.ay[this.mc["b_c" + this.i2]] - this.ay[this.mc["b_c" + (this.i2 + 1)]]) * 180 / Math.PI;
+                           this.mc["ch" + this.i2].scaleY = this.Dist2D(this.ax[this.mc["b_c" + this.i2]],this.ay[this.mc["b_c" + this.i2]],this.ax[this.mc["b_c" + (this.i2 + 1)]],this.ay[this.mc["b_c" + (this.i2 + 1)]]) * 0.01;
+                           if(this.mc.resttim <= 0)
+                           {
+                              if(this.mc.master == -1)
+                              {
+                                 if(!this.key_pick)
+                                 {
+                                    if(this.mens[this.MP_myid].incar == -1)
+                                    {
+                                       if(this.Dist2D(this.ax[this.mc["b_c" + this.i2]],this.ay[this.mc["b_c" + this.i2]],this.ax[this.mens[this.MP_myid].b_arm2],this.ay[this.mens[this.MP_myid].b_arm2]) < 40)
+                                       {
+                                          this.mc.master = this.MP_myid;
+                                          this.mc.holdat = this.i2;
+                                       }
+                                    }
+                                 }
+                              }
+                           }
+                           if(this.mc.master != -1)
+                           {
+                              if(this.aactive[this.mc.master])
+                              {
+                                 if(Math.round(this.mc.holdat) == this.i2)
+                                 {
+                                    this.mc2 = this.mens[this.mc.master];
+                                    this.mc2.stability = -0.1;
+                                    this.xx = (this.ax[this.mc2.b_body] + this.ax[this.mc["b_c" + this.i2]] * 3) * 0.25;
+                                    this.yy = (this.ay[this.mc2.b_body] + this.ay[this.mc["b_c" + this.i2]] * 3) * 0.25;
+                                    this.xx2 = (this.atox[this.mc2.b_body] + this.atox[this.mc["b_c" + this.i2]] * 3) * 0.25;
+                                    this.yy2 = (this.atoy[this.mc2.b_body] + this.atoy[this.mc["b_c" + this.i2]] * 3) * 0.25;
+                                    this.xx2 -= Math.cos(Math.atan2(this.mc.x - this.xx,this.mc.y - this.yy)) * this.mc2.act_movex * 1;
+                                    this.yy2 -= Math.sin(Math.atan2(this.mc.x - this.xx,this.mc.y - this.yy)) * this.mc2.act_movex * 1;
+                                    this.lax[this.mc["b_c" + this.i2]] = this.ax[this.mc["b_c" + this.i2]] = this.xx;
+                                    this.lay[this.mc["b_c" + this.i2]] = this.ay[this.mc["b_c" + this.i2]] = this.yy;
+                                    this.atox[this.mc["b_c" + this.i2]] = this.xx2;
+                                    this.atoy[this.mc["b_c" + this.i2]] = this.yy2;
+                                    this.u = this.xx2 - this.atox[this.mc2.b_body];
+                                    this.v = this.yy2 - this.atoy[this.mc2.b_body];
+                                    this.atox[this.mc2.b_body] += this.u;
+                                    this.atoy[this.mc2.b_body] += this.v;
+                                    this.atox[this.mc2.b_toe] += this.u * 0.8;
+                                    this.atoy[this.mc2.b_toe] += this.v * 0.8;
+                                    this.atox[this.mc2.b_head_start] += this.u;
+                                    this.atoy[this.mc2.b_head_start] += this.v;
+                                    this.atox[this.mc2.b_head_end] += this.u * 0.9;
+                                    this.atoy[this.mc2.b_head_end] += this.v * 0.9;
+                                    this.atox[this.mc2.b_arm1] += this.u;
+                                    this.atoy[this.mc2.b_arm1] += this.v;
+                                    this.atox[this.mc2.b_arm2] += this.u;
+                                    this.atoy[this.mc2.b_arm2] += this.v;
+                                    this.aio[this.mc["b_c" + this.i2]] = true;
+                                    this.atim[this.mc["b_c" + this.i2]] = true;
+                                    if(this.key_pick)
+                                    {
+                                       this.key_pick = false;
+                                       this.mc.master = -1;
+                                       this.mc.resttim = 10;
+                                    }
+                                    else if(this.key_fall || Boolean(this.mens[this.mc.master].dead))
+                                    {
+                                       this.key_fall = false;
+                                       this.mc.master = -1;
+                                       this.mc.resttim = 40;
+                                    }
+                                 }
+                              }
+                           }
+                           ++this.i2;
+                        }
+                     }
+                     else if(this.mc.typ == 6)
+                     {
+                        _loc7_ = 0;
+                        _loc8_ = 0;
+                        if(this.mc.attached != -1)
+                        {
+                           _loc9_ = this.mc.x;
+                           _loc10_ = this.mc.y;
+                           if(this.mc.side == 1)
+                           {
+                              this.mc.x = this.doors[this.mc.attached].x;
+                           }
+                           else
+                           {
+                              this.mc.x = this.doors[this.mc.attached].x + this.doors[this.mc.attached].w;
+                           }
+                           this.mc.y = this.doors[this.mc.attached].y;
+                           _loc7_ = Number(this.doors[this.mc.attached].tox);
+                           _loc8_ = Number(this.doors[this.mc.attached].toy);
+                           if(this.mc.master != -1)
+                           {
+                              _loc9_ -= this.mc.x;
+                              _loc10_ -= this.mc.y;
+                              _loc11_ = this.Dist2D(_loc9_,_loc10_,0,0) / this.GSPEED;
+                              if(_loc11_ > 50)
+                              {
+                                 this.mc.master = -1;
+                                 this.mc.resttim = 30;
+                              }
+                           }
+                        }
+                        if(this.mc.resttim > 0)
+                        {
+                           this.mc.resttim -= 1 * this.GSPEED2;
+                        }
+                        if(this.mc.resttim <= 0)
+                        {
+                           if(this.mc.master == -1 || this.mens[this.mc.master] != undefined && this.mens[this.mc.master].team == this.mens[this.MP_myid].team)
+                           {
+                              this.i2 = 0;
+                              while(this.i2 < this.playerstotal)
+                              {
+                                 if(!this.key_pick || this.i2 != this.MP_myid)
+                                 {
+                                    if(this.i2 == this.MP_myid || !this.mens[this.i2].isplayer)
+                                    {
+                                       if(this.aactive[this.i2])
+                                       {
+                                          if(!this.mens[this.i2].dead)
+                                          {
+                                             if(this.mens[this.i2].incar == -1)
+                                             {
+                                                if(this.mens[this.i2].side == this.mc.side)
+                                                {
+                                                   if(this.mens[this.i2].x < this.mc.x && this.mc.side == 1 || this.mens[this.i2].x > this.mc.x && this.mc.side == -1)
+                                                   {
+                                                      if(this.Dist2D(this.mc.x,this.mc.y,this.ax[this.mens[this.i2].b_body],this.ay[this.mens[this.i2].b_body]) < 50)
+                                                      {
+                                                         if(this.mens[this.i2].act_movey == -1 || this.mens[this.i2].act_movex == this.mc.side)
+                                                         {
+                                                            if(this.mens[this.i2].act_movey != 1)
+                                                            {
+                                                               if(this.Dist2D(this.atox[this.mens[this.i2].b_body],this.atoy[this.mens[this.i2].b_body],_loc7_,_loc8_) < 14)
+                                                               {
+                                                                  if(this.ay[this.mens[this.i2].b_body] > this.mc.y)
+                                                                  {
+                                                                     if(this.atoy[this.mens[this.i2].b_body] > 0.2 + _loc8_)
+                                                                     {
+                                                                        if(!this.mens[this.i2].stand)
+                                                                        {
+                                                                           if(this.mc.attached == -1 || this.TracePointOnlyBoxes(this.mc.x + this.mc.side * 5,this.mc.y - 5) && this.TracePointOnlyBoxes(this.mc.x - this.mc.side * 5,this.mc.y + 5))
+                                                                           {
+                                                                              this.mc.master = this.i2;
+                                                                              if(this.MP_mode)
+                                                                              {
+                                                                                 if(this.i2 == this.MP_myid)
+                                                                                 {
+                                                                                    this.MP_last_linked = _loc6_;
+                                                                                 }
+                                                                              }
+                                                                           }
+                                                                        }
+                                                                     }
+                                                                  }
+                                                               }
+                                                            }
+                                                         }
+                                                      }
+                                                   }
+                                                }
+                                             }
+                                          }
+                                       }
+                                    }
+                                 }
+                                 ++this.i2;
+                              }
+                           }
+                        }
+                        if(this.mc.master != -1)
+                        {
+                           if(this.aactive[this.mc.master])
+                           {
+                              this.mc2 = this.mens[this.mc.master];
+                              if(this.mc2.stability > -0.1)
+                              {
+                                 this.mc2.stability = -0.1;
+                              }
+                              this.ax[this.mc2.b_arm2] = this.mc.x;
+                              this.ay[this.mc2.b_arm2] = this.mc.y;
+                              if(this.LITE_PHYS)
+                              {
+                                 this.lax[this.mc2.b_arm2] = this.mc.x;
+                                 this.lay[this.mc2.b_arm2] = this.mc.y;
+                              }
+                              this.atox[this.mc2.b_arm2] = _loc7_;
+                              this.atoy[this.mc2.b_arm2] = _loc8_;
+                              if(this.mc2.idd == this.MP_myid)
+                              {
+                                 this.xx2 = Math.sqrt(this.GSPEED2);
+                              }
+                              else
+                              {
+                                 this.xx2 = Math.sqrt(this.GSPEED);
+                              }
+                              this.yy2 = this.xx2;
+                              this.u = this.xx2 * 2;
+                              this.xx2 *= 1.5;
+                              if(Boolean(this.mc2.isplayer) && (Boolean(this.mc2.act_movey == 1 || this.mc2.act_movex == -this.mc2.side || this.key_fall && this.mc.master == this.MP_myid)) || Boolean(this.mc2.dead) || this.mc2.stability < -0.3)
+                              {
+                                 this.atoy[this.mc2.b_toe] += 0.5;
+                                 if(this.mc.master == this.MP_myid)
+                                 {
+                                    this.key_fall = false;
+                                 }
+                                 this.mc.master = -1;
+                                 this.mc.resttim = 60;
+                              }
+                              else
+                              {
+                                 if(!this.mc2.isplayer || this.mc2.act_movey == -1 || this.mc2.act_movex == this.mc2.side || this.key_pick && this.mc.master == this.MP_myid)
+                                 {
+                                    if(this.ax[this.mc2.b_toe] < this.mc.x + 5 && this.mc2.side == 1 || this.ax[this.mc2.b_toe] > this.mc.x - 5 && this.mc2.side == -1)
+                                    {
+                                       this.atoy[this.mc2.b_toe] -= 0.5 * this.xx2;
+                                       this.atoy[this.mc2.b_body] -= 0.5 * this.xx2;
+                                       this.ay[this.mc2.b_toe] -= 2 * this.u;
+                                       this.ay[this.mc2.b_body] -= 3 * this.u;
+                                       if(this.LITE_PHYS)
+                                       {
+                                          this.lay[this.mc2.b_toe] -= 2 * this.u;
+                                          this.lay[this.mc2.b_body] -= 3 * this.u;
+                                       }
+                                       if(this.Math_abs(this.atox[this.mc2.b_leg1]) < 2 || this.Math_abs(this.atox[this.mc2.b_leg2]) < 2)
+                                       {
+                                          this.atoy[this.mc2.b_body] *= Math.pow(0.7,this.yy2);
+                                          this.atoy[this.mc2.b_toe] *= Math.pow(0.7,this.yy2);
+                                          this.atoy[this.mc2.b_head_start] *= Math.pow(0.7,this.yy2);
+                                          this.atoy[this.mc2.b_head_end] *= Math.pow(0.7,this.yy2);
+                                          this.atoy[this.mc2.b_body] -= 1 * this.xx2;
+                                          this.ay[this.mc2.b_body] -= 1 * this.u;
+                                          this.atoy[this.mc2.b_head_start] -= 0.6 * this.xx2;
+                                          this.ay[this.mc2.b_head_start] -= 0.6 * this.u;
+                                          this.atox[this.mc2.b_head_start] += this.mc.side * 0.8 * this.xx2;
+                                          this.atoy[this.mc2.b_head_end] -= 0.6 * this.xx2;
+                                          this.ay[this.mc2.b_head_end] -= 0.6 * this.u;
+                                          this.atox[this.mc2.b_head_end] += this.mc.side * 1 * this.xx2;
+                                          this.atoy[this.mc2.b_toe] -= 1 * this.xx2;
+                                          this.ay[this.mc2.b_toe] -= 1 * this.u;
+                                          if(!this.LITE_PHYS)
+                                          {
+                                             this.atox[this.mc2.b_body] += this.mc.side * 0.7 * this.xx2;
+                                             this.atox[this.mc2.b_toe] += this.mc.side * 0.5 * this.xx2;
+                                          }
+                                          if(this.LITE_PHYS)
+                                          {
+                                             this.lay[this.mc2.b_body] -= 1 * this.u;
+                                             this.lay[this.mc2.b_toe] -= 1 * this.u;
+                                             this.lay[this.mc2.b_head_start] -= 0.6 * this.u;
+                                             this.lay[this.mc2.b_head_end] -= 0.6 * this.u;
+                                          }
+                                          if(this.ay[this.mc2.b_toe] < this.mc.y - 5 || (this.ay[this.mc2.b_leg1] < this.mc.y || this.ay[this.mc2.b_leg2] < this.mc.y))
+                                          {
+                                             this.mc.master = -1;
+                                             this.mc.resttim = 30;
+                                             this.mc2.stability = 0.5;
+                                             this.mc2.sit = 1;
+                                             this.mc2.tox = _loc7_;
+                                             this.mc2.toy = _loc8_;
+                                             this.u = this.mc.x + this.mc2.side * 5 - this.mc2.x;
+                                             this.v = this.mc.y + this.sitmax - this.mc2.y;
+                                             this.u = -this.u;
+                                             this.v = -this.v;
+                                             this.mc2.x = this.mc.x + this.mc2.side * 5;
+                                             this.mc2.y = this.mc.y + this.sitmax;
+                                             this.mc2.gui.x += this.u;
+                                             this.mc2.gui.y += this.v;
+                                             this.mc2.body.x += this.u;
+                                             this.mc2.body.y += this.v;
+                                             this.mc2.head.x += this.u;
+                                             this.mc2.head.y += this.v;
+                                             this.mc2.toe.x += this.u;
+                                             this.mc2.toe.y += this.v;
+                                             this.mc2.arm1.x += this.u;
+                                             this.mc2.arm1.y += this.v;
+                                             this.mc2.arm2.x += this.u;
+                                             this.mc2.arm2.y += this.v;
+                                             this.mc2.leg1.x += this.u;
+                                             this.mc2.leg1.y += this.v;
+                                             this.mc2.leg2.x += this.u;
+                                             this.mc2.leg2.y += this.v;
+                                          }
+                                       }
+                                    }
+                                    else if(this.mc2.side == 1)
+                                    {
+                                       this.atox[this.mc2.b_toe] -= 0.3 * this.xx2;
+                                    }
+                                    else
+                                    {
+                                       this.atox[this.mc2.b_toe] += 0.3 * this.xx2;
+                                    }
+                                 }
+                                 this.atoy[this.mc2.b_arm1] += (this.mc.y - 5 - this.ay[this.mc2.b_arm1]) * 0.1 * this.xx2;
+                                 this.atoy[this.mc2.b_body] += (this.mc.y - this.ay[this.mc2.b_body]) * 0.1 * this.xx2;
+                                 this.ay[this.mc2.b_arm1] += (this.mc.y - 5 - this.ay[this.mc2.b_arm1]) * 0.2 * this.xx2;
+                                 this.ay[this.mc2.b_body] += (this.mc.y - this.ay[this.mc2.b_body]) * 0.2 * this.xx2;
+                                 if(this.LITE_PHYS)
+                                 {
+                                    this.lay[this.mc2.b_arm1] += (this.mc.y - 5 - this.ay[this.mc2.b_arm1]) * 0.2 * this.xx2;
+                                    this.lay[this.mc2.b_body] += (this.mc.y - this.ay[this.mc2.b_body]) * 0.2 * this.xx2;
+                                 }
+                              }
+                              this.atox[this.mc2.b_body] += (this.mc.x - this.ax[this.mc2.b_body]) * 0.1 * this.xx2;
+                              this.atox[this.mc2.b_toe] -= this.mc2.side * 0.5 * this.xx2;
+                              this.atox[this.mc2.b_leg1] += this.mc2.side * 0.6 * this.xx2;
+                              this.atox[this.mc2.b_leg2] += this.mc2.side * 0.6 * this.xx2;
+                              this.atoy[this.mc2.b_leg1] -= 0.05 * this.xx2;
+                              this.atoy[this.mc2.b_leg2] += 0.05 * this.xx2;
+                              if(this.mc2.side == 1)
+                              {
+                                 if(this.ax[this.mc2.b_toe] > this.mc.x)
+                                 {
+                                    this.ax[this.mc2.b_toe] = this.lax[this.mc2.b_toe] = this.mc.x;
+                                    this.atox[this.mc2.b_toe] = Math.min(_loc7_,this.atox[this.mc2.b_toe]);
+                                 }
+                                 if(this.ax[this.mc2.b_body] > this.mc.x)
+                                 {
+                                    this.ax[this.mc2.b_body] = this.lax[this.mc2.b_body] = this.mc.x;
+                                    this.atox[this.mc2.b_body] = Math.min(_loc7_,this.atox[this.mc2.b_body]);
+                                 }
+                                 if(this.ax[this.mc2.b_leg2] > this.mc.x)
+                                 {
+                                    this.ax[this.mc2.b_leg2] = this.lax[this.mc2.b_leg2] = this.mc.x;
+                                    this.atox[this.mc2.b_leg2] = Math.min(_loc7_,this.atox[this.mc2.b_leg2]);
+                                 }
+                                 if(this.ax[this.mc2.b_leg1] > this.mc.x)
+                                 {
+                                    this.ax[this.mc2.b_leg1] = this.lax[this.mc2.b_leg1] = this.mc.x;
+                                    this.atox[this.mc2.b_leg1] = Math.min(_loc7_,this.atox[this.mc2.b_leg1]);
+                                 }
+                              }
+                              else
+                              {
+                                 if(this.ax[this.mc2.b_toe] < this.mc.x)
+                                 {
+                                    this.ax[this.mc2.b_toe] = this.lax[this.mc2.b_toe] = this.mc.x;
+                                    this.atox[this.mc2.b_toe] = Math.max(_loc7_,this.atox[this.mc2.b_toe]);
+                                 }
+                                 if(this.ax[this.mc2.b_body] < this.mc.x)
+                                 {
+                                    this.ax[this.mc2.b_body] = this.lax[this.mc2.b_body] = this.mc.x;
+                                    this.atox[this.mc2.b_body] = Math.max(_loc7_,this.atox[this.mc2.b_body]);
+                                 }
+                                 if(this.ax[this.mc2.b_leg2] < this.mc.x)
+                                 {
+                                    this.ax[this.mc2.b_leg2] = this.lax[this.mc2.b_leg2] = this.mc.x;
+                                    this.atox[this.mc2.b_leg2] = Math.max(_loc7_,this.atox[this.mc2.b_leg2]);
+                                 }
+                                 if(this.ax[this.mc2.b_leg1] < this.mc.x)
+                                 {
+                                    this.ax[this.mc2.b_leg1] = this.lax[this.mc2.b_leg1] = this.mc.x;
+                                    this.atox[this.mc2.b_leg1] = Math.max(_loc7_,this.atox[this.mc2.b_leg1]);
+                                 }
+                              }
+                           }
+                        }
+                     }
+                     if(this.mc.gui.visible)
+                     {
+                        this.mc.gui.x = 0;
+                        this.mc.gui.y = -150;
+                        if(this.mc.hea > 0)
+                        {
+                           this.mc.gui.h.scaleX = this.mc.hea / this.mc.hmax;
+                        }
+                        else if(this.mc.gui.alpha > 0)
+                        {
+                           this.mc.gui.h.scaleX = 0;
+                           this.mc.gui.alpha -= 0.1 * this.GSPEED;
+                        }
+                        else
+                        {
+                           this.mc.gui.visible = false;
+                        }
+                     }
+                     if(!this.vehicles[_loc6_].visible)
+                     {
+                        this.vehicles[_loc6_].visible = true;
+                     }
+                  }
+                  else
+                  {
+                     this.aactive[-200 - _loc6_] = false;
+                     if(this.vehicles[_loc6_].visible)
+                     {
+                        this.vehicles[_loc6_].visible = false;
+                     }
+                  }
+               }
+               _loc6_++;
+            }
+            _loc6_ = 0;
+            while(_loc6_ < this.gunstotal)
+            {
+               if(this.guns[_loc6_].io)
+               {
+                  if(!this.guns[_loc6_].ready)
+                  {
+                     if(this.guns[_loc6_].picken_by == this.MP_myid)
+                     {
+                        this.guns[_loc6_].floatframe += this.GSPEED2;
+                     }
+                     else
+                     {
+                        this.guns[_loc6_].floatframe += this.GSPEED;
+                     }
+                     this.MeasureStart(13);
+                     if(this.guns[_loc6_].floatframe >= this.guns[_loc6_].totalFrames)
+                     {
+                        this.guns[_loc6_].floatframe = 2;
+                        this.guns[_loc6_].ready = true;
+                        this.guns[_loc6_].gotoAndStop(2);
+                     }
+                     else if(this.guns[_loc6_].currentFrame < Math.floor(this.guns[_loc6_].floatframe))
+                     {
+                        _loc12_ = 0;
+                        while(_loc12_ < Math.floor(this.guns[_loc6_].floatframe) - this.guns[_loc6_].currentFrame)
+                        {
+                           this.guns[_loc6_].nextFrame();
+                           _loc12_++;
+                        }
+                     }
+                     else
+                     {
+                        this.guns[_loc6_].gotoAndStop(Math.floor(this.guns[_loc6_].floatframe));
+                     }
+                     this.MeasureStop(13);
+                  }
+                  if(this.guns[_loc6_].ready)
+                  {
+                     if(this.guns[_loc6_].currentFrame != 2)
+                     {
+                        this.guns[_loc6_].gotoAndStop(2);
+                        this.guns[_loc6_].floatframe = 2;
+                     }
+                  }
+                  if(this.guns[_loc6_].model == "gun_sniper")
+                  {
+                     this.ok = false;
+                     this.ok2 = false;
+                     if(this.guns[_loc6_].picken_by != -1)
+                     {
+                        if(!this.mens[this.guns[_loc6_].picken_by].dead)
+                        {
+                           if(this.mens[this.guns[_loc6_].picken_by].curwea == _loc6_)
+                           {
+                              this.ok2 = true;
+                              this.xx = this.guns[_loc6_].x;
+                              this.yy = this.guns[_loc6_].y;
+                              this.xx2 = this.xx + Math.sin(this.mens[this.guns[_loc6_].picken_by].ang) * 3000;
+                              this.yy2 = this.yy + Math.cos(this.mens[this.guns[_loc6_].picken_by].ang) * 3000;
+                              this.u = 3000;
+                              this.i2 = 0;
+                              while(this.i2 < this.playerstotal)
+                              {
+                                 if(!this.mens[this.i2].dying)
+                                 {
+                                    if(!this.mens[this.i2].dead)
+                                    {
+                                       if(this.mens[this.guns[_loc6_].picken_by].team != this.mens[this.i2].team)
+                                       {
+                                          if(this.CheckCrossSimpleOpti(this.xx,this.yy,this.xx2,this.yy2,this.mens[this.i2].x - this.PLAYER_WIDTH,this.mens[this.i2].y - 81,this.mens[this.i2].x + this.PLAYER_WIDTH,this.mens[this.i2].y) || this.CheckCrossSimpleOpti(this.xx,this.yy,this.xx2,this.yy2,this.mens[this.i2].x + this.PLAYER_WIDTH,this.mens[this.i2].y - 81,this.mens[this.i2].x - this.PLAYER_WIDTH,this.mens[this.i2].y))
+                                          {
+                                             if(this.TraceLine(this.retux,this.retuy,this.xx,this.yy))
+                                             {
+                                                this.ok = true;
+                                                this.v = this.Dist2D(this.xx,this.yy,this.retux,this.retuy);
+                                                if(this.v < this.u)
+                                                {
+                                                   this.xx2 = this.retux;
+                                                   this.yy2 = this.retuy;
+                                                   this.u = this.v;
+                                                }
+                                             }
+                                          }
+                                       }
+                                    }
+                                 }
+                                 ++this.i2;
+                              }
+                              this.i2 = 0;
+                              while(this.i2 < this.boxestotal)
+                              {
+                                 if(this.CheckCrossSimpleOpti(this.xx,this.yy,this.xx2,this.yy2,this.boxx[this.i2],this.boxy[this.i2],this.boxx[this.i2] + this.boxw[this.i2],this.boxy[this.i2]))
+                                 {
+                                    this.v = this.Dist2D(this.xx,this.yy,this.retux,this.retuy);
+                                    if(this.v < this.u)
+                                    {
+                                       this.xx2 = this.retux;
+                                       this.yy2 = this.retuy;
+                                       this.u = this.v;
+                                    }
+                                 }
+                                 if(this.CheckCrossSimpleOpti(this.xx,this.yy,this.xx2,this.yy2,this.boxx[this.i2],this.boxy[this.i2] + this.boxh[this.i2],this.boxx[this.i2] + this.boxw[this.i2],this.boxy[this.i2] + this.boxh[this.i2]))
+                                 {
+                                    this.v = this.Dist2D(this.xx,this.yy,this.retux,this.retuy);
+                                    if(this.v < this.u)
+                                    {
+                                       this.xx2 = this.retux;
+                                       this.yy2 = this.retuy;
+                                       this.u = this.v;
+                                    }
+                                 }
+                                 if(this.CheckCrossSimpleOpti(this.xx,this.yy,this.xx2,this.yy2,this.boxx[this.i2],this.boxy[this.i2],this.boxx[this.i2],this.boxy[this.i2] + this.boxh[this.i2]))
+                                 {
+                                    this.v = this.Dist2D(this.xx,this.yy,this.retux,this.retuy);
+                                    if(this.v < this.u)
+                                    {
+                                       this.xx2 = this.retux;
+                                       this.yy2 = this.retuy;
+                                       this.u = this.v;
+                                    }
+                                 }
+                                 if(this.CheckCrossSimpleOpti(this.xx,this.yy,this.xx2,this.yy2,this.boxx[this.i2] + this.boxw[this.i2],this.boxy[this.i2],this.boxx[this.i2] + this.boxw[this.i2],this.boxy[this.i2] + this.boxh[this.i2]))
+                                 {
+                                    this.v = this.Dist2D(this.xx,this.yy,this.retux,this.retuy);
+                                    if(this.v < this.u)
+                                    {
+                                       this.xx2 = this.retux;
+                                       this.yy2 = this.retuy;
+                                       this.u = this.v;
+                                    }
+                                 }
+                                 ++this.i2;
+                              }
+                           }
+                        }
+                     }
+                     this.MeasureStart(14);
+                     if(this.guns[_loc6_].ready)
+                     {
+                        if(this.ok)
+                        {
+                           this.guns[_loc6_].riflestatus.gotoAndStop(2);
+                        }
+                        else
+                        {
+                           this.guns[_loc6_].riflestatus.gotoAndStop(1);
+                        }
+                     }
+                     this.MeasureStop(14);
+                     if(Boolean(this.ok2) && Boolean(this.guns[_loc6_].ready))
+                     {
+                        this.guns[_loc6_].ray.scaleX = this.u / 100;
+                        this.guns[_loc6_].ray.visible = true;
+                        this.guns[_loc6_].ray.rotation = (90 - this.guns[_loc6_].rotation - this.mens[this.guns[_loc6_].picken_by].ang / Math.PI * 180) * this.guns[_loc6_].scaleY;
+                     }
+                     else
+                     {
+                        this.guns[_loc6_].ray.visible = false;
+                     }
+                  }
+                  if(this.ax[this.guns[_loc6_].b_p1] > this.render_minX && this.ax[this.guns[_loc6_].b_p1] < this.render_maxX && this.ay[this.guns[_loc6_].b_p1] > this.render_minY && this.ay[this.guns[_loc6_].b_p1] < this.render_maxY || this.firstframe || Boolean(this.guns[_loc6_].picken_by != -1) && Boolean(this.aactive[this.guns[_loc6_].picken_by]))
+                  {
+                     this.mc = this.guns[_loc6_];
+                     if(this.mc.av > this.mc.stat_averange_max)
+                     {
+                        this.mc.av = this.mc.stat_averange_max - this.mc.stat_averange_substract;
+                     }
+                     else if(this.mc.picken_by == this.MP_myid)
+                     {
+                        this.mc.av -= this.mc.stat_averange_substract * this.GSPEED2;
+                     }
+                     else
+                     {
+                        this.mc.av -= this.mc.stat_averange_substract * this.GSPEED;
+                     }
+                     if(this.mc.av < this.mc.stat_averange_min)
+                     {
+                        this.mc.av = this.mc.stat_averange_min;
+                     }
+                     this.aactive[-1 - _loc6_] = true;
+                     if(this.mc.forcars == false)
+                     {
+                        if(this.mc.picken_by != -1)
+                        {
+                           if(!this.mens[this.mc.picken_by].io)
+                           {
+                              this.mc.picken_by = -1;
+                           }
+                        }
+                        if(this.mc.picken_by != -1)
+                        {
+                           this.mc2 = this.mens[this.mc.picken_by];
+                           this.mc.scaleY = this.mc2.side;
+                           if(this.mc.alpha != this.mc2.alpha)
+                           {
+                              this.mc.alpha = this.mc2.alpha;
+                           }
+                           if(this.mc2.curwea == _loc6_)
+                           {
+                              if(!this.mc2.brk_arms)
+                              {
+                                 this.xx = Math.atan2(this.ax[this.mc2.b_body] - this.ax[this.mc2.b_arm1],this.ay[this.mc2.b_body] - this.ay[this.mc2.b_arm1]);
+                                 this.yy = this.chdef[this.mc.ch_ch1];
+                                 this.TurnBone2(this.mc.b_p1,this.ax[this.mc2.b_arm1] + Math.sin(this.xx - Math.PI / 2) * this.mc.zpos * this.mc2.side,this.ay[this.mc2.b_arm1] + Math.cos(this.xx - Math.PI / 2) * this.mc.zpos * this.mc2.side,this.mc2,1);
+                                 if(Boolean(!this.mc2.dying) || Boolean(this.mc2.isplayer) || !this.EASY_MODE)
+                                 {
+                                    this.TurnBone2(this.mc.b_p2,this.ax[this.mc2.b_arm1] - Math.sin(this.xx) * this.yy + Math.sin(this.xx - Math.PI / 2) * this.mc.zpos * this.mc2.side,this.ay[this.mc2.b_arm1] - Math.cos(this.xx) * this.yy + Math.cos(this.xx - Math.PI / 2) * this.mc.zpos * this.mc2.side,this.mc2,1);
+                                 }
+                              }
+                           }
+                           else
+                           {
+                              if(this.mc.attachment == 0)
+                              {
+                                 this.TurnBone2(this.mc.b_p1,this.ax[this.mc2.b_toe],this.ay[this.mc2.b_toe],this.mc2,1);
+                                 this.TurnBone2(this.mc.b_p2,this.ax[this.mc2.b_leg1],this.ay[this.mc2.b_leg1],this.mc2,1);
+                              }
+                              if(this.mc.attachment == 1)
+                              {
+                                 this.xx = Math.atan2(this.ax[this.mc2.b_body] - this.ax[this.mc2.b_toe],this.ay[this.mc2.b_body] - this.ay[this.mc2.b_toe]) - Math.PI / 2;
+                                 this.TurnBone2(this.mc.b_p2,this.ax[this.mc2.b_toe] - Math.sin(this.xx) * 15 * this.mc2.side,this.ay[this.mc2.b_toe] - Math.cos(this.xx) * 15 * this.mc2.side,this.mc2,1);
+                                 this.TurnBone2(this.mc.b_p1,this.ax[this.mc2.b_body] - Math.sin(this.xx) * 15 * this.mc2.side,this.ay[this.mc2.b_body] - Math.cos(this.xx) * 15 * this.mc2.side,this.mc2,1);
+                              }
+                           }
+                           if(Boolean(this.mc2.dead) || Boolean(!this.mc2.isplayer && (this.mc2.dying || this.mc2.stability < -0.2) && Math.random() < 0.01 * this.GSPEED) && Boolean(this.mc2.team != this.mens[this.MP_myid].team))
+                           {
+                              if(Boolean(!this.CASUAL_MODE || !this.STRICT_MODE || this.mc2.team != this.mens[this.MP_myid].team) || Boolean(this.mc2.brk_arms) || Boolean(this.mc2.brk_head) || Boolean(this.mc2.brk_legs) || Boolean(this.mc2.brk_body))
+                              {
+                                 if(this.mc2.curwea == _loc6_)
+                                 {
+                                    this.mc2.curwea = -1;
+                                 }
+                                 this.ChangedGun(this.mc.picken_by);
+                                 if(this.mc2.dead)
+                                 {
+                                    this.xx = 1 + Math.random() * Math.PI * 2;
+                                    this.atox[this.mc.b_p1] += Math.sin(this.xx) * 2;
+                                    this.atoy[this.mc.b_p1] += Math.cos(this.xx) * 2;
+                                    this.atox[this.mc.b_p2] -= Math.sin(this.xx) * 2;
+                                    this.atoy[this.mc.b_p2] -= Math.cos(this.xx) * 2;
+                                 }
+                                 if(this.mc.picken_by == this.MP_myid)
+                                 {
+                                    if(this.mc.wep == -2)
+                                    {
+                                       if(this.mc.nadekind == 1)
+                                       {
+                                          if(this.grenades_total > 0)
+                                          {
+                                             --this.grenades_total;
+                                          }
+                                       }
+                                       if(this.mc.nadekind == 2)
+                                       {
+                                          if(this.grenades_port_total > 0)
+                                          {
+                                             --this.grenades_port_total;
+                                          }
+                                       }
+                                       if(this.mc.nadekind == 3)
+                                       {
+                                          if(this.grenades_sh_total > 0)
+                                          {
+                                             --this.grenades_sh_total;
+                                          }
+                                       }
+                                    }
+                                 }
+                                 this.mc.picken_by = -1;
+                              }
+                           }
+                           this.aio[this.mc.b_p1] = true;
+                           this.aio[this.mc.b_p2] = true;
+                           this.atim[this.mc.b_p1] = 0;
+                           this.atim[this.mc.b_p2] = 0;
+                           this.amat[this.mc.b_p1] = -1;
+                           this.amat[this.mc.b_p2] = -1;
+                        }
+                        else
+                        {
+                           this.ok = true;
+                           this.i2 = 0;
+                           while(this.i2 < this.gunstotal && Boolean(this.ok))
+                           {
+                              if(this.guns[this.i2].io)
+                              {
+                                 if(!this.guns[this.i2].forcars)
+                                 {
+                                    if(this.guns[this.i2].wep > 0)
+                                    {
+                                       if(this.guns[this.i2].picken_by == this.MP_myid)
+                                       {
+                                          if(this.guns[this.i2].model == this.mc.model)
+                                          {
+                                             if(this.guns[this.i2].upg >= this.mc.upg)
+                                             {
+                                                this.ok = false;
+                                             }
+                                          }
+                                       }
+                                    }
+                                 }
+                              }
+                              ++this.i2;
+                           }
+                           if((this.mc.command != -1 || !this.ok) && this.mc.command != this.mens[this.MP_myid].team && !this.MP_mode)
+                           {
+                              if(!this.SUPER_COMPUTER && (!this.HQ || this.c_sim_stress) || this.MEAT_MODE)
+                              {
+                                 ++this.mc.deadtim;
+                              }
+                              if(this.c_sim_stress)
+                              {
+                                 if(this.mc.deadtim > 200)
+                                 {
+                                    this.mc.alpha -= 0.4;
+                                 }
+                              }
+                              else if(this.mc.deadtim > 400)
+                              {
+                                 this.mc.alpha -= 0.1;
+                              }
+                              if(this.mc.alpha < 0)
+                              {
+                                 this.mc.io = false;
+                                 this.mc.visible = false;
+                                 this.aactive[-1 - _loc6_] = false;
+                                 this.aio[this.mc.b_p1] = -1;
+                                 this.aio[this.mc.b_p2] = -1;
+                                 this.mc.x = -10000;
+                                 this.mc.y = -10000;
+                                 this.mc.scaleX = 0;
+                                 this.mc.scaleY = 0;
+                                 this.game.removeChild(this.mc);
+                                 this.guns[_loc6_] = new Object();
+                                 this.guns[_loc6_].io = false;
+                              }
+                           }
+                           else if(this.mc.alpha != 1)
+                           {
+                              this.mc.alpha = 1;
+                           }
+                        }
+                     }
+                     else if(this.mc.picken_by != -1)
+                     {
+                        this.mc2 = this.vehicles[this.mc.picken_by];
+                        this.amat[this.mc.b_p1] = -1;
+                        this.amat[this.mc.b_p2] = -1;
+                     }
+                     if(this.mc.io)
+                     {
+                        this.mc.x = this.ax[this.mc.b_p1];
+                        this.mc.y = this.ay[this.mc.b_p1];
+                        this.mc.rotation = -Math.atan2(this.ax[this.mc.b_p1] - this.ax[this.mc.b_p2],this.ay[this.mc.b_p1] - this.ay[this.mc.b_p2]) / Math.PI * 180 - 90;
+                        if(this.mc.picken_by == -1)
+                        {
+                           if(this.mc.forcars == false)
+                           {
+                              this.i2 = 0;
+                              while(this.i2 < this.playerstotal && this.mc.picken_by == -1)
+                              {
+                                 if(!this.mens[this.i2].dead)
+                                 {
+                                    if(!this.mens[this.i2].isplayer || this.MP_myid == this.i2 && !this.MP_spectator)
+                                    {
+                                       if(this.mc.command == -1 || this.MP_mode && this.MP_type == 1 || Boolean(this.mc.command != -1 && this.mc.command == this.mens[this.i2].team) && (Boolean(this.mens[this.i2].isplayer || this.mens[this.MP_myid].team != this.mens[this.i2].team)))
+                                       {
+                                          if(this.mens[this.i2].stability >= -0.5)
+                                          {
+                                             this.mc2 = this.mens[this.i2];
+                                             if(!this.mc2.brk_arms)
+                                             {
+                                                if(this.mc.x > this.mc2.x - 40)
+                                                {
+                                                   if(this.mc.x < this.mc2.x + 40)
+                                                   {
+                                                      if(this.mc.y > this.mc2.y - 90)
+                                                      {
+                                                         if(this.mc.y < this.mc2.y + 30)
+                                                         {
+                                                            this.ok = true;
+                                                            if(this.MP_mode)
+                                                            {
+                                                               if(this.MP_gamestate != 0)
+                                                               {
+                                                                  this.ok = false;
+                                                               }
+                                                            }
+                                                            if(this.mc.wep != -2)
+                                                            {
+                                                               this.i3 = 0;
+                                                               while(this.i3 < this.gunstotal && Boolean(this.ok))
+                                                               {
+                                                                  if(this.guns[this.i3].io)
+                                                                  {
+                                                                     if(_loc6_ != this.i3)
+                                                                     {
+                                                                        if(!this.guns[this.i3].forcars)
+                                                                        {
+                                                                           if(this.guns[this.i3].picken_by == this.i2 && this.guns[this.i3].wep == this.mc.wep)
+                                                                           {
+                                                                              this.ok = false;
+                                                                           }
+                                                                        }
+                                                                     }
+                                                                  }
+                                                                  ++this.i3;
+                                                               }
+                                                            }
+                                                            if(this.i2 == this.MP_myid && this.key_grab)
+                                                            {
+                                                               this.ok = false;
+                                                            }
+                                                            if(this.i2 == this.MP_myid)
+                                                            {
+                                                               if(this.mc.wep == -2)
+                                                               {
+                                                                  if(this.mc.nadekind == 1)
+                                                                  {
+                                                                     if(this.grenades_total >= 6)
+                                                                     {
+                                                                        this.ok = false;
+                                                                     }
+                                                                  }
+                                                                  if(this.mc.nadekind == 2)
+                                                                  {
+                                                                     if(this.grenades_port_total >= 6)
+                                                                     {
+                                                                        this.ok = false;
+                                                                     }
+                                                                  }
+                                                                  if(this.mc.nadekind == 3)
+                                                                  {
+                                                                     if(this.grenades_sh_total >= 6)
+                                                                     {
+                                                                        this.ok = false;
+                                                                     }
+                                                                  }
+                                                               }
+                                                            }
+                                                            if(this.ok)
+                                                            {
+                                                               if(this.mc.wep == -2)
+                                                               {
+                                                                  if(this.i2 == this.MP_myid)
+                                                                  {
+                                                                     if(this.mc.nadekind == 1)
+                                                                     {
+                                                                        ++this.grenades_total;
+                                                                        this.UpdateWeps();
+                                                                     }
+                                                                     if(this.mc.nadekind == 2)
+                                                                     {
+                                                                        ++this.grenades_port_total;
+                                                                        this.UpdateWeps();
+                                                                     }
+                                                                     if(this.mc.nadekind == 3)
+                                                                     {
+                                                                        ++this.grenades_sh_total;
+                                                                        this.UpdateWeps();
+                                                                     }
+                                                                  }
+                                                               }
+                                                               if(this.i2 == this.MP_myid)
+                                                               {
+                                                                  if(!this.firstframe)
+                                                                  {
+                                                                     this.PlaySound(this.s_wea_pickup,this.mc.x,this.mc.y);
+                                                                  }
+                                                               }
+                                                               this.mc.picken_by = this.i2;
+                                                               if(this.i2 != this.MP_myid)
+                                                               {
+                                                                  if(this.mc2.curwea == -1 || this.CalcWepPriority(this.guns[_loc6_]) > this.CalcWepPriority(this.guns[this.mc2.curwea]))
+                                                                  {
+                                                                     if(this.mc.wep >= 0)
+                                                                     {
+                                                                        this.mc2.curwea = _loc6_;
+                                                                        this.mc.deadtim = 0;
+                                                                        this.ChangedGun(this.i2);
+                                                                     }
+                                                                  }
+                                                               }
+                                                               if(this.i2 == this.MP_myid)
+                                                               {
+                                                                  if(this.AUTO_PICK_NEW_WEPS && !this.firstframe || this.mc2.char == 1 && this.firstframe && this.curA == this.mc.model || this.mc2.char == 3 && this.firstframe && this.curB == this.mc.model)
+                                                                  {
+                                                                     if(this.mc.wep >= 0)
+                                                                     {
+                                                                        this.mc2.curwea = _loc6_;
+                                                                        this.ChangedGun(this.i2);
+                                                                     }
+                                                                  }
+                                                                  else if(!this.firstframe)
+                                                                  {
+                                                                     if(this.mc.wep >= 0)
+                                                                     {
+                                                                        if(this.mc.wep <= 9)
+                                                                        {
+                                                                           this.weps["gi" + this.mc.wep].gotoAndStop(2);
+                                                                        }
+                                                                     }
+                                                                  }
+                                                                  this.UpdateWeps();
+                                                               }
+                                                            }
+                                                         }
+                                                      }
+                                                   }
+                                                }
+                                             }
+                                          }
+                                       }
+                                    }
+                                 }
+                                 ++this.i2;
+                              }
+                           }
+                           this.amat[this.mc.b_p1] = 2;
+                           this.amat[this.mc.b_p2] = 2;
+                        }
+                        if(!this.guns[_loc6_].visible)
+                        {
+                           this.guns[_loc6_].visible = true;
+                        }
+                     }
+                  }
+                  else
+                  {
+                     this.aactive[-1 - _loc6_] = false;
+                     if(this.guns[_loc6_].visible)
+                     {
+                        this.guns[_loc6_].visible = false;
+                     }
+                  }
+               }
+               _loc6_++;
+            }
+            if(this.DEBUG_MODE)
+            {
+            }
+            _loc6_ = 0;
+            while(_loc6_ < this.timerstotal)
+            {
+               if(this.DEBUG_MODE)
+               {
+               }
+               if(this.timers[_loc6_].enabledd)
+               {
+                  if(this.timers[_loc6_].maxcalls > 0 || this.timers[_loc6_].maxcalls == -1)
+                  {
+                     this.yy2 = 1;
+                     if(this.timers[_loc6_].forcehyperjump)
+                     {
+                        this.timers[_loc6_].forcehyperjump = false;
+                        this.yy2 = this.MP_ping2 / this.c_sim_rt2;
+                     }
+                     this.timers[_loc6_].ticknew += this.GSPEED * this.yy2;
+                     if(this.timers[_loc6_].ticknew >= this.timers[_loc6_].ddelay)
+                     {
+                        this.timers[_loc6_].ticknew = 0;
+                        if(this.timers[_loc6_].maxcalls != -1)
+                        {
+                           --this.timers[_loc6_].maxcalls;
+                           if(this.timers[_loc6_].maxcalls <= 0)
+                           {
+                              this.timers[_loc6_].enabledd = false;
+                           }
+                        }
+                        this.triggers[this.timers[_loc6_].actions_target].forcehyperjump = false;
+                        this.EXEC_TRIGGER(this.timers[_loc6_].actions_target);
+                     }
+                  }
+               }
+               _loc6_++;
+            }
+            _loc6_ = 0;
+            while(_loc6_ < this.barrelstotal)
+            {
+               if(this.barrels[_loc6_].x > -this.game.x / this.game_scale - this.screenX / this.game_scale && this.barrels[_loc6_].x < -this.game.x / this.game_scale + this.screenX * 2 / this.game_scale && this.barrels[_loc6_].y > -this.game.y / this.game_scale - this.screenY / this.game_scale && this.barrels[_loc6_].y < -this.game.y / this.game_scale + this.screenY * 2 / this.game_scale || this.ax[this.barrels[_loc6_].b_left_top] > -this.game.x / this.game_scale - this.screenX / this.game_scale && this.ax[this.barrels[_loc6_].b_left_top] < -this.game.x / this.game_scale + this.screenX * 2 / this.game_scale && this.ay[this.barrels[_loc6_].b_left_top] > -this.game.y / this.game_scale - this.screenY / this.game_scale && this.ay[this.barrels[_loc6_].b_left_top] < -this.game.y / this.game_scale + this.screenY * 2 / this.game_scale || this.ax[this.barrels[_loc6_].b_left_bottom] > -this.game.x / this.game_scale - this.screenX / this.game_scale && this.ax[this.barrels[_loc6_].b_left_bottom] < -this.game.x / this
+               .game_scale + this.screenX * 2 / this.game_scale && this.ay[this.barrels[_loc6_].b_left_bottom] > -this.game.y / this.game_scale - this.screenY / this.game_scale && this.ay[this.barrels[_loc6_].b_left_bottom] < -this.game.y / this.game_scale + this.screenY * 2 / this.game_scale)
+               {
+                  this.aactive[-100 - _loc6_] = true;
+                  this.mc = this.barrels[_loc6_];
+                  if(this.mc.hea > 0)
+                  {
+                     this.mc.x = (this.ax[this.mc.b_left_top] + this.ax[this.mc.b_right_bottom] + this.ax[this.mc.b_right_top] + this.ax[this.mc.b_left_bottom]) / 4;
+                     this.mc.y = (this.ay[this.mc.b_left_top] + this.ay[this.mc.b_right_bottom] + this.ay[this.mc.b_right_top] + this.ay[this.mc.b_left_bottom]) / 4;
+                     this.mc.rotation = 180 - Math.atan2(this.ax[this.mc.b_left_top] - this.ax[this.mc.b_left_bottom],this.ay[this.mc.b_left_top] - this.ay[this.mc.b_left_bottom]) / Math.PI * 180;
+                     if(this.aio[this.barrels[_loc6_].b_left_top] == true || this.aio[this.barrels[_loc6_].b_left_bottom] == true || this.aio[this.barrels[_loc6_].b_right_top] == true || this.aio[this.barrels[_loc6_].b_right_bottom] == true)
+                     {
+                        this.u = this.Dist2D(this.ax[this.barrels[_loc6_].b_left_top],this.ay[this.barrels[_loc6_].b_left_top],this.ax[this.barrels[_loc6_].b_right_top],this.ay[this.barrels[_loc6_].b_right_top]);
+                        this.v = this.Dist2D(this.ax[this.barrels[_loc6_].b_left_top],this.ay[this.barrels[_loc6_].b_left_top],this.ax[this.barrels[_loc6_].b_left_bottom],this.ay[this.barrels[_loc6_].b_left_bottom]);
+                        this.yy = this.Dist2D(this.ax[this.barrels[_loc6_].b_left_bottom],this.ay[this.barrels[_loc6_].b_left_bottom],this.ax[this.barrels[_loc6_].b_right_top],this.ay[this.barrels[_loc6_].b_right_top]);
+                        this.xx = (this.u + this.v + this.yy) * 0.5;
+                        this.xx = this.xx * (this.xx - this.u) * (this.xx - this.v) * (this.xx - this.yy);
+                        if(this.xx < 1)
+                        {
+                           this.mc.hea = 0;
+                           this.HurtBarrel(_loc6_);
+                        }
+                     }
+                  }
+                  else
+                  {
+                     this.mc.b1.x = (this.ax[this.mc.b_left_top] + this.ax[this.mc.b_left1] + this.ax[this.mc.b_right_top] + this.ax[this.mc.b_right1]) / 4 - this.mc.x;
+                     this.mc.b1.y = (this.ay[this.mc.b_left_top] + this.ay[this.mc.b_left1] + this.ay[this.mc.b_right_top] + this.ay[this.mc.b_right1]) / 4 - this.mc.y;
+                     this.mc.b1.rotation = -Math.atan2(this.ax[this.mc.b_left_top] - this.ax[this.mc.b_left1],this.ay[this.mc.b_left_top] - this.ay[this.mc.b_left1]) / Math.PI * 180;
+                     this.mc.b2.x = (this.ax[this.mc.b_left_bottom] + this.ax[this.mc.b_left2] + this.ax[this.mc.b_right_bottom] + this.ax[this.mc.b_right2]) / 4 - this.mc.x;
+                     this.mc.b2.y = (this.ay[this.mc.b_left_bottom] + this.ay[this.mc.b_left2] + this.ay[this.mc.b_right_bottom] + this.ay[this.mc.b_right2]) / 4 - this.mc.y;
+                     this.mc.b2.rotation = -Math.atan2(this.ax[this.mc.b_left_bottom] - this.ax[this.mc.b_left2],this.ay[this.mc.b_left_bottom] - this.ay[this.mc.b_left2]) / Math.PI * 180;
+                     this.n2 = 0;
+                     while(this.n2 < 10)
+                     {
+                        if(this.mc["g" + this.n2].visible == true)
+                        {
+                           this.mc["g" + this.n2].x = this.ax[this.mc["b_g" + this.n2]] - this.mc.x;
+                           this.mc["g" + this.n2].y = this.ay[this.mc["b_g" + this.n2]] - this.mc.y;
+                           this.mc["g" + this.n2].rotation = this.mc["g" + this.n2].x * 3 + this.n2 * 60;
+                           if(this.aio[this.mc["b_g" + this.n2]] == false)
+                           {
+                              if(this.mc["g" + this.n2].alpha > 0)
+                              {
+                                 this.mc["g" + this.n2].alpha -= 0.1;
+                              }
+                              else
+                              {
+                                 this.mc["g" + this.n2].visible = false;
+                                 this.aio[this.mc["b_g" + this.n2]] = -1;
+                              }
+                           }
+                           else if(this.mc["g" + this.n2].alpha < 1)
+                           {
+                              this.mc["g" + this.n2].alpha += 0.1;
+                           }
+                        }
+                        ++this.n2;
+                     }
+                  }
+                  if(!this.barrels[_loc6_].visible)
+                  {
+                     this.barrels[_loc6_].visible = true;
+                  }
+               }
+               else
+               {
+                  this.aactive[-100 - _loc6_] = false;
+                  if(this.barrels[_loc6_].visible)
+                  {
+                     this.barrels[_loc6_].visible = false;
+                  }
+               }
+               _loc6_++;
+            }
+            _loc6_ = 0;
+            while(_loc6_ < this.flarestotal)
+            {
+               this.mc = this.flare[_loc6_];
+               if(this.mc.x > -this.game.x / this.game_scale && this.mc.x < (-this.game.x + this.screenX) / this.game_scale && this.mc.y > -this.game.y / this.game_scale && this.mc.y < (-this.game.y + this.screenY) / this.game_scale)
+               {
+                  this.mc.alpha = (this.mc.alpha + this.flare_power[_loc6_]) / 2;
+                  if(!this.mc.visible)
+                  {
+                     this.mc.visible = true;
+                  }
+               }
+               else
+               {
+                  this.mc.alpha /= 2;
+                  if(this.mc.visible && this.mc.alpha < 0.05)
+                  {
+                     this.mc.visible = false;
+                  }
+               }
+               if(this.mc.visible)
+               {
+                  if(this.HQ || this.SUPER_COMPUTER)
+                  {
+                     this.mc.f2.x = (-this.game.x + this.hscreenX - this.mc.x) * 0.4;
+                     this.mc.f2.y = (-this.game.y + this.hscreenY - this.mc.y) * 0.4;
+                     this.mc.f3.x = (-this.game.x + this.hscreenX - this.mc.x) * 0.8;
+                     this.mc.f3.y = (-this.game.y + this.hscreenY - this.mc.y) * 0.8;
+                     this.mc.f4.x = (-this.game.x + this.hscreenX - this.mc.x) * 1.4;
+                     this.mc.f4.y = (-this.game.y + this.hscreenY - this.mc.y) * 1.4;
+                     this.mc.f5.x = (-this.game.x + this.hscreenX - this.mc.x) * 1.8;
+                     this.mc.f5.y = (-this.game.y + this.hscreenY - this.mc.y) * 1.8;
+                     this.mc.f6.x = (-this.game.x + this.hscreenX - this.mc.x) * 1.5;
+                     this.mc.f6.y = (-this.game.y + this.hscreenY - this.mc.y) * 1.5;
+                  }
+                  else if(this.mc.f2.visible)
+                  {
+                     this.mc.f2.visible = false;
+                     this.mc.f3.visible = false;
+                     this.mc.f4.visible = false;
+                     this.mc.f5.visible = false;
+                     this.mc.f6.visible = false;
+                  }
+               }
+               _loc6_++;
+            }
+            this.xx = Math.max(this.mens[this.MP_myid].hea / this.mens[this.MP_myid].hmax,0);
+            this.hp.scaleX = this.xx;
+            if(this.hp_over.scaleX < this.xx)
+            {
+               this.hp_over.scaleX = this.xx;
+            }
+            else if(this.hp_over.scaleX > this.xx)
+            {
+               this.hp_over.scaleX -= 0.01;
+            }
+            this.hp_over.x = this.hp.x;
+            this.hp_txt.text = Math.ceil(Math.ceil(this.xx * this.mens[this.MP_myid].hmax)).toString();
+            if(this.mens[this.MP_myid].incar != -1)
+            {
+               this.vehhp.hp.scaleX = Math.max(this.vehicles[this.mens[this.MP_myid].incar].hea / this.vehicles[this.mens[this.MP_myid].incar].hmax,0);
+               this.vehhp.hp_txt.text = Math.ceil(Math.max(this.vehicles[this.mens[this.MP_myid].incar].hea,0)).toString();
+            }
+            if(this.nrg.visible)
+            {
+               this.xx = Math.max(this.energy / this.energy_max,0);
+               this.nrg.en_txt.text = Math.ceil(Math.ceil(this.xx * this.energy_max)).toString();
+               this.nrg.en.scaleX = this.xx;
+            }
+            if(this.mini_scenario_cur != -1)
+            {
+               if(this.mini_scenario_cur == 0)
+               {
+                  this.mc = this.mens[this.MP_myid];
+                  if(this.mini_scenario_phase == 0)
+                  {
+                     this.i3 = 1;
+                     if(this.MP_mode)
+                     {
+                        this.i3 = this.MP_myspecials[this.MP_assigning_special].nadekind;
+                     }
+                     this.ok = true;
+                     this.i2 = 0;
+                     while(this.i2 < this.gunstotal)
+                     {
+                        if(this.guns[this.i2].io)
+                        {
+                           if(!this.guns[this.i2].forcars)
+                           {
+                              if(this.guns[this.i2].picken_by == this.MP_myid)
+                              {
+                                 if(this.guns[this.i2].wep == -2)
+                                 {
+                                    if(this.guns[this.i2].nadekind == this.i3)
+                                    {
+                                       if(!this.MP_mode)
+                                       {
+                                          this.guns[this.i2].x = -10000;
+                                          this.guns[this.i2].y = -10000;
+                                          this.guns[this.i2].scaleX = 0;
+                                          this.guns[this.i2].scaleY = 0;
+                                          this.game.removeChild(this.guns[this.i2]);
+                                          this.guns[this.i2] = new Object();
+                                          this.guns[this.i2].io = false;
+                                       }
+                                       else
+                                       {
+                                          this.guns[this.i2].alpha = 0;
+                                          this.guns[this.i2].io = false;
+                                       }
+                                       this.i2 = this.gunstotal;
+                                       this.ok = false;
+                                       this.UpdateWeps();
+                                    }
+                                 }
+                              }
+                           }
+                        }
+                        ++this.i2;
+                     }
+                     if(this.MP_mode)
+                     {
+                        if(this.i3 == 1)
+                        {
+                           if(this.grenades_total > 0)
+                           {
+                              --this.grenades_total;
+                              this.ok = false;
+                              this.UpdateWeps();
+                           }
+                        }
+                        else if(this.i3 == 2)
+                        {
+                           if(this.grenades_port_total > 0)
+                           {
+                              --this.grenades_port_total;
+                              this.ok = false;
+                              this.UpdateWeps();
+                           }
+                        }
+                        else if(this.i3 == 3)
+                        {
+                           if(this.grenades_sh_total > 0)
+                           {
+                              --this.grenades_sh_total;
+                              this.ok = false;
+                              this.UpdateWeps();
+                           }
+                        }
+                     }
+                     if(this.ok)
+                     {
+                        this.mini_scenario_cur = -1;
+                        this.mini_scenario_phase = 0;
+                     }
+                  }
+                  if(this.mini_scenario_phase == 1)
+                  {
+                     if(this.puls[this.pulscur] != null)
+                     {
+                        if(this.game.contains(this.puls[this.pulscur]))
+                        {
+                           this.game.removeChild(this.puls[this.pulscur]);
+                           this.puls[this.pulscur] = null;
+                        }
+                     }
+                     this.puls[this.pulscur] = this.game.addChildAt(new lazer(),this.game.numChildren);
+                     this.NoMouse(this.puls[this.pulscur]);
+                     this.xx = this.mc.ang + Math.PI;
+                     this.puls[this.pulscur].lag = 0;
+                     this.PlaySound(this.s_nade_throw,this.mc.x,this.mc.y - 50);
+                     this.puls[this.pulscur].thisis = "grenade";
+                     this.puls[this.pulscur].cclass = 6;
+                     this.puls[this.pulscur].nadekind = 1;
+                     this.puls[this.pulscur].notbliped = true;
+                     this.puls[this.pulscur].x = this.ax[this.mc.b_arm2];
+                     this.puls[this.pulscur].y = this.ay[this.mc.b_arm2];
+                     this.puls[this.pulscur].nx = this.ax[this.mc.b_body];
+                     this.puls[this.pulscur].ny = this.ay[this.mc.b_body];
+                     this.puls[this.pulscur].power = 3;
+                     this.puls[this.pulscur].maxpower = 3;
+                     this.puls[this.pulscur].inwater = this.ainwater[this.mc.b_arm2];
+                     this.puls[this.pulscur].lastin = 0;
+                     this.puls[this.pulscur].lastinbox = this.boxestotal;
+                     this.puls[this.pulscur].master = this.MP_myid;
+                     this.i3 = 1;
+                     if(this.MP_mode)
+                     {
+                        this.i3 = this.MP_myspecials[this.MP_assigning_special].nadekind;
+                     }
+                     this.puls[this.pulscur].nadekind = this.i3;
+                     this.puls[this.pulscur].maxbulletlife = 60;
+                     if(this.i3 == 1)
+                     {
+                        this.puls[this.pulscur].gotoAndStop(11);
+                     }
+                     if(this.i3 == 2)
+                     {
+                        this.puls[this.pulscur].gotoAndStop(17);
+                     }
+                     if(this.i3 == 3)
+                     {
+                        this.puls[this.pulscur].gotoAndStop(19);
+                        this.puls[this.pulscur].maxbulletlife = 60 + 30 * 60;
+                        this.puls[this.pulscur].hasexploded = false;
+                        this.puls[this.pulscur].radius = 0;
+                        this.puls[this.pulscur].hea = 10;
+                        this.puls[this.pulscur].heapo = 90;
+                        this.puls[this.pulscur].losthea = 0;
+                     }
+                     this.puls[this.pulscur].rotation = 90 - this.xx / Math.PI * 180;
+                     this.puls[this.pulscur].life = 0;
+                     this.yy = Math.cos(this.xx);
+                     this.xx = Math.sin(this.xx);
+                     this.puls[this.pulscur].spx = 0;
+                     this.puls[this.pulscur].spy = 0;
+                     this.puls[this.pulscur].attached = this.CreatePoint(this.puls[this.pulscur].x,this.puls[this.pulscur].y,this.puls[this.pulscur].spx,this.puls[this.pulscur].spy,3,true,8,-1);
+                     this.aactive[this.puls[this.pulscur].attached] = 1000;
+                     this.mc.arm_nade = this.puls[this.pulscur].attached;
+                     if(this.MP_mode)
+                     {
+                        this.MP_myspecials[this.MP_assigning_special].pul = this.pulscur;
+                        this.MP_myspecials[this.MP_assigning_special].atom = this.puls[this.pulscur].attached;
+                        this.MP_myspecials[this.MP_assigning_special].stat = 3;
+                     }
+                     this.nextpul();
+                  }
+                  if(this.mini_scenario_phase >= 1)
+                  {
+                     if(!this.mc.dead)
+                     {
+                        if(this.mini_scenario_phase < 5)
+                        {
+                           this.TurnBone(this.mens[this.MP_myid].b_arm2,this.ax[this.mens[this.MP_myid].b_head_end] + this.mens[this.MP_myid].side * 10,this.ay[this.mens[this.MP_myid].b_head_end] + 30,this.mens[this.MP_myid],1);
+                        }
+                        else if(this.mini_scenario_phase < 7)
+                        {
+                           this.xx = this.mc.ang + Math.PI;
+                           this.yy = Math.cos(this.xx);
+                           this.xx = Math.sin(this.xx);
+                           this.TurnBone(this.mens[this.MP_myid].b_arm2,this.ax[this.mens[this.MP_myid].b_body] - this.xx * 25,this.ay[this.mens[this.MP_myid].b_body] - this.yy * 25,this.mens[this.MP_myid],1);
+                        }
+                        this.xx = this.mc.ang + Math.PI;
+                        this.yy = Math.cos(this.xx);
+                        this.xx = Math.sin(this.xx);
+                        if(this.mini_scenario_phase < 7)
+                        {
+                           this.TurnBone(this.mens[this.MP_myid].b_arm1,this.ax[this.mens[this.MP_myid].b_head_end] + this.mens[this.MP_myid].side * 10,this.ay[this.mens[this.MP_myid].b_body] + 40,this.mens[this.MP_myid],1);
+                           if(this.TraceLineF_nopushers(this.ax[this.mc.b_toe],this.ay[this.mc.b_toe],this.ax[this.mc.b_arm2],this.ay[this.mc.b_arm2]))
+                           {
+                              this.ax[this.mc.arm_nade] = this.ax[this.mc.b_arm2];
+                              this.ay[this.mc.arm_nade] = this.ay[this.mc.b_arm2];
+                           }
+                           else
+                           {
+                              this.ax[this.mc.arm_nade] = this.ax[this.mc.b_toe];
+                              this.ay[this.mc.arm_nade] = this.ay[this.mc.b_toe];
+                           }
+                           this.atox[this.mc.arm_nade] = -this.xx * 10 * (this.mini_scenario_phase / 7) + this.atox[this.mc.b_body];
+                           this.atoy[this.mc.arm_nade] = -this.yy * 10 * (this.mini_scenario_phase / 7) + this.atoy[this.mc.b_body];
+                        }
+                        if(this.mini_scenario_phase == 7)
+                        {
+                           this.atox[this.mc.arm_nade] = -this.xx * 15 + this.atox[this.mc.b_body];
+                           this.atoy[this.mc.arm_nade] = -this.yy * 15 + this.atoy[this.mc.b_body];
+                           this.aio[this.mc.arm_nade] = true;
+                           this.atim[this.mc.arm_nade] = 0;
+                        }
+                     }
+                  }
+                  if(this.mini_scenario_phase > 15)
+                  {
+                     this.mini_scenario_cur = -1;
+                  }
+               }
+               ++this.mini_scenario_phase;
+            }
+            if(this.playerstotal > 0)
+            {
+               if(this.PSYCHOBLOOD_MODE == 1)
+               {
+                  this.i4 = 0;
+                  while(this.i4 < 4)
+                  {
+                     if(this._root["pb" + this.i4].visible)
+                     {
+                        if(this._root["pb" + this.i4].alpha > 0)
+                        {
+                           if(this.mens[this.MP_myid].hea / this.mens[this.MP_myid].hmax > 0.5)
+                           {
+                              this._root["pb" + this.i4].alpha -= 0.05 * this.GSPEED2;
+                           }
+                           if(Boolean(this.mens[this.MP_myid].dead) && this.death_cam != this.MP_myid)
+                           {
+                              this._root["pb" + this.i4].alpha = 0;
+                           }
+                           if(this._root["pb" + this.i4].alpha > 0.6)
+                           {
+                              this._root["pb" + this.i4].alpha = 0.6;
+                           }
+                        }
+                        else
+                        {
+                           this._root["pb" + this.i4].visible = false;
+                        }
+                     }
+                     ++this.i4;
+                  }
+               }
+               else if(this.PSYCHOBLOOD_MODE == 2)
+               {
+                  this.i4 = 0;
+                  while(this.i4 < 5)
+                  {
+                     if(this._root["pb" + this.i4].visible)
+                     {
+                        if(this._root["pb" + this.i4].alpha > 0)
+                        {
+                           if(this.mens[this.MP_myid].hea / this.mens[this.MP_myid].hmax > 0.5)
+                           {
+                              this._root["pb" + this.i4].alpha -= 0.02 * this.GSPEED2;
+                           }
+                           else if(this.mens[this.MP_myid].hea >= 0)
+                           {
+                              this._root["pb" + this.i4].alpha -= 0.01 * this.GSPEED2;
+                           }
+                           else
+                           {
+                              this._root["pb" + this.i4].alpha -= 0.005 * this.GSPEED2;
+                           }
+                           if(Boolean(this.mens[this.MP_myid].dead) && this.death_cam != this.MP_myid)
+                           {
+                              this._root["pb" + this.i4].alpha = 0;
+                           }
+                           if(this._root["pb" + this.i4].alpha > 0.6)
+                           {
+                              this._root["pb" + this.i4].alpha = 0.6;
+                           }
+                        }
+                        else
+                        {
+                           this._root["pb" + this.i4].visible = false;
+                        }
+                     }
+                     ++this.i4;
+                  }
+               }
+            }
+            if(this.MP_mode && this.spawn)
+            {
+               this.mens[this.MP_myid].hea = 0;
+            }
+            this.firstframe = false;
+            this.get_fps();
+         }
+         if(this.MP_mode)
+         {
+            this.mens[this.MP_myid].io = true;
+            this.mens[this.MP_myid].visible = true;
+            this.mens[this.MP_myid].alpha = 1;
+            this.mens[this.MP_myid].deadtim = 0;
+            this.ENTER_TICKED = true;
+         }
+         this.c_sim_rt = getTimer() - this.c_sim_rt;
+         if(this.c_sim_rt + this.c_sim_rt2 > 40)
+         {
+            this.c_sim_stress = true;
+         }
+         else
+         {
+            this.c_sim_stress = false;
+         }
+         this.c_sim_rt2 = getTimer();
+         if(this.whitness.visible)
+         {
+            if(this.whitness.alpha > 2)
+            {
+               this.whitness.alpha = 1;
+            }
+            if(this.whitness.alpha > 0)
+            {
+               this.whitness.alpha -= 0.05;
+            }
+            else
+            {
+               this.whitness.alpha = 0;
+               this.whitness.visible = false;
+            }
+         }
+         this.xx = 0;
+         if(this.myCursor.currentFrame == 7)
+         {
+            if(this.mens[this.MP_myid].curwea != -1)
+            {
+               this.mc2 = this.guns[this.mens[this.MP_myid].curwea];
+               if(this.mc2.stat_averange_min != this.mc2.stat_averange_max)
+               {
+                  this.xx = (this.mc2.av - this.mc2.stat_averange_min) * 4;
+               }
+               if(this.mc2.stat_cursor == 0)
+               {
+                  this.myCursor.ch1.visible = this.myCursor.ch2.visible = true;
+                  this.myCursor.ch3.visible = this.myCursor.ch4.visible = false;
+               }
+               if(this.mc2.stat_cursor == 1)
+               {
+                  this.myCursor.ch1.visible = this.myCursor.ch2.visible = this.myCursor.ch4.visible = false;
+                  this.myCursor.ch3.visible = true;
+               }
+               if(this.mc2.stat_cursor == 2)
+               {
+                  this.myCursor.ch1.visible = this.myCursor.ch2.visible = this.myCursor.ch3.visible = false;
+                  this.myCursor.ch4.visible = true;
+               }
+            }
+            else
+            {
+               this.myCursor.ch1.visible = this.myCursor.ch2.visible = this.myCursor.ch3.visible = false;
+               this.myCursor.ch4.visible = true;
+            }
+            if(this.xx > 0)
+            {
+               this.myCursor.ch1.alpha = this.myCursor.ch2.alpha = this.myCursor.ch3.alpha = this.myCursor.ch4.alpha = 0.5 / (this.xx + 1);
+            }
+            else
+            {
+               this.myCursor.ch1.alpha = this.myCursor.ch2.alpha = this.myCursor.ch3.alpha = this.myCursor.ch4.alpha = 1;
+            }
+            if(this.xx > 1)
+            {
+               this.xx = 1;
+            }
+            this.myCursor.ch1.scaleX = this.myCursor.ch2.scaleX = this.myCursor.ch3.scaleX = this.myCursor.ch4.scaleX = this.myCursor.ch3.scaleY = this.myCursor.ch4.scaleY = this.xx * this.xx + 0.5;
+            if(this.TOOLTIPS)
+            {
+               if(this.Math_abs(this.lastcurx - this.myCursor.x - this.game.x) + this.Math_abs(this.lastcury - this.myCursor.y - this.game.y) < 10)
+               {
+                  if(!this.tooltip_updated)
+                  {
+                     this.tooltip_updated = true;
+                     this.str = "";
+                     this.ok = true;
+                     this.i2 = 0;
+                     while(this.i2 < this.watertotal)
+                     {
+                        if(this.myCursor.x > this.wax[this.i2] * this.game_scale + this.game.x)
+                        {
+                           if(this.myCursor.x < (this.wax[this.i2] + this.waw[this.i2]) * this.game_scale + this.game.x)
+                           {
+                              if(this.myCursor.y > this.way[this.i2] * this.game_scale + this.game.y)
+                              {
+                                 if(this.myCursor.y < (this.way[this.i2] + this.wah[this.i2]) * this.game_scale + this.game.y)
+                                 {
+                                    if(this.wadamage[this.i2] > 0)
+                                    {
+                                       this.str = "<font color=\'#FF0000\'>" + this.ACID_NAME + "</font>\n";
+                                       this.str += this.wadamage[this.i2] * 30 + " damage per second\n";
+                                       this.str += "<font color=\'#FFFF00\'>" + Math.floor(this.mens[this.MP_myid].hmax / this.wadamage[this.i2] / 30 * 10) / 10 + " seconds to die</font>\n";
+                                    }
+                                    else
+                                    {
+                                       this.str = this.WATER_NAME;
+                                    }
+                                 }
+                              }
+                           }
+                        }
+                        ++this.i2;
+                     }
+                     this.i2 = 0;
+                     while(this.i2 < this.vehiclestotal)
+                     {
+                        if(this.vehicles[this.i2].nick != "")
+                        {
+                           if(this.Dist2D(this.vehicles[this.i2].x * this.game_scale + this.game.x,this.vehicles[this.i2].y * this.game_scale + this.game.y,this.myCursor.x,this.myCursor.y) < 150)
+                           {
+                              if(this.vehicles[this.i2].dead)
+                              {
+                                 this.str = "Destroyed ";
+                              }
+                              else
+                              {
+                                 this.str = "";
+                                 this.ok = false;
+                              }
+                              this.str += this.vehicles[this.i2].nick + "\n";
+                              _loc6_ = int(this.vehicles[this.i2].master);
+                              if(_loc6_ != -1)
+                              {
+                                 if(this.mens[_loc6_].team == this.mens[this.MP_myid].team)
+                                 {
+                                    if(_loc6_ == this.MP_myid)
+                                    {
+                                       this.str += "<font color=\'#00FF00\'>";
+                                    }
+                                    else
+                                    {
+                                       this.str += "<font color=\'#FFFF00\'>";
+                                    }
+                                 }
+                                 else if(this.mens[_loc6_].dead)
+                                 {
+                                    this.str += "<font color=\'#AA3333\'>";
+                                 }
+                                 else
+                                 {
+                                    this.str += "<font color=\'#FF0000\'>";
+                                 }
+                                 if(this.mens[_loc6_].team == this.mens[this.MP_myid].team)
+                                 {
+                                    if(_loc6_ == this.MP_myid)
+                                    {
+                                       this.str += "You";
+                                    }
+                                    else
+                                    {
+                                       this.str += "Ally";
+                                    }
+                                 }
+                                 else
+                                 {
+                                    this.str += "Enemy";
+                                 }
+                                 this.str += "</font>";
+                              }
+                              else if(!this.vehicles[this.i2].dead)
+                              {
+                                 this.str += "Neutral";
+                              }
+                           }
+                        }
+                        ++this.i2;
+                     }
+                     _loc6_ = 0;
+                     while(_loc6_ < this.playerstotal)
+                     {
+                        if(this.mens[_loc6_].io)
+                        {
+                           if(this.mens[_loc6_].incar == -1)
+                           {
+                              if(this.mens[_loc6_].alpha > 0.5)
+                              {
+                                 if(this.Dist2D(this.ax[this.mens[_loc6_].b_body] * this.game_scale + this.game.x,this.ay[this.mens[_loc6_].b_body] * this.game_scale + this.game.y,this.myCursor.x,this.myCursor.y) < 50)
+                                 {
+                                    this.str = this.mens[_loc6_].nick + "\n";
+                                    if(this.mens[_loc6_].team == this.mens[this.MP_myid].team)
+                                    {
+                                       if(_loc6_ == this.MP_myid)
+                                       {
+                                          this.str += "<font color=\'#00FF00\'>";
+                                       }
+                                       else
+                                       {
+                                          this.str += "<font color=\'#FFFF00\'>";
+                                       }
+                                    }
+                                    else if(this.mens[_loc6_].dead)
+                                    {
+                                       this.str += "<font color=\'#AA3333\'>";
+                                    }
+                                    else
+                                    {
+                                       this.str += "<font color=\'#FF0000\'>";
+                                    }
+                                    if(this.mens[_loc6_].dead)
+                                    {
+                                       this.str += "Dead ";
+                                    }
+                                    else if(this.mens[_loc6_].dying)
+                                    {
+                                       this.str += "Dying ";
+                                    }
+                                    else if(this.mens[_loc6_].hunt == -1 && this.mens[_loc6_].team != this.mens[this.MP_myid].team && !this.mens[_loc6_].isplayer)
+                                    {
+                                       this.str += "Inactive ";
+                                    }
+                                    if(this.mens[_loc6_].team == this.mens[this.MP_myid].team)
+                                    {
+                                       if(_loc6_ == this.MP_myid)
+                                       {
+                                          this.str += "You";
+                                       }
+                                       else
+                                       {
+                                          this.str += "Ally";
+                                       }
+                                    }
+                                    else
+                                    {
+                                       this.str += "Enemy";
+                                    }
+                                    if(Boolean(this.mens[_loc6_].isplayer) && _loc6_ != this.MP_myid)
+                                    {
+                                       this.str += " Player";
+                                    }
+                                    this.str += "</font>";
+                                    if(!this.mens[_loc6_].dead)
+                                    {
+                                       this.ok = false;
+                                    }
+                                 }
+                              }
+                           }
+                        }
+                        _loc6_++;
+                     }
+                     if(this.ok)
+                     {
+                        _loc6_ = 0;
+                        while(_loc6_ < this.gunstotal)
+                        {
+                           if(this.guns[_loc6_].io)
+                           {
+                              if(this.guns[_loc6_].alpha > 0.5)
+                              {
+                                 if(this.guns[_loc6_].visible)
+                                 {
+                                    if(!this.guns[_loc6_].forcars)
+                                    {
+                                       if(this.Dist2D(this.guns[_loc6_].x * this.game_scale + this.game.x,this.guns[_loc6_].y * this.game_scale + this.game.y,this.myCursor.x,this.myCursor.y) < 40)
+                                       {
+                                          this.str = this.GunModelToGunName(this.guns[_loc6_].model) + "\n";
+                                          if(this.guns[_loc6_].upg != undefined)
+                                          {
+                                             if(this.guns[_loc6_].wep > 0)
+                                             {
+                                                if(this.guns[_loc6_].upg == 0)
+                                                {
+                                                   this.str += "<font color=\'#AAAAAA\'>No upgrades</font>";
+                                                }
+                                                else
+                                                {
+                                                   this.str += "<font color=\'#AAAAAA\'>Upgrade Level: " + this.guns[_loc6_].upg + "</font>";
+                                                }
+                                             }
+                                          }
+                                          this.str += "\n";
+                                          if(this.guns[_loc6_].wep > 0)
+                                          {
+                                             if(this.guns[_loc6_].command == -1 || this.guns[_loc6_].command == this.mens[this.MP_myid].team)
+                                             {
+                                                this.str += "<font color=\'#FFFF00\'>Slot: " + this.guns[_loc6_].wep + "</font>";
+                                             }
+                                             else
+                                             {
+                                                this.str += "<font color=\'#FF0000\'>Unknown technology</font>";
+                                             }
+                                          }
+                                       }
+                                    }
+                                 }
+                              }
+                           }
+                           _loc6_++;
+                        }
+                     }
+                     this.myCursor.txt.htmlText = this.str;
+                  }
+               }
+               else
+               {
+                  this.lastcurmove = 0;
+                  this.lastcurx = this.myCursor.x + this.game.x;
+                  this.lastcury = this.myCursor.y + this.game.y;
+                  this.tooltip_updated = false;
+               }
+            }
+         }
+         if(this.gamechatbox2["item" + this.chat_i3].y > 0)
+         {
+            this.ok = true;
+         }
+         else
+         {
+            this.ok = false;
+         }
+         this.chat_i = 0;
+         while(this.chat_i < 11)
+         {
+            if(this.gamechatbox2["item" + this.chat_i].visible)
+            {
+               _loc13_ = this.gamechatbox2["item" + this.chat_i].timer > 0 ? (this.gamechatbox2["item" + this.chat_i].y < -18 * 1.5 ? 0.5 : 1) : 0;
+               this.gamechatbox2["item" + this.chat_i].timer -= this.GSPEED2;
+               if(this.gamechatbox2["item" + this.chat_i].alpha > _loc13_)
+               {
+                  this.gamechatbox2["item" + this.chat_i].alpha = Math.max(_loc13_,this.gamechatbox2["item" + this.chat_i].alpha - Math.max(0.01,0.05 * this.GSPEED2));
+                  if(this.gamechatbox2["item" + this.chat_i].alpha <= _loc13_)
+                  {
+                     if(_loc13_ == 0)
+                     {
+                        this.gamechatbox2["item" + this.chat_i].visible = false;
+                     }
+                  }
+               }
+               else
+               {
+                  this.gamechatbox2["item" + this.chat_i].alpha = Math.min(_loc13_,this.gamechatbox2["item" + this.chat_i].alpha + Math.max(0.01,0.05 * this.GSPEED2));
+               }
+            }
+            if(this.ok)
+            {
+               --this.gamechatbox2["item" + this.chat_i].y;
+            }
+            ++this.chat_i;
+         }
+         if(this.herolist.visible)
+         {
+            _loc6_ = 0;
+            while(_loc6_ < this.MP_playerstotal)
+            {
+               if(_loc6_ != this.MP_myid && (this.hero[_loc6_].f1.text == "Empty" || this.hero[_loc6_].f5.text == ""))
+               {
+                  if(this.hero[_loc6_].f1.text != "Empty")
+                  {
+                     this.hero[_loc6_].f1.text = "Empty";
+                  }
+                  this.hero[_loc6_].prior = -1;
+                  this.hero[_loc6_].alpha = Math.max(0.2,this.hero[_loc6_].alpha - 0.1);
+               }
+               else
+               {
+                  this.hero[_loc6_].prior = int(this.hero[_loc6_].f3.text) / (int(this.hero[_loc6_].f4.text) + 1);
+                  this.hero[_loc6_].alpha = Math.min(1,this.hero[_loc6_].alpha + 0.1);
+               }
+               _loc6_++;
+            }
+            this.ok = true;
+            if(this.ok)
+            {
+               this.ok = false;
+               _loc6_ = 0;
+               while(_loc6_ < this.MP_playerstotal)
+               {
+                  this.i2 = 0;
+                  while(this.i2 < this.MP_playerstotal)
+                  {
+                     if(_loc6_ != this.i2)
+                     {
+                        if(this.hero[_loc6_].prior < this.hero[this.i2].prior && this.hero[_loc6_].y < this.hero[this.i2].y)
+                        {
+                           this.yy = this.hero[_loc6_].y;
+                           this.hero[_loc6_].y = this.hero[this.i2].y;
+                           this.hero[this.i2].y = this.yy;
+                           this.ok = true;
+                        }
+                     }
+                     ++this.i2;
+                  }
+                  _loc6_++;
+               }
+               _loc6_ = 0;
+               while(_loc6_ < this.MP_playerstotal)
+               {
+                  if(this.hero[_loc6_].y > 17 + 20 * 8)
+                  {
+                     this.hero[_loc6_].alpha = 0;
+                  }
+                  _loc6_++;
+               }
+            }
+         }
+         if(this.THIS_HINT == this.CURRENT_HINT)
+         {
+            if(this.CURRENT_HINT != "")
+            {
+               if(this.hintf.visible)
+               {
+                  if(this.hintf.alpha < 1)
+                  {
+                     this.hintf.alpha += 0.1;
+                  }
+               }
+               else
+               {
+                  this.hintf.visible = true;
+                  this.hintf.alpha = 0;
+                  this.PlaySound_full(this.s_hint_appear);
+               }
+            }
+         }
+         else if(this.hintf.visible)
+         {
+            if(this.hintf.alpha >= 1)
+            {
+               this.PlaySound_full(this.s_hint_disappear);
+            }
+            if(this.hintf.alpha > 0)
+            {
+               this.hintf.alpha -= 0.1;
+            }
+            else
+            {
+               this.hintf.visible = false;
+            }
+         }
+         else
+         {
+            this.THIS_HINT = this.CURRENT_HINT;
+            this.hintf.txt.htmlText = this.CURRENT_HINT;
+         }
+         if(this.hintf.visible)
+         {
+            this.hintf.txt.alpha = 0.8 + Math.sin(this.PITIMER) * 0.2;
+            this.PITIMER += 0.1;
+            if(this.PITIMER > Math.PI * 2)
+            {
+               this.PITIMER -= Math.PI * 2;
+            }
+         }
+         this.UpdateGravitatorVol();
+         if(!this.gamemenu.visible)
+         {
+            if(this.darkness.visible)
+            {
+               if(Boolean(this.mens[this.MP_myid].dead) && Boolean(!this.MP_spectator) || this.LEVEL_END_FORCE != "")
+               {
+                  if(!this.MP_mode)
+                  {
+                     if(this.mens[this.MP_myid].dead)
+                     {
+                        if(this.MP_fps > 5)
+                        {
+                           this.MP_fps = 5;
+                        }
+                     }
+                  }
+                  if(this.darkness.alpha < 1)
+                  {
+                     if(this.LEVEL_END_FORCE == "credits")
+                     {
+                        this.whitesimple.visible = true;
+                        this.whitesimple.alpha += 0.02;
+                        if(this.whitesimple.alpha > 1.5)
+                        {
+                           this.darkness.alpha += 0.01;
+                        }
+                     }
+                     else
+                     {
+                        if(this.LEVEL_END_FORCE == "complete" && (getTimer() - this.LAST_BADGE > 8000 || this.darkness.alpha < 0.5))
+                        {
+                           this.darkness.alpha += 0.1;
+                        }
+                        if(this.MP_mode)
+                        {
+                           if(!this.spawn)
+                           {
+                              if(this.MP_type == 1 || this.MP_type == 2 || this.players_online <= 4)
+                              {
+                                 this.darkness.alpha += Math.max(0.005,0.01 * this.GSPEED);
+                              }
+                              else if(this.MP_type == 3)
+                              {
+                                 this.darkness.alpha += Math.max(0.005,0.005 * this.GSPEED);
+                              }
+                           }
+                        }
+                        else
+                        {
+                           this.darkness.alpha += 0.01;
+                        }
+                     }
+                     this.whitness.alpha = Math.min(1 - this.darkness.alpha,this.whitness.alpha);
+                  }
+                  else
+                  {
+                     this.system_non_stop = false;
+                  }
+                  if(!this.spawn)
+                  {
+                     if(this.MP_mode && this.MP_type == 2)
+                     {
+                        if(this.death_cam != -1 && Boolean(this.mens[this.death_cam].dead))
+                        {
+                           if(this.darkness.alpha > 0.5)
+                           {
+                              this.darkness.alpha = 0.5;
+                           }
+                        }
+                        else
+                        {
+                           this.darkness.alpha = 0;
+                        }
+                     }
+                  }
+                  if(!this.system_non_stop)
+                  {
+                     if(this.darkness.alpha >= 1)
+                     {
+                        if(this.MP_mode && this.LEVEL_END_FORCE != "exit")
+                        {
+                           if(!this.MP_spectator)
+                           {
+                              this.GCTime();
+                              this.ok = this.stable;
+                              this.i4 = 0;
+                              if(this.MP_type == 1 || this.MP_type == 3)
+                              {
+                                 while(Boolean(this.ok) && this.i4 < 3000)
+                                 {
+                                    ++this.i4;
+                                    this.ok = true;
+                                    this.MP_start_x = this.g_minx + 100 + (this.g_maxx - this.g_minx - 200) * Math.random();
+                                    this.MP_start_y = this.g_miny + 100 + (this.g_maxy - this.g_miny - 200) * Math.random();
+                                    if(this.TracePointNoRagdolls(this.MP_start_x,this.MP_start_y - 50))
+                                    {
+                                       if(this.TracePointNoRagdolls(this.MP_start_x - 10,this.MP_start_y - 50))
+                                       {
+                                          if(this.TracePointNoRagdolls(this.MP_start_x + 10,this.MP_start_y - 50))
+                                          {
+                                             if(!this.TracePointNoRagdolls(this.MP_start_x - 10,this.MP_start_y + 50))
+                                             {
+                                                if(!this.TracePointNoRagdolls(this.MP_start_x + 10,this.MP_start_y + 50))
+                                                {
+                                                   if(!this.TracePointNoRagdolls(this.MP_start_x,this.MP_start_y + 50))
+                                                   {
+                                                      this.ok = false;
+                                                   }
+                                                }
+                                             }
+                                          }
+                                       }
+                                    }
+                                    if(!this.ok)
+                                    {
+                                       if(this.MP_type == 3)
+                                       {
+                                          if(this.i4 < 1500)
+                                          {
+                                             this.ok2 = true;
+                                             this.i5 = 0;
+                                             while(this.i5 < this.playerstotal)
+                                             {
+                                                if(this.mens[this.i5].team != this.mens[this.MP_myid].team)
+                                                {
+                                                   if(!this.mens[this.i5].dead)
+                                                   {
+                                                      if(!this.mens[this.i5].dying)
+                                                      {
+                                                         if(this.mens[this.i5].hunt == -1 || this.i4 > 1500 / 2)
+                                                         {
+                                                            if(this.Math_abs(this.mens[this.i5].x - this.MP_start_x) + this.Math_abs(this.mens[this.i5].y - this.MP_start_y) < 500 * 500)
+                                                            {
+                                                               this.ok2 = false;
+                                                            }
+                                                         }
+                                                      }
+                                                   }
+                                                }
+                                                ++this.i5;
+                                             }
+                                             this.ok = this.ok2;
+                                          }
+                                       }
+                                       else if(this.i4 < 1500)
+                                       {
+                                          this.ok2 = true;
+                                          this.i5 = 0;
+                                          while(this.i5 < this.gunstotal)
+                                          {
+                                             if(this.guns[this.i5].picken_by == -1)
+                                             {
+                                                if(this.guns[this.i5].stat_power > 0)
+                                                {
+                                                   if(this.Math_abs(this.guns[this.i5].x - this.MP_start_x) + this.Math_abs(this.guns[this.i5].y - this.MP_start_y) < 300 * 300)
+                                                   {
+                                                      this.ok2 = false;
+                                                   }
+                                                }
+                                             }
+                                             ++this.i5;
+                                          }
+                                          this.ok = this.ok2;
+                                       }
+                                       this.GiveStarterGunsDM(this.MP_start_x,this.MP_start_y);
+                                    }
+                                    if(!this.ok)
+                                    {
+                                       this.i2 = 0;
+                                       while(this.i2 < this.watertotal)
+                                       {
+                                          if(this.MP_start_x > this.wax[this.i2] - 100)
+                                          {
+                                             if(this.MP_start_x < this.wax[this.i2] + this.waw[this.i2] + 100)
+                                             {
+                                                if(this.MP_start_y > this.way[this.i2] - 100)
+                                                {
+                                                   if(this.MP_start_y < this.way[this.i2] + this.wah[this.i2] + 100)
+                                                   {
+                                                      this.ok = true;
+                                                   }
+                                                }
+                                             }
+                                          }
+                                          ++this.i2;
+                                       }
+                                       this.i2 = 0;
+                                       while(this.i2 < this.pushstotal)
+                                       {
+                                          if(this.MP_start_x > this.pushx[this.i2] - 100)
+                                          {
+                                             if(this.MP_start_x < this.pushw[this.i2] + 100)
+                                             {
+                                                if(this.MP_start_y > this.pushy[this.i2] - 100)
+                                                {
+                                                   if(this.MP_start_y < this.pushh[this.i2] + 100)
+                                                   {
+                                                      this.ok = true;
+                                                   }
+                                                }
+                                             }
+                                          }
+                                          ++this.i2;
+                                       }
+                                       if(!this.ok)
+                                       {
+                                          this.i5 = 0;
+                                          while(this.i5 < this.playerstotal)
+                                          {
+                                             if(this.mens[this.i5].team != this.mens[this.MP_myid].team)
+                                             {
+                                                if(!this.mens[this.i5].dead)
+                                                {
+                                                   if(this.Math_abs(this.mens[this.i5].x - this.MP_start_x) + this.Math_abs(this.mens[this.i5].y - this.MP_start_y) < 1500 * 1500)
+                                                   {
+                                                      if(this.TraceLine(this.mens[this.i5].x,this.mens[this.i5].y - 50,this.MP_start_x,this.MP_start_y - 50) || this.TraceLine(this.mens[this.i5].tarx,this.mens[this.i5].tary,this.MP_start_x,this.MP_start_y - 50))
+                                                      {
+                                                         this.ok = true;
+                                                      }
+                                                   }
+                                                }
+                                             }
+                                             ++this.i5;
+                                          }
+                                       }
+                                    }
+                                 }
+                              }
+                              this.mens[this.MP_myid].lastshotby = -1;
+                              this.mens[this.MP_myid].whenlastshot = getTimer();
+                              this.mens[this.MP_myid].hea = this.mens[this.MP_myid].hmax;
+                              this.mens[this.MP_myid].stability = 1;
+                              this.mens[this.MP_myid].sit = 0;
+                              this.mens[this.MP_myid].tox = 0;
+                              this.mens[this.MP_myid].toy = 0;
+                              this.mens[this.MP_myid].inwater = false;
+                              this.mens[this.MP_myid].x = this.MP_start_x;
+                              this.mens[this.MP_myid].y = this.MP_start_y;
+                              this.grenades_total = this.MP_start_grenades_count;
+                              this.grenades_port_total = this.MP_start_grenades_port_count;
+                              this.grenades_sh_total = this.MP_start_grenades_sh_count;
+                              this.UpdateWeps();
+                              this.mens[this.MP_myid].hp_head = this.mens[this.MP_myid].hea;
+                              this.mens[this.MP_myid].hp_arms = this.mens[this.MP_myid].hea;
+                              this.mens[this.MP_myid].hp_legs = this.mens[this.MP_myid].hea;
+                              this.mens[this.MP_myid].hp_body = this.mens[this.MP_myid].hea;
+                              this.mens[this.MP_myid].curwea = -1;
+                              this.mens[this.MP_myid].dead = false;
+                              this.mens[this.MP_myid].dying = false;
+                              this.mens[this.MP_myid].defih = 0;
+                              this.ResetPsychoBlood();
+                              this.MP_custom_events += ";spawnef|" + this.MP_start_x + "#" + (this.MP_start_y - 41);
+                              this.Hurt_nopain(this.MP_myid);
+                              this.SpawnPlayerImmediately(this.mens[this.MP_myid]);
+                              this.u = this.ax[this.mens[this.MP_myid].b_toe] - this.MP_start_x;
+                              this.v = this.ay[this.mens[this.MP_myid].b_toe] - this.MP_start_y;
+                              this.i4 = 0;
+                              while(this.i4 < this.atotal)
+                              {
+                                 if(this.aof[this.i4] == this.MP_myid)
+                                 {
+                                    this.ax[this.i4] -= this.u;
+                                    this.ay[this.i4] -= this.v;
+                                    this.lax[this.i4] -= this.u;
+                                    this.lay[this.i4] -= this.v;
+                                    this.ablood[this.i4] = 0;
+                                    this.atox[this.i4] = 0;
+                                    this.atoy[this.i4] = 0;
+                                    if(this.ax[this.i4] < this.mens[this.MP_myid].x - this.PLAYER_WIDTH)
+                                    {
+                                       this.ax[this.i4] = this.lax[this.i4] = this.mens[this.MP_myid].x - this.PLAYER_WIDTH;
+                                    }
+                                    if(this.ax[this.i4] > this.mens[this.MP_myid].x + this.PLAYER_WIDTH)
+                                    {
+                                       this.ax[this.i4] = this.lax[this.i4] = this.mens[this.MP_myid].x + this.PLAYER_WIDTH;
+                                    }
+                                    if(this.ay[this.i4] < this.mens[this.MP_myid].y - 82)
+                                    {
+                                       this.ay[this.i4] = this.lay[this.i4] = this.mens[this.MP_myid].y - 82;
+                                    }
+                                    if(this.ay[this.i4] > this.mens[this.MP_myid].y)
+                                    {
+                                       this.ay[this.i4] = this.lay[this.i4] = this.mens[this.MP_myid].y;
+                                    }
+                                 }
+                                 ++this.i4;
+                              }
+                              this.tnds = 10;
+                              this.game.x = Math.round(-this.ax[this.mens[this.MP_myid].b_toe] * this.game_scale + this.hscreenX);
+                              this.game.y = Math.round(-this.ay[this.mens[this.MP_myid].b_toe] * this.game_scale + this.hscreenY);
+                              this.system_non_stop = true;
+                           }
+                        }
+                        else
+                        {
+                           if(this.talkerch != null)
+                           {
+                              this.talkerch.stop();
+                           }
+                           this.DropGameTimer();
+                           if(this.LEVEL_END_FORCE == "exit")
+                           {
+                              this.LAST_ERROR = "";
+                              this.FUN_TIME_SPEND = 0;
+                              if(this.MP_mode)
+                              {
+                                 this.SEND_INTRUDER_LIST();
+                                 this.MP_mode = false;
+                                 if(ExternalInterface.available)
+                                 {
+                                    ExternalInterface.call("L2()");
+                                 }
+                                 gotoAndStop("channel");
+                              }
+                              else
+                              {
+                                 gotoAndStop("campaign");
+                              }
+                           }
+                           if(this.LEVEL_END_FORCE == "restart")
+                           {
+                              this.LAST_ERROR = "";
+                              gotoAndStop("loading");
+                           }
+                           if(this.LEVEL_END_FORCE == "failed")
+                           {
+                              this.FUN_TIME_SPEND = 0;
+                              gotoAndStop("main");
+                           }
+                           if(this.LEVEL_END_FORCE == "complete")
+                           {
+                              if(this.MP_mode)
+                              {
+                                 gotoAndStop("channel");
+                              }
+                              else
+                              {
+                                 gotoAndStop("campaign");
+                              }
+                           }
+                           if(this.LEVEL_END_FORCE == "credits")
+                           {
+                              if(this.MUSIC_VOLUME <= 0)
+                              {
+                                 this.MUSIC_VOLUME = this.FX_VOLUME;
+                              }
+                              gotoAndStop("credits");
+                           }
+                        }
+                     }
+                  }
+               }
+               else if(this.darkness.alpha > 0)
+               {
+                  this.darkness.alpha -= 0.1;
+               }
+               else
+               {
+                  this.darkness.visible = false;
+               }
+            }
+         }
+         if(this.DEBUG_MODE)
+         {
+            try
+            {
+               this.debug_screen.x = this.game.x;
+               this.debug_screen.y = this.game.y;
+            }
+            catch(e:*)
+            {
+            }
+         }
+         if(this.MP_mode)
+         {
+            this.ManageGameTimer();
+         }
       }
       
       public function GravitatorPlayAgain(param1:*) : void
@@ -19206,6 +30144,21 @@ package pb2_re34_fla
          }
       }
       
+      public function SetHint(param1:String) : void
+      {
+         this.CURRENT_HINT = this.ReplaceWithVariables(param1);
+      }
+      
+      public function ReplaceWithVariables(param1:String) : String
+      {
+         var _loc2_:String = null;
+         for(_loc2_ in this.level_variables)
+         {
+            param1 = param1.split(_loc2_).join(this.level_variables[_loc2_]);
+         }
+         return param1;
+      }
+      
       public function DialogTalk(param1:String, param2:int) : void
       {
          var SoundClass:Class = null;
@@ -19239,7 +30192,7 @@ package pb2_re34_fla
          if(param2 == "1")
          {
             param2 = "#AAFFAA";
-            this.str = this.CMPG_name;
+            this.str = this.MP_mode ? "Marine" : this.CMPG_name;
          }
          if(param2 == "2")
          {
@@ -19256,6 +30209,7 @@ package pb2_re34_fla
             param2 = "#FFAAAA";
             this.str = "Civil Security";
          }
+         param1 = this.ReplaceWithVariables(param1);
          if(this.str != "")
          {
             this.str = "<font color=\'#FFFFFF\'>" + this.str + "</font>: <font color=\'" + param2 + "\'>" + param1 + "</font>";
@@ -19303,7 +30257,7 @@ package pb2_re34_fla
          }
          if(curURL == "normal" || curURL == "null")
          {
-            if(MovieClip(root).loaderInfo.url.toLowerCase().indexOf("plazmaburst2.com") == -1 && MovieClip(root).loaderInfo.url.indexOf("file:///D|/WebServers/home/") == -1 && MovieClip(root).loaderInfo.url.indexOf("file:///D:/WebServers/home/") == -1 && (MovieClip(root).loaderInfo.url.indexOf("file:////Volumes/Macintosh%20HD/Users/") == -1 && MovieClip(root).loaderInfo.url.indexOf("/Desktop/Projects%20Flash/pb/") == -1) && MovieClip(root).loaderInfo.url.indexOf("file:///Users/admin/Desktop/Projects Flash/pb/") == -1)
+            if(MovieClip(root).loaderInfo.url.toLowerCase().indexOf("plazmaburst2.com") == -1 && MovieClip(root).loaderInfo.url.indexOf("file:///D|/WebServers/home/") == -1 && MovieClip(root).loaderInfo.url.indexOf("file:///D:/WebServers/home/") == -1 && (MovieClip(root).loaderInfo.url.indexOf("file:////Volumes/Macintosh%20HD/Users/") == -1 && MovieClip(root).loaderInfo.url.indexOf("/Desktop/Projects%20Flash/pb/") == -1) && MovieClip(root).loaderInfo.url.indexOf("file:///Users/admin/Desktop/Projects Flash/pb/") == -1 && MovieClip(root).loaderInfo.url.indexOf("file:///C|/Projects%20Fl") == -1)
             {
                gotoAndStop("nologinform");
             }
@@ -20864,7 +31818,8 @@ package pb2_re34_fla
          stage.frameRate = 30;
          stage.quality = "HIGH";
          this.GAME_VERSION = "1.23";
-         this.intro_vers.text = this.intro_vers.text.split("%version%").join(this.GAME_VERSION);
+         this.GAME_VERSION_SIMPLE = "1.24";
+         this.intro_vers.text = this.intro_vers.text.split("%version%").join(this.GAME_VERSION_SIMPLE);
          Security.allowDomain("http://www.plazmaburst2.com");
          this.spec_debug = false;
          this.whitness.alpha = 0;
@@ -20917,21 +31872,27 @@ package pb2_re34_fla
          {
             if(MovieClip(root).loaderInfo.url.indexOf("file:////Volumes/Macintosh%20HD/Users/") == -1)
             {
-               try
+               if(MovieClip(root).loaderInfo.url.indexOf("file:///C:/Projects") == -1)
                {
-                  this.CPMStarContentSpotID = "3840Q2701D848";
-                  this.ad = new AdLoader(this.CPMStarContentSpotID);
-                  this.adBox.addChild(this.ad);
-               }
-               catch(e:*)
-               {
-               }
-               try
-               {
-                  ExternalInterface.addCallback("sendTextToFlash",this.getTextFromJavaScript);
-               }
-               catch(e:*)
-               {
+                  if(MovieClip(root).loaderInfo.url.indexOf("file:///C|/Projects%20Fl") == -1)
+                  {
+                     try
+                     {
+                        this.CPMStarContentSpotID = "3840Q2701D848";
+                        this.ad = new AdLoader(this.CPMStarContentSpotID);
+                        this.adBox.addChild(this.ad);
+                     }
+                     catch(e:*)
+                     {
+                     }
+                     try
+                     {
+                        ExternalInterface.addCallback("sendTextToFlash",this.getTextFromJavaScript);
+                     }
+                     catch(e:*)
+                     {
+                     }
+                  }
                }
             }
          }
@@ -21048,8 +32009,8 @@ package pb2_re34_fla
          this.addBadge(2,"Make 40 headshots",40);
          this.addBadge(3,"Kill an enemy when you are dead",1);
          this.addBadge(4,"Kill an enemy when you are dying",1);
-         this.addBadge(5,"Kill 10 enemies when you are in water, on the rope, hanging on a ledge, or unstable",10);
-         this.addBadge(6,"Destroy all the barrels at any 3 levels which has at least 5 barrels",3);
+         this.addBadge(5,"Kill 10 enemies while you are not standing on your feet",10);
+         this.addBadge(6,"Destroy all the barrels at any 3 levels with at least 5 barrels",3);
          this.addBadge(7,"Kill 20 dying enemies with swords",20);
          this.addBadge(8,"Kill an enemy with help of elevator or door",1);
          this.addBadge(9,"Mirror 20 projectiles",20);
@@ -21065,7 +32026,7 @@ package pb2_re34_fla
          this.addBadge(19,"Kill 40 enemies at Hard level of difficultly",40);
          this.addBadge(20,"Do wall jump",1);
          this.addBadge(21,"Pass a mission with no shots at Normal or Hard level of difficultly",1);
-         this.addBadge(22,"Make x5 times more damage than received after beating mission (make at least 100 damage)",1);
+         this.addBadge(22,"Make x5 times more damage than receive during any mission (make at least 100 damage)",1);
          this.BADGES_TOTAL = 23;
          this.MP_socket = new Socket();
          this.ss_info = new s_info();
@@ -21376,17 +32337,27 @@ package pb2_re34_fla
                         {
                            myCursor.gotoAndStop(7);
                         }
-                        if(mouseX != 0 || mouseY != 0)
+                        if(!MP_spectator)
                         {
-                           myCursor.x = mouseX;
-                           myCursor.y = mouseY;
+                           if(mouseX != 0 || mouseY != 0)
+                           {
+                              myCursor.x = mouseX;
+                              myCursor.y = mouseY;
+                           }
                         }
                         var _loc2_:int = int(m_dist + 1);
                         m_dist = _loc2_;
                         if(m_dist > 200)
                         {
                            m_dist = 0;
-                           Mouse.hide();
+                           if(!MP_spectator)
+                           {
+                              Mouse.hide();
+                           }
+                           else
+                           {
+                              Mouse.show();
+                           }
                         }
                      }
                   }
@@ -21882,8 +32853,12 @@ package pb2_re34_fla
          this.qpack_rule("shotgun");
          this.qpack_rule("real_");
          this.qpack_rule_2param("","<q.");
-         this.INTRUDER_DATABASE = new Array();
-         stage.addEventListener(MouseEvent.RIGHT_MOUSE_DOWN,this.r_down);
+         this.INTRUDER_DATABASE = new Object();
+         this.INTRUDER_DATABASE_length = 0;
+         this.trigger_loops = 0;
+         this.level_variables = null;
+         this.dm_slots_on_spawn = null;
+         this.dm_max_guns_on_spawn = 0;
          this.TraceLine_lasttime = 0;
          this.tracep = 0;
          this.NO_PSI = false;
@@ -21943,6 +32918,14 @@ package pb2_re34_fla
          this.connection_lost_ping = 0;
          this.MP_get_done_STR = "";
          this.MP_get_done_HAP = false;
+         this.exec_measures_len = 30;
+         this.exec_measures_rate = 90;
+         this.exec_measures_rate_passed = 0;
+         this.exec_measures_tot = new Vector.<uint>(this.exec_measures_len);
+         this.exec_measures_calls = new Vector.<uint>(this.exec_measures_len);
+         this.exec_measures_peak = new Vector.<uint>(this.exec_measures_len);
+         this.exec_measures_start = new Vector.<uint>(this.exec_measures_len);
+         this.MeasuresReset();
          this.LITE_PHYS_tim = true;
          this.phys_stress = 0;
          this.let_scroll_last = 0;
@@ -22343,7 +33326,7 @@ package pb2_re34_fla
          }
          if(this.i == 3)
          {
-            this.cap.text = "Headshots inflicts the most damage to the enemy.";
+            this.cap.text = "Headshots do the most damage to the enemy.";
          }
          if(this.i == 4)
          {
@@ -22355,7 +33338,7 @@ package pb2_re34_fla
          }
          if(this.i == 6)
          {
-            this.cap.text = "You can quickly restart failed mission by pressing R or SPACE keys.";
+            this.cap.text = "You can quickly restart failed mission by pressing R or SPACE key.";
          }
          this.menu_fail_mp.addEventListener(MouseEvent.CLICK,function():*
          {

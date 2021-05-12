@@ -1,1 +1,7 @@
-Enter as Guest
+A
+--- RECORDSEPARATOR ---
+D
+--- RECORDSEPARATOR ---
+W
+--- RECORDSEPARATOR ---
+S
