@@ -9,8 +9,10 @@ package
    import flash.geom.*;
    import flash.media.*;
    import flash.net.*;
+   import flash.net.drm.*;
    import flash.system.*;
    import flash.text.*;
+   import flash.text.ime.*;
    import flash.ui.*;
    import flash.utils.*;
    
@@ -21,8 +23,10 @@ package
    use namespace namespace5;
    use namespace namespace6;
    use namespace namespace7;
+   use namespace namespace8;
+   use namespace namespace9;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol291")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol358")]
    public dynamic class m4a1_real extends MovieClip
    {
       
@@ -30,68 +34,6 @@ package
       {
          super();
          addFrameScript(0,this.frame1,3,this.frame4,12,this.frame13,14,this.frame15,22,this.frame23,24,this.frame25,37,this.frame38,39,this.frame40);
-      }
-      
-      internal function frame25() : *
-      {
-         this.xpos1 = 0.3;
-         this.xpos2 = 1;
-      }
-      
-      internal function frame15() : *
-      {
-         this.xpos1 = 0.3;
-         this.xpos2 = 0.7;
-      }
-      
-      internal function frame38() : *
-      {
-         if(MovieClip(root) != null)
-         {
-            if(MovieClip(root).currentLabel == "gaming")
-            {
-               if(this.picken_by == -1 || MovieClip(root).mens[this.picken_by].curwea != this.idd)
-               {
-                  this.gotoAndPlay(35);
-               }
-            }
-         }
-      }
-      
-      internal function frame1() : *
-      {
-      }
-      
-      internal function frame4() : *
-      {
-         --this.curbullets;
-         if(MovieClip(root) != null)
-         {
-            if(MovieClip(root).currentLabel == "gaming")
-            {
-               if(this.curbullets <= 0 || this.curbullets < this.maxbullets / 2 && this.picken_by != -1 && !MovieClip(root).mens[this.picken_by].dead && MovieClip(root).mens[this.picken_by].curwea == this.idd && !MovieClip(root).mens[this.picken_by].act_fire)
-               {
-                  this.gotoAndPlay(10);
-               }
-               else
-               {
-                  this.xpos1 = 0.4;
-                  this.xpos2 = 1;
-                  this.ready = true;
-                  this.gotoAndStop(2);
-               }
-            }
-         }
-      }
-      
-      internal function frame40() : *
-      {
-         this.xpos1 = 0.4;
-         this.xpos2 = 1;
-         this.curbullets = this.maxbullets;
-         trace(this.curbullets);
-         this.ready = true;
-         this.gotoAndStop(2);
       }
       
       public function onmade() : void
@@ -126,15 +68,27 @@ package
          this.gotoAndStop(2);
       }
       
-      internal function frame23() : *
+      internal function frame1() : *
       {
+      }
+      
+      internal function frame4() : *
+      {
+         --this.curbullets;
          if(MovieClip(root) != null)
          {
             if(MovieClip(root).currentLabel == "gaming")
             {
-               if(this.picken_by == -1 || MovieClip(root).mens[this.picken_by].curwea != this.idd)
+               if(this.curbullets <= 0 || this.curbullets < this.maxbullets / 2 && this.picken_by != -1 && !MovieClip(root).mens[this.picken_by].dead && MovieClip(root).mens[this.picken_by].curwea == this.idd && !MovieClip(root).mens[this.picken_by].act_fire)
                {
-                  this.gotoAndPlay(20);
+                  this.gotoAndPlay(10);
+               }
+               else
+               {
+                  this.xpos1 = 0.4;
+                  this.xpos2 = 1;
+                  this.ready = true;
+                  this.gotoAndStop(2);
                }
             }
          }
@@ -149,17 +103,71 @@ package
                if(this.picken_by == -1 || MovieClip(root).mens[this.picken_by].curwea != this.idd)
                {
                   this.gotoAndPlay(11);
+                  this.floatframe = 11;
                }
             }
          }
+      }
+      
+      internal function frame15() : *
+      {
+         this.xpos1 = 0.3;
+         this.xpos2 = 0.7;
+      }
+      
+      internal function frame23() : *
+      {
+         if(MovieClip(root) != null)
+         {
+            if(MovieClip(root).currentLabel == "gaming")
+            {
+               if(this.picken_by == -1 || MovieClip(root).mens[this.picken_by].curwea != this.idd)
+               {
+                  this.gotoAndPlay(20);
+                  this.floatframe = 20;
+               }
+            }
+         }
+      }
+      
+      internal function frame25() : *
+      {
+         this.xpos1 = 0.3;
+         this.xpos2 = 1;
+      }
+      
+      internal function frame38() : *
+      {
+         if(MovieClip(root) != null)
+         {
+            if(MovieClip(root).currentLabel == "gaming")
+            {
+               if(this.picken_by == -1 || MovieClip(root).mens[this.picken_by].curwea != this.idd)
+               {
+                  this.gotoAndPlay(35);
+                  this.floatframe = 35;
+               }
+            }
+         }
+      }
+      
+      internal function frame40() : *
+      {
+         this.xpos1 = 0.4;
+         this.xpos2 = 1;
+         this.curbullets = this.maxbullets;
+         this.ready = true;
+         this.gotoAndStop(2);
       }
    }
 }
 
 namespace namespace1 = "adobe.utils";
 namespace namespace2 = "flash.desktop";
-namespace namespace3 = "flash.printing";
-namespace namespace4 = "flash.profiler";
-namespace namespace5 = "flash.sampler";
-namespace namespace6 = "flash.text.engine";
-namespace namespace7 = "flash.xml";
+namespace namespace3 = "flash.globalization";
+namespace namespace4 = "flash.printing";
+namespace namespace5 = "flash.profiler";
+namespace namespace6 = "flash.sampler";
+namespace namespace7 = "flash.sensors";
+namespace namespace8 = "flash.text.engine";
+namespace namespace9 = "flash.xml";

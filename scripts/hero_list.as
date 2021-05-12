@@ -4,11 +4,11 @@ package
    import flash.display.SimpleButton;
    import flash.text.TextField;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol998")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol1095")]
    public dynamic class hero_list extends MovieClip
    {
       
-      public var vbtn1:SimpleButton;
+      public var f1:TextField;
       
       public var f2:TextField;
       
@@ -18,7 +18,7 @@ package
       
       public var f5:TextField;
       
-      public var f1:TextField;
+      public var vbtn1:SimpleButton;
       
       public var vbtn2:SimpleButton;
       

@@ -2,13 +2,13 @@ package
 {
    import flash.display.BitmapData;
    
-   [Embed(source="/_assets/474_panel_top2.png")]
+   [Embed(source="/_assets/541_panel_top2.png")]
    public dynamic class panel_top2 extends BitmapData
    {
       
-      public function panel_top2(w:Number, h:Number)
+      public function panel_top2(param1:int = 133, param2:int = 37)
       {
-         super(w,h);
+         super(param1,param2);
       }
    }
 }

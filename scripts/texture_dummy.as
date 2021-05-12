@@ -2,7 +2,7 @@ package
 {
    import flash.display.MovieClip;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol928")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol1032")]
    public dynamic class texture_dummy extends MovieClip
    {
       

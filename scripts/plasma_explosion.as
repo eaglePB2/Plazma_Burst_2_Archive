@@ -2,7 +2,7 @@ package
 {
    import flash.media.Sound;
    
-   [Embed(source="/_assets/94_plasma_explosion.mp3")]
+   [Embed(source="/_assets/128_plasma_explosion.mp3")]
    public dynamic class plasma_explosion extends Sound
    {
       

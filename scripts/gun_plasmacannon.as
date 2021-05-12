@@ -9,8 +9,10 @@ package
    import flash.geom.*;
    import flash.media.*;
    import flash.net.*;
+   import flash.net.drm.*;
    import flash.system.*;
    import flash.text.*;
+   import flash.text.ime.*;
    import flash.ui.*;
    import flash.utils.*;
    
@@ -21,8 +23,10 @@ package
    use namespace namespace5;
    use namespace namespace6;
    use namespace namespace7;
+   use namespace namespace8;
+   use namespace namespace9;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol831")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol927")]
    public dynamic class gun_plasmacannon extends MovieClip
    {
       
@@ -30,10 +34,6 @@ package
       {
          super();
          addFrameScript(0,this.frame1,54,this.frame55);
-      }
-      
-      internal function frame1() : *
-      {
       }
       
       public function onmade() : void
@@ -92,6 +92,10 @@ package
          this.gotoAndStop(2);
       }
       
+      internal function frame1() : *
+      {
+      }
+      
       internal function frame55() : *
       {
          this.ready = true;
@@ -102,8 +106,10 @@ package
 
 namespace namespace1 = "adobe.utils";
 namespace namespace2 = "flash.desktop";
-namespace namespace3 = "flash.printing";
-namespace namespace4 = "flash.profiler";
-namespace namespace5 = "flash.sampler";
-namespace namespace6 = "flash.text.engine";
-namespace namespace7 = "flash.xml";
+namespace namespace3 = "flash.globalization";
+namespace namespace4 = "flash.printing";
+namespace namespace5 = "flash.profiler";
+namespace namespace6 = "flash.sampler";
+namespace namespace7 = "flash.sensors";
+namespace namespace8 = "flash.text.engine";
+namespace namespace9 = "flash.xml";

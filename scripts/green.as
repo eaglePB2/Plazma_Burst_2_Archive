@@ -2,13 +2,13 @@ package
 {
    import flash.display.BitmapData;
    
-   [Embed(source="/_assets/224_green.jpg")]
+   [Embed(source="/_assets/279_green.jpg")]
    public dynamic class green extends BitmapData
    {
       
-      public function green(w:Number, h:Number)
+      public function green(param1:int = 64, param2:int = 64)
       {
-         super(w,h);
+         super(param1,param2);
       }
    }
 }

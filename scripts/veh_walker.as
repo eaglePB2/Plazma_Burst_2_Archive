@@ -9,8 +9,10 @@ package
    import flash.geom.*;
    import flash.media.*;
    import flash.net.*;
+   import flash.net.drm.*;
    import flash.system.*;
    import flash.text.*;
+   import flash.text.ime.*;
    import flash.ui.*;
    import flash.utils.*;
    
@@ -21,22 +23,24 @@ package
    use namespace namespace5;
    use namespace namespace6;
    use namespace namespace7;
+   use namespace namespace8;
+   use namespace namespace9;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol910")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol1014")]
    public dynamic class veh_walker extends MovieClip
    {
+      
+      public var gui:MovieClip;
+      
+      public var leg1b:MovieClip;
+      
+      public var leg2b:MovieClip;
+      
+      public var carbody:MovieClip;
       
       public var leg1:MovieClip;
       
       public var leg2:MovieClip;
-      
-      public var leg2b:MovieClip;
-      
-      public var gui:MovieClip;
-      
-      public var carbody:MovieClip;
-      
-      public var leg1b:MovieClip;
       
       public function veh_walker()
       {
@@ -52,8 +56,10 @@ package
 
 namespace namespace1 = "adobe.utils";
 namespace namespace2 = "flash.desktop";
-namespace namespace3 = "flash.printing";
-namespace namespace4 = "flash.profiler";
-namespace namespace5 = "flash.sampler";
-namespace namespace6 = "flash.text.engine";
-namespace namespace7 = "flash.xml";
+namespace namespace3 = "flash.globalization";
+namespace namespace4 = "flash.printing";
+namespace namespace5 = "flash.profiler";
+namespace namespace6 = "flash.sampler";
+namespace namespace7 = "flash.sensors";
+namespace namespace8 = "flash.text.engine";
+namespace namespace9 = "flash.xml";

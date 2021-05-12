@@ -9,8 +9,10 @@ package
    import flash.geom.*;
    import flash.media.*;
    import flash.net.*;
+   import flash.net.drm.*;
    import flash.system.*;
    import flash.text.*;
+   import flash.text.ime.*;
    import flash.ui.*;
    import flash.utils.*;
    
@@ -21,51 +23,41 @@ package
    use namespace namespace5;
    use namespace namespace6;
    use namespace namespace7;
+   use namespace namespace8;
+   use namespace namespace9;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol471")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol538")]
    public dynamic class decor extends MovieClip
    {
       
-      public var rr:*;
-      
-      public var rr2t:*;
-      
-      public var rays:ag_rays;
-      
-      public var rays3:ag_rays2;
-      
       public var rays_last:ag_rays2;
-      
-      public var rays2x:MovieClip;
       
       public var rays2:ag_rays2;
       
       public var signn:TextField;
       
+      public var rays3:ag_rays2;
+      
+      public var rays_not_last:MovieClip;
+      
+      public var rays2x:MovieClip;
+      
+      public var rays:ag_rays;
+      
       public var rays3x:MovieClip;
+      
+      public var rr:*;
       
       public var rr2:*;
       
       public var rr3:*;
       
-      public var rays_not_last:MovieClip;
+      public var rr2t:*;
       
       public function decor()
       {
          super();
          addFrameScript(3,this.frame4,4,this.frame5,5,this.frame6,15,this.frame16);
-      }
-      
-      internal function frame16() : *
-      {
-         this.rays_last.visible = false;
-         this.rr2t = MovieClip(root).graphics_3d_front.addChildAt(new ag_rays2(),MovieClip(root).graphics_3d_front.numChildren);
-         this.rr2t.x = this.x + this.rays_last.x;
-         this.rr2t.y = this.y + this.rays_last.y;
-         this.rr2t.scaleX = this.rays_last.scaleX;
-         this.rr2t.scaleY = this.rays_last.scaleY;
-         this.rr2t.rotation = this.rays_last.rotation;
-         this.rr2t.filters = this.rays_last.filters;
       }
       
       internal function frame4() : *
@@ -97,13 +89,27 @@ package
          this.rr3.rotation = this.rays3.rotation;
          this.rr3.filters = this.rays3.filters;
       }
+      
+      internal function frame16() : *
+      {
+         this.rays_last.visible = false;
+         this.rr2t = MovieClip(root).graphics_3d_front.addChildAt(new ag_rays2(),MovieClip(root).graphics_3d_front.numChildren);
+         this.rr2t.x = this.x + this.rays_last.x;
+         this.rr2t.y = this.y + this.rays_last.y;
+         this.rr2t.scaleX = this.rays_last.scaleX;
+         this.rr2t.scaleY = this.rays_last.scaleY;
+         this.rr2t.rotation = this.rays_last.rotation;
+         this.rr2t.filters = this.rays_last.filters;
+      }
    }
 }
 
 namespace namespace1 = "adobe.utils";
 namespace namespace2 = "flash.desktop";
-namespace namespace3 = "flash.printing";
-namespace namespace4 = "flash.profiler";
-namespace namespace5 = "flash.sampler";
-namespace namespace6 = "flash.text.engine";
-namespace namespace7 = "flash.xml";
+namespace namespace3 = "flash.globalization";
+namespace namespace4 = "flash.printing";
+namespace namespace5 = "flash.profiler";
+namespace namespace6 = "flash.sampler";
+namespace namespace7 = "flash.sensors";
+namespace namespace8 = "flash.text.engine";
+namespace namespace9 = "flash.xml";

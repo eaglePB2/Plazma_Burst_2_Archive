@@ -17,80 +17,6 @@ package fl.motion
          super();
       }
       
-      public static function rotateAxis(param1:Matrix3D, param2:Number, param3:int) : Matrix3D
-      {
-         var _loc7_:Vector3D = null;
-         var _loc8_:Array = null;
-         var _loc9_:int = 0;
-         var _loc10_:Vector.<Number> = null;
-         var _loc11_:Vector3D = null;
-         var _loc4_:Matrix3D = new Matrix3D();
-         var _loc5_:Vector3D = getVector(param1,param3);
-         _loc4_.prependRotation(param2 * 180 / Math.PI,_loc5_);
-         var _loc6_:int = 0;
-         while(_loc6_ < 3)
-         {
-            if(_loc6_ != param3)
-            {
-               _loc7_ = getVector(param1,_loc6_);
-               _loc8_ = new Array(3);
-               _loc9_ = 0;
-               while(_loc9_ < 3)
-               {
-                  _loc11_ = getVector(_loc4_,_loc9_);
-                  _loc8_[_loc9_] = _loc7_.dotProduct(_loc11_);
-                  _loc9_++;
-               }
-               _loc7_.x = _loc8_[0];
-               _loc7_.y = _loc8_[1];
-               _loc7_.z = _loc8_[2];
-               _loc7_.w = 0;
-               _loc7_ = normalizeVector(_loc7_);
-               _loc10_ = Vector.<Number>(getRawDataVector(param1));
-               _loc10_[_loc6_ * 4] = _loc7_.x;
-               _loc10_[_loc6_ * 4 + 1] = _loc7_.y;
-               _loc10_[_loc6_ * 4 + 2] = _loc7_.z;
-               _loc10_[_loc6_ * 4 + 3] = _loc7_.w;
-               param1 = new Matrix3D(Vector.<Number>(_loc10_));
-            }
-            _loc6_++;
-         }
-         return param1;
-      }
-      
-      public static function getMatrix3D(param1:Vector3D, param2:Vector3D, param3:Vector3D, param4:Vector3D) : Matrix3D
-      {
-         var _loc5_:Vector.<Number> = new Vector.<Number>();
-         _loc5_[0] = param1.x;
-         _loc5_[1] = param1.y;
-         _loc5_[2] = param1.z;
-         _loc5_[3] = param1.w;
-         _loc5_[4] = param2.x;
-         _loc5_[5] = param2.y;
-         _loc5_[6] = param2.z;
-         _loc5_[7] = param2.w;
-         _loc5_[8] = param3.x;
-         _loc5_[9] = param3.y;
-         _loc5_[10] = param3.z;
-         _loc5_[11] = param3.w;
-         _loc5_[12] = param4.x;
-         _loc5_[13] = param4.y;
-         _loc5_[14] = param4.z;
-         _loc5_[15] = param4.w;
-         return new Matrix3D(_loc5_);
-      }
-      
-      public static function normalizeVector(param1:Vector3D) : Vector3D
-      {
-         var _loc2_:Number = 1 / param1.length;
-         var _loc3_:Vector3D = new Vector3D();
-         _loc3_.x = param1.x * _loc2_;
-         _loc3_.y = param1.y * _loc2_;
-         _loc3_.z = param1.z * _loc2_;
-         _loc3_.w = param1.w;
-         return _loc3_;
-      }
-      
       public static function rotateAboutAxis(param1:Number, param2:int) : Matrix3D
       {
          var _loc3_:Number = Math.cos(param1);
@@ -170,6 +96,80 @@ package fl.motion
             default:
                return new Vector3D(0,0,0,0);
          }
+      }
+      
+      public static function getMatrix3D(param1:Vector3D, param2:Vector3D, param3:Vector3D, param4:Vector3D) : Matrix3D
+      {
+         var _loc5_:Vector.<Number> = new Vector.<Number>();
+         _loc5_[0] = param1.x;
+         _loc5_[1] = param1.y;
+         _loc5_[2] = param1.z;
+         _loc5_[3] = param1.w;
+         _loc5_[4] = param2.x;
+         _loc5_[5] = param2.y;
+         _loc5_[6] = param2.z;
+         _loc5_[7] = param2.w;
+         _loc5_[8] = param3.x;
+         _loc5_[9] = param3.y;
+         _loc5_[10] = param3.z;
+         _loc5_[11] = param3.w;
+         _loc5_[12] = param4.x;
+         _loc5_[13] = param4.y;
+         _loc5_[14] = param4.z;
+         _loc5_[15] = param4.w;
+         return new Matrix3D(_loc5_);
+      }
+      
+      public static function rotateAxis(param1:Matrix3D, param2:Number, param3:int) : Matrix3D
+      {
+         var _loc7_:Vector3D = null;
+         var _loc8_:Array = null;
+         var _loc9_:int = 0;
+         var _loc10_:Vector.<Number> = null;
+         var _loc11_:Vector3D = null;
+         var _loc4_:Matrix3D = new Matrix3D();
+         var _loc5_:Vector3D = getVector(param1,param3);
+         _loc4_.prependRotation(param2 * 180 / Math.PI,_loc5_);
+         var _loc6_:int = 0;
+         while(_loc6_ < 3)
+         {
+            if(_loc6_ != param3)
+            {
+               _loc7_ = getVector(param1,_loc6_);
+               _loc8_ = new Array(3);
+               _loc9_ = 0;
+               while(_loc9_ < 3)
+               {
+                  _loc11_ = getVector(_loc4_,_loc9_);
+                  _loc8_[_loc9_] = _loc7_.dotProduct(_loc11_);
+                  _loc9_++;
+               }
+               _loc7_.x = _loc8_[0];
+               _loc7_.y = _loc8_[1];
+               _loc7_.z = _loc8_[2];
+               _loc7_.w = 0;
+               _loc7_ = normalizeVector(_loc7_);
+               _loc10_ = Vector.<Number>(getRawDataVector(param1));
+               _loc10_[_loc6_ * 4] = _loc7_.x;
+               _loc10_[_loc6_ * 4 + 1] = _loc7_.y;
+               _loc10_[_loc6_ * 4 + 2] = _loc7_.z;
+               _loc10_[_loc6_ * 4 + 3] = _loc7_.w;
+               param1 = new Matrix3D(Vector.<Number>(_loc10_));
+            }
+            _loc6_++;
+         }
+         return param1;
+      }
+      
+      public static function normalizeVector(param1:Vector3D) : Vector3D
+      {
+         var _loc2_:Number = 1 / param1.length;
+         var _loc3_:Vector3D = new Vector3D();
+         _loc3_.x = param1.x * _loc2_;
+         _loc3_.y = param1.y * _loc2_;
+         _loc3_.z = param1.z * _loc2_;
+         _loc3_.w = param1.w;
+         return _loc3_;
       }
       
       public static function getRawDataVector(param1:Matrix3D) : Vector.<Number>

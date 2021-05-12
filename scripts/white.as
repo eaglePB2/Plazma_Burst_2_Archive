@@ -2,13 +2,13 @@ package
 {
    import flash.display.BitmapData;
    
-   [Embed(source="/_assets/213_white.jpg")]
+   [Embed(source="/_assets/262_white.jpg")]
    public dynamic class white extends BitmapData
    {
       
-      public function white(w:Number, h:Number)
+      public function white(param1:int = 100, param2:int = 100)
       {
-         super(w,h);
+         super(param1,param2);
       }
    }
 }

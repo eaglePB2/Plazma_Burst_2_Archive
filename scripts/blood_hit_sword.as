@@ -2,7 +2,7 @@ package
 {
    import flash.media.Sound;
    
-   [Embed(source="/_assets/190_blood_hit_sword.mp3")]
+   [Embed(source="/_assets/240_blood_hit_sword.mp3")]
    public dynamic class blood_hit_sword extends Sound
    {
       

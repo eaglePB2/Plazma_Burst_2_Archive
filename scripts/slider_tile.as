@@ -2,13 +2,13 @@ package
 {
    import flash.display.BitmapData;
    
-   [Embed(source="/_assets/415_slider_tile.jpg")]
+   [Embed(source="/_assets/482_slider_tile.jpg")]
    public dynamic class slider_tile extends BitmapData
    {
       
-      public function slider_tile(w:Number, h:Number)
+      public function slider_tile(param1:int = 30, param2:int = 110)
       {
-         super(w,h);
+         super(param1,param2);
       }
    }
 }

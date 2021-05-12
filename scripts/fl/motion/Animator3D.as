@@ -1,6 +1,7 @@
 package fl.motion
 {
    import flash.display.DisplayObject;
+   import flash.display.MovieClip;
    import flash.geom.Matrix;
    import flash.geom.Matrix3D;
    import flash.geom.Point;
@@ -8,6 +9,8 @@ package fl.motion
    
    public class Animator3D extends AnimatorBase
    {
+      
+      private static var IDENTITY_MATRIX:Matrix = new Matrix();
       
       protected static const EPSILON:Number = 1e-8;
       
@@ -22,6 +25,11 @@ package fl.motion
          this._initialPosition = null;
          this._initialMatrixOfTarget = null;
          this._isAnimator3D = true;
+      }
+      
+      protected static function getSign(param1:Number) : int
+      {
+         return param1 < -EPSILON ? -1 : (param1 > EPSILON ? 1 : 0);
       }
       
       protected static function convertMatrixToMatrix3D(param1:Matrix) : Matrix3D
@@ -46,9 +54,43 @@ package fl.motion
          return new Matrix3D(_loc2_);
       }
       
-      protected static function getSign(param1:Number) : int
+      protected static function matrices3DEqual(param1:Matrix3D, param2:Matrix3D) : Boolean
       {
-         return param1 < -EPSILON ? -1 : (param1 > EPSILON ? 1 : 0);
+         var _loc3_:Vector.<Number> = param1.rawData;
+         var _loc4_:Vector.<Number> = param2.rawData;
+         if(_loc3_ == null || _loc3_.length != 16 || _loc4_ == null || _loc4_.length != 16)
+         {
+            return false;
+         }
+         var _loc5_:int = 0;
+         while(_loc5_ < 16)
+         {
+            if(_loc3_[_loc5_] != _loc4_[_loc5_])
+            {
+               return false;
+            }
+            _loc5_++;
+         }
+         return true;
+      }
+      
+      override public function set initialPosition(param1:Array) : void
+      {
+         if(param1.length == 3)
+         {
+            this._initialPosition = new Vector3D();
+            this._initialPosition.x = param1[0];
+            this._initialPosition.y = param1[1];
+            this._initialPosition.z = param1[2];
+         }
+      }
+      
+      override protected function setTargetState() : void
+      {
+         if(!motionArray && this._target.transform.matrix != null)
+         {
+            this._initialMatrixOfTarget = convertMatrixToMatrix3D(this._target.transform.matrix);
+         }
       }
       
       override protected function setTime3D(param1:int, param2:MotionBase) : Boolean
@@ -64,14 +106,31 @@ package fl.motion
          var _loc12_:Matrix = null;
          var _loc13_:Matrix3D = null;
          var _loc3_:Matrix3D = param2.getMatrix3D(param1) as Matrix3D;
+         if(Boolean(motionArray) && param2 != _lastMotionUsed)
+         {
+            this.transformationPoint = param2.motion_internal::transformationPoint ? param2.motion_internal::transformationPoint : new Point(0,0);
+            if(param2.motion_internal::initialPosition)
+            {
+               this.initialPosition = param2.motion_internal::initialPosition;
+            }
+            else
+            {
+               this._initialPosition = null;
+            }
+            _lastMotionUsed = param2;
+         }
          if(_loc3_)
          {
-            _loc4_ = _loc3_.clone();
-            if(this._initialMatrixOfTarget)
+            if(!motionArray || !_lastMatrix3DApplied || !matrices3DEqual(_loc3_,Matrix3D(_lastMatrix3DApplied)))
             {
-               _loc4_.append(this._initialMatrixOfTarget);
+               _loc4_ = _loc3_.clone();
+               if(this._initialMatrixOfTarget)
+               {
+                  _loc4_.append(this._initialMatrixOfTarget);
+               }
+               this._target.transform.matrix3D = _loc4_;
+               _lastMatrix3DApplied = _loc3_;
             }
-            this._target.transform.matrix3D = _loc4_;
             return true;
          }
          if(param2.is3D)
@@ -102,27 +161,21 @@ package fl.motion
             {
                _loc5_.append(this._initialMatrixOfTarget);
             }
-            this._target.transform.matrix3D = _loc5_;
+            if(!motionArray || !_lastMatrix3DApplied || !matrices3DEqual(_loc5_,Matrix3D(_lastMatrix3DApplied)))
+            {
+               this._target.transform.matrix3D = _loc5_;
+               _lastMatrix3DApplied = _loc5_;
+            }
          }
          return false;
       }
       
-      override public function set initialPosition(param1:Array) : void
+      override protected function removeChildTarget(param1:MovieClip, param2:DisplayObject, param3:String) : void
       {
-         if(param1.length == 3)
+         super.removeChildTarget(param1,param2,param3);
+         if(param2.transform.matrix3D != null)
          {
-            this._initialPosition = new Vector3D();
-            this._initialPosition.x = param1[0];
-            this._initialPosition.y = param1[1];
-            this._initialPosition.z = param1[2];
-         }
-      }
-      
-      override protected function setTargetState() : void
-      {
-         if(this._target.transform.matrix != null)
-         {
-            this._initialMatrixOfTarget = convertMatrixToMatrix3D(this._target.transform.matrix);
+            param2.transform.matrix = IDENTITY_MATRIX;
          }
       }
       

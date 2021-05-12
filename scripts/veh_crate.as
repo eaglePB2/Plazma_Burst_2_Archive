@@ -2,9 +2,11 @@ package
 {
    import flash.display.MovieClip;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol898")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol1002")]
    public dynamic class veh_crate extends MovieClip
    {
+      
+      public var gui:MovieClip;
       
       public var g0:MovieClip;
       
@@ -25,8 +27,6 @@ package
       public var g8:MovieClip;
       
       public var g9:MovieClip;
-      
-      public var gui:MovieClip;
       
       public function veh_crate()
       {

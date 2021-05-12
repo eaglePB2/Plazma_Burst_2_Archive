@@ -1,1 +1,1 @@
-GAMEPLAY:
+%HERO_NAME%'s equipment
