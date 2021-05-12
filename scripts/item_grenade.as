@@ -22,7 +22,7 @@ package
    use namespace namespace6;
    use namespace namespace7;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol396")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol431")]
    public dynamic class item_grenade extends MovieClip
    {
       
@@ -54,6 +54,7 @@ package
          this.stat_bullets = 3;
          this.stat_class = 0;
          this.stat_cursor = 1;
+         this.nadekind = 1;
          this.cost = 200;
          this.costupg = 0;
          this.len1 = 0;

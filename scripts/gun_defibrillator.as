@@ -22,17 +22,17 @@ package
    use namespace namespace6;
    use namespace namespace7;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol813")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol884")]
    public dynamic class gun_defibrillator extends MovieClip
    {
       
       public function gun_defibrillator()
       {
          super();
-         addFrameScript(0,this.frame1,29,this.frame30);
+         addFrameScript(0,this.frame1,24,this.frame25);
       }
       
-      internal function frame30() : *
+      internal function frame25() : *
       {
          this.ready = true;
          this.gotoAndStop(2);

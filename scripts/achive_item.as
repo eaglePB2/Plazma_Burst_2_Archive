@@ -3,7 +3,7 @@ package
    import flash.display.MovieClip;
    import flash.text.TextField;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol253")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol264")]
    public dynamic class achive_item extends MovieClip
    {
       

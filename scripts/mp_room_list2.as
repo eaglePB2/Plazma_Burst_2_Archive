@@ -3,7 +3,7 @@ package
    import flash.display.MovieClip;
    import flash.text.TextField;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol938")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol1012")]
    public dynamic class mp_room_list2 extends MovieClip
    {
       

@@ -22,7 +22,7 @@ package
    use namespace namespace6;
    use namespace namespace7;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol233")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol287")]
    public dynamic class gun_pistol3 extends MovieClip
    {
       
@@ -57,6 +57,7 @@ package
          this.xpos2 = 1;
          this.ready = true;
          this.stat_power = 0.7;
+         this.stat_power = 1.5;
          this.stat_count = 1;
          this.stat_averange = 0.02;
          this.stat_averange_min = 0;
@@ -107,16 +108,22 @@ package
       internal function frame8() : *
       {
          --this.curbullets;
-         if(this.curbullets > 0)
+         if(MovieClip(root) != null)
          {
-            this.xpos1 = 0.9;
-            this.xpos2 = 1;
-            this.ready = true;
-            this.gotoAndStop(2);
-         }
-         else
-         {
-            this.gotoAndPlay(14);
+            if(MovieClip(root).currentLabel == "gaming")
+            {
+               if(this.curbullets <= 0 || this.curbullets < this.maxbullets / 2 && this.picken_by != -1 && !MovieClip(root).mens[this.picken_by].dead && MovieClip(root).mens[this.picken_by].curwea == this.idd && !MovieClip(root).mens[this.picken_by].act_fire)
+               {
+                  this.gotoAndPlay(14);
+               }
+               else
+               {
+                  this.xpos1 = 0.9;
+                  this.xpos2 = 1;
+                  this.ready = true;
+                  this.gotoAndStop(2);
+               }
+            }
          }
       }
       

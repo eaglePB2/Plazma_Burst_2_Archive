@@ -22,7 +22,7 @@ package
    use namespace namespace6;
    use namespace namespace7;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol463")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol498")]
    public dynamic class explosion_plasma extends MovieClip
    {
       

@@ -23,7 +23,7 @@ package pb2_re34_fla
    use namespace namespace6;
    use namespace namespace7;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol1034")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol1108")]
    public dynamic class menu_button_31 extends MovieClip
    {
       

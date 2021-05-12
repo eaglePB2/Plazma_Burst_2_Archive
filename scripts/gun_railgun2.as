@@ -22,7 +22,7 @@ package
    use namespace namespace6;
    use namespace namespace7;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol454")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol489")]
    public dynamic class gun_railgun2 extends MovieClip
    {
       
@@ -89,6 +89,10 @@ package
                this.stat_averange *= 0.5;
                this.stat_power *= 1.25;
             }
+         }
+         else
+         {
+            this.stat_averange *= 0.5;
          }
          this.forcars = false;
          MovieClip(root).create_gun(this);

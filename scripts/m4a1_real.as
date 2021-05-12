@@ -22,7 +22,7 @@ package
    use namespace namespace6;
    use namespace namespace7;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol229")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol291")]
    public dynamic class m4a1_real extends MovieClip
    {
       
@@ -65,16 +65,22 @@ package
       internal function frame4() : *
       {
          --this.curbullets;
-         if(this.curbullets > 0)
+         if(MovieClip(root) != null)
          {
-            this.xpos1 = 0.4;
-            this.xpos2 = 1;
-            this.ready = true;
-            this.gotoAndStop(2);
-         }
-         else
-         {
-            this.gotoAndPlay(10);
+            if(MovieClip(root).currentLabel == "gaming")
+            {
+               if(this.curbullets <= 0 || this.curbullets < this.maxbullets / 2 && this.picken_by != -1 && !MovieClip(root).mens[this.picken_by].dead && MovieClip(root).mens[this.picken_by].curwea == this.idd && !MovieClip(root).mens[this.picken_by].act_fire)
+               {
+                  this.gotoAndPlay(10);
+               }
+               else
+               {
+                  this.xpos1 = 0.4;
+                  this.xpos2 = 1;
+                  this.ready = true;
+                  this.gotoAndStop(2);
+               }
+            }
          }
       }
       
@@ -96,12 +102,12 @@ package
          this.attachment = 1;
          this.xpos1 = 0.4;
          this.xpos2 = 1;
-         this.stat_power = 0.5;
+         this.stat_power = 1.2;
          this.stat_count = 1;
          this.stat_averange = 0.05;
          this.stat_averange_min = 0;
          this.stat_averange_max = 0.4;
-         this.stat_averange_add = 0.15;
+         this.stat_averange_add = 0.07;
          this.stat_averange_substract = 0.03;
          this.stat_bullets = 15;
          this.stat_class = 0;
