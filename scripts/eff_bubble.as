@@ -26,7 +26,7 @@ package
    use namespace namespace8;
    use namespace namespace9;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol1440")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol1446")]
    public dynamic class eff_bubble extends MovieClip
    {
       

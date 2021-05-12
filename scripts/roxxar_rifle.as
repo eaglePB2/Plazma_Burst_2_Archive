@@ -26,7 +26,7 @@ package
    use namespace namespace8;
    use namespace namespace9;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol556")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol563")]
    public dynamic class roxxar_rifle extends MovieClip
    {
       
@@ -55,7 +55,7 @@ package
          this.stat_averange_substract = 0.01;
          this.stat_bullets = 34;
          this.stat_class = 0;
-         this.sou = MovieClip(root).s_wea_shotgun_alt;
+         this.sou = MovieClip(root).s_wea_roxxar_rifle;
          this.stat_cursor = 0;
          this.cost = 1300;
          this.costupg = 200;

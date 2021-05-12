@@ -1,1 +1,1 @@
-CREDITS: 
+%HERO_NAME%'s equipment

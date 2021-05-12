@@ -26,7 +26,7 @@ package
    use namespace namespace8;
    use namespace namespace9;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol1634")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol1640")]
    public dynamic class ditzy_focus_beam extends MovieClip
    {
       
@@ -84,7 +84,7 @@ package
          else if(this.bullets < 20)
          {
             this.bullets = 20;
-            MovieClip(root).PlaySound(MovieClip(root).s_beam5_recharge,this.x,this.y);
+            MovieClip(root).PlaySound(MovieClip(root).s_beam5_rechargeB,this.x,this.y);
          }
       }
       

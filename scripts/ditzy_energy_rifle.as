@@ -26,7 +26,7 @@ package
    use namespace namespace8;
    use namespace namespace9;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol1639")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol1645")]
    public dynamic class ditzy_energy_rifle extends MovieClip
    {
       
@@ -53,7 +53,7 @@ package
          this.stat_averange_substract = 0.004;
          this.stat_bullets = 6;
          this.stat_class = 0;
-         this.sou = MovieClip(root).s_wea_railgun;
+         this.sou = MovieClip(root).s_wea_ditzy_energy_rifle;
          this.stat_cursor = 2;
          this.cost = 2500;
          this.costupg = 850;

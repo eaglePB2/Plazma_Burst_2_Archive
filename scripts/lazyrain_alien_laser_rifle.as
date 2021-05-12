@@ -26,7 +26,7 @@ package
    use namespace namespace8;
    use namespace namespace9;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol1413")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol1419")]
    public dynamic class lazyrain_alien_laser_rifle extends MovieClip
    {
       
@@ -84,7 +84,7 @@ package
          else if(this.bullets < 60)
          {
             this.bullets = 60;
-            MovieClip(root).PlaySound(MovieClip(root).s_beam1_recharge,this.x,this.y);
+            MovieClip(root).PlaySound(MovieClip(root).s_beam1_rechargeB,this.x,this.y);
          }
       }
       

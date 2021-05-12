@@ -5,11 +5,12 @@
   </g>
   <defs>
     <linearGradient gradientTransform="matrix(0.0, 0.0034, -0.0049, 0.0, 0.0, 0.0)" gradientUnits="userSpaceOnUse" id="gradient0" spreadMethod="pad" x1="-819.2" x2="819.2">
-      <stop offset="0.0" stop-color="#0099ff" stop-opacity="0.0"/>
-      <stop offset="0.19215686274509805" stop-color="#44a2ff" stop-opacity="0.0"/>
-      <stop offset="0.5490196078431373" stop-color="#ffffff" stop-opacity="0.0"/>
-      <stop offset="0.8627450980392157" stop-color="#44a2ff" stop-opacity="0.0"/>
-      <stop offset="1.0" stop-color="#0099ff" stop-opacity="0.0"/>
+      <stop offset="0.0" stop-color="#ff7c00" stop-opacity="0.0"/>
+      <stop offset="0.19215686274509805" stop-color="#ff7c00" stop-opacity="0.0"/>
+      <stop offset="0.4627450980392157" stop-color="#ff7c00" stop-opacity="0.0"/>
+      <stop offset="0.5372549019607843" stop-color="#ff7c00" stop-opacity="0.0"/>
+      <stop offset="0.8627450980392157" stop-color="#ff7c00" stop-opacity="0.0"/>
+      <stop offset="1.0" stop-color="#ff7c00" stop-opacity="0.0"/>
     </linearGradient>
   </defs>
 </svg>

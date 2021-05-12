@@ -26,7 +26,7 @@ package
    use namespace namespace8;
    use namespace namespace9;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol1810")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol1816")]
    public dynamic class darkstar_1_phanx_rifle extends MovieClip
    {
       
@@ -53,7 +53,7 @@ package
          this.stat_averange_substract = 0.01;
          this.stat_bullets = 5;
          this.stat_class = 0;
-         this.sou = MovieClip(root).s_wea_real_rifle;
+         this.sou = MovieClip(root).s_wea_phanx;
          this.stat_cursor = 0;
          this.len1 = 0;
          this.len2 = 38;

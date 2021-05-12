@@ -2,7 +2,7 @@ package
 {
    import flash.media.Sound;
    
-   [Embed(source="/_assets/115_vulture_dying.mp3")]
+   [Embed(source="/_assets/120_vulture_dying.mp3")]
    public dynamic class vulture_dying extends Sound
    {
       
