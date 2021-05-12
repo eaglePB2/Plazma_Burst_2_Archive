@@ -3,9 +3,9 @@ package fl.motion
    public class AnimatorFactory3D extends AnimatorFactoryBase
    {
       
-      public function AnimatorFactory3D(param1:MotionBase, param2:Array = null)
+      public function AnimatorFactory3D(param1:MotionBase)
       {
-         super(param1,param2);
+         super(param1);
          this._is3D = true;
       }
       

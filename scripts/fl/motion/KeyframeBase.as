@@ -1,78 +1,67 @@
 package fl.motion
 {
+   import flash.display.BlendMode;
    import flash.filters.ColorMatrixFilter;
-   import flash.geom.Matrix;
    import flash.utils.*;
    
    public class KeyframeBase
    {
       
-      private var _index:int = -1;
-      
-      public var x:Number = NaN;
-      
       public var y:Number = NaN;
       
-      public var scaleX:Number = NaN;
-      
-      public var scaleY:Number = NaN;
+      public var filters:Array;
       
       public var skewX:Number = NaN;
       
       public var skewY:Number = NaN;
       
-      public var rotationConcat:Number = NaN;
+      public var blendMode:String = BlendMode.NORMAL;
       
       public var useRotationConcat:Boolean = false;
-      
-      public var filters:Array;
-      
-      public var color:Color;
-      
-      public var label:String = "";
-      
-      public var loop:String;
-      
-      public var firstFrame:String;
-      
-      public var cacheAsBitmap:Boolean = false;
-      
-      public var opaqueBackground:Object = null;
-      
-      public var blendMode:String = "normal";
-      
-      public var visible:Boolean = true;
-      
-      public var rotateDirection:String = "auto";
-      
-      public var rotateTimes:uint = 0;
-      
-      public var orientToPath:Boolean = false;
-      
-      public var blank:Boolean = false;
-      
-      public var matrix3D:Object = null;
-      
-      public var matrix:Matrix = null;
-      
-      public var z:Number = NaN;
       
       public var rotationX:Number = NaN;
       
       public var rotationY:Number = NaN;
       
+      public var firstFrame:String;
+      
+      public var cacheAsBitmap:Boolean = false;
+      
+      public var rotateTimes:uint = 0;
+      
+      public var loop:String;
+      
+      public var rotationConcat:Number = NaN;
+      
+      public var scaleX:Number = NaN;
+      
+      public var scaleY:Number = NaN;
+      
+      private var _index:int = -1;
+      
+      public var blank:Boolean = false;
+      
       public var adjustColorObjects:Dictionary = null;
+      
+      public var color:Color;
+      
+      public var orientToPath:Boolean = false;
+      
+      public var rotateDirection:String = "auto";
+      
+      public var label:String = "";
+      
+      public var x:Number = NaN;
+      
+      public var matrix3D:Object = null;
+      
+      public var z:Number = NaN;
       
       public function KeyframeBase(param1:XML = null)
       {
          super();
          this.filters = [];
          this.adjustColorObjects = new Dictionary();
-      }
-      
-      public function get index() : int
-      {
-         return this._index;
       }
       
       public function set index(param1:int) : void
@@ -84,22 +73,19 @@ package fl.motion
          }
       }
       
-      public function get rotation() : Number
+      public function getValue(param1:String) : Number
       {
-         return this.skewY;
+         return Number(this[param1]);
       }
       
-      public function set rotation(param1:Number) : void
+      public function setValue(param1:String, param2:Number) : void
       {
-         if(isNaN(this.skewX) || isNaN(this.skewY))
-         {
-            this.skewX = param1;
-         }
-         else
-         {
-            this.skewX += param1 - this.skewY;
-         }
-         this.skewY = param1;
+         this[param1] = param2;
+      }
+      
+      public function get index() : int
+      {
+         return this._index;
       }
       
       private function setDefaults() : void
@@ -140,26 +126,6 @@ package fl.motion
          {
             this.color = new Color();
          }
-      }
-      
-      public function getValue(param1:String) : Number
-      {
-         return Number(this[param1]);
-      }
-      
-      public function setValue(param1:String, param2:Number) : void
-      {
-         this[param1] = param2;
-      }
-      
-      protected function hasTween() : Boolean
-      {
-         return false;
-      }
-      
-      public function affectsTweenable(param1:String = "") : Boolean
-      {
-         return !param1 || !isNaN(this[param1]) || param1 == "color" && this.color || param1 == "filters" && this.filters.length || param1 == "matrix3D" && this.matrix3D || param1 == "matrix" && this.matrix || this.blank || this.hasTween();
       }
       
       public function setAdjustColorProperty(param1:int, param2:String, param3:*) : void
@@ -204,9 +170,37 @@ package fl.motion
          }
       }
       
+      public function affectsTweenable(param1:String = "") : Boolean
+      {
+         return !param1 || !isNaN(this[param1]) || param1 == "color" && this.color || param1 == "filters" && this.filters.length || param1 == "matrix3D" && this.matrix3D || this.blank || this.hasTween();
+      }
+      
       public function get tweensLength() : int
       {
          return 0;
+      }
+      
+      protected function hasTween() : Boolean
+      {
+         return false;
+      }
+      
+      public function set rotation(param1:Number) : void
+      {
+         if(isNaN(this.skewX) || isNaN(this.skewY))
+         {
+            this.skewX = param1;
+         }
+         else
+         {
+            this.skewX += param1 - this.skewY;
+         }
+         this.skewY = param1;
+      }
+      
+      public function get rotation() : Number
+      {
+         return this.skewY;
       }
    }
 }

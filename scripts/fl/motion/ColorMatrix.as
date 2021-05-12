@@ -15,6 +15,30 @@ package fl.motion
          LoadIdentity();
       }
       
+      public function GetFlatArray() : Array
+      {
+         var _loc4_:int = 0;
+         if(!m_matrix)
+         {
+            return null;
+         }
+         var _loc1_:Array = new Array();
+         var _loc2_:int = 0;
+         var _loc3_:int = 0;
+         while(_loc3_ < 4)
+         {
+            _loc4_ = 0;
+            while(_loc4_ < 5)
+            {
+               _loc1_[_loc2_] = m_matrix[_loc3_][_loc4_];
+               _loc2_++;
+               _loc4_++;
+            }
+            _loc3_++;
+         }
+         return _loc1_;
+      }
+      
       public function SetBrightnessMatrix(param1:Number) : void
       {
          if(!m_matrix)
@@ -40,27 +64,6 @@ package fl.motion
          m_matrix[0][4] = _loc2_;
          m_matrix[1][4] = _loc2_;
          m_matrix[2][4] = _loc2_;
-      }
-      
-      public function SetSaturationMatrix(param1:Number) : void
-      {
-         if(!m_matrix)
-         {
-            return;
-         }
-         var _loc2_:Number = 1 - param1;
-         var _loc3_:Number = _loc2_ * LUMINANCER;
-         m_matrix[0][0] = _loc3_ + param1;
-         m_matrix[1][0] = _loc3_;
-         m_matrix[2][0] = _loc3_;
-         _loc3_ = _loc2_ * LUMINANCEG;
-         m_matrix[0][1] = _loc3_;
-         m_matrix[1][1] = _loc3_ + param1;
-         m_matrix[2][1] = _loc3_;
-         _loc3_ = _loc2_ * LUMINANCEB;
-         m_matrix[0][2] = _loc3_;
-         m_matrix[1][2] = _loc3_;
-         m_matrix[2][2] = _loc3_ + param1;
       }
       
       public function SetHueMatrix(param1:Number) : void
@@ -123,28 +126,25 @@ package fl.motion
          }
       }
       
-      public function GetFlatArray() : Array
+      public function SetSaturationMatrix(param1:Number) : void
       {
-         var _loc4_:int = 0;
          if(!m_matrix)
          {
-            return null;
+            return;
          }
-         var _loc1_:Array = new Array();
-         var _loc2_:int = 0;
-         var _loc3_:int = 0;
-         while(_loc3_ < 4)
-         {
-            _loc4_ = 0;
-            while(_loc4_ < 5)
-            {
-               _loc1_[_loc2_] = m_matrix[_loc3_][_loc4_];
-               _loc2_++;
-               _loc4_++;
-            }
-            _loc3_++;
-         }
-         return _loc1_;
+         var _loc2_:Number = 1 - param1;
+         var _loc3_:Number = _loc2_ * LUMINANCER;
+         m_matrix[0][0] = _loc3_ + param1;
+         m_matrix[1][0] = _loc3_;
+         m_matrix[2][0] = _loc3_;
+         _loc3_ = _loc2_ * LUMINANCEG;
+         m_matrix[0][1] = _loc3_;
+         m_matrix[1][1] = _loc3_ + param1;
+         m_matrix[2][1] = _loc3_;
+         _loc3_ = _loc2_ * LUMINANCEB;
+         m_matrix[0][2] = _loc3_;
+         m_matrix[1][2] = _loc3_;
+         m_matrix[2][2] = _loc3_ + param1;
       }
    }
 }

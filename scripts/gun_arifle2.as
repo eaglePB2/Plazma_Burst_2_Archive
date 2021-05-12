@@ -4,14 +4,13 @@ package
    import flash.display.*;
    import flash.errors.*;
    import flash.events.*;
+   import flash.external.*;
    import flash.filters.*;
    import flash.geom.*;
    import flash.media.*;
    import flash.net.*;
-   import flash.net.drm.*;
    import flash.system.*;
    import flash.text.*;
-   import flash.text.ime.*;
    import flash.ui.*;
    import flash.utils.*;
    
@@ -22,18 +21,19 @@ package
    use namespace namespace5;
    use namespace namespace6;
    use namespace namespace7;
-   use namespace namespace8;
-   use namespace namespace9;
-   use namespace namespace10;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol368")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol730")]
    public dynamic class gun_arifle2 extends MovieClip
    {
       
       public function gun_arifle2()
       {
          super();
-         addFrameScript(0,this.frame1,14,this.frame15);
+         addFrameScript(0,this.frame1,11,this.frame12);
+      }
+      
+      internal function frame1() : *
+      {
       }
       
       public function onmade() : void
@@ -47,23 +47,49 @@ package
          this.stat_power = 1;
          this.stat_count = 2;
          this.stat_averange = 0.05;
+         this.stat_averange_min = 0;
+         this.stat_averange_max = 0.2;
+         this.stat_averange_add = 0.1;
+         this.stat_averange_substract = 0.01;
          this.stat_bullets = 4;
          this.stat_class = 0;
          this.sou = MovieClip(root).s_wea_shotgun_alt;
+         this.stat_cursor = 0;
+         if(!MovieClip(root).MP_mode)
+         {
+            if(this.upg == 0)
+            {
+               this.stat_averange *= 1.5;
+               this.stat_power *= 0.5;
+            }
+            if(this.upg == 1)
+            {
+               this.stat_averange *= 1.25;
+               this.stat_power *= 0.75;
+            }
+            if(this.upg == 2)
+            {
+               this.stat_averange *= 1;
+               this.stat_power *= 0.85;
+            }
+            if(this.upg == 3)
+            {
+               this.stat_averange *= 0.5;
+               this.stat_power *= 1;
+            }
+         }
          this.len1 = 0;
          this.len2 = 30;
          this.size1 = 7;
          this.size2 = 4;
+         this.cost = 1500;
+         this.costupg = 350;
          this.forcars = false;
          MovieClip(root).create_gun(this);
          this.gotoAndStop(2);
       }
       
-      internal function frame1() : *
-      {
-      }
-      
-      internal function frame15() : *
+      internal function frame12() : *
       {
          this.ready = true;
          this.gotoAndStop(2);
@@ -73,11 +99,8 @@ package
 
 namespace namespace1 = "adobe.utils";
 namespace namespace2 = "flash.desktop";
-namespace namespace3 = "flash.external";
-namespace namespace4 = "flash.globalization";
-namespace namespace5 = "flash.printing";
-namespace namespace6 = "flash.profiler";
-namespace namespace7 = "flash.sampler";
-namespace namespace8 = "flash.sensors";
-namespace namespace9 = "flash.text.engine";
-namespace namespace10 = "flash.xml";
+namespace namespace3 = "flash.printing";
+namespace namespace4 = "flash.profiler";
+namespace namespace5 = "flash.sampler";
+namespace namespace6 = "flash.text.engine";
+namespace namespace7 = "flash.xml";

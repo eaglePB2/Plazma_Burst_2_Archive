@@ -4,14 +4,13 @@ package
    import flash.display.*;
    import flash.errors.*;
    import flash.events.*;
+   import flash.external.*;
    import flash.filters.*;
    import flash.geom.*;
    import flash.media.*;
    import flash.net.*;
-   import flash.net.drm.*;
    import flash.system.*;
    import flash.text.*;
-   import flash.text.ime.*;
    import flash.ui.*;
    import flash.utils.*;
    
@@ -22,11 +21,8 @@ package
    use namespace namespace5;
    use namespace namespace6;
    use namespace namespace7;
-   use namespace namespace8;
-   use namespace namespace9;
-   use namespace namespace10;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol266")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol650")]
    public dynamic class gun_vehminigun extends MovieClip
    {
       
@@ -34,6 +30,10 @@ package
       {
          super();
          addFrameScript(0,this.frame1,8,this.frame9);
+      }
+      
+      internal function frame1() : *
+      {
       }
       
       public function onmade() : void
@@ -47,9 +47,14 @@ package
          this.stat_power = 1;
          this.stat_count = 1;
          this.stat_averange = 0.1;
+         this.stat_averange_min = 0;
+         this.stat_averange_max = 0;
+         this.stat_averange_add = 0;
+         this.stat_averange_substract = 0;
          this.stat_bullets = 1;
          this.stat_class = 0;
          this.sou = MovieClip(root).s_wea_vehminigun;
+         this.stat_cursor = 0;
          this.len1 = 0;
          this.len2 = 20;
          this.size1 = 9;
@@ -57,10 +62,6 @@ package
          this.forcars = true;
          MovieClip(root).create_gun(this);
          this.gotoAndStop(2);
-      }
-      
-      internal function frame1() : *
-      {
       }
       
       internal function frame9() : *
@@ -73,11 +74,8 @@ package
 
 namespace namespace1 = "adobe.utils";
 namespace namespace2 = "flash.desktop";
-namespace namespace3 = "flash.external";
-namespace namespace4 = "flash.globalization";
-namespace namespace5 = "flash.printing";
-namespace namespace6 = "flash.profiler";
-namespace namespace7 = "flash.sampler";
-namespace namespace8 = "flash.sensors";
-namespace namespace9 = "flash.text.engine";
-namespace namespace10 = "flash.xml";
+namespace namespace3 = "flash.printing";
+namespace namespace4 = "flash.profiler";
+namespace namespace5 = "flash.sampler";
+namespace namespace6 = "flash.text.engine";
+namespace namespace7 = "flash.xml";

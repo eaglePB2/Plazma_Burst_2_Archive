@@ -4,14 +4,13 @@ package
    import flash.display.*;
    import flash.errors.*;
    import flash.events.*;
+   import flash.external.*;
    import flash.filters.*;
    import flash.geom.*;
    import flash.media.*;
    import flash.net.*;
-   import flash.net.drm.*;
    import flash.system.*;
    import flash.text.*;
-   import flash.text.ime.*;
    import flash.ui.*;
    import flash.utils.*;
    
@@ -22,17 +21,34 @@ package
    use namespace namespace5;
    use namespace namespace6;
    use namespace namespace7;
-   use namespace namespace8;
-   use namespace namespace9;
-   use namespace namespace10;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol248")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol635")]
    public dynamic class bar_orange extends MovieClip
    {
       
       public var b1:MovieClip;
       
       public var b2:MovieClip;
+      
+      public var g0:MovieClip;
+      
+      public var g1:MovieClip;
+      
+      public var g2:MovieClip;
+      
+      public var g3:MovieClip;
+      
+      public var g4:MovieClip;
+      
+      public var g5:MovieClip;
+      
+      public var g6:MovieClip;
+      
+      public var g7:MovieClip;
+      
+      public var g8:MovieClip;
+      
+      public var g9:MovieClip;
       
       public function bar_orange()
       {
@@ -49,11 +65,8 @@ package
 
 namespace namespace1 = "adobe.utils";
 namespace namespace2 = "flash.desktop";
-namespace namespace3 = "flash.external";
-namespace namespace4 = "flash.globalization";
-namespace namespace5 = "flash.printing";
-namespace namespace6 = "flash.profiler";
-namespace namespace7 = "flash.sampler";
-namespace namespace8 = "flash.sensors";
-namespace namespace9 = "flash.text.engine";
-namespace namespace10 = "flash.xml";
+namespace namespace3 = "flash.printing";
+namespace namespace4 = "flash.profiler";
+namespace namespace5 = "flash.sampler";
+namespace namespace6 = "flash.text.engine";
+namespace namespace7 = "flash.xml";

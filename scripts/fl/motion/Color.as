@@ -15,17 +15,6 @@ package fl.motion
          super(param1,param2,param3,param4,param5,param6,param7,param8);
       }
       
-      public static function fromXML(param1:XML) : Color
-      {
-         return Color(new Color().parseXML(param1));
-      }
-      
-      public static function interpolateTransform(param1:ColorTransform, param2:ColorTransform, param3:Number) : ColorTransform
-      {
-         var _loc4_:Number = 1 - param3;
-         return new ColorTransform(param1.redMultiplier * _loc4_ + param2.redMultiplier * param3,param1.greenMultiplier * _loc4_ + param2.greenMultiplier * param3,param1.blueMultiplier * _loc4_ + param2.blueMultiplier * param3,param1.alphaMultiplier * _loc4_ + param2.alphaMultiplier * param3,param1.redOffset * _loc4_ + param2.redOffset * param3,param1.greenOffset * _loc4_ + param2.greenOffset * param3,param1.blueOffset * _loc4_ + param2.blueOffset * param3,param1.alphaOffset * _loc4_ + param2.alphaOffset * param3);
-      }
-      
       public static function interpolateColor(param1:uint, param2:uint, param3:Number) : uint
       {
          var _loc4_:Number = 1 - param3;
@@ -44,9 +33,24 @@ package fl.motion
          return uint(_loc13_ << 24 | _loc14_ << 16 | _loc15_ << 8 | _loc16_);
       }
       
-      public function get brightness() : Number
+      public static function interpolateTransform(param1:ColorTransform, param2:ColorTransform, param3:Number) : ColorTransform
       {
-         return this.redOffset ? 1 - this.redMultiplier : this.redMultiplier - 1;
+         var _loc4_:Number = 1 - param3;
+         return new ColorTransform(param1.redMultiplier * _loc4_ + param2.redMultiplier * param3,param1.greenMultiplier * _loc4_ + param2.greenMultiplier * param3,param1.blueMultiplier * _loc4_ + param2.blueMultiplier * param3,param1.alphaMultiplier * _loc4_ + param2.alphaMultiplier * param3,param1.redOffset * _loc4_ + param2.redOffset * param3,param1.greenOffset * _loc4_ + param2.greenOffset * param3,param1.blueOffset * _loc4_ + param2.blueOffset * param3,param1.alphaOffset * _loc4_ + param2.alphaOffset * param3);
+      }
+      
+      public static function fromXML(param1:XML) : Color
+      {
+         return Color(new Color().parseXML(param1));
+      }
+      
+      private function deriveTintColor() : uint
+      {
+         var _loc1_:Number = 1 / this.tintMultiplier;
+         var _loc2_:uint = Math.round(this.redOffset * _loc1_);
+         var _loc3_:uint = Math.round(this.greenOffset * _loc1_);
+         var _loc4_:uint = Math.round(this.blueOffset * _loc1_);
+         return uint(_loc2_ << 16 | _loc3_ << 8 | _loc4_);
       }
       
       public function set brightness(param1:Number) : void
@@ -67,48 +71,6 @@ package fl.motion
          }
          this.redMultiplier = this.greenMultiplier = this.blueMultiplier = _loc2_;
          this.redOffset = this.greenOffset = this.blueOffset = _loc3_;
-      }
-      
-      public function setTint(param1:uint, param2:Number) : void
-      {
-         this._tintColor = param1;
-         this._tintMultiplier = param2;
-         this.redMultiplier = this.greenMultiplier = this.blueMultiplier = 1 - param2;
-         var _loc3_:uint = uint(param1 >> 16 & 0xFF);
-         var _loc4_:uint = uint(param1 >> 8 & 0xFF);
-         var _loc5_:uint = uint(param1 & 0xFF);
-         this.redOffset = Math.round(_loc3_ * param2);
-         this.greenOffset = Math.round(_loc4_ * param2);
-         this.blueOffset = Math.round(_loc5_ * param2);
-      }
-      
-      public function get tintColor() : uint
-      {
-         return this._tintColor;
-      }
-      
-      public function set tintColor(param1:uint) : void
-      {
-         this.setTint(param1,this.tintMultiplier);
-      }
-      
-      private function deriveTintColor() : uint
-      {
-         var _loc1_:Number = 1 / this.tintMultiplier;
-         var _loc2_:uint = Math.round(this.redOffset * _loc1_);
-         var _loc3_:uint = Math.round(this.greenOffset * _loc1_);
-         var _loc4_:uint = Math.round(this.blueOffset * _loc1_);
-         return uint(_loc2_ << 16 | _loc3_ << 8 | _loc4_);
-      }
-      
-      public function get tintMultiplier() : Number
-      {
-         return this._tintMultiplier;
-      }
-      
-      public function set tintMultiplier(param1:Number) : void
-      {
-         this.setTint(this.tintColor,param1);
       }
       
       private function parseXML(param1:XML = null) : Color
@@ -139,6 +101,44 @@ package fl.motion
             }
          }
          return this;
+      }
+      
+      public function get tintColor() : uint
+      {
+         return this._tintColor;
+      }
+      
+      public function set tintColor(param1:uint) : void
+      {
+         this.setTint(param1,this.tintMultiplier);
+      }
+      
+      public function get brightness() : Number
+      {
+         return this.redOffset ? 1 - this.redMultiplier : this.redMultiplier - 1;
+      }
+      
+      public function set tintMultiplier(param1:Number) : void
+      {
+         this.setTint(this.tintColor,param1);
+      }
+      
+      public function get tintMultiplier() : Number
+      {
+         return this._tintMultiplier;
+      }
+      
+      public function setTint(param1:uint, param2:Number) : void
+      {
+         this._tintColor = param1;
+         this._tintMultiplier = param2;
+         this.redMultiplier = this.greenMultiplier = this.blueMultiplier = 1 - param2;
+         var _loc3_:uint = uint(param1 >> 16 & 0xFF);
+         var _loc4_:uint = uint(param1 >> 8 & 0xFF);
+         var _loc5_:uint = uint(param1 & 0xFF);
+         this.redOffset = Math.round(_loc3_ * param2);
+         this.greenOffset = Math.round(_loc4_ * param2);
+         this.blueOffset = Math.round(_loc5_ * param2);
       }
    }
 }
