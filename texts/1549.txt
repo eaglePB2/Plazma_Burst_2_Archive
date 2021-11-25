@@ -1,1 +1,1 @@
-Say:
+%HERO_NAME%'s equipment

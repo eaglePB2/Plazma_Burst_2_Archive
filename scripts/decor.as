@@ -26,7 +26,7 @@ package
    use namespace namespace8;
    use namespace namespace9;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol990")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol1210")]
    public dynamic class decor extends MovieClip
    {
       
@@ -54,10 +54,14 @@ package
       
       public var rr2t:*;
       
+      public var rr4:*;
+      
+      public var rr5:*;
+      
       public function decor()
       {
          super();
-         addFrameScript(0,this.frame1,4,this.frame5,5,this.frame6,6,this.frame7,16,this.frame17);
+         addFrameScript(0,this.frame1,4,this.frame5,5,this.frame6,6,this.frame7,16,this.frame17,32,this.frame33,33,this.frame34);
       }
       
       internal function frame1() : *
@@ -105,6 +109,28 @@ package
          this.rr2t.scaleY = this.rays_last.scaleY;
          this.rr2t.rotation = this.rays_last.rotation;
          this.rr2t.filters = this.rays_last.filters;
+      }
+      
+      internal function frame33() : *
+      {
+         this.rays.visible = false;
+         this.rr4 = MovieClip(root).graphics_3d_front.addChildAt(new ag_rays(),MovieClip(root).graphics_3d_front.numChildren);
+         this.rr4.x = this.x + this.rays.x;
+         this.rr4.y = this.y + this.rays.y;
+         this.rr4.rotation = this.rays.rotation;
+         this.rr4.filters = this.rays.filters;
+         this.signn.text = "AG-" + Math.floor(Math.random() * 9.9) + Math.floor(Math.random() * 9.9);
+      }
+      
+      internal function frame34() : *
+      {
+         this.rays.visible = false;
+         this.rr5 = MovieClip(root).graphics_3d_front.addChildAt(new ag_rays(),MovieClip(root).graphics_3d_front.numChildren);
+         this.rr5.x = this.x + this.rays.x;
+         this.rr5.y = this.y + this.rays.y;
+         this.rr5.rotation = this.rays.rotation;
+         this.rr5.filters = this.rays.filters;
+         this.signn.text = "AG-" + Math.floor(Math.random() * 9.9) + Math.floor(Math.random() * 9.9);
       }
    }
 }

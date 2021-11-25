@@ -1,0 +1,116 @@
+package
+{
+   import flash.accessibility.*;
+   import flash.display.*;
+   import flash.errors.*;
+   import flash.events.*;
+   import flash.external.*;
+   import flash.filters.*;
+   import flash.geom.*;
+   import flash.media.*;
+   import flash.net.*;
+   import flash.net.drm.*;
+   import flash.system.*;
+   import flash.text.*;
+   import flash.text.ime.*;
+   import flash.ui.*;
+   import flash.utils.*;
+   
+   use namespace namespace1;
+   use namespace namespace2;
+   use namespace namespace3;
+   use namespace namespace4;
+   use namespace namespace5;
+   use namespace namespace6;
+   use namespace namespace7;
+   use namespace namespace8;
+   use namespace namespace9;
+   
+   [Embed(source="/_assets/assets.swf", symbol="symbol973")]
+   public dynamic class lazyrain_alien_laser_rifle extends MovieClip
+   {
+      
+      public function lazyrain_alien_laser_rifle()
+      {
+         super();
+         addFrameScript(0,this.frame1,2,this.frame3,3,this.frame4);
+      }
+      
+      public function onmade() : void
+      {
+         this.wep = 8;
+         this.zpos = 3;
+         this.ready = true;
+         this.attachment = 1;
+         this.xpos1 = 0.9;
+         this.xpos2 = 1;
+         this.bullets = 60;
+         this.fire_tim = 0;
+         this.stat_power = 0.1;
+         this.stat_count = 1;
+         this.stat_averange = 0;
+         this.stat_averange_min = 0;
+         this.stat_averange_max = 0;
+         this.stat_averange_add = 0;
+         this.stat_averange_substract = 0;
+         this.stat_bullets = 29;
+         this.stat_class = 2;
+         this.sou = MovieClip(root).s_plasma_explosion;
+         this.stat_cursor = 2;
+         this.cost = 2500;
+         this.costupg = 850;
+         this.len1 = 0;
+         this.len2 = 25;
+         this.size1 = 7;
+         this.size2 = 5;
+         this.forcars = false;
+         MovieClip(root).create_gun(this);
+         this.gotoAndStop(2);
+      }
+      
+      public function CanShoot() : Boolean
+      {
+         return this.bullets > 0;
+      }
+      
+      public function ThinkNow(param1:Number) : void
+      {
+         if(this.fire_tim > 0)
+         {
+            this.fire_tim -= param1;
+         }
+         else if(this.bullets < 60)
+         {
+            this.bullets = 60;
+            MovieClip(root).PlaySound(MovieClip(root).s_test_sound,this.x,this.y);
+         }
+      }
+      
+      internal function frame1() : *
+      {
+      }
+      
+      internal function frame3() : *
+      {
+         --this.bullets;
+         this.fire_tim = 60;
+         this.ready = true;
+      }
+      
+      internal function frame4() : *
+      {
+         this.ready = true;
+         this.gotoAndStop(2);
+      }
+   }
+}
+
+namespace namespace1 = "adobe.utils";
+namespace namespace2 = "flash.desktop";
+namespace namespace3 = "flash.globalization";
+namespace namespace4 = "flash.printing";
+namespace namespace5 = "flash.profiler";
+namespace namespace6 = "flash.sampler";
+namespace namespace7 = "flash.sensors";
+namespace namespace8 = "flash.text.engine";
+namespace namespace9 = "flash.xml";
