@@ -26,7 +26,7 @@ package
    use namespace namespace8;
    use namespace namespace9;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol961")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol1358")]
    public dynamic class lostmydollar_av135 extends MovieClip
    {
       
@@ -56,7 +56,7 @@ package
          this.sou = MovieClip(root).s_wea_impulse;
          this.stat_cursor = 0;
          this.len1 = 0;
-         this.len2 = 53;
+         this.len2 = 38;
          this.size1 = 8;
          this.size2 = 6;
          this.cost = 1200;

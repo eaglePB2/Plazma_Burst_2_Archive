@@ -26,17 +26,19 @@ package
    use namespace namespace8;
    use namespace namespace9;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol1156")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol1617")]
    public dynamic class explosion_plasma extends MovieClip
    {
+      
+      public var expl:MovieClip;
       
       public function explosion_plasma()
       {
          super();
-         addFrameScript(12,this.frame13);
+         addFrameScript(27,this.frame28);
       }
       
-      internal function frame13() : *
+      internal function frame28() : *
       {
          this.stop();
          this.visible = false;

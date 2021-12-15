@@ -26,7 +26,7 @@ package
    use namespace namespace8;
    use namespace namespace9;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol1274")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol1831")]
    public dynamic class darkstar_1_minigun extends MovieClip
    {
       
@@ -46,14 +46,14 @@ package
          this.xpos2 = 1;
          this.stat_power = 1;
          this.stat_count = 1;
-         this.stat_averange = 0.2;
+         this.stat_averange = 0.1;
          this.stat_averange_min = 0;
          this.stat_averange_max = 0.3;
-         this.stat_averange_add = 0.1;
+         this.stat_averange_add = 0.05;
          this.stat_averange_substract = 0.015;
          this.stat_bullets = 5;
          this.stat_class = 0;
-         this.sou = MovieClip(root).s_wea_real_rifle;
+         this.sou = MovieClip(root).s_wea_lmg;
          this.stat_cursor = 0;
          this.len1 = 0;
          this.len2 = 51;

@@ -26,17 +26,17 @@ package
    use namespace namespace8;
    use namespace namespace9;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol473")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol635")]
    public dynamic class rail extends MovieClip
    {
       
       public function rail()
       {
          super();
-         addFrameScript(10,this.frame11);
+         addFrameScript(20,this.frame21);
       }
       
-      internal function frame11() : *
+      internal function frame21() : *
       {
          this.stop();
          this.visible = false;

@@ -26,7 +26,7 @@ package
    use namespace namespace8;
    use namespace namespace9;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol1258")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol1800")]
    public dynamic class darkstar_1_usniper extends MovieClip
    {
       
@@ -62,7 +62,7 @@ package
          this.cost = 2500;
          this.costupg = 850;
          this.len1 = 0;
-         this.len2 = 68;
+         this.len2 = 64;
          this.size1 = 12;
          this.size2 = 5;
          this.forcars = false;

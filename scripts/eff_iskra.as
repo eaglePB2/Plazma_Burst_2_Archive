@@ -26,17 +26,17 @@ package
    use namespace namespace8;
    use namespace namespace9;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol1070")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol1437")]
    public dynamic class eff_iskra extends MovieClip
    {
       
       public function eff_iskra()
       {
          super();
-         addFrameScript(12,this.frame13);
+         addFrameScript(23,this.frame24);
       }
       
-      internal function frame13() : *
+      internal function frame24() : *
       {
          this.stop();
          this.visible = false;

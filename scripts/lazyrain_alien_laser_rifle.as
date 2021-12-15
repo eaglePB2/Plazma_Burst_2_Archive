@@ -26,14 +26,14 @@ package
    use namespace namespace8;
    use namespace namespace9;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol994")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol1412")]
    public dynamic class lazyrain_alien_laser_rifle extends MovieClip
    {
       
       public function lazyrain_alien_laser_rifle()
       {
          super();
-         addFrameScript(0,this.frame1,2,this.frame3,3,this.frame4);
+         addFrameScript(0,this.frame1,2,this.frame3,29,this.frame30);
       }
       
       public function onmade() : void
@@ -46,7 +46,7 @@ package
          this.xpos2 = 1;
          this.bullets = 60;
          this.fire_tim = 0;
-         this.stat_power = 0.1;
+         this.stat_power = 0.1 * 2;
          this.stat_count = 1;
          this.stat_averange = 0;
          this.stat_averange_min = 0;
@@ -55,8 +55,10 @@ package
          this.stat_averange_substract = 0;
          this.stat_bullets = 29;
          this.stat_class = 2;
-         this.sou = MovieClip(root).s_plasma_explosion;
+         this.sou = MovieClip(root).s_beam1;
          this.stat_cursor = 2;
+         this.knockback_multiplier = 0;
+         this.recoil_multiplier = 0;
          this.cost = 2500;
          this.costupg = 850;
          this.len1 = 0;
@@ -82,7 +84,7 @@ package
          else if(this.bullets < 60)
          {
             this.bullets = 60;
-            MovieClip(root).PlaySound(MovieClip(root).s_test_sound,this.x,this.y);
+            MovieClip(root).PlaySound(MovieClip(root).s_beam1_recharge,this.x,this.y);
          }
       }
       
@@ -97,7 +99,7 @@ package
          this.ready = true;
       }
       
-      internal function frame4() : *
+      internal function frame30() : *
       {
          this.ready = true;
          this.gotoAndStop(2);

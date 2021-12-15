@@ -26,7 +26,7 @@ package
    use namespace namespace8;
    use namespace namespace9;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol983")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol1401")]
    public dynamic class lazyrain_cannon extends MovieClip
    {
       
@@ -54,7 +54,7 @@ package
          this.stat_bullets = 31;
          this.stat_class = 1;
          this.sou = MovieClip(root).s_wea_vehcannon;
-         this.stat_cursor = 3;
+         this.stat_cursor = 2;
          if(this.upg == 0)
          {
             this.stat_power = 0.4;

@@ -2,7 +2,7 @@ package
 {
    import flash.media.Sound;
    
-   [Embed(source="/_assets/140_metal_ver2.mp3")]
+   [Embed(source="/_assets/186_metal_ver2.mp3")]
    public dynamic class metal_ver2 extends Sound
    {
       

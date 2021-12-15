@@ -26,7 +26,7 @@ package
    use namespace namespace8;
    use namespace namespace9;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol403")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol1448")]
    public dynamic class roxxar_shotgun extends MovieClip
    {
       
@@ -39,7 +39,7 @@ package
       public function onmade() : void
       {
          this.wep = 5;
-         this.zpos = 9;
+         this.zpos = 5;
          this.ready = true;
          this.attachment = 1;
          this.xpos1 = 0.9;
@@ -51,7 +51,7 @@ package
          this.stat_averange_max = 0.2;
          this.stat_averange_add = 0.05;
          this.stat_averange_substract = 0.003;
-         this.stat_bullets = 25;
+         this.stat_bullets = 45;
          this.stat_class = 4;
          this.sou = MovieClip(root).s_wea_shotgun;
          this.stat_cursor = 1;

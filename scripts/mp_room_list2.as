@@ -3,11 +3,13 @@ package
    import flash.display.MovieClip;
    import flash.text.TextField;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol1413")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol2030")]
    public dynamic class mp_room_list2 extends MovieClip
    {
       
       public var txt5:TextField;
+      
+      public var img_placeholder:MovieClip;
       
       public var txt6:TextField;
       

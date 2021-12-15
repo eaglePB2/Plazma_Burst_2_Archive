@@ -26,11 +26,15 @@ package
    use namespace namespace8;
    use namespace namespace9;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol1248")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol1795")]
    public dynamic class decor extends MovieClip
    {
       
+      public var tree_bottom_grass:MovieClip;
+      
       public var txt:TextField;
+      
+      public var w1:MovieClip;
       
       public var rays_last:ag_rays2;
       
@@ -63,7 +67,7 @@ package
       public function decor()
       {
          super();
-         addFrameScript(0,this.frame1,4,this.frame5,5,this.frame6,6,this.frame7,16,this.frame17,32,this.frame33,33,this.frame34);
+         addFrameScript(0,this.frame1,4,this.frame5,5,this.frame6,6,this.frame7,16,this.frame17,32,this.frame33,33,this.frame34,75,this.frame76,83,this.frame84,84,this.frame85);
       }
       
       internal function frame1() : *
@@ -85,10 +89,15 @@ package
          };
          this.onMove = function():void
          {
-            rr.x = this.x + this.rays.x;
-            rr.y = this.y + this.rays.y;
             rr.scaleX = this.scaleX;
             rr.scaleY = this.scaleY;
+            rr.rotation = this.rotation;
+            var _loc1_:Number = this.rotation / 180 * Math.PI;
+            var _loc2_:Point = new Point();
+            _loc2_.x = Math.cos(_loc1_);
+            _loc2_.y = Math.sin(_loc1_);
+            rr.x = this.x + this.rays.x * _loc2_.x - this.rays.y * _loc2_.y;
+            rr.y = this.y - this.rays.x * _loc2_.y + this.rays.y * _loc2_.x;
          };
          this.rays.visible = false;
          if(!this.rr)
@@ -114,11 +123,15 @@ package
          };
          this.onMove = function():void
          {
-            rr2.x = this.x + this.rays2.x;
-            rr2.y = this.y + this.rays2.y;
-            rr2.rotation = this.rays2.rotation;
             rr2.scaleX = this.scaleX;
             rr2.scaleY = this.scaleY;
+            rr2.rotation = this.rotation + this.rays2.rotation;
+            var _loc1_:Number = this.rotation / 180 * Math.PI;
+            var _loc2_:Point = new Point();
+            _loc2_.x = Math.cos(_loc1_);
+            _loc2_.y = Math.sin(_loc1_);
+            rr2.x = this.x + this.rays2.x * _loc2_.x - this.rays2.y * _loc2_.y;
+            rr2.y = this.y - this.rays2.x * _loc2_.y + this.rays2.y * _loc2_.x;
          };
          this.rays2.visible = false;
          if(!this.rr2)
@@ -143,11 +156,15 @@ package
          };
          this.onMove = function():void
          {
-            rr3.x = this.x + this.rays3.x;
-            rr3.y = this.y + this.rays3.y;
-            rr3.rotation = this.rays3.rotation;
             rr3.scaleX = this.scaleX;
             rr3.scaleY = this.scaleY;
+            rr3.rotation = this.rotation + this.rays3.rotation;
+            var _loc1_:Number = this.rotation / 180 * Math.PI;
+            var _loc2_:Point = new Point();
+            _loc2_.x = Math.cos(_loc1_);
+            _loc2_.y = Math.sin(_loc1_);
+            rr3.x = this.x + this.rays3.x * _loc2_.x - this.rays3.y * _loc2_.y;
+            rr3.y = this.y - this.rays3.x * _loc2_.y + this.rays3.y * _loc2_.x;
          };
          this.rays3.visible = false;
          if(!this.rr3)
@@ -172,13 +189,18 @@ package
          };
          this.onMove = function():void
          {
-            rr2t.x = this.x + this.rays_last.x;
-            rr2t.y = this.y + this.rays_last.y;
             rr2t.scaleX = this.rays_last.scaleX;
             rr2t.scaleY = this.rays_last.scaleY;
             rr2t.rotation = this.rays_last.rotation;
             rr2t.scaleX = this.scaleX * this.rays_last.scaleX;
             rr2t.scaleY = this.scaleY * this.rays_last.scaleY;
+            rr2t.rotation = this.rotation;
+            var _loc1_:Number = this.rotation / 180 * Math.PI;
+            var _loc2_:Point = new Point();
+            _loc2_.x = Math.cos(_loc1_);
+            _loc2_.y = Math.sin(_loc1_);
+            rr2t.x = this.x + this.rays_last.x * _loc2_.x - this.rays_last.y * _loc2_.y;
+            rr2t.y = this.y - this.rays_last.x * _loc2_.y + this.rays_last.y * _loc2_.x;
          };
          this.rays_last.visible = false;
          if(!this.rr2t)
@@ -203,11 +225,15 @@ package
          };
          this.onMove = function():void
          {
-            rr4.x = this.x + this.rays.x;
-            rr4.y = this.y + this.rays.y;
-            rr4.rotation = this.rays.rotation;
             rr4.scaleX = this.scaleX;
             rr4.scaleY = this.scaleY;
+            rr4.rotation = this.rotation + this.rays.rotation;
+            var _loc1_:Number = this.rotation / 180 * Math.PI;
+            var _loc2_:Point = new Point();
+            _loc2_.x = Math.cos(_loc1_);
+            _loc2_.y = Math.sin(_loc1_);
+            rr4.x = this.x + this.rays.x * _loc2_.x - this.rays.y * _loc2_.y;
+            rr4.y = this.y - this.rays.x * _loc2_.y + this.rays.y * _loc2_.x;
          };
          this.rays.visible = false;
          if(!this.rr4)
@@ -233,11 +259,15 @@ package
          };
          this.onMove = function():void
          {
-            rr5.x = this.x + this.rays.x;
-            rr5.y = this.y + this.rays.y;
-            rr5.rotation = this.rays.rotation;
             rr5.scaleX = this.scaleX;
             rr5.scaleY = this.scaleY;
+            rr5.rotation = this.rotation + this.rays.rotation;
+            var _loc1_:Number = this.rotation / 180 * Math.PI;
+            var _loc2_:Point = new Point();
+            _loc2_.x = Math.cos(_loc1_);
+            _loc2_.y = Math.sin(_loc1_);
+            rr5.x = this.x + this.rays.x * _loc2_.x - this.rays.y * _loc2_.y;
+            rr5.y = this.y - this.rays.x * _loc2_.y + this.rays.y * _loc2_.x;
          };
          this.rays.visible = false;
          if(!this.rr5)
@@ -247,6 +277,39 @@ package
          this.onMove();
          this.rr5.filters = this.rays.filters;
          this.signn.text = "AG-" + Math.floor(Math.random() * 9.9) + Math.floor(Math.random() * 9.9);
+      }
+      
+      internal function frame76() : *
+      {
+         this.onFrameChange = function():void
+         {
+            this.onFrameChange = null;
+            this.onMove = null;
+         };
+         this.onMove = function():void
+         {
+            this.visible = false;
+         };
+      }
+      
+      internal function frame84() : *
+      {
+         this.tree_bottom_grass.visible = !MovieClip(root).TracePointOnlyBoxes(this.x,this.y + 5);
+         this.onMove = function():void
+         {
+            tree_bottom_grass.visible = !MovieClip(root).TracePointOnlyBoxes(this.x,this.y + 5);
+            tree_bottom_grass.scaleX = 1 / this.scaleX * this.scaleY;
+         };
+      }
+      
+      internal function frame85() : *
+      {
+         this.tree_bottom_grass.visible = !MovieClip(root).TracePointOnlyBoxes(this.x,this.y + 5);
+         this.onMove = function():void
+         {
+            tree_bottom_grass.visible = !MovieClip(root).TracePointOnlyBoxes(this.x,this.y + 5);
+            tree_bottom_grass.scaleX = 1 / this.scaleX * this.scaleY;
+         };
       }
    }
 }
