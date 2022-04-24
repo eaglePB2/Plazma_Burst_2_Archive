@@ -1,5 +1,5 @@
-_root["aso#67753"] = 11;
-_root["aso#42405"]._visible = false;
+_root["aso#93101"] = 11;
+_root["aso#61764"]._visible = false;
 _root.score._visible = false;
 _root.stop();
 Mouse.show();

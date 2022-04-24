@@ -1,4 +1,4 @@
-function §aso#19420§()
+function §aso#31398§()
 {
    _root.my_score = 0;
    lvl = 1;
@@ -12,17 +12,28 @@ function §aso#19420§()
    }
    _root.score.text = "Score: " + _root.my_score;
    _root.kongregateScores.submit(_root.my_score);
-   my_xml2.load(_root.score_server + "?cmd=update&id=" + my_so.data.uid + "&name=" + _root["aso#61343"] + "&num=" + _root.my_score);
+}
+function UpdateMoney()
+{
+   _root.global_money = 0;
+   lvl = 1;
+   while(lvl <= 32)
+   {
+      if(my_so.data["lvl_money" + lvl] != undefined && !isNaN(my_so.data["lvl_money" + lvl]))
+      {
+         _root.global_money += my_so.data["lvl_money" + lvl];
+         trace(lvl + ": " + my_so.data["lvl_money" + lvl]);
+      }
+      lvl++;
+   }
+   trace(my_so.data.mmoney);
+   trace("----------");
+   _root.global_money -= my_so.data.mmoney;
+   _root["aso#61764"].text = "Your Money:  $" + _root.global_money;
 }
 function clickmenu(obj, item)
 {
 }
-var main_music1 = new Sound();
-var main_music2 = new Sound();
-var main_music3 = new Sound();
-var main_music4 = new Sound();
-var main_music5 = new Sound();
-var main_music = new Sound();
 _root.score_server = "scores.php";
 var my_xml2 = new XML();
 System.useCodepage = true;
@@ -45,8 +56,8 @@ my_xml2.onLoad = function(success)
       _root.score.text = "Score: " + _root.my_score;
    }
 };
-var my_so = SharedObject.getLocal("plazma_burst16");
-if(undefined == my_so.data.uid)
+var my_so = SharedObject.getLocal("plazma_burst20");
+if(undefined == my_so.data.uid || isNaN(my_so.data.uid))
 {
    my_so.data.uid = Math.random() * 1000;
 }
@@ -54,41 +65,57 @@ if(undefined == my_so.data.myname)
 {
    my_so.data.myname = "Your Name Here";
 }
-_root["aso#61343"] = my_so.data.myname;
-if(undefined == my_so.data["aso#51178"])
+_root["aso#18028"] = my_so.data.myname;
+if(undefined == my_so.data["aso#37808"] || isNaN(my_so.data["aso#37808"]))
 {
-   my_so.data["aso#51178"] = 1;
+   my_so.data["aso#37808"] = 1;
 }
-if(undefined == my_so.data["aso#42405"])
+if(undefined == my_so.data["aso#61764"] || isNaN(my_so.data["aso#61764"]))
 {
-   my_so.data["aso#42405"] = 0;
+   my_so.data["aso#61764"] = 0;
 }
-if(undefined == my_so.data["aso#13852"])
+if(undefined == my_so.data.mmoney || isNaN(my_so.data.mmoney))
 {
-   my_so.data["aso#13852"] = 1;
+   my_so.data.mmoney = 0;
 }
-if(undefined == my_so.data["aso#79731"])
+if(undefined == my_so.data["aso#94493"] || isNaN(my_so.data["aso#94493"]))
 {
-   my_so.data["aso#79731"] = 2;
+   my_so.data["aso#94493"] = 1;
 }
-if(undefined == my_so.data["aso#70537"])
+if(undefined == my_so.data["aso#48394"] || isNaN(my_so.data["aso#48394"]))
 {
-   my_so.data["aso#70537"] = 1;
+   my_so.data["aso#48394"] = 2;
 }
-if(undefined == my_so.data["aso#91288"])
+if(undefined == my_so.data["aso#01874"] || isNaN(my_so.data["aso#01874"]))
 {
-   my_so.data["aso#91288"] = 3;
+   my_so.data["aso#01874"] = 2;
 }
-_root["aso#13852"] = my_so.data["aso#13852"];
-_root["aso#79731"] = my_so.data["aso#79731"];
-_root["aso#70537"] = my_so.data["aso#70537"];
-_root["aso#91288"] = my_so.data["aso#91288"];
+if(undefined == my_so.data["aso#22625"] || isNaN(my_so.data["aso#22625"]))
+{
+   my_so.data["aso#22625"] = 3;
+}
+if(my_so.data.bg_sou == undefined || isNaN(my_so.data.bg_sou))
+{
+   my_so.data.bg_sou = true;
+}
+_root["aso#94493"] = my_so.data["aso#94493"];
+_root["aso#48394"] = my_so.data["aso#48394"];
+_root["aso#01874"] = my_so.data["aso#01874"];
+_root["aso#22625"] = my_so.data["aso#22625"];
 _root.kongregateServices.connect();
-if(my_so.data.lwea == undefined)
+if(my_so.data.lwea == undefined || isNaN(my_so.data.lwea))
 {
    my_so.data.lwea = 1;
 }
-if(my_so.data.weapon1 == undefined)
+if(my_so.data.breaking == undefined || isNaN(my_so.data.breaking))
+{
+   my_so.data.breaking = true;
+}
+if(my_so.data.blood == undefined || isNaN(my_so.data.blood))
+{
+   my_so.data.blood = true;
+}
+if(my_so.data.weapon1 == undefined || isNaN(my_so.data.weapon1))
 {
    my_so.data.weapon1 = 0;
    my_so.data.weapon2 = -1;
@@ -100,8 +127,8 @@ if(my_so.data.weapon1 == undefined)
    my_so.data.weapon8 = -1;
    my_so.data.weapon9 = -1;
 }
-_root["aso#25830"] = my_so.data["aso#51178"];
-_root.global_money = my_so.data["aso#42405"];
+_root["aso#87112"] = my_so.data["aso#37808"];
+_root.global_money = my_so.data["aso#61764"];
 var my_cmi = new ContextMenu();
 var my_cm = new ContextMenu();
 my_cm.customItems.push(new ContextMenuItem("Game By .:Eric Gurt:.",clickmenu,true));
@@ -112,3 +139,8 @@ my_cm.builtInItems.loop = false;
 my_cm.builtInItems.rewind = false;
 my_cm.builtInItems.forward_back = false;
 this.menu = my_cm;
+var main_music1 = new Sound();
+_root.main_music1.onSoundComplete = function()
+{
+   _root.main_music1.start(0,1);
+};

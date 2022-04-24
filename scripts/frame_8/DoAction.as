@@ -1,5 +1,5 @@
-_root["aso#67753"] = 7;
-_root["aso#42405"]._visible = true;
+_root["aso#93101"] = 7;
+_root["aso#61764"]._visible = true;
 _root.score._visible = true;
 _root.stop();
 Mouse.show();
@@ -9,7 +9,7 @@ while(eval("aso#06892") < 18)
 {
    _root["lv" + eval("aso#06892")].numm.text = eval("aso#06892");
    _root["lv" + eval("aso#06892")].gotoAndStop(1);
-   if(eval("aso#06892") > my_so.data["aso#51178"])
+   if(eval("aso#06892") > my_so.data["aso#37808"])
    {
       _root["lv" + eval("aso#06892")]._alpha = 50;
    }
@@ -28,7 +28,7 @@ _root.onEnterFrame = function()
    set("aso#06892",1);
    while(eval("aso#06892") < 18)
    {
-      if(eval("aso#06892") <= my_so.data["aso#51178"])
+      if(eval("aso#06892") <= my_so.data["aso#37808"])
       {
          if(_root["lv" + eval("aso#06892")].hitTest(_xmouse,_ymouse,false))
          {
@@ -57,11 +57,11 @@ someListener.onMouseUp = function()
 {
    fire = false;
    set("aso#06892",1);
-   while(eval("aso#06892") <= my_so.data["aso#51178"])
+   while(eval("aso#06892") <= my_so.data["aso#37808"])
    {
       if(_root["lv" + eval("aso#06892")].hitTest(_xmouse,_ymouse,false))
       {
-         _root["aso#25830"] = eval("aso#06892");
+         _root["aso#87112"] = eval("aso#06892");
          _root.gotoAndStop(12);
       }
       §aso#06892§++;
