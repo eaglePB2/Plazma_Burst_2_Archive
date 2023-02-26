@@ -26,13 +26,13 @@ package
    use namespace namespace8;
    use namespace namespace9;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol1467")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol1529")]
    public dynamic class gun_oicw extends MovieClip
    {
       
-      public var glowing:MovieClip;
-      
       public var clip:MovieClip;
+      
+      public var glowing:MovieClip;
       
       public function gun_oicw()
       {

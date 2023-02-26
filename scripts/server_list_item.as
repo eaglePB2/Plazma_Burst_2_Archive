@@ -4,13 +4,13 @@ package
    import flash.display.SimpleButton;
    import flash.text.TextField;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol2051")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol2112")]
    public dynamic class server_list_item extends MovieClip
    {
       
-      public var txt:TextField;
-      
       public var clickable_area:SimpleButton;
+      
+      public var txt:TextField;
       
       public function server_list_item()
       {

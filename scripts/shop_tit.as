@@ -3,11 +3,9 @@ package
    import flash.display.MovieClip;
    import flash.text.TextField;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol2061")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol2122")]
    public dynamic class shop_tit extends MovieClip
    {
-      
-      public var txt5:TextField;
       
       public var txt:TextField;
       
@@ -16,6 +14,8 @@ package
       public var txt3:TextField;
       
       public var txt4:TextField;
+      
+      public var txt5:TextField;
       
       public function shop_tit()
       {

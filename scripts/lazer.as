@@ -2,13 +2,13 @@ package
 {
    import flash.display.MovieClip;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol1621")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol1683")]
    public dynamic class lazer extends MovieClip
    {
       
-      public var glowing:MovieClip;
-      
       public var base:eff_shieldy;
+      
+      public var glowing:MovieClip;
       
       public var rot_glow:MovieClip;
       

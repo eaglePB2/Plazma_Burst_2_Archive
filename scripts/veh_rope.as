@@ -2,11 +2,9 @@ package
 {
    import flash.display.MovieClip;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol578")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol630")]
    public dynamic class veh_rope extends MovieClip
    {
-      
-      public var gui:MovieClip;
       
       public var ch0:MovieClip;
       
@@ -25,6 +23,8 @@ package
       public var ch7:MovieClip;
       
       public var ch8:MovieClip;
+      
+      public var gui:MovieClip;
       
       public function veh_rope()
       {

@@ -26,19 +26,19 @@ package
    use namespace namespace8;
    use namespace namespace9;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol1931")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol1992")]
    public dynamic class veh_capsule extends MovieClip
    {
       
-      public var gui:MovieClip;
+      public var cap_b:MovieClip;
       
       public var cap_l:MovieClip;
-      
-      public var cap_b:MovieClip;
       
       public var cap_r:MovieClip;
       
       public var cap_t:MovieClip;
+      
+      public var gui:MovieClip;
       
       public function veh_capsule()
       {

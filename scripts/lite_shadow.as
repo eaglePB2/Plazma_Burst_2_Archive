@@ -2,7 +2,7 @@ package
 {
    import flash.display.BitmapData;
    
-   [Embed(source="/_assets/419_lite_shadow.png")]
+   [Embed(source="/_assets/471_lite_shadow.png")]
    public dynamic class lite_shadow extends BitmapData
    {
       

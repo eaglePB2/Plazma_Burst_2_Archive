@@ -26,13 +26,13 @@ package
    use namespace namespace8;
    use namespace namespace9;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol1922")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol1983")]
    public dynamic class veh_corvette extends MovieClip
    {
       
-      public var gui:MovieClip;
-      
       public var carbody:MovieClip;
+      
+      public var gui:MovieClip;
       
       public function veh_corvette()
       {

@@ -5,7 +5,7 @@
       <animate attributeName="stroke" dur="2.0s" repeatCount="indefinite" values="#ffffff;#ffffff"/>
       <animate attributeName="stroke-width" dur="2.0s" repeatCount="indefinite" values="1.0;1.0"/>
       <animate attributeName="fill-opacity" dur="2.0s" repeatCount="indefinite" values="1.0;0.0"/>
-      <animate attributeName="d" dur="2.0s" repeatCount="indefinite" values="M-33.55 0.0 L33.5 0.0;M-24.9 -32.0 L24.85 -32.0"/>
+      <animate attributeName="d" dur="2.0s" repeatCount="indefinite" values="M-33.55 0.0 L33.5 0.0;M-3.35 -32.0 L3.25 -32.0"/>
     </path>
   </g>
 </svg>

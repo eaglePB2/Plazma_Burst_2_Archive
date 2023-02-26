@@ -26,31 +26,31 @@ package
    use namespace namespace8;
    use namespace namespace9;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol1802")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol1863")]
    public dynamic class decor extends MovieClip
    {
+      
+      public var rays:ag_rays;
+      
+      public var rays2:ag_rays2;
+      
+      public var rays2x:MovieClip;
+      
+      public var rays3:ag_rays2;
+      
+      public var rays3x:MovieClip;
+      
+      public var rays_last:ag_rays2;
+      
+      public var rays_not_last:MovieClip;
+      
+      public var signn:TextField;
       
       public var tree_bottom_grass:MovieClip;
       
       public var txt:TextField;
       
       public var w1:MovieClip;
-      
-      public var rays_last:ag_rays2;
-      
-      public var rays2:ag_rays2;
-      
-      public var signn:TextField;
-      
-      public var rays3:ag_rays2;
-      
-      public var rays_not_last:MovieClip;
-      
-      public var rays2x:MovieClip;
-      
-      public var rays:ag_rays;
-      
-      public var rays3x:MovieClip;
       
       public var rr:*;
       

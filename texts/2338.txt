@@ -1,1 +1,1 @@
-SCREEN FADE EFFECT:
+You can disable "AUTO-LOGIN" at Settings & Performance
