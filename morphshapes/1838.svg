@@ -18,10 +18,10 @@
       <animateTransform additive="sum" attributeName="gradientTransform" dur="2s" from="0.0" repeatCount="indefinite" to="0.0" type="rotate"/>
       <animateTransform additive="sum" attributeName="gradientTransform" dur="2s" from="0.0405 0.0405" repeatCount="indefinite" to="0.0405 0.0405" type="scale"/>
       <animateTransform additive="sum" attributeName="gradientTransform" dur="2s" from="0.0" repeatCount="indefinite" to="0.0" type="skewX"/>
-      <stop offset="0.0" stop-color="#00fff2">
+      <stop offset="0.0" stop-color="#00fff2" stop-opacity="0.5019608">
         <animate attributeName="offset" dur="2.0s" repeatCount="indefinite" values="0.0;0.0"/>
         <animate attributeName="stop-color" dur="2.0s" repeatCount="indefinite" values="#00fff2;#00fff2"/>
-        <animate attributeName="stop-opacity" dur="2.0s" repeatCount="indefinite" values="1.0;0.5019608"/>
+        <animate attributeName="stop-opacity" dur="2.0s" repeatCount="indefinite" values="0.5019608;1.0"/>
       </stop>
       <stop offset="1.0" stop-color="#00fff2" stop-opacity="0.0">
         <animate attributeName="offset" dur="2.0s" repeatCount="indefinite" values="1.0;1.0"/>

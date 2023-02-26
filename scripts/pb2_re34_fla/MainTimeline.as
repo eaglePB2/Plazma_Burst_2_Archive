@@ -14011,7 +14011,7 @@ package pb2_re34_fla
          {
             param5 = 1;
          }
-         param5 *= param5 * 0.5;
+         param5 = param5 * (param5 * 0.5);
          param5 = param5 * (param4.idd == this.MP_myid ? this.GSPEED2 : this.GSPEED);
          if(param5 > 1)
          {
@@ -14027,16 +14027,8 @@ package pb2_re34_fla
                this.lay[param1] -= (this.ay[param1] - param3) * param5;
             }
          }
-         if(Boolean(param4.isplayer) && (Boolean(param4.idd != this.MP_myid || this.MP_spectator)) && this.MP_favor_the_shooter)
-         {
-            this.atox[param1] -= (this.ax[param1] - param2) * param5 / 2;
-            this.atoy[param1] -= (this.ay[param1] - param3) * param5 / 2;
-         }
-         else
-         {
-            this.atox[param1] -= (this.ax[param1] - param2) * param5;
-            this.atoy[param1] -= (this.ay[param1] - param3) * param5;
-         }
+         this.atox[param1] -= (this.ax[param1] - param2) * param5;
+         this.atoy[param1] -= (this.ay[param1] - param3) * param5;
          this.atox[param1] = (this.atox[param1] * 4 + param4.tox) * 0.2;
          this.atoy[param1] = (this.atoy[param1] * 4 + param4.toy) * 0.2;
       }
@@ -26160,16 +26152,12 @@ package pb2_re34_fla
       {
          var rotate:*;
          var i:int = 0;
-         var traceA:* = undefined;
-         var traceB:* = undefined;
          var target_dx:Number = NaN;
          var target_dy:Number = NaN;
          var target_di:Number = NaN;
          var cx:Number = NaN;
          var cy:Number = NaN;
          var radians:Number = NaN;
-         var intens:Number = NaN;
-         var fine_rad:Number = NaN;
          var last_act_fire:Boolean = false;
          var betterdist:Number = NaN;
          var betteri:int = 0;
@@ -26354,102 +26342,54 @@ package pb2_re34_fla
                            this.v = this.mens[i].mp_y - this.ay[this.mens[i].b_toe];
                            this.u2 = this.mens[i].mp_x2 - this.ax[this.mens[i].b_body];
                            this.v2 = this.mens[i].mp_y2 - this.ay[this.mens[i].b_body];
-                           this.mens[i].mp_time += this.GSPEED / 30 * 1000;
-                           if(this.mens[i].mp_time > this.mens[i].ping)
+                           this.u += this.mens[i].mp_tox * this.mc.mp_time;
+                           this.v += this.mens[i].mp_toy * this.mc.mp_time;
+                           this.u2 += this.mens[i].mp_tox2 * this.mc.mp_time;
+                           this.v2 += this.mens[i].mp_toy2 * this.mc.mp_time;
+                           this.xx2 = Math.cos(this.mc.mp_time) * 0.5 + 0.5;
+                           this.mc.mp_time += this.GSPEED * 0.2;
+                           if(this.mc.mp_time > Math.PI)
                            {
                               this.mc.mp_controlled = false;
                            }
                            this.xx = this.VectorDist2D(this.u,this.v);
-                           this.xx2 = this.VectorDist2D(this.u2,this.v2);
-                           if(Boolean(isNaN(this.u)) || Boolean(isNaN(this.v)) || this.u == undefined || this.v == undefined)
+                           if(this.xx < 200)
                            {
-                           }
-                           traceA = this.xx < 30 || this.TraceLineF_nopushers(this.mens[i].mp_x,this.mens[i].mp_y,this.ax[this.mens[i].b_toe],this.ay[this.mens[i].b_toe]);
-                           traceB = this.xx2 < 30 || this.TraceLineF_nopushers(this.mens[i].mp_x2,this.mens[i].mp_y2,this.ax[this.mens[i].b_body],this.ay[this.mens[i].b_body]);
-                           if(Boolean(!this.mc.brk_body && this.xx < 400) && Boolean(traceA) || Boolean(this.mc.brk_body && this.xx < 100) && Boolean(this.xx2 < 100) && Boolean(traceA) && Boolean(traceB))
-                           {
-                              intens = 0.75 / 2;
-                              fine_rad = 10;
-                              if(this.mc.brk_body)
+                              this.xx2 = this.xx2 / 200 * this.xx;
+                              if(this.xx > 5)
                               {
-                                 intens *= 0.5 / 2;
-                                 fine_rad = 20;
-                              }
-                              if(this.xx > fine_rad)
-                              {
-                                 this.TurnMPBone2(this.mens[i].b_toe,this.u,this.v,this.mens[i].mp_tox,this.mens[i].mp_toy,this.GSPEED * 0.2 * intens);
-                                 this.TurnMPBone2(this.mens[i].b_leg1,this.u,this.v,this.mens[i].mp_tox,this.mens[i].mp_toy,this.GSPEED * 0.1 * intens);
-                                 this.TurnMPBone2(this.mens[i].b_leg2,this.u,this.v,this.mens[i].mp_tox,this.mens[i].mp_toy,this.GSPEED * 0.1 * intens);
-                                 this.WakeUpAtom(this.mens[i].b_toe,true);
-                                 this.WakeUpAtom(this.mens[i].b_leg1,true);
-                                 this.WakeUpAtom(this.mens[i].b_leg2,true);
-                              }
-                              else
-                              {
-                                 this.atox[this.mens[i].b_toe] *= 0.8;
-                                 this.atoy[this.mens[i].b_toe] *= 0.8;
-                                 this.atox[this.mens[i].b_leg1] *= 0.8;
-                                 this.atoy[this.mens[i].b_leg1] *= 0.8;
-                                 this.atox[this.mens[i].b_leg2] *= 0.8;
-                                 this.atoy[this.mens[i].b_leg2] *= 0.8;
-                              }
-                              if(this.VectorDist2D(this.u2,this.v2) > fine_rad)
-                              {
-                                 this.TurnMPBone2(this.mens[i].b_body,this.u2,this.v2,this.mens[i].mp_tox2,this.mens[i].mp_toy2,this.GSPEED * 0.2 * intens);
-                                 this.TurnMPBone2(this.mens[i].b_head_start,this.u2,this.v2,this.mens[i].mp_tox2,this.mens[i].mp_toy2,this.GSPEED * 0.1 * intens);
-                                 this.TurnMPBone2(this.mens[i].b_head_end,this.u2,this.v2,this.mens[i].mp_tox2,this.mens[i].mp_toy2,this.GSPEED * 0.1 * intens);
-                                 this.TurnMPBone2(this.mens[i].b_arm1,this.u2,this.v2,this.mens[i].mp_tox2,this.mens[i].mp_toy2,this.GSPEED * 0.1 * intens);
-                                 this.TurnMPBone2(this.mens[i].b_arm2,this.u2,this.v2,this.mens[i].mp_tox2,this.mens[i].mp_toy2,this.GSPEED * 0.1 * intens);
-                                 this.WakeUpAtom(this.mens[i].b_body,true);
-                                 this.WakeUpAtom(this.mens[i].b_head_start,true);
-                                 this.WakeUpAtom(this.mens[i].b_head_end,true);
-                                 this.WakeUpAtom(this.mens[i].b_arm1,true);
-                                 this.WakeUpAtom(this.mens[i].b_arm2,true);
-                              }
-                              else
-                              {
-                                 this.atox[this.mens[i].b_body] *= 0.8;
-                                 this.atoy[this.mens[i].b_body] *= 0.8;
-                                 this.atox[this.mens[i].b_head_start] *= 0.8;
-                                 this.atoy[this.mens[i].b_head_start] *= 0.8;
-                                 this.atox[this.mens[i].b_head_end] *= 0.8;
-                                 this.atoy[this.mens[i].b_head_end] *= 0.8;
-                                 this.atox[this.mens[i].b_arm1] *= 0.8;
-                                 this.atoy[this.mens[i].b_arm1] *= 0.8;
-                                 this.atox[this.mens[i].b_arm2] *= 0.8;
-                                 this.atoy[this.mens[i].b_arm2] *= 0.8;
+                                 this.TurnMPBone(this.mens[i].b_toe,this.mens[i].mp_tox,this.mens[i].mp_toy,this.u,this.v);
+                                 this.TurnMPBone(this.mens[i].b_leg1,this.mens[i].mp_tox,this.mens[i].mp_toy,this.u,this.v);
+                                 this.TurnMPBone(this.mens[i].b_leg2,this.mens[i].mp_tox,this.mens[i].mp_toy,this.u,this.v);
+                                 this.TurnMPBone(this.mens[i].b_body,this.mens[i].mp_tox2,this.mens[i].mp_toy2,this.u2,this.v2);
+                                 this.TurnMPBone(this.mens[i].b_head_start,this.mens[i].mp_tox2,this.mens[i].mp_toy2,this.u2,this.v2);
+                                 this.TurnMPBone(this.mens[i].b_head_end,this.mens[i].mp_tox2,this.mens[i].mp_toy2,this.u2,this.v2);
+                                 this.TurnMPBone(this.mens[i].b_arm1,this.mens[i].mp_tox2,this.mens[i].mp_toy2,this.u2,this.v2);
+                                 this.TurnMPBone(this.mens[i].b_arm2,this.mens[i].mp_tox2,this.mens[i].mp_toy2,this.u2,this.v2);
                               }
                            }
                            else
                            {
-                              this.WakeUpAtom(this.mens[i].b_toe,true);
-                              this.WakeUpAtom(this.mens[i].b_leg1,true);
-                              this.WakeUpAtom(this.mens[i].b_leg2,true);
-                              this.WakeUpAtom(this.mens[i].b_body,true);
-                              this.WakeUpAtom(this.mens[i].b_head_start,true);
-                              this.WakeUpAtom(this.mens[i].b_head_end,true);
-                              this.WakeUpAtom(this.mens[i].b_arm1,true);
-                              this.WakeUpAtom(this.mens[i].b_arm2,true);
                               this.ax[this.mens[i].b_toe] += this.u;
                               this.ay[this.mens[i].b_toe] += this.v;
+                              this.ax[this.mens[i].b_body] += this.u;
+                              this.ay[this.mens[i].b_body] += this.v;
+                              this.ax[this.mens[i].b_head_start] += this.u;
+                              this.ay[this.mens[i].b_head_start] += this.v;
+                              this.ax[this.mens[i].b_head_end] += this.u;
+                              this.ay[this.mens[i].b_head_end] += this.v;
+                              this.ax[this.mens[i].b_arm1] += this.u;
+                              this.ay[this.mens[i].b_arm1] += this.v;
+                              this.ax[this.mens[i].b_arm2] += this.u;
+                              this.ay[this.mens[i].b_arm2] += this.v;
                               this.ax[this.mens[i].b_leg1] += this.u;
                               this.ay[this.mens[i].b_leg1] += this.v;
                               this.ax[this.mens[i].b_leg2] += this.u;
                               this.ay[this.mens[i].b_leg2] += this.v;
-                              this.ax[this.mens[i].b_body] += this.u2;
-                              this.ay[this.mens[i].b_body] += this.v2;
-                              this.ax[this.mens[i].b_head_start] += this.u2;
-                              this.ay[this.mens[i].b_head_start] += this.v2;
-                              this.ax[this.mens[i].b_head_end] += this.u2;
-                              this.ay[this.mens[i].b_head_end] += this.v2;
-                              this.ax[this.mens[i].b_arm1] += this.u2;
-                              this.ay[this.mens[i].b_arm1] += this.v2;
-                              this.ax[this.mens[i].b_arm2] += this.u2;
-                              this.ay[this.mens[i].b_arm2] += this.v2;
                               if(this.mc.b_brk1 != this.mc.b_body)
                               {
-                                 this.ax[this.mens[i].b_brk1] += this.u2;
-                                 this.ay[this.mens[i].b_brk1] += this.v2;
+                                 this.ax[this.mens[i].b_brk1] += this.u;
+                                 this.ay[this.mens[i].b_brk1] += this.v;
                               }
                               if(this.mc.b_brk2 != this.mc.b_body)
                               {
@@ -26460,24 +26400,24 @@ package pb2_re34_fla
                               {
                                  this.lax[this.mens[i].b_toe] += this.u;
                                  this.lay[this.mens[i].b_toe] += this.v;
+                                 this.lax[this.mens[i].b_body] += this.u;
+                                 this.lay[this.mens[i].b_body] += this.v;
+                                 this.lax[this.mens[i].b_head_start] += this.u;
+                                 this.lay[this.mens[i].b_head_start] += this.v;
+                                 this.lax[this.mens[i].b_head_end] += this.u;
+                                 this.lay[this.mens[i].b_head_end] += this.v;
+                                 this.lax[this.mens[i].b_arm1] += this.u;
+                                 this.lay[this.mens[i].b_arm1] += this.v;
+                                 this.lax[this.mens[i].b_arm2] += this.u;
+                                 this.lay[this.mens[i].b_arm2] += this.v;
                                  this.lax[this.mens[i].b_leg1] += this.u;
                                  this.lay[this.mens[i].b_leg1] += this.v;
                                  this.lax[this.mens[i].b_leg2] += this.u;
                                  this.lay[this.mens[i].b_leg2] += this.v;
-                                 this.lax[this.mens[i].b_body] += this.u2;
-                                 this.lay[this.mens[i].b_body] += this.v2;
-                                 this.lax[this.mens[i].b_head_start] += this.u2;
-                                 this.lay[this.mens[i].b_head_start] += this.v2;
-                                 this.lax[this.mens[i].b_head_end] += this.u2;
-                                 this.lay[this.mens[i].b_head_end] += this.v2;
-                                 this.lax[this.mens[i].b_arm1] += this.u2;
-                                 this.lay[this.mens[i].b_arm1] += this.v2;
-                                 this.lax[this.mens[i].b_arm2] += this.u2;
-                                 this.lay[this.mens[i].b_arm2] += this.v2;
                                  if(this.mc.b_brk1 != this.mc.b_body)
                                  {
-                                    this.lax[this.mens[i].b_brk1] += this.u2;
-                                    this.lay[this.mens[i].b_brk1] += this.v2;
+                                    this.lax[this.mens[i].b_brk1] += this.u;
+                                    this.lay[this.mens[i].b_brk1] += this.v;
                                  }
                                  if(this.mc.b_brk2 != this.mc.b_body)
                                  {
@@ -37880,7 +37820,7 @@ package pb2_re34_fla
       internal function frame1() : *
       {
          this.GAME_VERSION = "1.23";
-         this.GAME_VERSION_SIMPLE = "1.37 Build";
+         this.GAME_VERSION_SIMPLE = "1.37.2";
          try
          {
             fscommand("trapallkeys","true");

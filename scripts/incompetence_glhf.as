@@ -26,7 +26,7 @@ package
    use namespace namespace8;
    use namespace namespace9;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol1513")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol1512")]
    public dynamic class incompetence_glhf extends MovieClip
    {
       
