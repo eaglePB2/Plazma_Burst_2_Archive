@@ -26,7 +26,7 @@ package
    use namespace namespace8;
    use namespace namespace9;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol1993")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol2100")]
    public dynamic class boom5_revolver extends MovieClip
    {
       

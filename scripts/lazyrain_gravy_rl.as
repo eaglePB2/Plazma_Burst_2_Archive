@@ -26,7 +26,7 @@ package
    use namespace namespace8;
    use namespace namespace9;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol1462")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol1569")]
    public dynamic class lazyrain_gravy_rl extends MovieClip
    {
       

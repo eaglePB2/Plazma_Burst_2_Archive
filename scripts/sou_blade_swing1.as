@@ -2,7 +2,7 @@ package
 {
    import flash.media.Sound;
    
-   [Embed(source="/_assets/402_sou_blade_swing1.mp3")]
+   [Embed(source="/_assets/406_sou_blade_swing1.mp3")]
    public dynamic class sou_blade_swing1 extends Sound
    {
       

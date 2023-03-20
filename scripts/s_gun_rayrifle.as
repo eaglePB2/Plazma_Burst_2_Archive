@@ -2,7 +2,7 @@ package
 {
    import flash.media.Sound;
    
-   [Embed(source="/_assets/300_s_gun_rayrifle.mp3")]
+   [Embed(source="/_assets/304_s_gun_rayrifle.mp3")]
    public dynamic class s_gun_rayrifle extends Sound
    {
       

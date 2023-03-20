@@ -26,7 +26,7 @@ package
    use namespace namespace8;
    use namespace namespace9;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol1553")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol1660")]
    public dynamic class explosion_underwater extends MovieClip
    {
       

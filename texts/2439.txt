@@ -1,1 +1,7 @@
-Mode:
+A
+--- RECORDSEPARATOR ---
+D
+--- RECORDSEPARATOR ---
+W
+--- RECORDSEPARATOR ---
+S
