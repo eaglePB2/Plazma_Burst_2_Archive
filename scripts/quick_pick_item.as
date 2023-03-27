@@ -4,7 +4,7 @@ package
    import flash.display.SimpleButton;
    import flash.text.TextField;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol2247")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol2292")]
    public dynamic class quick_pick_item extends MovieClip
    {
       
