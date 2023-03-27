@@ -12948,12 +12948,3394 @@ package pb2_re34_fla
       
       public function EXEC_TRIGGER(param1:int, param2:Boolean = false) : Boolean
       {
-         /*
-          * Decompilation error
-          * Timeout (1 minute) was reached
-          * Instruction count: 26855
-          */
-         throw new flash.errors.IllegalOperationError("Not decompiled due to timeout");
+         var tr:int = 0;
+         var tries:* = undefined;
+         var block:DisplayObject = null;
+         var u:* = undefined;
+         var hex:Number = NaN;
+         var red:Number = NaN;
+         var green:Number = NaN;
+         var blue:Number = NaN;
+         var rule:Boolean = false;
+         var res:* = undefined;
+         var power:Number = NaN;
+         var count:int = 0;
+         var accuracy:Number = NaN;
+         var c:int = 0;
+         var key:String = null;
+         var phrase:String = null;
+         var key2:String = null;
+         var mc:* = undefined;
+         var palette:* = undefined;
+         var variable_to_save_name:String = null;
+         var mult:Number = NaN;
+         var diff:* = undefined;
+         var index_value:int = 0;
+         var inv:String = null;
+         var hex_str:String = null;
+         var r:Number = NaN;
+         var str:String = null;
+         var newSound:Sound = null;
+         var model:String = null;
+         var bitmap_data:BitmapData = null;
+         var id:Number = NaN;
+         var custom_image:Object = null;
+         var sf:* = undefined;
+         var clrs_mov:ColorMatrixFilter = null;
+         var matrix:* = undefined;
+         var loader:* = undefined;
+         var request:URLRequest = null;
+         var variables:URLVariables = null;
+         var hex_int:int = 0;
+         var g:Number = NaN;
+         var b:Number = NaN;
+         var heal_hp:Number = NaN;
+         var SoundClass:Class = null;
+         var a:int = param1;
+         var loop_check:Boolean = param2;
+         if(loop_check)
+         {
+            if(this.trigger_loops > 2048)
+            {
+               return false;
+            }
+            ++this.trigger_loops;
+         }
+         else
+         {
+            this.trigger_loops = 0;
+         }
+         if(this.triggers[a] == undefined || this.triggers[a] == null)
+         {
+            this.SpawnLevelLogicErrorIfNeeded(new Error(),"Trigger was not found, execution depth: " + this.trigger_loops);
+         }
+         if(Boolean(currentLabel == "gaming") && Boolean(this.triggers[a].enabledd) && (this.triggers[a].maxcalls == -1 || this.triggers[a].maxcalls > 0))
+         {
+            try
+            {
+               if(this.DEBUG_MODE)
+               {
+               }
+               tr = 0;
+               while(tr < this.triggers[a].actions_total)
+               {
+                  if(this.DEBUG_MODE)
+                  {
+                  }
+                  switch(this.triggers[a].actions_type[tr])
+                  {
+                     case 0:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        if(this.triggers[a].forcehyperjump)
+                        {
+                           this.doors[this.triggers[a].actions_targetA[tr]].forcehyperjump_float = 1;
+                        }
+                        this.doors[this.triggers[a].actions_targetA[tr]].tarx = this.regions[this.triggers[a].actions_targetB[tr]].x;
+                        this.doors[this.triggers[a].actions_targetA[tr]].tary = this.regions[this.triggers[a].actions_targetB[tr]].y;
+                        this.doors[this.triggers[a].actions_targetA[tr]].moving = true;
+                        if(this.doors[this.triggers[a].actions_targetA[tr]].playsounds)
+                        {
+                           if(this.doors[this.triggers[a].actions_targetA[tr]].vis)
+                           {
+                              this.PlaySound(this.s_t_door1_start,this.doors[this.triggers[a].actions_targetA[tr]].x + this.doors[this.triggers[a].actions_targetA[tr]].w / 2,this.doors[this.triggers[a].actions_targetA[tr]].y + this.doors[this.triggers[a].actions_targetA[tr]].h / 2,this.doors[this.triggers[a].actions_targetA[tr]]);
+                           }
+                        }
+                        break;
+                     case 1:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = Number(this.triggers[a].actions_targetB[tr]);
+                        this.doors[this.triggers[a].actions_targetA[tr]].maxspeed = this.triggers[a].actions_targetB[tr];
+                        break;
+                     case 2:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.regions[this.triggers[a].actions_targetA[tr]].x = this.regions[this.triggers[a].actions_targetB[tr]].x;
+                        this.regions[this.triggers[a].actions_targetA[tr]].y = this.regions[this.triggers[a].actions_targetB[tr]].y;
+                        break;
+                     case 3:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.vehicles[this.triggers[a].actions_targetA[tr]].hea = this.vehicles[this.triggers[a].actions_targetA[tr]].hea / this.vehicles[this.triggers[a].actions_targetA[tr]].hmax * 100 * this.triggers[a].actions_targetB[tr];
+                        break;
+                     case 4:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        if(!this.mens[this.triggers[a].actions_targetA[tr]].dead)
+                        {
+                           this.mens[this.triggers[a].actions_targetA[tr]].hea = this.mens[this.triggers[a].actions_targetA[tr]].hmax / 100 * this.triggers[a].actions_targetB[tr];
+                        }
+                        break;
+                     case 5:
+                        this.triggers[a].actions_targetA[tr] = Number(this.triggers[a].actions_targetA[tr]);
+                        this.gravity = this.triggers[a].actions_targetA[tr];
+                        break;
+                     case 6:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.tr2 = 0;
+                        while(this.tr2 < this.playerstotal)
+                        {
+                           if(this.mens[this.tr2].io)
+                           {
+                              if(this.mens[this.tr2].stability > 0 && this.mens[this.tr2].hea > 0)
+                              {
+                                 if(this.mens[this.tr2].x > this.regions[this.triggers[a].actions_targetB[tr]].x)
+                                 {
+                                    if(this.mens[this.tr2].x < this.regions[this.triggers[a].actions_targetB[tr]].x + this.regions[this.triggers[a].actions_targetB[tr]].w)
+                                    {
+                                       if(this.mens[this.tr2].y > this.regions[this.triggers[a].actions_targetB[tr]].y)
+                                       {
+                                          if(this.mens[this.tr2].y < this.regions[this.triggers[a].actions_targetB[tr]].y + this.regions[this.triggers[a].actions_targetB[tr]].h)
+                                          {
+                                             if(!this.MP_mode || this.MP_myid == this.tr2 || !this.mens[this.tr2].isplayer)
+                                             {
+                                                this.mens[this.tr2].hea -= this.triggers[a].actions_targetA[tr];
+                                                this.mens[this.tr2].lastshot = "body";
+                                                this.mens[this.tr2].lastshotbygun = "nothing";
+                                             }
+                                          }
+                                       }
+                                    }
+                                 }
+                              }
+                              else if(this.ax[this.mens[this.tr2].b_toe] > this.regions[this.triggers[a].actions_targetB[tr]].x)
+                              {
+                                 if(this.ax[this.mens[this.tr2].b_toe] < this.regions[this.triggers[a].actions_targetB[tr]].x + this.regions[this.triggers[a].actions_targetB[tr]].w)
+                                 {
+                                    if(this.ay[this.mens[this.tr2].b_toe] > this.regions[this.triggers[a].actions_targetB[tr]].y)
+                                    {
+                                       if(this.ay[this.mens[this.tr2].b_toe] < this.regions[this.triggers[a].actions_targetB[tr]].y + this.regions[this.triggers[a].actions_targetB[tr]].h)
+                                       {
+                                          if(!this.MP_mode || this.MP_myid == this.tr2 || !this.mens[this.tr2].isplayer)
+                                          {
+                                             this.mens[this.tr2].hea -= this.triggers[a].actions_targetA[tr];
+                                             this.mens[this.tr2].lastshot = "body";
+                                          }
+                                       }
+                                    }
+                                 }
+                              }
+                           }
+                           ++this.tr2;
+                        }
+                        break;
+                     case 7:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        if(!this.FORCE_CUSTOM_MAP)
+                        {
+                           if(this.LEVEL_END_FORCE == "")
+                           {
+                              if(!this.MP_mode)
+                              {
+                                 this.tr3 = 0;
+                                 while(this.tr3 < this.playerstotal)
+                                 {
+                                    if(this.mens[this.tr3].io)
+                                    {
+                                       this.ok = false;
+                                       this.UpdateCurGun();
+                                       if(this.mens[this.tr3].char == 1 && (this.MP_myid == this.tr3 || this.mens[this.MP_myid].char != 1))
+                                       {
+                                          this.inventoryA = new Array();
+                                          this.ok = true;
+                                       }
+                                       if(this.mens[this.tr3].char == 3 && (this.MP_myid == this.tr3 || this.mens[this.MP_myid].char != 3))
+                                       {
+                                          this.inventoryB = new Array();
+                                          this.ok = true;
+                                       }
+                                       if(this.ok)
+                                       {
+                                          this.tr2 = 0;
+                                          while(this.tr2 < this.gunstotal)
+                                          {
+                                             if(this.guns[this.tr2].io)
+                                             {
+                                                if(this.guns[this.tr2].picken_by == this.tr3)
+                                                {
+                                                   if(!this.guns[this.tr2].forcars)
+                                                   {
+                                                      if(this.mens[this.tr3].char == 1)
+                                                      {
+                                                         this.AddItemToHero1(this.guns[this.tr2].model,this.guns[this.tr2].upg);
+                                                      }
+                                                      if(this.mens[this.tr3].char == 3)
+                                                      {
+                                                         this.AddItemToHero2(this.guns[this.tr2].model,this.guns[this.tr2].upg);
+                                                      }
+                                                   }
+                                                }
+                                             }
+                                             ++this.tr2;
+                                          }
+                                       }
+                                    }
+                                    ++this.tr3;
+                                 }
+                                 if(this.CMPG_THIS_LEVEL == this.LEVELS_PASSED)
+                                 {
+                                    ++this.LEVELS_PASSED;
+                                 }
+                                 if(this.barrelstotal >= 5)
+                                 {
+                                    this.ok = true;
+                                    this.i4 = 0;
+                                    while(this.i4 < this.barrelstotal)
+                                    {
+                                       if(this.barrels[this.i4].hea > 0)
+                                       {
+                                          this.ok = false;
+                                       }
+                                       ++this.i4;
+                                    }
+                                    if(this.ok)
+                                    {
+                                       this.incBadge(6);
+                                    }
+                                 }
+                                 this.i4 = 0;
+                                 if(this.CMPG_THIS_LEVEL == 41)
+                                 {
+                                    if(!this.EASY_MODE)
+                                    {
+                                       this.incBadge(12);
+                                       this.i4 += 10000;
+                                    }
+                                 }
+                                 if(this.PRO_BOTS)
+                                 {
+                                    this.incBadge(16);
+                                 }
+                                 if(this.FUN_SPENT_BULLETS < 1 || this.FUN_DAMAGE_TAKEN < 1 || this.FUN_ELEMINATED < 1)
+                                 {
+                                    this.i4 += 300;
+                                 }
+                                 if(this.FUN_SPENT_BULLETS == 0)
+                                 {
+                                    if(!this.EASY_MODE)
+                                    {
+                                       this.incBadge(21);
+                                    }
+                                 }
+                                 if(this.FUN_ELEMINATED == 0)
+                                 {
+                                    this.incBadge(10);
+                                 }
+                                 if(this.FUN_DAMAGE_TAKEN < 1)
+                                 {
+                                    this.FUN_DAMAGE_TAKEN = 1;
+                                 }
+                                 this.i4 += Math.ceil(this.FUN_ELEMINATED * 8 + this.FUN_HEADSHOTS_MADE + this.FUN_DAMAGE_MADE / this.FUN_DAMAGE_TAKEN * 80);
+                                 if(this.FUN_DAMAGE_MADE >= 100)
+                                 {
+                                    if(this.FUN_DAMAGE_MADE > this.FUN_DAMAGE_TAKEN * 5)
+                                    {
+                                       this.incBadge(22);
+                                    }
+                                 }
+                                 if(this.CMPG_THIS_LEVEL != 41)
+                                 {
+                                    if(this.i4 > 500)
+                                    {
+                                       this.i4 = 500;
+                                    }
+                                 }
+                                 if(!this.AWARD)
+                                 {
+                                    this.i4 = 0;
+                                 }
+                                 else
+                                 {
+                                    this.ExpTask(this.EXP_TYPE_BEAT_CAMPAIGN_LEVEL,this.CMPG_THIS_LEVEL);
+                                 }
+                                 this.CMPG_money += this.i4;
+                                 this.SaveGame();
+                                 ++this.CMPG_THIS_LEVEL;
+                                 this.LEVEL_END_FORCE = "complete";
+                                 this.MP_fps = 1;
+                                 this.darkness.alpha = 0;
+                                 this.darkness.visible = true;
+                                 this.PlaySound_full(this.s_mission_done);
+                              }
+                           }
+                        }
+                        break;
+                     case 8:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        break;
+                     case 9:
+                        this.darkness.visible = true;
+                        this.LAST_ERROR = this.ReplaceWithVariables(this.triggers[a].actions_targetA[tr]);
+                        this.LEVEL_END_FORCE = "failed";
+                        break;
+                     case 10:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.tr2 = 0;
+                        while(this.tr2 < this.playerstotal)
+                        {
+                           if(this.mens[this.tr2].io)
+                           {
+                              if(this.mens[this.tr2].stability > 0 && this.mens[this.tr2].hea > 0)
+                              {
+                                 if(this.mens[this.tr2].x > this.regions[this.triggers[a].actions_targetB[tr]].x)
+                                 {
+                                    if(this.mens[this.tr2].x < this.regions[this.triggers[a].actions_targetB[tr]].x + this.regions[this.triggers[a].actions_targetB[tr]].w)
+                                    {
+                                       if(this.mens[this.tr2].y > this.regions[this.triggers[a].actions_targetB[tr]].y)
+                                       {
+                                          if(this.mens[this.tr2].y < this.regions[this.triggers[a].actions_targetB[tr]].y + this.regions[this.triggers[a].actions_targetB[tr]].h)
+                                          {
+                                             this.mens[this.tr2].stability -= this.triggers[a].actions_targetA[tr] * 0.1;
+                                          }
+                                       }
+                                    }
+                                 }
+                              }
+                              else if(this.ax[this.mens[this.tr2].b_toe] > this.regions[this.triggers[a].actions_targetB[tr]].x)
+                              {
+                                 if(this.ax[this.mens[this.tr2].b_toe] < this.regions[this.triggers[a].actions_targetB[tr]].x + this.regions[this.triggers[a].actions_targetB[tr]].w)
+                                 {
+                                    if(this.ay[this.mens[this.tr2].b_toe] > this.regions[this.triggers[a].actions_targetB[tr]].y)
+                                    {
+                                       if(this.ay[this.mens[this.tr2].b_toe] < this.regions[this.triggers[a].actions_targetB[tr]].y + this.regions[this.triggers[a].actions_targetB[tr]].h)
+                                       {
+                                          this.mens[this.tr2].stability -= this.triggers[a].actions_targetA[tr] * 0.1;
+                                       }
+                                    }
+                                 }
+                              }
+                           }
+                           ++this.tr2;
+                        }
+                        break;
+                     case 11:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.tr2 = 0;
+                        while(this.tr2 < this.playerstotal)
+                        {
+                           if(this.mens[this.tr2].io)
+                           {
+                              if(this.mens[this.tr2].team != this.mens[this.triggers[a].actions_targetA[tr]].team)
+                              {
+                                 if(this.mens[this.tr2].stability > 0 && this.mens[this.tr2].hea > 0)
+                                 {
+                                    if(this.mens[this.tr2].x > this.regions[this.triggers[a].actions_targetB[tr]].x)
+                                    {
+                                       if(this.mens[this.tr2].x < this.regions[this.triggers[a].actions_targetB[tr]].x + this.regions[this.triggers[a].actions_targetB[tr]].w)
+                                       {
+                                          if(this.mens[this.tr2].y > this.regions[this.triggers[a].actions_targetB[tr]].y)
+                                          {
+                                             if(this.mens[this.tr2].y < this.regions[this.triggers[a].actions_targetB[tr]].y + this.regions[this.triggers[a].actions_targetB[tr]].h)
+                                             {
+                                                this.mens[this.tr2].hea = 0;
+                                             }
+                                          }
+                                       }
+                                    }
+                                 }
+                                 else if(this.ax[this.mens[this.tr2].b_toe] > this.regions[this.triggers[a].actions_targetB[tr]].x)
+                                 {
+                                    if(this.ax[this.mens[this.tr2].b_toe] < this.regions[this.triggers[a].actions_targetB[tr]].x + this.regions[this.triggers[a].actions_targetB[tr]].w)
+                                    {
+                                       if(this.ay[this.mens[this.tr2].b_toe] > this.regions[this.triggers[a].actions_targetB[tr]].y)
+                                       {
+                                          if(this.ay[this.mens[this.tr2].b_toe] < this.regions[this.triggers[a].actions_targetB[tr]].y + this.regions[this.triggers[a].actions_targetB[tr]].h)
+                                          {
+                                             this.mens[this.tr2].hea = 0;
+                                          }
+                                       }
+                                    }
+                                 }
+                              }
+                           }
+                           ++this.tr2;
+                        }
+                        break;
+                     case 12:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.tr2 = 0;
+                        while(this.tr2 < this.vehiclestotal)
+                        {
+                           if(this.vehicles[this.tr2].hea > 0)
+                           {
+                              if(this.vehicles[this.tr2].x > this.regions[this.triggers[a].actions_targetA[tr]].x)
+                              {
+                                 if(this.vehicles[this.tr2].x < this.regions[this.triggers[a].actions_targetA[tr]].x + this.regions[this.triggers[a].actions_targetA[tr]].w)
+                                 {
+                                    if(this.vehicles[this.tr2].y > this.regions[this.triggers[a].actions_targetA[tr]].y)
+                                    {
+                                       if(this.vehicles[this.tr2].y < this.regions[this.triggers[a].actions_targetA[tr]].y + this.regions[this.triggers[a].actions_targetA[tr]].h)
+                                       {
+                                          this.vehicles[this.tr2].hea = 0;
+                                       }
+                                    }
+                                 }
+                              }
+                           }
+                           ++this.tr2;
+                        }
+                        break;
+                     case 13:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        if(this.mens[this.triggers[a].actions_targetA[tr]].hea > 0)
+                        {
+                           if(this.mens[this.triggers[a].actions_targetA[tr]].incar != -1)
+                           {
+                              this.PutoutCar(this.mens[this.triggers[a].actions_targetA[tr]].incar,true);
+                           }
+                           if(this.vehicles[this.triggers[a].actions_targetB[tr]].master != -1)
+                           {
+                              this.PutoutCar(this.triggers[a].actions_targetB[tr],true);
+                           }
+                           this.PutInCar(this.triggers[a].actions_targetA[tr],this.triggers[a].actions_targetB[tr],true);
+                        }
+                        break;
+                     case 14:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        if(this.mens[this.triggers[a].actions_targetA[tr]].io)
+                        {
+                           this.mcc = this.mens[this.triggers[a].actions_targetA[tr]];
+                           if(this.mcc.hea > 0)
+                           {
+                              u = this.regions[this.triggers[a].actions_targetB[tr]].x + this.regions[this.triggers[a].actions_targetB[tr]].w / 2 - this.mcc.x;
+                              this.v = this.regions[this.triggers[a].actions_targetB[tr]].y + this.regions[this.triggers[a].actions_targetB[tr]].h / 2 - this.mcc.y;
+                              this.mcc.x = this.regions[this.triggers[a].actions_targetB[tr]].x + this.regions[this.triggers[a].actions_targetB[tr]].w / 2;
+                              this.mcc.y = this.regions[this.triggers[a].actions_targetB[tr]].y + this.regions[this.triggers[a].actions_targetB[tr]].h / 2;
+                              if(this.triggers[a].actions_targetA[tr] == this.MP_myid)
+                              {
+                                 this.game.x += u;
+                                 this.game.y += this.v;
+                              }
+                              this.i4 = 0;
+                              while(this.i4 < this.atotal)
+                              {
+                                 if(this.aof[this.i4] == this.triggers[a].actions_targetA[tr])
+                                 {
+                                    this.ax[this.i4] += u;
+                                    this.ay[this.i4] += this.v;
+                                    this.lax[this.i4] += u;
+                                    this.lay[this.i4] += this.v;
+                                 }
+                                 ++this.i4;
+                              }
+                           }
+                        }
+                        break;
+                     case 15:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.mcc = this.guns[this.triggers[a].actions_targetA[tr]];
+                        if(this.mcc.picken_by != -1)
+                        {
+                           if(this.mens[this.mcc.picken_by].curwea == this.triggers[a].actions_targetA[tr])
+                           {
+                              this.mens[this.mcc.picken_by].curwea = -1;
+                           }
+                           this.mcc.picken_by = -1;
+                        }
+                        this.mcc.x = this.regions[this.triggers[a].actions_targetB[tr]].x + this.regions[this.triggers[a].actions_targetB[tr]].w / 2;
+                        this.mcc.y = this.regions[this.triggers[a].actions_targetB[tr]].y + this.regions[this.triggers[a].actions_targetB[tr]].h / 2;
+                        this.atox[this.mcc.b_p1] = 0;
+                        this.atoy[this.mcc.b_p1] = 0;
+                        this.WakeUpAtom(this.mcc.b_p1);
+                        this.ax[this.mcc.b_p1] = this.mcc.x - 10;
+                        this.ay[this.mcc.b_p1] = this.mcc.y;
+                        this.lax[this.mcc.b_p1] = this.ax[this.mcc.b_p1];
+                        this.lay[this.mcc.b_p1] = this.ay[this.mcc.b_p1];
+                        this.atox[this.mcc.b_p2] = 0;
+                        this.atoy[this.mcc.b_p2] = 0;
+                        this.WakeUpAtom(this.mcc.b_p2);
+                        this.ax[this.mcc.b_p2] = this.mcc.x + 10;
+                        this.ay[this.mcc.b_p2] = this.mcc.y;
+                        this.lax[this.mcc.b_p2] = this.ax[this.mcc.b_p2];
+                        this.lay[this.mcc.b_p2] = this.ay[this.mcc.b_p2];
+                        break;
+                     case 16:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.mcc = this.barrels[this.triggers[a].actions_targetA[tr]];
+                        if(this.mcc.hea > 0)
+                        {
+                           this.mcc.x = this.regions[this.triggers[a].actions_targetB[tr]].x + this.regions[this.triggers[a].actions_targetB[tr]].w / 2;
+                           this.mcc.y = this.regions[this.triggers[a].actions_targetB[tr]].y + this.regions[this.triggers[a].actions_targetB[tr]].h / 2;
+                           this.lax[this.mcc.b_left_top] = this.mcc.x - 5;
+                           this.lax[this.mcc.b_right_top] = this.mcc.x + 5;
+                           this.lax[this.mcc.b_right_bottom] = this.mcc.x + 5;
+                           this.lax[this.mcc.b_left_bottom] = this.mcc.x - 5;
+                           this.lay[this.mcc.b_left_top] = this.mcc.y - 13;
+                           this.lay[this.mcc.b_right_top] = this.mcc.y - 13;
+                           this.lay[this.mcc.b_right_bottom] = this.mcc.y + 13;
+                           this.lay[this.mcc.b_left_bottom] = this.mcc.y + 13;
+                           this.ax[this.mcc.b_left_top] = this.mcc.x - 5;
+                           this.ax[this.mcc.b_right_top] = this.mcc.x + 5;
+                           this.ax[this.mcc.b_right_bottom] = this.mcc.x + 5;
+                           this.ax[this.mcc.b_left_bottom] = this.mcc.x - 5;
+                           this.ay[this.mcc.b_left_top] = this.mcc.y - 13;
+                           this.ay[this.mcc.b_right_top] = this.mcc.y - 13;
+                           this.ay[this.mcc.b_right_bottom] = this.mcc.y + 13;
+                           this.ay[this.mcc.b_left_bottom] = this.mcc.y + 13;
+                           this.atox[this.mcc.b_left_top] = 0;
+                           this.atox[this.mcc.b_right_top] = 0;
+                           this.atox[this.mcc.b_right_bottom] = 0;
+                           this.atox[this.mcc.b_left_bottom] = 0;
+                           this.atoy[this.mcc.b_left_top] = 0;
+                           this.atoy[this.mcc.b_right_top] = 0;
+                           this.atoy[this.mcc.b_right_bottom] = 0;
+                           this.atoy[this.mcc.b_left_bottom] = 0;
+                        }
+                        break;
+                     case 17:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        break;
+                     case 18:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.regions[this.triggers[a].actions_targetA[tr]].x = this.regions[this.triggers[a].actions_targetB[tr]].x + this.regions[this.triggers[a].actions_targetB[tr]].w / 2 + this.regions[this.triggers[a].actions_targetA[tr]].w / 2;
+                        this.regions[this.triggers[a].actions_targetA[tr]].y = this.regions[this.triggers[a].actions_targetB[tr]].y + this.regions[this.triggers[a].actions_targetB[tr]].h / 2 + this.regions[this.triggers[a].actions_targetA[tr]].h / 2;
+                        break;
+                     case 19:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.triggers[this.triggers[a].actions_targetA[tr]].enabledd = false;
+                        break;
+                     case 20:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.triggers[this.triggers[a].actions_targetA[tr]].enabledd = true;
+                        break;
+                     case 21:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.triggers[this.triggers[a].actions_targetA[tr]].maxcalls = 0;
+                        break;
+                     case 22:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.triggers[this.triggers[a].actions_targetA[tr]].maxcalls = this.triggers[a].actions_targetB[tr];
+                        break;
+                     case 23:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.mens[this.triggers[a].actions_targetA[tr]].hea = this.triggers[a].actions_targetB[tr];
+                        break;
+                     case 24:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.PhysicsExplosion(this.regions[this.triggers[a].actions_targetB[tr]].x + this.regions[this.triggers[a].actions_targetB[tr]].w / 2,this.regions[this.triggers[a].actions_targetB[tr]].y + this.regions[this.triggers[a].actions_targetB[tr]].h / 2,Math.abs(this.triggers[a].actions_targetA[tr] * 5),this.triggers[a].actions_targetA[tr] * 0.6,Math.max(0,this.triggers[a].actions_targetA[tr] * 10),-1,"level");
+                        if(this.triggers[a].actions_targetA[tr] >= 0)
+                        {
+                           this.ExplosionSound(this.regions[this.triggers[a].actions_targetB[tr]].x + this.regions[this.triggers[a].actions_targetB[tr]].w / 2,this.regions[this.triggers[a].actions_targetB[tr]].y + this.regions[this.triggers[a].actions_targetB[tr]].h / 2);
+                        }
+                        break;
+                     case 25:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.timers[this.triggers[a].actions_targetA[tr]].forcehyperjump = this.triggers[a].forcehyperjump;
+                        this.timers[this.triggers[a].actions_targetA[tr]].enabledd = true;
+                        break;
+                     case 26:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.timers[this.triggers[a].actions_targetA[tr]].enabledd = false;
+                        break;
+                     case 27:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.timers[this.triggers[a].actions_targetA[tr]].ddelay = this.triggers[a].actions_targetB[tr];
+                        break;
+                     case 28:
+                     case 53:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        if(this.mens[this.triggers[a].actions_targetA[tr]].io)
+                        {
+                           this.mc2 = this.mens[this.triggers[a].actions_targetA[tr]];
+                           this.mc3 = this.game.addChildAt(new player(),this.game.numChildren);
+                           this.NoMouse(this.mc3);
+                           this.i3 = 0;
+                           if(this.triggers[a].actions_targetB[tr] < 0)
+                           {
+                              this.ok = true;
+                              this.i4 = -this.triggers[a].actions_targetB[tr];
+                           }
+                           else
+                           {
+                              this.ok = false;
+                              u = this.regions[this.triggers[a].actions_targetB[tr]].x + this.regions[this.triggers[a].actions_targetB[tr]].w / 2;
+                              this.v = this.regions[this.triggers[a].actions_targetB[tr]].y + this.regions[this.triggers[a].actions_targetB[tr]].h / 2;
+                           }
+                           if(this.triggers[a].actions_type[tr] == 53)
+                           {
+                              this.ok = true;
+                              this.i4 = this.triggers[a].actions_targetB[tr];
+                           }
+                           tries = 0;
+                           while(this.ok)
+                           {
+                              tries += 1;
+                              if(tries > 10000)
+                              {
+                                 break;
+                              }
+                              this.ok = true;
+                              u = this.regions[this.i4].x + Math.random() * this.regions[this.i4].w;
+                              this.v = this.g_miny + (this.g_maxy - this.g_miny) * Math.random();
+                              if(this.TracePointNoRagdolls(u,this.v))
+                              {
+                                 if(!this.TracePointNoRagdolls(u,this.v + 100))
+                                 {
+                                    this.ok = false;
+                                 }
+                              }
+                              this.i2 = 0;
+                              while(this.i2 < this.watertotal)
+                              {
+                                 if(u > this.wax[this.i2] - 100)
+                                 {
+                                    if(u < this.wax[this.i2] + this.waw[this.i2] + 100)
+                                    {
+                                       if(this.v > this.way[this.i2] - 100)
+                                       {
+                                          if(this.v < this.way[this.i2] + this.wah[this.i2] + 100)
+                                          {
+                                             this.ok = true;
+                                          }
+                                       }
+                                    }
+                                 }
+                                 ++this.i2;
+                              }
+                              if(this.mens[this.MP_myid].team != this.mc2.team)
+                              {
+                                 if(this.Dist2D(u,this.v,this.mens[this.MP_myid].x,this.mens[this.MP_myid].y) < 400)
+                                 {
+                                    if(this.i3 < 10)
+                                    {
+                                       this.ok = true;
+                                       ++this.i3;
+                                    }
+                                 }
+                              }
+                           }
+                           this.mc3.x = new Number(u);
+                           this.mc3.y = new Number(this.v);
+                           this.create_player(this.mc3,this.mc2.hea,this.mc2.hmax);
+                           this.SetPlayerScale(this.mc3,this.mc2.scale);
+                           this.mc3.tox = new Number(0);
+                           this.mc3.toy = new Number(0);
+                           this.mc3.mobility = this.mc2.mobility;
+                           this.mc3.antigravity = this.mc2.antigravity;
+                           this.mc3.antigravity_radius = this.mc2.antigravity_radius;
+                           this.mc3.can_be_hit = this.mc2.can_be_hit;
+                           this.mc3.can_drop_guns = this.mc2.can_drop_guns;
+                           this.mc3.voice = this.mc2.voice;
+                           this.mc3.isGhost = this.mc2.isGhost;
+                           this.mc3.gui.txt1.text = this.mc2.gui.txt1.text;
+                           this.mc3.nick = this.mc2.nick;
+                           this.mc3.team = new Number(this.mc2.team);
+                           if(this.mc3.team != this.mens[this.MP_myid].team)
+                           {
+                              this.mc3.gui.visible = false;
+                           }
+                           this.UpdateTeamColor(this.mc3);
+                           this.mc3.palette = this.mc2.palette;
+                           this.mc3.side = new Number(this.mc2.side);
+                           this.mc3.tarx = this.mc3.x + this.mc3.side * 100;
+                           this.mc3.tary = this.mc3.y;
+                           this.mc3.armored = new Number(this.mc2.armored);
+                           this.mc3.incar = new Number(-1);
+                           this.mc3.char = new Number(this.mc2.char);
+                           this.mc3.mdl_leg1_upper = new Number(this.mc2.mdl_leg1_upper);
+                           this.mc3.mdl_leg1_middle = new Number(this.mc2.mdl_leg1_middle);
+                           this.mc3.mdl_leg1_lower = new Number(this.mc2.mdl_leg1_lower);
+                           this.mc3.mdl_leg2_upper = new Number(this.mc2.mdl_leg2_upper);
+                           this.mc3.mdl_leg2_middle = new Number(this.mc2.mdl_leg2_middle);
+                           this.mc3.mdl_leg2_lower = new Number(this.mc2.mdl_leg2_lower);
+                           this.mc3.mdl_arm1_upper = new Number(this.mc2.mdl_arm1_upper);
+                           this.mc3.mdl_arm1_lower = new Number(this.mc2.mdl_arm1_lower);
+                           this.mc3.mdl_arm2_upper = new Number(this.mc2.mdl_arm2_upper);
+                           this.mc3.mdl_arm2_lower = new Number(this.mc2.mdl_arm2_lower);
+                           this.mc3.mdl_toe = new Number(this.mc2.mdl_toe);
+                           this.mc3.mdl_body = new Number(this.mc2.mdl_body);
+                           this.mc3.mdl_head = new Number(this.mc2.mdl_head);
+                           if(this.mc2.arm1.lower.psi != null)
+                           {
+                              this.mc3.arm1.lower.psi.visible = this.mc2.arm1.lower.psi.visible;
+                           }
+                           if(this.mc2.arm2.lower.psi != null)
+                           {
+                              this.mc3.arm2.lower.psi.visible = this.mc2.arm2.lower.psi.visible;
+                           }
+                           this.mc3.blood_red = this.mc2.blood_red;
+                           this.mc3.blood_green = this.mc2.blood_green;
+                           this.mc3.blood_blue = this.mc2.blood_blue;
+                           this.mc3.botaction = this.mc2.botaction;
+                           this.mc3.ondeath = this.mc2.ondeath;
+                           this.Effect(this.mc3.x,this.mc3.y - 41,14,0,0);
+                           this.SpawnPlayerImmediately(this.mc3);
+                           this.i7 = this.mc3.idd;
+                           if(this.mc2.curwea != -1)
+                           {
+                              this.xx = this.mc3.x;
+                              this.yy = this.mc3.y;
+                              this.mc2 = this.guns[this.mc2.curwea];
+                              this.mc3 = this.MakeGunByClass(this.mc2.model,this.mc2);
+                              this.mens[this.i7].curwea = this.mc3.idd;
+                              this.mc3.picken_by = this.i7;
+                              this.mens[this.i7].arm1.lower.psi.visible = false;
+                              this.mens[this.i7].arm2.lower.psi.visible = false;
+                              this.mc3.stat_bullets = this.mc2.stat_bullets;
+                              this.mc3.recoil_multiplier = this.mc2.recoil_multiplier;
+                              this.mc3.speed_multiplier = this.mc2.speed_multiplier;
+                              this.mc3.projectile_scale = this.mc2.projectile_scale;
+                              this.mc3.knockback_multiplier = this.mc2.knockback_multiplier;
+                              this.mc3.stat_power = this.mc2.stat_power;
+                              this.mc3.stat_averange = this.mc2.stat_averange;
+                              this.mc3.stat_count = this.mc2.stat_count;
+                              this.mc3.forcars = this.mc2.forcars;
+                              this.mc3.stat_class = this.mc2.stat_class;
+                           }
+                        }
+                        break;
+                     case 29:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.tr2 = 0;
+                        while(this.tr2 < this.playerstotal)
+                        {
+                           if(this.mens[this.tr2].io)
+                           {
+                              if(this.mens[this.tr2].team != this.mens[this.triggers[a].actions_targetA[tr]].team)
+                              {
+                                 if(this.mens[this.tr2].stability > 0 && this.mens[this.tr2].hea > 0)
+                                 {
+                                    if(this.mens[this.tr2].x > this.regions[this.triggers[a].actions_targetB[tr]].x)
+                                    {
+                                       if(this.mens[this.tr2].x < this.regions[this.triggers[a].actions_targetB[tr]].x + this.regions[this.triggers[a].actions_targetB[tr]].w)
+                                       {
+                                          if(this.mens[this.tr2].y > this.regions[this.triggers[a].actions_targetB[tr]].y)
+                                          {
+                                             if(this.mens[this.tr2].y < this.regions[this.triggers[a].actions_targetB[tr]].y + this.regions[this.triggers[a].actions_targetB[tr]].h)
+                                             {
+                                                if(this.mens[this.tr2].hunt == -1)
+                                                {
+                                                   this.mens[this.tr2].hunt = this.triggers[a].actions_targetA[tr];
+                                                }
+                                             }
+                                          }
+                                       }
+                                    }
+                                 }
+                                 else if(this.ax[this.mens[this.tr2].b_toe] > this.regions[this.triggers[a].actions_targetB[tr]].x)
+                                 {
+                                    if(this.ax[this.mens[this.tr2].b_toe] < this.regions[this.triggers[a].actions_targetB[tr]].x + this.regions[this.triggers[a].actions_targetB[tr]].w)
+                                    {
+                                       if(this.ay[this.mens[this.tr2].b_toe] > this.regions[this.triggers[a].actions_targetB[tr]].y)
+                                       {
+                                          if(this.ay[this.mens[this.tr2].b_toe] < this.regions[this.triggers[a].actions_targetB[tr]].y + this.regions[this.triggers[a].actions_targetB[tr]].h)
+                                          {
+                                             if(this.mens[this.tr2].hunt == -1)
+                                             {
+                                                this.mens[this.tr2].hunt = this.triggers[a].actions_targetA[tr];
+                                             }
+                                          }
+                                       }
+                                    }
+                                 }
+                              }
+                           }
+                           ++this.tr2;
+                        }
+                        break;
+                     case 30:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.tr2 = 0;
+                        while(this.tr2 < this.playerstotal)
+                        {
+                           if(this.mens[this.tr2].io)
+                           {
+                              if(this.mens[this.tr2].x > this.regions[this.triggers[a].actions_targetA[tr]].x)
+                              {
+                                 if(this.mens[this.tr2].x < this.regions[this.triggers[a].actions_targetA[tr]].x + this.regions[this.triggers[a].actions_targetA[tr]].w)
+                                 {
+                                    if(this.mens[this.tr2].y > this.regions[this.triggers[a].actions_targetA[tr]].y)
+                                    {
+                                       if(this.mens[this.tr2].y < this.regions[this.triggers[a].actions_targetA[tr]].y + this.regions[this.triggers[a].actions_targetA[tr]].h)
+                                       {
+                                          this.mcc = this.mens[this.tr2];
+                                          if(this.mcc.hea > 0)
+                                          {
+                                             u = this.ax[this.mcc.b_toe] - (this.regions[this.triggers[a].actions_targetB[tr]].x + this.regions[this.triggers[a].actions_targetB[tr]].w / 2);
+                                             this.v = this.ay[this.mcc.b_toe] - (this.regions[this.triggers[a].actions_targetB[tr]].y + this.regions[this.triggers[a].actions_targetB[tr]].h / 2);
+                                             if(this.regions[this.triggers[a].actions_targetA[tr]].w == this.regions[this.triggers[a].actions_targetB[tr]].w)
+                                             {
+                                                if(this.regions[this.triggers[a].actions_targetA[tr]].h == this.regions[this.triggers[a].actions_targetB[tr]].h)
+                                                {
+                                                   u = this.regions[this.triggers[a].actions_targetA[tr]].x - this.regions[this.triggers[a].actions_targetB[tr]].x;
+                                                   this.v = this.regions[this.triggers[a].actions_targetA[tr]].y - this.regions[this.triggers[a].actions_targetB[tr]].y;
+                                                }
+                                             }
+                                             if(this.tr2 == this.MP_myid)
+                                             {
+                                                this.game.x += u;
+                                                this.game.y += this.v;
+                                             }
+                                             this.i4 = 0;
+                                             while(this.i4 < this.atotal)
+                                             {
+                                                if(this.aof[this.i4] == this.mcc.idd)
+                                                {
+                                                   this.ax[this.i4] -= u;
+                                                   this.ay[this.i4] -= this.v;
+                                                   if(this.GET_LITE_PHYS())
+                                                   {
+                                                      this.lax[this.i4] -= u;
+                                                      this.lay[this.i4] -= this.v;
+                                                   }
+                                                }
+                                                ++this.i4;
+                                             }
+                                             this.Effect(this.mcc.x,this.mcc.y - 41,14,0,0);
+                                             this.mcc.x -= u;
+                                             this.mcc.y -= this.v;
+                                             this.Effect(this.mcc.x,this.mcc.y - 41,14,0,0);
+                                             this.i4 = 0;
+                                             while(this.i4 < this.vehiclestotal)
+                                             {
+                                                if(this.vehicles[this.i4].io)
+                                                {
+                                                   if(this.vehicles[this.i4].master == this.mcc.idd)
+                                                   {
+                                                      if(this.vehicles[this.i4].typ == 5 || this.vehicles[this.i4].typ == 6)
+                                                      {
+                                                         this.vehicles[this.i4].master = -1;
+                                                      }
+                                                   }
+                                                }
+                                                ++this.i4;
+                                             }
+                                             if(this.mcc.incar != -1)
+                                             {
+                                                PutOutCar(this.mcc.incar);
+                                             }
+                                          }
+                                       }
+                                    }
+                                 }
+                              }
+                           }
+                           ++this.tr2;
+                        }
+                        break;
+                     case 31:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.tr2 = 0;
+                        while(this.tr2 < this.playerstotal)
+                        {
+                           if(this.mens[this.tr2].io)
+                           {
+                              if(this.mens[this.tr2].x > this.regions[this.triggers[a].actions_targetA[tr]].x)
+                              {
+                                 if(this.mens[this.tr2].x < this.regions[this.triggers[a].actions_targetA[tr]].x + this.regions[this.triggers[a].actions_targetA[tr]].w)
+                                 {
+                                    if(this.mens[this.tr2].y > this.regions[this.triggers[a].actions_targetA[tr]].y)
+                                    {
+                                       if(this.mens[this.tr2].y < this.regions[this.triggers[a].actions_targetA[tr]].y + this.regions[this.triggers[a].actions_targetA[tr]].h)
+                                       {
+                                          this.mcc = this.mens[this.tr2];
+                                          if(this.mcc.hea > 0)
+                                          {
+                                             u = this.ax[this.mcc.b_toe] - (this.regions[this.triggers[a].actions_targetB[tr]].x + this.regions[this.triggers[a].actions_targetB[tr]].w / 2);
+                                             this.v = this.ay[this.mcc.b_toe] - (this.regions[this.triggers[a].actions_targetB[tr]].y + this.regions[this.triggers[a].actions_targetB[tr]].h / 2);
+                                             if(this.tr2 == this.MP_myid)
+                                             {
+                                                this.game.x += u;
+                                                this.game.y += this.v;
+                                             }
+                                             this.i4 = 0;
+                                             while(this.i4 < this.atotal)
+                                             {
+                                                if(this.aof[this.i4] == this.mcc.idd)
+                                                {
+                                                   this.ax[this.i4] -= u;
+                                                   this.ay[this.i4] -= this.v;
+                                                   if(this.GET_LITE_PHYS())
+                                                   {
+                                                      this.lax[this.i4] -= u;
+                                                      this.lay[this.i4] -= this.v;
+                                                   }
+                                                   this.atox[this.i4] = -this.atox[this.i4];
+                                                }
+                                                ++this.i4;
+                                             }
+                                             this.Effect(this.mcc.x,this.mcc.y - 41,14,0,0);
+                                             this.mcc.x -= u;
+                                             this.mcc.y -= this.v;
+                                             this.mcc.tox = -this.mcc.tox;
+                                             this.mcc.side = -this.mcc.side;
+                                             this.Effect(this.mcc.x,this.mcc.y - 41,14,0,0);
+                                             this.i4 = 0;
+                                             while(this.i4 < this.vehiclestotal)
+                                             {
+                                                if(this.vehicles[this.i4].io)
+                                                {
+                                                   if(this.vehicles[this.i4].master == this.mcc.idd)
+                                                   {
+                                                      if(this.vehicles[this.i4].typ == 5 || this.vehicles[this.i4].typ == 6)
+                                                      {
+                                                         this.vehicles[this.i4].master = -1;
+                                                      }
+                                                   }
+                                                }
+                                                ++this.i4;
+                                             }
+                                             if(this.mcc.incar != -1)
+                                             {
+                                                PutOutCar(this.mcc.incar);
+                                             }
+                                          }
+                                       }
+                                    }
+                                 }
+                              }
+                           }
+                           ++this.tr2;
+                        }
+                        break;
+                     case 32:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.mens[this.triggers[a].actions_targetA[tr]].botaction = this.triggers[a].actions_targetB[tr];
+                        break;
+                     case 33:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.mens[this.triggers[a].actions_targetA[tr]].team = this.triggers[a].actions_targetB[tr];
+                        this.UpdateCharProps(this.mens[this.triggers[a].actions_targetA[tr]]);
+                        this.SpawnPlayerImmediately(this.mens[this.triggers[a].actions_targetA[tr]]);
+                        this.i4 = 0;
+                        while(this.i4 < this.playerstotal)
+                        {
+                           if(this.mens[this.i4].io)
+                           {
+                              this.UpdateTeamColor(this.mens[this.i4]);
+                           }
+                           ++this.i4;
+                        }
+                        break;
+                     case 34:
+                        this.mcc = this.decors[int(this.triggers[a].actions_targetA[tr])];
+                        if(this.mcc.currentFrameLabel != this.triggers[a].actions_targetB[tr] || Boolean(this.movieClipHasLabel(this.mcc,this.triggers[a].actions_targetB[tr])) && Boolean(this.mcc.custom_bitmap.visible))
+                        {
+                           if(this.mcc.onFrameChange)
+                           {
+                              this.mcc.onFrameChange();
+                           }
+                           if(this.movieClipHasLabel(this.mcc,this.triggers[a].actions_targetB[tr]))
+                           {
+                              this.mcc.gotoAndStop(this.triggers[a].actions_targetB[tr]);
+                              this.mcc.custom_bitmap.visible = false;
+                           }
+                           else
+                           {
+                              this.mcc.custom_bitmap.visible = true;
+                              model = this.triggers[a].actions_targetB[tr];
+                              bitmap_data = null;
+                              if(model.length > 1)
+                              {
+                                 if(model.charAt(0) == "c")
+                                 {
+                                    id = int(model.substr(1));
+                                    if(isNaN(id))
+                                    {
+                                       throw new Error("Decoration model with ID " + id + " could not be found.");
+                                    }
+                                    custom_image = this.FindCustomImageObject(id);
+                                    if(custom_image == null)
+                                    {
+                                       throw new Error("Custom image of ID " + id + " needs to be added as Custom Image object before it can be used as decoration model.");
+                                    }
+                                    bitmap_data = new BitmapData(custom_image.width,custom_image.height,true,1727987712);
+                                    this.mcc.custom_bitmap.bitmapData = bitmap_data;
+                                    this.mcc.custom_bitmap.smoothing = true;
+                                    if(custom_image.load_callback_params == null)
+                                    {
+                                       bitmap_data.lock();
+                                       bitmap_data.fillRect(bitmap_data.rect,0);
+                                       bitmap_data.draw(custom_image.bitmap);
+                                       bitmap_data.unlock();
+                                    }
+                                    else
+                                    {
+                                       custom_image.load_callback_params.push({
+                                          "bitmap_data":bitmap_data,
+                                          "custom_image":custom_image
+                                       });
+                                       custom_image.load_callbacks.push(function(param1:*):*
+                                       {
+                                          bitmap_data = param1.bitmap_data;
+                                          custom_image = param1.custom_image;
+                                          bitmap_data.lock();
+                                          bitmap_data.fillRect(bitmap_data.rect,0);
+                                          bitmap_data.draw(custom_image.bitmap);
+                                          bitmap_data.unlock();
+                                       });
+                                    }
+                                 }
+                              }
+                           }
+                        }
+                        break;
+                     case 35:
+                        this.i7 = int(this.triggers[a].actions_targetA[tr]);
+                        this.pushtox[this.i7] = Number(this.triggers[a].actions_targetB[tr]);
+                        this.i6 = 0;
+                        while(this.i6 < this.atotal)
+                        {
+                           if(this.aio[this.i6] == false || this.aio[this.i6] == true)
+                           {
+                              if(this.ax[this.i6] > this.pushx[this.i7])
+                              {
+                                 if(this.ax[this.i6] < this.pushw[this.i7])
+                                 {
+                                    if(this.ay[this.i6] > this.pushy[this.i7])
+                                    {
+                                       if(this.ay[this.i6] < this.pushh[this.i7])
+                                       {
+                                          this.WakeUpAtom(this.i6);
+                                       }
+                                    }
+                                 }
+                              }
+                           }
+                           ++this.i6;
+                        }
+                        break;
+                     case 36:
+                        this.i7 = int(this.triggers[a].actions_targetA[tr]);
+                        this.pushtoy[this.i7] = Number(this.triggers[a].actions_targetB[tr]);
+                        this.i6 = 0;
+                        while(this.i6 < this.atotal)
+                        {
+                           if(this.aio[this.i6] == false || this.aio[this.i6] == true)
+                           {
+                              if(this.ax[this.i6] > this.pushx[this.i7])
+                              {
+                                 if(this.ax[this.i6] < this.pushw[this.i7])
+                                 {
+                                    if(this.ay[this.i6] > this.pushy[this.i7])
+                                    {
+                                       if(this.ay[this.i6] < this.pushh[this.i7])
+                                       {
+                                          this.WakeUpAtom(this.i6);
+                                       }
+                                    }
+                                 }
+                              }
+                           }
+                           ++this.i6;
+                        }
+                        break;
+                     case 37:
+                        this.i7 = int(this.triggers[a].actions_targetA[tr]);
+                        this.pushstab[this.i7] = Number(this.triggers[a].actions_targetB[tr]);
+                        break;
+                     case 38:
+                        this.i7 = int(this.triggers[a].actions_targetA[tr]);
+                        this.pushdamage[this.i7] = Number(this.triggers[a].actions_targetB[tr]);
+                        break;
+                     case 39:
+                        if(Number(this.triggers[a].actions_targetA[tr]) != 0)
+                        {
+                           this.MP_fps = Number(this.triggers[a].actions_targetA[tr]);
+                        }
+                        else
+                        {
+                           this.MP_fps = this.DEFAULT_FPS;
+                        }
+                        break;
+                     case 40:
+                        this.i7 = int(this.triggers[a].actions_targetA[tr]);
+                        if(this.i7 == 1)
+                        {
+                           this.CASUAL_MODE = true;
+                           this.STRICT_MODE = true;
+                        }
+                        else
+                        {
+                           this.CASUAL_MODE = false;
+                           this.STRICT_MODE = false;
+                        }
+                        break;
+                     case 41:
+                        this.DialogTalk(this.triggers[a].actions_targetA[tr]);
+                        break;
+                     case 42:
+                        this.DialogSay(this.triggers[a].actions_targetA[tr],this.triggers[a].actions_targetB[tr]);
+                        break;
+                     case 43:
+                        if(this.triggers[a].actions_targetA[tr] == "0")
+                        {
+                           this.SetHint("");
+                        }
+                        else if(this.HINTS)
+                        {
+                           this.SetHint(this.triggers[a].actions_targetA[tr]);
+                        }
+                        break;
+                     case 44:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.timers[this.triggers[a].actions_targetA[tr]].ticknew = 0;
+                        break;
+                     case 45:
+                        if(this.triggers[a].actions_targetA[tr] == "true" || this.triggers[a].actions_targetA[tr] == "1")
+                        {
+                           this.AUTO_REVIVE = true;
+                        }
+                        else
+                        {
+                           this.AUTO_REVIVE = false;
+                        }
+                        break;
+                     case 46:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.timers[this.triggers[a].actions_targetA[tr]].maxcalls = this.triggers[a].actions_targetB[tr];
+                        break;
+                     case 47:
+                        if(!this.FORCE_CUSTOM_MAP)
+                        {
+                           if(!this.MP_mode)
+                           {
+                              this.LEVEL_END_FORCE = "credits";
+                              this.CREDITS_BY_GAME_END = true;
+                              if(this.PRO_BOTS)
+                              {
+                                 this.incBadge(14);
+                              }
+                              if(!this.EASY_MODE)
+                              {
+                                 this.incBadge(13);
+                              }
+                              this.incBadge(11);
+                              this.MP_fps = 1;
+                              this.darkness.alpha = 0;
+                              this.darkness.visible = true;
+                              if(this.CMPG_THIS_LEVEL == this.LEVELS_PASSED)
+                              {
+                                 ++this.LEVELS_PASSED;
+                              }
+                              this.CMPG_money += 10000;
+                              this.SaveGame();
+                              ++this.CMPG_THIS_LEVEL;
+                           }
+                        }
+                        break;
+                     case 48:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        if(!this.mens[this.triggers[a].actions_targetA[tr]].dead)
+                        {
+                           this.mens[this.triggers[a].actions_targetA[tr]].hea *= this.triggers[a].actions_targetB[tr] / 100;
+                           this.mens[this.triggers[a].actions_targetA[tr]].hmax *= this.triggers[a].actions_targetB[tr] / 100;
+                        }
+                        break;
+                     case 49:
+                        if(this.triggers[a].actions_targetA[tr] == "true" || this.triggers[a].actions_targetA[tr] == "1" || this.triggers[a].actions_targetA[tr] == "yes")
+                        {
+                           this.NO_PSI = true;
+                        }
+                        else
+                        {
+                           this.NO_PSI = false;
+                        }
+                        this.i7 = 0;
+                        while(this.i7 < this.playerstotal)
+                        {
+                           if(this.mens[this.i7].io)
+                           {
+                              if(!this.mens[this.i7].dead)
+                              {
+                                 this.ChangedGun(this.i7);
+                              }
+                           }
+                           ++this.i7;
+                        }
+                        break;
+                     case 50:
+                        this.FORCE_CUSTOM_MAP = true;
+                        this.MP_mode = false;
+                        this.MP_fps = 1;
+                        this.PlaySound_full(this.s_mission_done);
+                        this.GotoMap(this.triggers[a].actions_targetA[tr]);
+                        break;
+                     case 51:
+                        this.game_scale = Number(this.triggers[a].actions_targetA[tr]) / 100;
+                        if(isNaN(this.game_scale))
+                        {
+                           this.game_scale = 1;
+                        }
+                        if(this.game_scale < 0.01)
+                        {
+                           this.game_scale = 0.01;
+                        }
+                        if(this.game_scale > 15)
+                        {
+                           this.game_scale = 15;
+                        }
+                        break;
+                     case 52:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = String(this.triggers[a].actions_targetB[tr]);
+                        this.mens[this.triggers[a].actions_targetA[tr]].nick = this.triggers[a].actions_targetB[tr];
+                        this.mens[this.triggers[a].actions_targetA[tr]].gui.txt1.text = this.mens[this.triggers[a].actions_targetA[tr]].nick;
+                        break;
+                     case 54:
+                        this.EnLight(int(this.triggers[a].actions_targetA[tr]));
+                        break;
+                     case 55:
+                        this.DimLight(int(this.triggers[a].actions_targetA[tr]));
+                        break;
+                     case 56:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.tr2 = 0;
+                        while(this.tr2 < this.playerstotal)
+                        {
+                           if(this.mens[this.tr2].io)
+                           {
+                              if(this.mens[this.tr2].stability > 0 && this.mens[this.tr2].hea > 0)
+                              {
+                                 if(this.mens[this.tr2].x > this.regions[this.triggers[a].actions_targetB[tr]].x)
+                                 {
+                                    if(this.mens[this.tr2].x < this.regions[this.triggers[a].actions_targetB[tr]].x + this.regions[this.triggers[a].actions_targetB[tr]].w)
+                                    {
+                                       if(this.mens[this.tr2].y > this.regions[this.triggers[a].actions_targetB[tr]].y)
+                                       {
+                                          if(this.mens[this.tr2].y < this.regions[this.triggers[a].actions_targetB[tr]].y + this.regions[this.triggers[a].actions_targetB[tr]].h)
+                                          {
+                                             this.mens[this.tr2].tox *= -2;
+                                          }
+                                       }
+                                    }
+                                 }
+                              }
+                              else if(this.ax[this.mens[this.tr2].b_toe] > this.regions[this.triggers[a].actions_targetB[tr]].x)
+                              {
+                                 if(this.ax[this.mens[this.tr2].b_toe] < this.regions[this.triggers[a].actions_targetB[tr]].x + this.regions[this.triggers[a].actions_targetB[tr]].w)
+                                 {
+                                    if(this.ay[this.mens[this.tr2].b_toe] > this.regions[this.triggers[a].actions_targetB[tr]].y)
+                                    {
+                                       if(this.ay[this.mens[this.tr2].b_toe] < this.regions[this.triggers[a].actions_targetB[tr]].y + this.regions[this.triggers[a].actions_targetB[tr]].h)
+                                       {
+                                          this.mens[this.tr2].tox *= -2;
+                                       }
+                                    }
+                                 }
+                              }
+                           }
+                           ++this.tr2;
+                        }
+                        break;
+                     case 57:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.tr2 = 0;
+                        while(this.tr2 < this.playerstotal)
+                        {
+                           if(this.mens[this.tr2].io)
+                           {
+                              if(this.mens[this.tr2].stability > 0 && this.mens[this.tr2].hea > 0)
+                              {
+                                 if(this.mens[this.tr2].x > this.regions[this.triggers[a].actions_targetB[tr]].x)
+                                 {
+                                    if(this.mens[this.tr2].x < this.regions[this.triggers[a].actions_targetB[tr]].x + this.regions[this.triggers[a].actions_targetB[tr]].w)
+                                    {
+                                       if(this.mens[this.tr2].y > this.regions[this.triggers[a].actions_targetB[tr]].y)
+                                       {
+                                          if(this.mens[this.tr2].y < this.regions[this.triggers[a].actions_targetB[tr]].y + this.regions[this.triggers[a].actions_targetB[tr]].h)
+                                          {
+                                             this.mens[this.tr2].toy *= -2;
+                                          }
+                                       }
+                                    }
+                                 }
+                              }
+                              else if(this.ax[this.mens[this.tr2].b_toe] > this.regions[this.triggers[a].actions_targetB[tr]].x)
+                              {
+                                 if(this.ax[this.mens[this.tr2].b_toe] < this.regions[this.triggers[a].actions_targetB[tr]].x + this.regions[this.triggers[a].actions_targetB[tr]].w)
+                                 {
+                                    if(this.ay[this.mens[this.tr2].b_toe] > this.regions[this.triggers[a].actions_targetB[tr]].y)
+                                    {
+                                       if(this.ay[this.mens[this.tr2].b_toe] < this.regions[this.triggers[a].actions_targetB[tr]].y + this.regions[this.triggers[a].actions_targetB[tr]].h)
+                                       {
+                                          this.mens[this.tr2].toy *= -2;
+                                       }
+                                    }
+                                 }
+                              }
+                           }
+                           ++this.tr2;
+                        }
+                        break;
+                     case 58:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        mc = this.mens[this.triggers[a].actions_targetA[tr]];
+                        mc.palette[0] = mc.palette[1] = mc.palette[2] = mc.palette[3] = "-";
+                        mc.char = this.triggers[a].actions_targetB[tr];
+                        mc.mdl_head = mc.char;
+                        mc.mdl_leg1_upper = mc.char;
+                        mc.mdl_leg1_middle = mc.char;
+                        mc.mdl_leg1_lower = mc.char;
+                        mc.mdl_leg2_upper = mc.char;
+                        mc.mdl_leg2_middle = mc.char;
+                        mc.mdl_leg2_lower = mc.char;
+                        mc.mdl_arm1_upper = mc.char;
+                        mc.mdl_arm1_lower = mc.char;
+                        mc.mdl_arm2_upper = mc.char;
+                        mc.mdl_arm2_lower = mc.char;
+                        mc.mdl_toe = mc.char;
+                        mc.mdl_body = mc.char;
+                        mc.alpha = 1;
+                        this.UpdateCharProps(mc);
+                        this.SpawnPlayerImmediately(mc);
+                        break;
+                     case 59:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = Number(this.triggers[a].actions_targetB[tr]);
+                        this.i3 = this.triggers[a].actions_targetA[tr];
+                        if(this.i3 >= 0)
+                        {
+                           this.mens[this.i3].hea = this.mens[this.i3].hmax = this.triggers[a].actions_targetB[tr];
+                           if(this.mens[this.i3].hea > 0)
+                           {
+                              this.mens[this.i3].dead = false;
+                              this.mens[this.i3].dying = false;
+                              this.ChangedGun(this.i3);
+                              if(Boolean(this.mens[this.i3].isplayer) || this.mens[this.i3].team == this.mens[this.MP_myid].team)
+                              {
+                                 this.mens[this.i3].gui.alpha = 1;
+                                 this.mens[this.i3].gui.visible = true;
+                                 this.mens[this.i3].hunt = -1;
+                              }
+                              this.mens[this.i3].deadtim = 0;
+                              this.mens[this.i3].hp_head = Math.max(this.mens[this.i3].hea * 0.4,30);
+                              this.mens[this.i3].hp_body = Math.max(this.mens[this.i3].hea * 0.6,30);
+                              this.mens[this.i3].hp_legs = Math.max(this.mens[this.i3].hea * 0.5,30);
+                              this.mens[this.i3].hp_arms = Math.max(this.mens[this.i3].hea * 0.4,30);
+                              this.Hurt_nopain(this.i3);
+                              this.SpawnPlayerImmediately(this.mens[this.i3]);
+                           }
+                        }
+                        else
+                        {
+                           this.SpawnLevelLogicErrorIfNeeded(e,"Trigger " + this.triggers[a].uid + ", Action #" + (tr + 1) + ": Character with ID \"" + this.triggers[a].actions_targetA[tr] + "\" wasn\'t found.");
+                        }
+                        break;
+                     case 60:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.i3 = this.triggers[a].actions_targetA[tr];
+                        this.mens[this.i3].curwea = -1;
+                        this.ChangedGun(this.i3);
+                        this.i2 = 0;
+                        while(this.i2 < this.gunstotal)
+                        {
+                           if(this.guns[this.i2].picken_by == this.i3)
+                           {
+                              if(this.guns[this.i2].picken_by == this.MP_myid)
+                              {
+                                 if(this.guns[this.i2].wep == -2)
+                                 {
+                                    if(this.guns[this.i2].nadekind == 1)
+                                    {
+                                       if(this.grenades_total > 0)
+                                       {
+                                          --this.grenades_total;
+                                       }
+                                    }
+                                    if(this.guns[this.i2].nadekind == 2)
+                                    {
+                                       if(this.grenades_port_total > 0)
+                                       {
+                                          --this.grenades_port_total;
+                                       }
+                                    }
+                                    if(this.guns[this.i2].nadekind == 3)
+                                    {
+                                       if(this.grenades_sh_total > 0)
+                                       {
+                                          --this.grenades_sh_total;
+                                       }
+                                    }
+                                 }
+                              }
+                              this.guns[this.i2].picken_by = -1;
+                           }
+                           ++this.i2;
+                        }
+                        break;
+                     case 61:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = Number(this.triggers[a].actions_targetB[tr]);
+                        if(this.mens[this.triggers[a].actions_targetA[tr]].io)
+                        {
+                           this.mcc = this.mens[this.triggers[a].actions_targetA[tr]];
+                           this.mcc.tox *= this.triggers[a].actions_targetB[tr];
+                           this.mcc.toy *= this.triggers[a].actions_targetB[tr];
+                           this.i4 = 0;
+                           while(this.i4 < this.atotal)
+                           {
+                              if(this.aof[this.i4] == this.triggers[a].actions_targetA[tr])
+                              {
+                                 this.atox[this.i4] *= this.triggers[a].actions_targetB[tr];
+                                 this.atoy[this.i4] *= this.triggers[a].actions_targetB[tr];
+                              }
+                              ++this.i4;
+                           }
+                        }
+                        break;
+                     case 62:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.mcc = this.guns[this.triggers[a].actions_targetA[tr]];
+                        this.mcc.stat_count = this.triggers[a].actions_targetB[tr];
+                        break;
+                     case 63:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = Number(this.triggers[a].actions_targetB[tr]);
+                        this.mcc = this.guns[this.triggers[a].actions_targetA[tr]];
+                        this.mcc.stat_averange = this.triggers[a].actions_targetB[tr] / 180 * Math.PI;
+                        break;
+                     case 64:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = Number(this.triggers[a].actions_targetB[tr]);
+                        this.mcc = this.guns[this.triggers[a].actions_targetA[tr]];
+                        this.mcc.stat_power = this.triggers[a].actions_targetB[tr];
+                        break;
+                     case 65:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = Number(this.triggers[a].actions_targetB[tr]);
+                        this.mcc = this.guns[this.triggers[a].actions_targetA[tr]];
+                        this.mcc.stat_bullets = 1;
+                        this.mcc.stat_class = 0;
+                        break;
+                     case 66:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = Number(this.triggers[a].actions_targetB[tr]);
+                        this.mcc = this.guns[this.triggers[a].actions_targetA[tr]];
+                        this.mcc.stat_bullets = 1;
+                        this.mcc.stat_class = 2;
+                        break;
+                     case 67:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = Number(this.triggers[a].actions_targetB[tr]);
+                        this.mcc = this.guns[this.triggers[a].actions_targetA[tr]];
+                        this.mcc.stat_bullets = 8;
+                        this.mcc.stat_class = 4;
+                        break;
+                     case 68:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = Number(this.triggers[a].actions_targetB[tr]);
+                        this.mcc = this.guns[this.triggers[a].actions_targetA[tr]];
+                        this.mcc.stat_bullets = 10;
+                        this.mcc.stat_class = 5;
+                        break;
+                     case 69:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = Number(this.triggers[a].actions_targetB[tr]);
+                        this.mcc = this.guns[this.triggers[a].actions_targetA[tr]];
+                        this.mcc.stat_bullets = 7;
+                        this.mcc.stat_class = 1;
+                        break;
+                     case 70:
+                     case 279:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.tr2 = this.TRIGGER_PLAYER_INITIATOR;
+                        if(this.mens[this.tr2].io)
+                        {
+                           this.mcc = this.mens[this.tr2];
+                           if(this.mcc.hea > 0)
+                           {
+                              u = this.ax[this.mcc.b_toe] - (this.regions[this.triggers[a].actions_targetB[tr]].x + this.regions[this.triggers[a].actions_targetB[tr]].w / 2);
+                              this.v = this.ay[this.mcc.b_toe] - (this.regions[this.triggers[a].actions_targetB[tr]].y + this.regions[this.triggers[a].actions_targetB[tr]].h / 2);
+                              if(this.regions[this.triggers[a].actions_targetA[tr]].w == this.regions[this.triggers[a].actions_targetB[tr]].w)
+                              {
+                                 if(this.regions[this.triggers[a].actions_targetA[tr]].h == this.regions[this.triggers[a].actions_targetB[tr]].h)
+                                 {
+                                    u = this.regions[this.triggers[a].actions_targetA[tr]].x - this.regions[this.triggers[a].actions_targetB[tr]].x;
+                                    this.v = this.regions[this.triggers[a].actions_targetA[tr]].y - this.regions[this.triggers[a].actions_targetB[tr]].y;
+                                 }
+                              }
+                              if(this.tr2 == this.MP_myid)
+                              {
+                                 this.game.x += u;
+                                 this.game.y += this.v;
+                              }
+                              this.i4 = 0;
+                              while(this.i4 < this.atotal)
+                              {
+                                 if(this.aof[this.i4] == this.mcc.idd)
+                                 {
+                                    this.ax[this.i4] -= u;
+                                    this.ay[this.i4] -= this.v;
+                                    if(this.GET_LITE_PHYS())
+                                    {
+                                       this.lax[this.i4] -= u;
+                                       this.lay[this.i4] -= this.v;
+                                    }
+                                 }
+                                 ++this.i4;
+                              }
+                              if(this.triggers[a].actions_type[tr] == 70)
+                              {
+                                 this.Effect(this.mcc.x,this.mcc.y - 41,14,0,0);
+                              }
+                              this.mcc.x -= u;
+                              this.mcc.y -= this.v;
+                              if(this.triggers[a].actions_type[tr] == 70)
+                              {
+                                 this.Effect(this.mcc.x,this.mcc.y - 41,14,0,0);
+                              }
+                              this.i4 = 0;
+                              while(this.i4 < this.vehiclestotal)
+                              {
+                                 if(this.vehicles[this.i4].io)
+                                 {
+                                    if(this.vehicles[this.i4].master == this.mcc.idd)
+                                    {
+                                       if(this.vehicles[this.i4].typ == 5 || this.vehicles[this.i4].typ == 6)
+                                       {
+                                          this.vehicles[this.i4].master = -1;
+                                       }
+                                    }
+                                 }
+                                 ++this.i4;
+                              }
+                              if(this.mcc.incar != -1)
+                              {
+                                 PutOutCar(this.mcc.incar);
+                              }
+                           }
+                        }
+                        break;
+                     case 71:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = String(this.triggers[a].actions_targetB[tr]);
+                        block = null;
+                        sf = 0;
+                        while(sf < this.surf_lnk.length)
+                        {
+                           if(this.surf_lnk_to[sf] == this.triggers[a].actions_targetA[tr])
+                           {
+                              block = this.surf_lnk[sf];
+                              break;
+                           }
+                           sf++;
+                        }
+                        if(block != null)
+                        {
+                           hex = Number(this.triggers[a].actions_targetB[tr].replace("#","0x"));
+                           red = (hex & 0xFF0000) >> 16;
+                           green = (hex & 0xFF00) >> 8;
+                           blue = hex & 0xFF;
+                           clrs_mov = new ColorMatrixFilter();
+                           matrix = new Array();
+                           matrix = matrix.concat([1,0,0,0,red]);
+                           matrix = matrix.concat([0,1,0,0,green]);
+                           matrix = matrix.concat([0,0,1,0,blue]);
+                           matrix = matrix.concat([0,0,0,1,0]);
+                           clrs_mov.matrix = matrix;
+                           block.filters = new Array(clrs_mov);
+                        }
+                        break;
+                     case 72:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = Number(this.triggers[a].actions_targetB[tr]);
+                        u = this.triggers[a].actions_targetB[tr];
+                        this.tr2 = 0;
+                        while(this.tr2 < this.playerstotal)
+                        {
+                           if(this.mens[this.tr2].io)
+                           {
+                              if(this.mens[this.tr2].x > this.regions[this.triggers[a].actions_targetA[tr]].x)
+                              {
+                                 if(this.mens[this.tr2].x < this.regions[this.triggers[a].actions_targetA[tr]].x + this.regions[this.triggers[a].actions_targetA[tr]].w)
+                                 {
+                                    if(this.mens[this.tr2].y > this.regions[this.triggers[a].actions_targetA[tr]].y)
+                                    {
+                                       if(this.mens[this.tr2].y < this.regions[this.triggers[a].actions_targetA[tr]].y + this.regions[this.triggers[a].actions_targetA[tr]].h)
+                                       {
+                                          this.mcc = this.mens[this.tr2];
+                                          this.i4 = 0;
+                                          while(this.i4 < this.atotal)
+                                          {
+                                             if(this.aof[this.i4] == this.mcc.idd)
+                                             {
+                                                this.atox[this.i4] *= u;
+                                                this.atoy[this.i4] *= u;
+                                             }
+                                             ++this.i4;
+                                          }
+                                          this.mcc.tox *= u;
+                                          this.mcc.toy *= u;
+                                       }
+                                    }
+                                 }
+                              }
+                           }
+                           ++this.tr2;
+                        }
+                        break;
+                     case 73:
+                        this.triggers[a].actions_targetA[tr] = Number(this.triggers[a].actions_targetA[tr]);
+                        this.pspeed = this.triggers[a].actions_targetA[tr];
+                        break;
+                     case 74:
+                        this.triggers[a].actions_targetA[tr] = Number(this.triggers[a].actions_targetA[tr]);
+                        this.weapon_penetration_factor = this.triggers[a].actions_targetA[tr];
+                        break;
+                     case 75:
+                        this.triggers[a].actions_targetA[tr] = Number(this.triggers[a].actions_targetA[tr]);
+                        this.maxbulletlife = this.triggers[a].actions_targetA[tr];
+                        break;
+                     case 76:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.mcc = this.guns[this.triggers[a].actions_targetA[tr]];
+                        this.mcc.forcars = false;
+                        break;
+                     case 77:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.mcc = this.guns[this.triggers[a].actions_targetA[tr]];
+                        this.mcc.forcars = true;
+                        break;
+                     case 78:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.mcc = this.guns[this.triggers[a].actions_targetA[tr]];
+                        this.mcc.wep = this.triggers[a].actions_targetB[tr];
+                        break;
+                     case 79:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.tr2 = this.TRIGGER_PLAYER_INITIATOR;
+                        this.regions[this.triggers[a].actions_targetA[tr]].x = this.mens[this.tr2].x - this.regions[this.triggers[a].actions_targetA[tr]].w / 2;
+                        this.regions[this.triggers[a].actions_targetA[tr]].y = this.mens[this.tr2].y - this.regions[this.triggers[a].actions_targetA[tr]].h / 2;
+                        break;
+                     case 80:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.tr2 = this.triggers[a].actions_targetB[tr];
+                        this.regions[this.triggers[a].actions_targetA[tr]].x = this.mens[this.tr2].x - this.regions[this.triggers[a].actions_targetA[tr]].w / 2;
+                        this.regions[this.triggers[a].actions_targetA[tr]].y = this.mens[this.tr2].y - this.regions[this.triggers[a].actions_targetA[tr]].h / 2;
+                        break;
+                     case 81:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.guns[this.triggers[a].actions_targetA[tr]].onshot = this.triggers[a].actions_targetB[tr];
+                        break;
+                     case 82:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.doors[this.triggers[a].actions_targetA[tr]].onshot = this.triggers[a].actions_targetB[tr];
+                        break;
+                     case 83:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = Number(this.triggers[a].actions_targetB[tr]);
+                        this.regions[this.triggers[a].actions_targetA[tr]].x += this.triggers[a].actions_targetB[tr];
+                        break;
+                     case 84:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = Number(this.triggers[a].actions_targetB[tr]);
+                        this.regions[this.triggers[a].actions_targetA[tr]].y += this.triggers[a].actions_targetB[tr];
+                        break;
+                     case 85:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.doors[this.triggers[a].actions_targetA[tr]].playsounds = false;
+                        break;
+                     case 86:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.doors[this.triggers[a].actions_targetA[tr]].playsounds = true;
+                        break;
+                     case 87:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.tr2 = this.TRIGGER_PLAYER_INITIATOR;
+                        this.regions[this.triggers[a].actions_targetA[tr]].x = this.mens[this.tr2].tarx - this.regions[this.triggers[a].actions_targetA[tr]].w / 2;
+                        this.regions[this.triggers[a].actions_targetA[tr]].y = this.mens[this.tr2].tary - this.regions[this.triggers[a].actions_targetA[tr]].h / 2;
+                        break;
+                     case 88:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = Number(this.triggers[a].actions_targetB[tr]);
+                        this.mens[this.triggers[a].actions_targetA[tr]].mobility = this.triggers[a].actions_targetB[tr];
+                        break;
+                     case 89:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.mens[this.triggers[a].actions_targetA[tr]].armored = this.triggers[a].actions_targetB[tr];
+                        break;
+                     case 90:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = String(this.triggers[a].actions_targetB[tr]);
+                        hex = Number(this.triggers[a].actions_targetB[tr].replace("#","0x"));
+                        red = (hex & 0xFF0000) >> 16;
+                        green = (hex & 0xFF00) >> 8;
+                        blue = hex & 0xFF;
+                        this.mens[this.triggers[a].actions_targetA[tr]].blood_red = red / 255 * 2;
+                        this.mens[this.triggers[a].actions_targetA[tr]].blood_green = green / 255 * 2;
+                        this.mens[this.triggers[a].actions_targetA[tr]].blood_blue = blue / 255 * 2;
+                        break;
+                     case 91:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        if(this.triggers[a].actions_targetB[tr] > 0)
+                        {
+                           this.triggers[a].actions_targetB[tr] = 1;
+                        }
+                        else if(this.triggers[a].actions_targetB[tr] < 0)
+                        {
+                           this.triggers[a].actions_targetB[tr] = -1;
+                        }
+                        else
+                        {
+                           this.triggers[a].actions_targetB[tr] = 0;
+                        }
+                        this.mens[this.triggers[a].actions_targetA[tr]].act_movex = this.triggers[a].actions_targetB[tr];
+                        break;
+                     case 92:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        if(this.triggers[a].actions_targetB[tr] > 0)
+                        {
+                           this.triggers[a].actions_targetB[tr] = 1;
+                        }
+                        else if(this.triggers[a].actions_targetB[tr] < 0)
+                        {
+                           this.triggers[a].actions_targetB[tr] = -1;
+                        }
+                        else
+                        {
+                           this.triggers[a].actions_targetB[tr] = 0;
+                        }
+                        this.mens[this.triggers[a].actions_targetA[tr]].act_movey = this.triggers[a].actions_targetB[tr];
+                        break;
+                     case 93:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        if(this.triggers[a].actions_targetB[tr] == 1)
+                        {
+                           this.triggers[a].actions_targetB[tr] = true;
+                        }
+                        else
+                        {
+                           this.triggers[a].actions_targetB[tr] = false;
+                        }
+                        this.mens[this.triggers[a].actions_targetA[tr]].act_fire = this.triggers[a].actions_targetB[tr];
+                        break;
+                     case 94:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.mens[this.triggers[a].actions_targetA[tr]].tarx = this.regions[this.triggers[a].actions_targetB[tr]].x + this.regions[this.triggers[a].actions_targetB[tr]].w * Math.random();
+                        this.mens[this.triggers[a].actions_targetA[tr]].tary = this.regions[this.triggers[a].actions_targetB[tr]].y + this.regions[this.triggers[a].actions_targetB[tr]].h * Math.random();
+                        break;
+                     case 95:
+                     case 96:
+                        if(this.triggers[a].actions_type[tr] == 95)
+                        {
+                           rule = false;
+                        }
+                        else
+                        {
+                           rule = true;
+                        }
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        res = this.TraceLineF_nopushers(this.regions[this.triggers[a].actions_targetA[tr]].x + this.regions[this.triggers[a].actions_targetA[tr]].w / 2,this.regions[this.triggers[a].actions_targetA[tr]].y + this.regions[this.triggers[a].actions_targetA[tr]].h / 2,this.regions[this.triggers[a].actions_targetB[tr]].x + this.regions[this.triggers[a].actions_targetB[tr]].w / 2,this.regions[this.triggers[a].actions_targetB[tr]].y + this.regions[this.triggers[a].actions_targetB[tr]].h / 2);
+                        if(res)
+                        {
+                           res = this.TracePointNoRagdolls(this.regions[this.triggers[a].actions_targetA[tr]].x + this.regions[this.triggers[a].actions_targetA[tr]].w / 2,this.regions[this.triggers[a].actions_targetA[tr]].y + this.regions[this.triggers[a].actions_targetA[tr]].h / 2);
+                        }
+                        if(res)
+                        {
+                           res = this.TracePointNoRagdolls(this.regions[this.triggers[a].actions_targetB[tr]].x + this.regions[this.triggers[a].actions_targetB[tr]].w / 2,this.regions[this.triggers[a].actions_targetB[tr]].y + this.regions[this.triggers[a].actions_targetB[tr]].h / 2);
+                        }
+                        if(res == rule)
+                        {
+                           tr = int(this.triggers[a].actions_total);
+                        }
+                        break;
+                     case 97:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        if(this.triggers[a].actions_targetB[tr] >= 0)
+                        {
+                           if(this.triggers[a].actions_targetB[tr] < this.playerstotal)
+                           {
+                              this.mens[this.triggers[a].actions_targetA[tr]].hunt = this.mens[this.triggers[a].actions_targetB[tr]].idd;
+                           }
+                        }
+                        break;
+                     case 98:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.regions[this.triggers[a].actions_targetA[tr]].x = this.doors[this.triggers[a].actions_targetB[tr]].x + this.doors[this.triggers[a].actions_targetB[tr]].w / 2 - this.regions[this.triggers[a].actions_targetA[tr]].w / 2;
+                        this.regions[this.triggers[a].actions_targetA[tr]].y = this.doors[this.triggers[a].actions_targetB[tr]].y + this.doors[this.triggers[a].actions_targetB[tr]].h / 2 - this.regions[this.triggers[a].actions_targetA[tr]].h / 2;
+                        break;
+                     case 99:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.EXEC_TRIGGER(this.triggers[a].actions_targetA[tr],true);
+                        break;
+                     case 100:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.triggers[a].actions_targetB[tr];
+                        break;
+                     case 101:
+                        if(this.level_variables[this.triggers[a].actions_targetA[tr]] == undefined)
+                        {
+                           this.level_variables[this.triggers[a].actions_targetA[tr]] = this.triggers[a].actions_targetB[tr];
+                        }
+                        break;
+                     case 102:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = Number(this.level_variables[this.triggers[a].actions_targetA[tr]]) + Number(this.triggers[a].actions_targetB[tr]);
+                        break;
+                     case 103:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] *= Number(this.triggers[a].actions_targetB[tr]);
+                        break;
+                     case 104:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] += Number(this.level_variables[this.triggers[a].actions_targetB[tr]]);
+                        break;
+                     case 105:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] *= Number(this.level_variables[this.triggers[a].actions_targetB[tr]]);
+                        break;
+                     case 106:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = Math.random() * Number(this.triggers[a].actions_targetB[tr]);
+                        break;
+                     case 107:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = Math.floor(Math.random() * Number(this.triggers[a].actions_targetB[tr]));
+                        break;
+                     case 108:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = Math.round(this.level_variables[this.triggers[a].actions_targetA[tr]]);
+                        break;
+                     case 109:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = Math.floor(this.level_variables[this.triggers[a].actions_targetA[tr]]);
+                        break;
+                     case 110:
+                        if(Number(this.level_variables[this.triggers[a].actions_targetA[tr]]) <= Number(this.level_variables[this.triggers[a].actions_targetB[tr]]))
+                        {
+                           tr = int(this.triggers[a].actions_total);
+                        }
+                        break;
+                     case 111:
+                        if(Number(this.level_variables[this.triggers[a].actions_targetA[tr]]) >= Number(this.level_variables[this.triggers[a].actions_targetB[tr]]))
+                        {
+                           tr = int(this.triggers[a].actions_total);
+                        }
+                        break;
+                     case 112:
+                        if(this.level_variables[this.triggers[a].actions_targetA[tr]] != this.level_variables[this.triggers[a].actions_targetB[tr]])
+                        {
+                           tr = int(this.triggers[a].actions_total);
+                        }
+                        break;
+                     case 113:
+                        if(this.level_variables[this.triggers[a].actions_targetA[tr]] == this.level_variables[this.triggers[a].actions_targetB[tr]])
+                        {
+                           tr = int(this.triggers[a].actions_total);
+                        }
+                        break;
+                     case 114:
+                        if(Number(this.level_variables[this.triggers[a].actions_targetA[tr]]) <= Number(this.triggers[a].actions_targetB[tr]))
+                        {
+                           tr = int(this.triggers[a].actions_total);
+                        }
+                        break;
+                     case 115:
+                        if(Number(this.level_variables[this.triggers[a].actions_targetA[tr]]) >= Number(this.triggers[a].actions_targetB[tr]))
+                        {
+                           tr = int(this.triggers[a].actions_total);
+                        }
+                        break;
+                     case 116:
+                        if(this.level_variables[this.triggers[a].actions_targetA[tr]] != this.triggers[a].actions_targetB[tr])
+                        {
+                           tr = int(this.triggers[a].actions_total);
+                        }
+                        break;
+                     case 117:
+                        if(this.level_variables[this.triggers[a].actions_targetA[tr]] == this.triggers[a].actions_targetB[tr])
+                        {
+                           tr = int(this.triggers[a].actions_total);
+                        }
+                        break;
+                     case 118:
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.regions[this.triggers[a].actions_targetB[tr]].x;
+                        break;
+                     case 119:
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.regions[this.triggers[a].actions_targetB[tr]].y;
+                        break;
+                     case 120:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.regions[this.triggers[a].actions_targetA[tr]].x = Number(this.level_variables[this.triggers[a].actions_targetB[tr]]);
+                        break;
+                     case 121:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.regions[this.triggers[a].actions_targetA[tr]].y = Number(this.level_variables[this.triggers[a].actions_targetB[tr]]);
+                        break;
+                     case 122:
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.mens[this.triggers[a].actions_targetB[tr]].hea;
+                        break;
+                     case 123:
+                        this.triggers[a].actions_targetB[tr] = this.triggers[a].actions_targetB[tr];
+                        if(String(this.level_variables[this.triggers[a].actions_targetA[tr]]) != String(this.triggers[a].actions_targetB[tr]))
+                        {
+                           tr++;
+                        }
+                        break;
+                     case 124:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = Number(this.level_variables[this.triggers[a].actions_targetA[tr]]) % Number(this.triggers[a].actions_targetB[tr]);
+                        break;
+                     case 125:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.level_variables[this.triggers[a].actions_targetB[tr]];
+                        break;
+                     case 126:
+                        power = Number(this.level_variables[this.triggers[a].actions_targetA[tr]]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.PhysicsExplosion(this.regions[this.triggers[a].actions_targetB[tr]].x + this.regions[this.triggers[a].actions_targetB[tr]].w / 2,this.regions[this.triggers[a].actions_targetB[tr]].y + this.regions[this.triggers[a].actions_targetB[tr]].h / 2,Math.abs(power * 5),power * 0.6,Math.max(0,power * 10),-1,"level");
+                        if(power >= 0)
+                        {
+                           this.ExplosionSound(this.regions[this.triggers[a].actions_targetB[tr]].x + this.regions[this.triggers[a].actions_targetB[tr]].w / 2,this.regions[this.triggers[a].actions_targetB[tr]].y + this.regions[this.triggers[a].actions_targetB[tr]].h / 2);
+                        }
+                        break;
+                     case 127:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = Number(this.level_variables[this.triggers[a].actions_targetA[tr]]) % Number(this.level_variables[this.triggers[a].actions_targetB[tr]]);
+                        break;
+                     case 128:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        count = int(this.level_variables[this.triggers[a].actions_targetB[tr]]);
+                        this.mcc = this.guns[this.triggers[a].actions_targetA[tr]];
+                        this.mcc.stat_count = count;
+                        break;
+                     case 129:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        accuracy = Number(this.level_variables[this.triggers[a].actions_targetB[tr]]);
+                        this.mcc = this.guns[this.triggers[a].actions_targetA[tr]];
+                        this.mcc.stat_averange = accuracy / 180 * Math.PI;
+                        break;
+                     case 130:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        power = Number(this.level_variables[this.triggers[a].actions_targetB[tr]]);
+                        this.mcc = this.guns[this.triggers[a].actions_targetA[tr]];
+                        this.mcc.stat_power = power;
+                        break;
+                     case 131:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] /= Number(this.triggers[a].actions_targetB[tr]);
+                        break;
+                     case 132:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] /= Number(this.level_variables[this.triggers[a].actions_targetB[tr]]);
+                        break;
+                     case 133:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = Math.pow(Number(this.level_variables[this.triggers[a].actions_targetA[tr]]),Number(this.level_variables[this.triggers[a].actions_targetB[tr]]));
+                        break;
+                     case 134:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = Math.pow(Number(this.level_variables[this.triggers[a].actions_targetA[tr]]),Number(this.triggers[a].actions_targetB[tr]));
+                        break;
+                     case 135:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = Math.sin(Number(this.level_variables[this.triggers[a].actions_targetB[tr]]));
+                        break;
+                     case 136:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = Math.cos(Number(this.level_variables[this.triggers[a].actions_targetB[tr]]));
+                        break;
+                     case 137:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.MP_myid;
+                        break;
+                     case 138:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.MP_mode ? 1 : 0;
+                        break;
+                     case 139:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.MP_spectator ? 1 : 0;
+                        break;
+                     case 140:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.GET_LITE_PHYS() ? 1 : 0;
+                        break;
+                     case 141:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = Number(this.triggers[a].actions_targetB[tr]);
+                        this.mens[this.triggers[a].actions_targetA[tr]].hp_head -= this.triggers[a].actions_targetB[tr];
+                        this.Hurt(this.triggers[a].actions_targetA[tr]);
+                        break;
+                     case 142:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = Number(this.triggers[a].actions_targetB[tr]);
+                        this.mens[this.triggers[a].actions_targetA[tr]].hp_arms -= this.triggers[a].actions_targetB[tr];
+                        this.Hurt(this.triggers[a].actions_targetA[tr]);
+                        break;
+                     case 143:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = Number(this.triggers[a].actions_targetB[tr]);
+                        this.mens[this.triggers[a].actions_targetA[tr]].hp_body -= this.triggers[a].actions_targetB[tr];
+                        this.Hurt(this.triggers[a].actions_targetA[tr]);
+                        break;
+                     case 144:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = Number(this.triggers[a].actions_targetB[tr]);
+                        this.mens[this.triggers[a].actions_targetA[tr]].hp_legs -= this.triggers[a].actions_targetB[tr];
+                        this.Hurt(this.triggers[a].actions_targetA[tr]);
+                        break;
+                     case 145:
+                        this.triggers[a].actions_targetA[tr] = this.triggers[a].actions_targetA[tr];
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        c = 0;
+                        this.tr2 = 0;
+                        while(this.tr2 < this.playerstotal)
+                        {
+                           if(this.mens[this.tr2].io)
+                           {
+                              if(this.mens[this.tr2].hea > 0)
+                              {
+                                 if(this.ax[this.mens[this.tr2].b_toe] > this.regions[this.triggers[a].actions_targetB[tr]].x)
+                                 {
+                                    if(this.ax[this.mens[this.tr2].b_toe] < this.regions[this.triggers[a].actions_targetB[tr]].x + this.regions[this.triggers[a].actions_targetB[tr]].w)
+                                    {
+                                       if(this.ay[this.mens[this.tr2].b_toe] > this.regions[this.triggers[a].actions_targetB[tr]].y)
+                                       {
+                                          if(this.ay[this.mens[this.tr2].b_toe] < this.regions[this.triggers[a].actions_targetB[tr]].y + this.regions[this.triggers[a].actions_targetB[tr]].h)
+                                          {
+                                             c++;
+                                          }
+                                       }
+                                    }
+                                 }
+                              }
+                           }
+                           ++this.tr2;
+                        }
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = c;
+                        break;
+                     case 146:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.mens[this.TRIGGER_PLAYER_INITIATOR].login_name;
+                        break;
+                     case 147:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.mens[this.TRIGGER_PLAYER_INITIATOR].nick;
+                        break;
+                     case 148:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.MP_room_name;
+                        break;
+                     case 149:
+                        key = this.triggers[a].actions_targetA[tr];
+                        phrase = this.triggers[a].actions_targetB[tr];
+                        if(this.level_variables[key].indexOf(phrase) != -1)
+                        {
+                           this.level_variables[key] = 1;
+                        }
+                        else
+                        {
+                           this.level_variables[key] = 0;
+                        }
+                        break;
+                     case 150:
+                        key = this.triggers[a].actions_targetA[tr];
+                        key2 = this.triggers[a].actions_targetB[tr];
+                        if(this.level_variables[key].indexOf(this.level_variables[key2]) != -1)
+                        {
+                           this.level_variables[key] = 1;
+                        }
+                        else
+                        {
+                           this.level_variables[key] = 0;
+                        }
+                        break;
+                     case 151:
+                        key = this.triggers[a].actions_targetA[tr];
+                        key2 = this.triggers[a].actions_targetB[tr];
+                        this.level_variables[key] = this.level_variables[key2].length;
+                        break;
+                     case 152:
+                        key = this.triggers[a].actions_targetA[tr];
+                        key2 = this.triggers[a].actions_targetB[tr];
+                        this.level_variables[key] += String(this.level_variables[key2]);
+                        break;
+                     case 153:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = 1 - this.level_variables[this.triggers[a].actions_targetA[tr]];
+                        break;
+                     case 154:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = -this.level_variables[this.triggers[a].actions_targetA[tr]];
+                        break;
+                     case 155:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.GSPEED;
+                        break;
+                     case 156:
+                        this.user_says_trigger = int(this.triggers[a].actions_targetA[tr]);
+                        break;
+                     case 157:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.mens[this.user_says_id].login_name;
+                        break;
+                     case 158:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.mens[this.user_says_id].nick;
+                        break;
+                     case 159:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.user_says_id;
+                        break;
+                     case 160:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.user_says_text;
+                        break;
+                     case 161:
+                        this.session_variables = {};
+                        this.session_variables_source_id = {};
+                        break;
+                     case 162:
+                        this.session_variables_source_id[this.triggers[a].actions_targetA[tr]] = this.CUR_CUSTOM_MAP;
+                        this.session_variables[this.triggers[a].actions_targetA[tr]] = this.level_variables[this.triggers[a].actions_targetB[tr]];
+                        break;
+                     case 163:
+                        this.level_variables[this.triggers[a].actions_targetB[tr]] = this.session_variables[this.triggers[a].actions_targetA[tr]];
+                        break;
+                     case 164:
+                        this.triggers[a].actions_targetA[tr] = Math.floor(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = Math.floor(this.triggers[a].actions_targetB[tr]);
+                        mc = this.mens[this.triggers[a].actions_targetA[tr]];
+                        mc.mdl_head = this.triggers[a].actions_targetB[tr];
+                        this.SpawnPlayerImmediately(mc);
+                        break;
+                     case 165:
+                        this.triggers[a].actions_targetA[tr] = Math.floor(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = Math.floor(this.triggers[a].actions_targetB[tr]);
+                        mc = this.mens[this.triggers[a].actions_targetA[tr]];
+                        mc.mdl_body = this.triggers[a].actions_targetB[tr];
+                        this.SpawnPlayerImmediately(mc);
+                        break;
+                     case 166:
+                        this.triggers[a].actions_targetA[tr] = Math.floor(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = Math.floor(this.triggers[a].actions_targetB[tr]);
+                        mc = this.mens[this.triggers[a].actions_targetA[tr]];
+                        mc.mdl_arm1_upper = this.triggers[a].actions_targetB[tr];
+                        mc.mdl_arm1_lower = this.triggers[a].actions_targetB[tr];
+                        mc.mdl_arm2_upper = this.triggers[a].actions_targetB[tr];
+                        mc.mdl_arm2_lower = this.triggers[a].actions_targetB[tr];
+                        this.SpawnPlayerImmediately(mc);
+                        break;
+                     case 167:
+                        this.triggers[a].actions_targetA[tr] = Math.floor(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = Math.floor(this.triggers[a].actions_targetB[tr]);
+                        mc = this.mens[this.triggers[a].actions_targetA[tr]];
+                        mc.mdl_leg1_upper = this.triggers[a].actions_targetB[tr];
+                        mc.mdl_leg1_middle = this.triggers[a].actions_targetB[tr];
+                        mc.mdl_leg1_lower = this.triggers[a].actions_targetB[tr];
+                        mc.mdl_leg2_upper = this.triggers[a].actions_targetB[tr];
+                        mc.mdl_leg2_middle = this.triggers[a].actions_targetB[tr];
+                        mc.mdl_leg2_lower = this.triggers[a].actions_targetB[tr];
+                        mc.mdl_toe = this.triggers[a].actions_targetB[tr];
+                        this.SpawnPlayerImmediately(mc);
+                        break;
+                     case 168:
+                        this.triggers[a].actions_targetA[tr] = Math.floor(this.triggers[a].actions_targetA[tr]);
+                        mc = this.mens[this.triggers[a].actions_targetA[tr]];
+                        palette = this.triggers[a].actions_targetB[tr] + "";
+                        mc.palette[0] = palette.charAt(0);
+                        mc.palette[1] = palette.charAt(1);
+                        mc.palette[2] = palette.charAt(2);
+                        mc.palette[3] = palette.charAt(3);
+                        this.UpdatePlayerColorMP(mc,true);
+                        break;
+                     case 169:
+                        variable_to_save_name = this.triggers[a].actions_targetB[tr];
+                        if(!this.MP_spectator)
+                        {
+                           loader = this.GetNewURLLoader();
+                           loader.addEventListener(Event.COMPLETE,function(param1:Event):void
+                           {
+                              level_variables[variable_to_save_name] = param1.target.data;
+                           });
+                           loader.addEventListener(SecurityErrorEvent.SECURITY_ERROR,function(param1:SecurityErrorEvent):void
+                           {
+                              level_variables[variable_to_save_name] = "error 1";
+                           });
+                           loader.addEventListener(HTTPStatusEvent.HTTP_STATUS,function(param1:HTTPStatusEvent):void
+                           {
+                              level_variables[variable_to_save_name] = "error 2";
+                           });
+                           loader.addEventListener(IOErrorEvent.IO_ERROR,function ioErrorHandler(param1:IOErrorEvent):void
+                           {
+                              level_variables[variable_to_save_name] = "error 3";
+                           });
+                           this.level_variables[variable_to_save_name] = "loading...";
+                           request = new URLRequest("https://www.plazmaburst2.com/pb2/custom_map_url_request.php");
+                           variables = new URLVariables();
+                           variables.request_url = this.level_variables[this.triggers[a].actions_targetA[tr]];
+                           variables.map_id = this.MP_map_name;
+                           variables.login = this.def_login;
+                           variables.password = this.def_password;
+                           if(this.MP_mode && this.GUEST_ACCESS)
+                           {
+                              variables.as_guest = "1";
+                           }
+                           else
+                           {
+                              variables.as_guest = "";
+                           }
+                           request.data = variables;
+                           request.method = URLRequestMethod.POST;
+                           try
+                           {
+                              loader.load(request);
+                           }
+                           catch(error:Error)
+                           {
+                              level_variables[variable_to_save_name] = "error 4";
+                           }
+                        }
+                        else
+                        {
+                           this.level_variables[variable_to_save_name] = "error 5";
+                        }
+                        break;
+                     case 170:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = Number(this.triggers[a].actions_targetB[tr]);
+                        this.mcc = this.guns[this.triggers[a].actions_targetA[tr]];
+                        this.mcc.speed_multiplier = this.triggers[a].actions_targetB[tr];
+                        break;
+                     case 171:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        mult = Number(this.level_variables[this.triggers[a].actions_targetB[tr]]);
+                        this.mcc = this.guns[this.triggers[a].actions_targetA[tr]];
+                        this.mcc.speed_multiplier = mult;
+                        break;
+                     case 172:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = Number(this.triggers[a].actions_targetB[tr]);
+                        this.mcc = this.guns[this.triggers[a].actions_targetA[tr]];
+                        this.mcc.recoil_multiplier = this.triggers[a].actions_targetB[tr];
+                        break;
+                     case 173:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        mult = Number(this.level_variables[this.triggers[a].actions_targetB[tr]]);
+                        this.mcc = this.guns[this.triggers[a].actions_targetA[tr]];
+                        this.mcc.recoil_multiplier = mult;
+                        break;
+                     case 174:
+                        diff = int(this.triggers[a].actions_targetA[tr]);
+                        this.SetAIDifficulty(diff);
+                        break;
+                     case 175:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.mcc = this.guns[this.triggers[a].actions_targetA[tr]];
+                        this.mcc.stat_bullets = this.triggers[a].actions_targetB[tr];
+                        break;
+                     case 176:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        index_value = int(this.level_variables[this.triggers[a].actions_targetB[tr]]);
+                        this.mcc = this.guns[this.triggers[a].actions_targetA[tr]];
+                        this.mcc.stat_bullets = index_value;
+                        break;
+                     case 177:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.MP_mode ? this.MP_type : 0;
+                        break;
+                     case 178:
+                        this.tr3 = int(this.triggers[a].actions_targetB[tr]);
+                        inv = "";
+                        this.tr2 = 0;
+                        while(this.tr2 < this.gunstotal)
+                        {
+                           if(this.guns[this.tr2].io)
+                           {
+                              if(this.guns[this.tr2].picken_by == this.tr3)
+                              {
+                                 if(!this.guns[this.tr2].forcars)
+                                 {
+                                    if(inv != "")
+                                    {
+                                       inv += ";";
+                                    }
+                                    inv += this.guns[this.tr2].model + "^" + this.guns[this.tr2].upg + "^" + this.guns[this.tr2].command;
+                                 }
+                              }
+                           }
+                           ++this.tr2;
+                        }
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = inv;
+                        break;
+                     case 179:
+                        (function():*
+                        {
+                           var _loc1_:* = undefined;
+                           var _loc2_:* = undefined;
+                           var _loc3_:* = undefined;
+                           var _loc4_:* = undefined;
+                           var _loc5_:* = undefined;
+                           var _loc6_:* = undefined;
+                           var _loc7_:* = undefined;
+                           var _loc8_:* = undefined;
+                           var _loc9_:* = undefined;
+                           var _loc10_:* = undefined;
+                           _loc1_ = level_variables[triggers[a].actions_targetA[tr]];
+                           _loc2_ = int(triggers[a].actions_targetB[tr]);
+                           if(_loc1_ != "")
+                           {
+                              _loc3_ = _loc1_.split(";");
+                              _loc4_ = mens[_loc2_].x;
+                              _loc5_ = mens[_loc2_].y;
+                              _loc6_ = 0;
+                              while(_loc6_ < _loc3_.length)
+                              {
+                                 _loc7_ = _loc3_[_loc6_].split("^");
+                                 _loc8_ = _loc7_[0];
+                                 _loc9_ = int(_loc7_[1]);
+                                 _loc10_ = int(_loc7_[2]);
+                                 mc3 = MakeGunByClass(_loc8_,{
+                                    "x":_loc4_,
+                                    "y":_loc5_,
+                                    "upg":_loc9_,
+                                    "command":_loc10_
+                                 });
+                                 _loc6_++;
+                              }
+                           }
+                        })();
+                        break;
+                     case 180:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.TRIGGER_PLAYER_INITIATOR;
+                        break;
+                     case 181:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.TRIGGER_PLAYER_KILLER;
+                        break;
+                     case 182:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.TRIGGER_PLAYER_KILLER >= 0 ? this.mens[this.TRIGGER_PLAYER_KILLER].login_name : ".nobody";
+                        break;
+                     case 183:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.TRIGGER_PLAYER_KILLER >= 0 ? this.mens[this.TRIGGER_PLAYER_KILLER].nick : "Empty";
+                        break;
+                     case 184:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.mens[int(this.triggers[a].actions_targetB[tr])].login_name;
+                        break;
+                     case 185:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.mens[int(this.triggers[a].actions_targetB[tr])].nick;
+                        break;
+                     case 186:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.mens[int(this.triggers[a].actions_targetB[tr])].team;
+                        break;
+                     case 187:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.mens[this.level_variables[this.triggers[a].actions_targetB[tr]]].login_name;
+                        break;
+                     case 188:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.mens[this.level_variables[this.triggers[a].actions_targetB[tr]]].nick;
+                        break;
+                     case 189:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.mens[this.level_variables[this.triggers[a].actions_targetB[tr]]].team;
+                        break;
+                     case 190:
+                        this.SHOW_FRAG_MESSAGES = true;
+                        break;
+                     case 191:
+                        this.SHOW_FRAG_MESSAGES = false;
+                        break;
+                     case 192:
+                        this.sky.gotoAndStop(int(this.triggers[a].actions_targetA[tr]));
+                        break;
+                     case 193:
+                        hex_str = this.triggers[a].actions_targetA[tr];
+                        if(hex_str.length == 7)
+                        {
+                           hex_int = int(parseInt(hex_str.substr(1),16));
+                           r = (hex_int & 0xFF0000) >> 16;
+                           g = (hex_int & 0xFF00) >> 8;
+                           b = hex_int & 0xFF;
+                           this.sky.transform.colorTransform = new ColorTransform(r / 255 * 2,g / 255 * 2,b / 255 * 2);
+                        }
+                        break;
+                     case 194:
+                        this.multiplayer_repsawn_timer_speed = Number(this.triggers[a].actions_targetA[tr]);
+                        break;
+                     case 195:
+                        r = Number(this.level_variables[this.triggers[a].actions_targetA[tr]]);
+                        if(this.sky.transform.colorTransform == null)
+                        {
+                           this.sky.transform.colorTransform = new ColorTransform(1,1,1);
+                        }
+                        this.sky.transform.colorTransform = new ColorTransform(r,this.sky.transform.colorTransform.greenMultiplier,this.sky.transform.colorTransform.blueMultiplier);
+                        break;
+                     case 196:
+                        r = Number(this.level_variables[this.triggers[a].actions_targetA[tr]]);
+                        if(this.sky.transform.colorTransform == null)
+                        {
+                           this.sky.transform.colorTransform = new ColorTransform(1,1,1);
+                        }
+                        this.sky.transform.colorTransform = new ColorTransform(this.sky.transform.colorTransform.redMultiplier,r,this.sky.transform.colorTransform.blueMultiplier);
+                        break;
+                     case 197:
+                        r = Number(this.level_variables[this.triggers[a].actions_targetA[tr]]);
+                        if(this.sky.transform.colorTransform == null)
+                        {
+                           this.sky.transform.colorTransform = new ColorTransform(1,1,1);
+                        }
+                        this.sky.transform.colorTransform = new ColorTransform(this.sky.transform.colorTransform.redMultiplier,this.sky.transform.colorTransform.greenMultiplier,r);
+                        break;
+                     case 198:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = {
+                           "pitch":1,
+                           "volume":1,
+                           "voice":"English",
+                           "rate":1
+                        };
+                        try
+                        {
+                           if(ExternalInterface.available)
+                           {
+                              ExternalInterface.call("TTS_Prepare()");
+                           }
+                        }
+                        catch(e:*)
+                        {
+                        }
+                        break;
+                     case 199:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]].volume = Math.max(Math.min(this.triggers[a].actions_targetB[tr],1.5),0);
+                        break;
+                     case 200:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]].pitch = Math.max(Math.min(this.triggers[a].actions_targetB[tr],1.5),0);
+                        break;
+                     case 201:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]].voice = this.triggers[a].actions_targetB[tr];
+                        break;
+                     case 202:
+                        try
+                        {
+                           if(ExternalInterface.available)
+                           {
+                              ExternalInterface.call("TTS_Speak( \"" + this.triggers[a].actions_targetB[tr].split("\\").join("\\\\").split("\"").join("\\\"") + "\", \"" + this.level_variables[this.triggers[a].actions_targetA[tr]].voice.split("\\").join("\\\\").split("\"").join("\\\"") + "\", " + this.level_variables[this.triggers[a].actions_targetA[tr]].pitch + ", " + this.level_variables[this.triggers[a].actions_targetA[tr]].volume * this.FX_VOLUME + ", " + this.level_variables[this.triggers[a].actions_targetA[tr]].rate + " )");
+                           }
+                        }
+                        catch(e:*)
+                        {
+                        }
+                        break;
+                     case 203:
+                        try
+                        {
+                           if(ExternalInterface.available)
+                           {
+                              ExternalInterface.call("TTS_Speak( \"" + this.level_variables[this.triggers[a].actions_targetB[tr]].split("\\").join("\\\\").split("\"").join("\\\"") + "\", \"" + this.level_variables[this.triggers[a].actions_targetA[tr]].voice.split("\\").join("\\\\").split("\"").join("\\\"") + "\", " + this.level_variables[this.triggers[a].actions_targetA[tr]].pitch + ", " + this.level_variables[this.triggers[a].actions_targetA[tr]].volume * this.FX_VOLUME + ", " + this.level_variables[this.triggers[a].actions_targetA[tr]].rate + " )");
+                           }
+                        }
+                        catch(e:*)
+                        {
+                        }
+                        break;
+                     case 204:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = Math.asin(Number(this.level_variables[this.triggers[a].actions_targetB[tr]]));
+                        break;
+                     case 205:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = Math.acos(Number(this.level_variables[this.triggers[a].actions_targetB[tr]]));
+                        break;
+                     case 206:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = Math.atan2(Number(this.level_variables[this.triggers[a].actions_targetA[tr]]),Number(this.level_variables[this.triggers[a].actions_targetB[tr]]));
+                        break;
+                     case 207:
+                        this.ANONYMOUS_MODE = true;
+                        break;
+                     case 208:
+                        this.ANONYMOUS_MODE = false;
+                        break;
+                     case 209:
+                        this.GLOBAL_REGEN_SPEED = Number(this.triggers[a].actions_targetA[tr]);
+                        break;
+                     case 210:
+                        this.GLOBAL_REGEN_SPEED = Number(this.level_variables[this.triggers[a].actions_targetA[tr]]);
+                        break;
+                     case 211:
+                        this.GLOBAL_REGEN_DELAY = Number(this.triggers[a].actions_targetA[tr]);
+                        break;
+                     case 212:
+                        this.GLOBAL_REGEN_DELAY = Number(this.level_variables[this.triggers[a].actions_targetA[tr]]);
+                        break;
+                     case 213:
+                        this.GLOBAL_FALL_DAMAGE_MULT = Number(this.triggers[a].actions_targetA[tr]);
+                        break;
+                     case 214:
+                        this.GLOBAL_FALL_SENSITIVITY_MULT = Number(this.triggers[a].actions_targetA[tr]);
+                        break;
+                     case 215:
+                        this.BOOST_MULT = Number(this.triggers[a].actions_targetA[tr]);
+                        break;
+                     case 216:
+                        this.BOOST_HIGH_PHYSICS = Number(this.triggers[a].actions_targetA[tr]);
+                        break;
+                     case 217:
+                        this.BOOST_LOW_PHYSICS = Number(this.triggers[a].actions_targetA[tr]);
+                        break;
+                     case 218:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = Number(this.triggers[a].actions_targetB[tr]);
+                        this.mcc = this.guns[this.triggers[a].actions_targetA[tr]];
+                        this.mcc.knockback_multiplier = this.triggers[a].actions_targetB[tr];
+                        break;
+                     case 219:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        mult = Number(this.level_variables[this.triggers[a].actions_targetB[tr]]);
+                        this.mcc = this.guns[this.triggers[a].actions_targetA[tr]];
+                        this.mcc.knockback_multiplier = mult;
+                        break;
+                     case 220:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = Number(this.triggers[a].actions_targetB[tr]);
+                        this.SetPlayerScale(this.mens[this.triggers[a].actions_targetA[tr]],this.triggers[a].actions_targetB[tr]);
+                        break;
+                     case 221:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        mult = Number(this.level_variables[this.triggers[a].actions_targetB[tr]]);
+                        this.SetPlayerScale(this.mens[this.triggers[a].actions_targetA[tr]],mult);
+                        break;
+                     case 222:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = Number(this.triggers[a].actions_targetB[tr]);
+                        if(this.triggers[a].actions_targetA[tr] == this.MP_myid)
+                        {
+                           this.game_scale = Number(this.triggers[a].actions_targetB[tr]) / 100;
+                           if(isNaN(this.game_scale))
+                           {
+                              this.game_scale = 1;
+                           }
+                           if(this.game_scale < 0.01)
+                           {
+                              this.game_scale = 0.01;
+                           }
+                           if(this.game_scale > 15)
+                           {
+                              this.game_scale = 15;
+                           }
+                        }
+                        break;
+                     case 223:
+                        if((this.triggers[a].actions_targetA[tr] + "").length > 2048)
+                        {
+                           throw new Error("Buffer overflow during var sync: Variable name is too long");
+                        }
+                        if((this.level_variables[this.triggers[a].actions_targetA[tr]] + "").length > 2048)
+                        {
+                           throw new Error("Buffer overflow during var sync: Variable value is too long");
+                        }
+                        if(!this.ALLOW_VAR_SYNC)
+                        {
+                           throw new Error("Variable value synchronizing trigger actions require Var Sync engine mark");
+                        }
+                        this.MP_custom_events += ";sync|r#" + String(this.triggers[a].actions_targetA[tr]).split("#").join("?").split(";").join("?").split("|").join("?") + "#" + String(this.level_variables[this.triggers[a].actions_targetA[tr]]).split("#").join("?").split(";").join("?").split("|").join("?");
+                        break;
+                     case 224:
+                        if((this.triggers[a].actions_targetA[tr] + "").length > 2048)
+                        {
+                           throw new Error("Buffer overflow during var sync: Variable name is too long");
+                        }
+                        if((this.level_variables[this.triggers[a].actions_targetA[tr]] + "").length > 2048)
+                        {
+                           throw new Error("Buffer overflow during var sync: Variable value is too long");
+                        }
+                        if(!this.ALLOW_VAR_SYNC)
+                        {
+                           throw new Error("Variable value synchronizing trigger actions require Var Sync engine mark");
+                        }
+                        this.MP_custom_events += ";sync|d#" + String(this.triggers[a].actions_targetA[tr]).split("#").join("?").split(";").join("?").split("|").join("?") + "#" + String(this.level_variables[this.triggers[a].actions_targetA[tr]]).split("#").join("?").split(";").join("?").split("|").join("?");
+                        break;
+                     case 225:
+                        if((this.triggers[a].actions_targetA[tr] + "").length > 2048)
+                        {
+                           throw new Error("Buffer overflow during var sync: Variable name is too long");
+                        }
+                        if((this.level_variables[this.triggers[a].actions_targetA[tr]] + "").length > 2048)
+                        {
+                           throw new Error("Buffer overflow during var sync: Variable value is too long");
+                        }
+                        if(!this.ALLOW_VAR_SYNC)
+                        {
+                           throw new Error("Variable value synchronizing trigger actions require Var Sync engine mark");
+                        }
+                        this.MP_custom_events += ";sync|x#" + String(this.triggers[a].actions_targetA[tr]).split("#").join("?").split(";").join("?").split("|").join("?") + "#" + String(this.level_variables[this.triggers[a].actions_targetA[tr]]).split("#").join("?").split(";").join("?").split("|").join("?");
+                        break;
+                     case 226:
+                        if((this.triggers[a].actions_targetA[tr] + "").length > 2048)
+                        {
+                           throw new Error("Buffer overflow during var sync: Variable name is too long");
+                        }
+                        if((this.level_variables[this.triggers[a].actions_targetA[tr]] + "").length > 2048)
+                        {
+                           throw new Error("Buffer overflow during var sync: Variable value is too long");
+                        }
+                        if(!this.ALLOW_VAR_SYNC)
+                        {
+                           throw new Error("Variable value synchronizing trigger actions require Var Sync engine mark");
+                        }
+                        this.MP_custom_events += ";sync|n#" + String(this.triggers[a].actions_targetA[tr]).split("#").join("?").split(";").join("?").split("|").join("?") + "#" + String(this.level_variables[this.triggers[a].actions_targetA[tr]]).split("#").join("?").split(";").join("?").split("|").join("?");
+                        break;
+                     case 227:
+                        if((this.triggers[a].actions_targetA[tr] + "").length > 2048)
+                        {
+                           throw new Error("Buffer overflow during var sync: Variable name is too long");
+                        }
+                        if((this.level_variables[this.triggers[a].actions_targetA[tr]] + "").length > 2048)
+                        {
+                           throw new Error("Buffer overflow during var sync: Variable value is too long");
+                        }
+                        if(!this.ALLOW_VAR_SYNC)
+                        {
+                           throw new Error("Variable value synchronizing trigger actions require Var Sync engine mark");
+                        }
+                        this.MP_custom_events += ";sync|l#" + String(this.triggers[a].actions_targetA[tr]).split("#").join("?").split(";").join("?").split("|").join("?") + "#" + String(this.level_variables[this.triggers[a].actions_targetA[tr]]).split("#").join("?").split(";").join("?").split("|").join("?");
+                        break;
+                     case 228:
+                        this.on_user_connected_trigger = int(this.triggers[a].actions_targetA[tr]);
+                        break;
+                     case 229:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.CustomSongPlay(this.triggers[a].actions_targetA[tr]);
+                        break;
+                     case 230:
+                        str = "," + this.triggers[a].actions_targetB[tr].toLowerCase() + ",";
+                        if(str.indexOf("," + this.session_variables_source_id[this.triggers[a].actions_targetA[tr]] + ",") == -1)
+                        {
+                           tr = int(this.triggers[a].actions_total);
+                        }
+                        break;
+                     case 231:
+                        this.mcc = this.decors[int(this.triggers[a].actions_targetA[tr])];
+                        this.mcc.txt.text = this.ReplaceWithVariables(this.triggers[a].actions_targetB[tr]);
+                        break;
+                     case 232:
+                        this.mcc = this.decors[int(this.triggers[a].actions_targetA[tr])];
+                        hex_str = this.triggers[a].actions_targetB[tr];
+                        if(hex_str.length == 7)
+                        {
+                           hex_int = int(parseInt(hex_str.substr(1),16));
+                           r = (hex_int & 0xFF0000) >> 16;
+                           g = (hex_int & 0xFF00) >> 8;
+                           b = hex_int & 0xFF;
+                           this.mcc.transform.colorTransform = new ColorTransform(r / 255 * 2,g / 255 * 2,b / 255 * 2);
+                        }
+                        break;
+                     case 233:
+                        this.mcc = this.decors[int(this.triggers[a].actions_targetA[tr])];
+                        this.mcc.scaleX = this.mcc.scaleY = Number(this.triggers[a].actions_targetB[tr]);
+                        if(this.mcc.onMove)
+                        {
+                           this.mcc.onMove();
+                        }
+                        break;
+                     case 234:
+                        this.mcc = this.decors[int(this.triggers[a].actions_targetA[tr])];
+                        this.mcc.scaleX = this.mcc.scaleY = this.level_variables[this.triggers[a].actions_targetB[tr]];
+                        if(this.mcc.onMove)
+                        {
+                           this.mcc.onMove();
+                        }
+                        break;
+                     case 235:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.TRIGGER_PROJECTILE_POWER;
+                        break;
+                     case 236:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] -= this.TRIGGER_PROJECTILE_POWER;
+                        break;
+                     case 237:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        accuracy = Number(this.triggers[a].actions_targetB[tr]);
+                        this.mcc = this.guns[this.triggers[a].actions_targetA[tr]];
+                        this.mcc.stat_averange_max = accuracy;
+                        break;
+                     case 238:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        accuracy = Number(this.triggers[a].actions_targetB[tr]);
+                        this.mcc = this.guns[this.triggers[a].actions_targetA[tr]];
+                        this.mcc.stat_averange_add = accuracy;
+                        break;
+                     case 239:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        accuracy = Number(this.triggers[a].actions_targetB[tr]);
+                        this.mcc = this.guns[this.triggers[a].actions_targetA[tr]];
+                        this.mcc.stat_averange_substract = accuracy;
+                        break;
+                     case 240:
+                        this.triggers[a].actions_targetA[tr] = Number(this.triggers[a].actions_targetA[tr]);
+                        this.rocket_speed_mult = this.triggers[a].actions_targetA[tr];
+                        break;
+                     case 241:
+                        this.triggers[a].actions_targetA[tr] = Number(this.triggers[a].actions_targetA[tr]);
+                        this.grenade_speed_mult = this.triggers[a].actions_targetA[tr];
+                        break;
+                     case 242:
+                        this.triggers[a].actions_targetA[tr] = Number(this.triggers[a].actions_targetA[tr]);
+                        this.plasma_speed_mult = this.triggers[a].actions_targetA[tr];
+                        break;
+                     case 243:
+                        this.TakeScreenShot(1,1,this.regions[Number(this.triggers[a].actions_targetA[tr])]);
+                        break;
+                     case 244:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]].rate = Math.max(Math.min(this.triggers[a].actions_targetB[tr],3),0.1);
+                        break;
+                     case 245:
+                        this.lock_camera_region = this.regions[Number(this.triggers[a].actions_targetA[tr])];
+                        this.lock_camera_intensity = Number(this.triggers[a].actions_targetB[tr]);
+                        break;
+                     case 246:
+                        this.lock_camera_region = null;
+                        this.lock_camera_intensity = 0;
+                        break;
+                     case 247:
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.mens[this.triggers[a].actions_targetB[tr]].act_movex;
+                        break;
+                     case 248:
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.mens[this.triggers[a].actions_targetB[tr]].act_movey;
+                        break;
+                     case 249:
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.mens[this.triggers[a].actions_targetB[tr]].act_fire ? 1 : 0;
+                        break;
+                     case 250:
+                        this.KINETIC_MODULE_ENABLED = true;
+                        break;
+                     case 251:
+                        this.KINETIC_MODULE_ENABLED = false;
+                        break;
+                     case 252:
+                        this.mcc = this.decors[int(this.triggers[a].actions_targetA[tr])];
+                        this.mcc.rotation = this.level_variables[this.triggers[a].actions_targetB[tr]];
+                        if(this.mcc.onMove)
+                        {
+                           this.mcc.onMove();
+                        }
+                        break;
+                     case 253:
+                        this.mcc = this.decors[int(this.triggers[a].actions_targetA[tr])];
+                        this.mcc.rotation = Number(this.triggers[a].actions_targetB[tr]);
+                        if(this.mcc.onMove)
+                        {
+                           this.mcc.onMove();
+                        }
+                        break;
+                     case 254:
+                        this.mcc = this.mens[this.TRIGGER_PLAYER_INITIATOR];
+                        if(Boolean(this.mcc.io) && Boolean(this.mcc.hea > 0) && this.mcc.hea < this.mcc.hmax)
+                        {
+                           heal_hp = Number(this.triggers[a].actions_targetA[tr]);
+                           this.mcc.hea = Math.min(this.mcc.hea + heal_hp,this.mcc.hmax);
+                           if(heal_hp > 0)
+                           {
+                              if(this.mcc.hea >= this.dying_after)
+                              {
+                                 this.mcc.dying = false;
+                              }
+                           }
+                        }
+                        else
+                        {
+                           tr = int(this.triggers[a].actions_total);
+                        }
+                        break;
+                     case 255:
+                        this.mcc = this.mens[int(this.triggers[a].actions_targetA[tr])];
+                        if(Boolean(this.mcc.io) && Boolean(this.mcc.hea > 0) && this.mcc.hea < this.mcc.hmax)
+                        {
+                           heal_hp = Number(this.triggers[a].actions_targetB[tr]);
+                           this.mcc.hea = Math.min(this.mcc.hea + heal_hp,this.mcc.hmax);
+                           if(heal_hp > 0)
+                           {
+                              if(this.mcc.hea >= this.dying_after)
+                              {
+                                 this.mcc.dying = false;
+                              }
+                           }
+                        }
+                        break;
+                     case 256:
+                        this.mcc = this.mens[int(this.triggers[a].actions_targetA[tr])];
+                        if(Boolean(this.mcc.io) && Boolean(this.mcc.hea > 0) && this.mcc.hea < this.mcc.hmax)
+                        {
+                           heal_hp = Number(this.level_variables[this.triggers[a].actions_targetB[tr]]);
+                           this.mcc.hea = Math.min(this.mcc.hea + heal_hp,this.mcc.hmax);
+                           if(heal_hp > 0)
+                           {
+                              if(this.mcc.hea >= this.dying_after)
+                              {
+                                 this.mcc.dying = false;
+                              }
+                           }
+                        }
+                        break;
+                     case 257:
+                        this.mcc = this.decors[int(this.triggers[a].actions_targetA[tr])];
+                        this.mcc.rotation = this.level_variables[this.triggers[a].actions_targetB[tr]] / Math.PI * 180;
+                        if(this.mcc.onMove)
+                        {
+                           this.mcc.onMove();
+                        }
+                        break;
+                     case 258:
+                        this.mcc = this.decors[int(this.triggers[a].actions_targetA[tr])];
+                        this.mcc.rotation = Number(this.triggers[a].actions_targetB[tr]) / Math.PI * 180;
+                        if(this.mcc.onMove)
+                        {
+                           this.mcc.onMove();
+                        }
+                        break;
+                     case 259:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.tr2 = this.triggers[a].actions_targetB[tr];
+                        this.regions[this.triggers[a].actions_targetA[tr]].x = this.mens[this.tr2].tarx - this.regions[this.triggers[a].actions_targetA[tr]].w / 2;
+                        this.regions[this.triggers[a].actions_targetA[tr]].y = this.mens[this.tr2].tary - this.regions[this.triggers[a].actions_targetA[tr]].h / 2;
+                        break;
+                     case 260:
+                        if(this.triggers[a].actions_targetB[tr] == "null")
+                        {
+                           this.guns[int(this.triggers[a].actions_targetA[tr])].sou = null;
+                        }
+                        else
+                        {
+                           SoundClass = getDefinitionByName(this.triggers[a].actions_targetB[tr]) as Class;
+                           newSound = new SoundClass();
+                           this.guns[int(this.triggers[a].actions_targetA[tr])].sou = newSound;
+                        }
+                        break;
+                     case 261:
+                        this.ALLOW_TIMESHIFT = true;
+                        this.nrg.visible = true;
+                        break;
+                     case 262:
+                        this.ALLOW_TIMESHIFT = false;
+                        this.nrg.visible = false;
+                        break;
+                     case 263:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.energy;
+                        break;
+                     case 264:
+                        this.energy = Number(this.level_variables[this.triggers[a].actions_targetA[tr]]);
+                        break;
+                     case 265:
+                        this.energy_max = Number(this.level_variables[this.triggers[a].actions_targetA[tr]]);
+                        break;
+                     case 266:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.GetAIDifficulty();
+                        break;
+                     case 267:
+                        this.mcc = this.decors[int(this.triggers[a].actions_targetA[tr])];
+                        this.mcc.scaleX = Number(this.triggers[a].actions_targetB[tr]);
+                        if(this.mcc.onMove)
+                        {
+                           this.mcc.onMove();
+                        }
+                        break;
+                     case 268:
+                        this.mcc = this.decors[int(this.triggers[a].actions_targetA[tr])];
+                        this.mcc.scaleY = Number(this.triggers[a].actions_targetB[tr]);
+                        if(this.mcc.onMove)
+                        {
+                           this.mcc.onMove();
+                        }
+                        break;
+                     case 269:
+                        break;
+                     case 270:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = Number(this.triggers[a].actions_targetB[tr]);
+                        mc = this.mens[this.triggers[a].actions_targetA[tr]];
+                        mc.antigravity = this.triggers[a].actions_targetB[tr];
+                        break;
+                     case 271:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = Number(this.triggers[a].actions_targetB[tr]);
+                        mc = this.mens[this.triggers[a].actions_targetA[tr]];
+                        mc.antigravity_radius = this.triggers[a].actions_targetB[tr];
+                        break;
+                     case 272:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = this.triggers[a].actions_targetB[tr];
+                        mc = this.mens[this.triggers[a].actions_targetA[tr]];
+                        mc.voice = this.voices[this.triggers[a].actions_targetB[tr]];
+                        break;
+                     case 273:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        mc = this.mens[this.triggers[a].actions_targetA[tr]];
+                        mc.isGhost = true;
+                        break;
+                     case 274:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        mc = this.mens[this.triggers[a].actions_targetA[tr]];
+                        mc.isGhost = false;
+                        mc.alpha = 1;
+                        break;
+                     case 275:
+                        if(this.images_finished_loading < this.images_expected)
+                        {
+                           tr = int(this.triggers[a].actions_total);
+                        }
+                        break;
+                     case 276:
+                        if(this.images_ready_to_render < this.images_expected)
+                        {
+                           tr = int(this.triggers[a].actions_total);
+                        }
+                        break;
+                     case 277:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.images_ready_to_render;
+                        break;
+                     case 278:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.images_expected;
+                        break;
+                     case 280:
+                        this.ok2 = false;
+                        this.ok = false;
+                        if(this.mens[this.MP_myid].hunt != -1)
+                        {
+                           this.ok2 = true;
+                        }
+                        this.i = 0;
+                        while(this.i < this.playerstotal && !this.ok)
+                        {
+                           if(this.mens[this.i].io)
+                           {
+                              if(!this.mens[this.i].dead)
+                              {
+                                 if(!this.mens[this.i].dying)
+                                 {
+                                    if(this.mens[this.i].team != this.mens[this.MP_myid].team)
+                                    {
+                                       if(this.mens[this.i].hunt == this.MP_myid)
+                                       {
+                                          this.ok = true;
+                                       }
+                                       if(!this.ok2)
+                                       {
+                                          if(this.Dist2D(this.mens[this.i].x,this.mens[this.i].y,this.mens[this.MP_myid].x,this.mens[this.MP_myid].y) < 400)
+                                          {
+                                             this.ok2 = true;
+                                          }
+                                       }
+                                    }
+                                 }
+                              }
+                           }
+                           ++this.i;
+                        }
+                        if(this.ok || this.ok2)
+                        {
+                           this.level_variables[this.triggers[a].actions_targetA[tr]] = this.ok ? 1 : 0.5;
+                        }
+                        else
+                        {
+                           this.level_variables[this.triggers[a].actions_targetA[tr]] = 0;
+                        }
+                        break;
+                     case 281:
+                        this.mens[this.TRIGGER_PLAYER_INITIATOR].effects.push({
+                           "type":"DOT",
+                           "power":Number(this.triggers[a].actions_targetA[tr]),
+                           "duration":Number(this.triggers[a].actions_targetB[tr])
+                        });
+                        break;
+                     case 282:
+                        this.mens[this.TRIGGER_PLAYER_INITIATOR].effects.length = 0;
+                        break;
+                     case 283:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.effcolor = this.triggers[a].actions_targetA[tr];
+                        this.FlowAt(this.regions[this.triggers[a].actions_targetB[tr]].x + this.regions[this.triggers[a].actions_targetB[tr]].w / 2,this.regions[this.triggers[a].actions_targetB[tr]].y + this.regions[this.triggers[a].actions_targetB[tr]].h / 2,0,0,0,2);
+                        break;
+                     case 284:
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        newSound = this.s_t_switch_denied;
+                        try
+                        {
+                           SoundClass = getDefinitionByName(this.triggers[a].actions_targetA[tr]) as Class;
+                           newSound = new SoundClass();
+                        }
+                        catch(error:Error)
+                        {
+                        }
+                        this.PlaySound(newSound,this.regions[this.triggers[a].actions_targetB[tr]].x + this.regions[this.triggers[a].actions_targetB[tr]].w / 2,this.regions[this.triggers[a].actions_targetB[tr]].y + this.regions[this.triggers[a].actions_targetB[tr]].h / 2);
+                        break;
+                     case 285:
+                        this.ExpLevelDone();
+                        break;
+                     case 286:
+                        if(this.TRIGGER_PLAYER_INITIATOR == this.MP_myid)
+                        {
+                           this.ExpLevelDone();
+                        }
+                        break;
+                     case 287:
+                        this.MakeGunByClass(this.triggers[a].actions_targetB[tr],this.guns[int(this.triggers[a].actions_targetA[tr])],true);
+                        break;
+                     case 288:
+                        this.trigger_to_key_binds_down[Keyboard[this.triggers[a].actions_targetB[tr]]] = int(this.triggers[a].actions_targetA[tr]);
+                        break;
+                     case 289:
+                        this.trigger_to_key_binds_up[Keyboard[this.triggers[a].actions_targetB[tr]]] = int(this.triggers[a].actions_targetA[tr]);
+                        break;
+                     case 290:
+                        this.triggers[a].actions_targetA[tr] = Math.floor(this.triggers[a].actions_targetA[tr]);
+                        mc = this.mens[this.triggers[a].actions_targetA[tr]];
+                        palette = this.level_variables[this.triggers[a].actions_targetB[tr]] + "";
+                        mc.palette[0] = palette.charAt(0);
+                        mc.palette[1] = palette.charAt(1);
+                        mc.palette[2] = palette.charAt(2);
+                        mc.palette[3] = palette.charAt(3);
+                        this.UpdatePlayerColorMP(mc,true);
+                        break;
+                     case 291:
+                        this.FREEZE_OFFSCREEN_ENTITIES = false;
+                        break;
+                     case 292:
+                        this.FREEZE_OFFSCREEN_ENTITIES = true;
+                        break;
+                     case 293:
+                        this.mcc = this.decors[int(this.triggers[a].actions_targetA[tr])];
+                        this.mcc.mask = this.decors[int(this.triggers[a].actions_targetB[tr])];
+                        break;
+                     case 294:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.level_variables[this.level_variables[this.triggers[a].actions_targetB[tr]]];
+                        break;
+                     case 295:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.ReplaceWithVariables(this.triggers[a].actions_targetB[tr]);
+                        break;
+                     case 296:
+                        this.MakeGunByClass(this.level_variables[this.triggers[a].actions_targetB[tr]],this.guns[int(this.triggers[a].actions_targetA[tr])],true);
+                        break;
+                     case 297:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = Number(this.triggers[a].actions_targetB[tr]);
+                        mc = this.mens[this.triggers[a].actions_targetA[tr]];
+                        mc.jump_scale = this.triggers[a].actions_targetB[tr];
+                        break;
+                     case 298:
+                        this.mcc = this.decors[int(this.triggers[a].actions_targetA[tr])];
+                        this.mcc.alpha = Number(this.triggers[a].actions_targetB[tr]);
+                        if(this.mcc.onMove)
+                        {
+                           this.mcc.onMove();
+                        }
+                        break;
+                     case 299:
+                        this.mcc = this.decors[int(this.triggers[a].actions_targetA[tr])];
+                        this.mcc.alpha = Number(this.level_variables[this.triggers[a].actions_targetB[tr]]);
+                        if(this.mcc.onMove)
+                        {
+                           this.mcc.onMove();
+                        }
+                        break;
+                     case 300:
+                        this.mcc = this.decors[int(this.triggers[a].actions_targetA[tr])];
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.mcc.x = this.guns[this.triggers[a].actions_targetB[tr]].x;
+                        this.mcc.y = this.guns[this.triggers[a].actions_targetB[tr]].y;
+                        this.mcc.rotation = this.guns[this.triggers[a].actions_targetB[tr]].rotation;
+                        if(this.guns[this.triggers[a].actions_targetB[tr]].scaleX > 0)
+                        {
+                           this.mcc.scaleX = Math.abs(this.mcc.scaleX);
+                        }
+                        else
+                        {
+                           this.mcc.scaleX = -Math.abs(this.mcc.scaleX);
+                        }
+                        if(this.guns[this.triggers[a].actions_targetB[tr]].scaleY > 0)
+                        {
+                           this.mcc.scaleY = Math.abs(this.mcc.scaleY);
+                        }
+                        else
+                        {
+                           this.mcc.scaleY = -Math.abs(this.mcc.scaleY);
+                        }
+                        if(this.mcc.onMove)
+                        {
+                           this.mcc.onMove();
+                        }
+                        break;
+                     case 301:
+                        this.guns[int(this.triggers[a].actions_targetA[tr])].projectile_scale = Number(this.triggers[a].actions_targetB[tr]);
+                        break;
+                     case 302:
+                        this.guns[int(this.triggers[a].actions_targetA[tr])].projectile_scale = Number(this.level_variables[this.triggers[a].actions_targetB[tr]]);
+                        break;
+                     case 303:
+                        this.guns[int(this.triggers[a].actions_targetA[tr])].xpos1 = Number(this.triggers[a].actions_targetB[tr]);
+                        break;
+                     case 304:
+                        this.guns[int(this.triggers[a].actions_targetA[tr])].xpos2 = Number(this.triggers[a].actions_targetB[tr]);
+                        break;
+                     case 305:
+                        this.guns[int(this.triggers[a].actions_targetA[tr])].attachment = int(this.triggers[a].actions_targetB[tr]);
+                        break;
+                     case 306:
+                        this.guns[int(this.triggers[a].actions_targetA[tr])].len2 = Number(this.triggers[a].actions_targetB[tr]);
+                        this.ReConnect(this.guns[int(this.triggers[a].actions_targetA[tr])].ch_ch1,this.guns[int(this.triggers[a].actions_targetA[tr])].b_p1,this.guns[int(this.triggers[a].actions_targetA[tr])].b_p2,0,this.Math_abs(this.guns[int(this.triggers[a].actions_targetA[tr])].len1 - this.guns[int(this.triggers[a].actions_targetA[tr])].len2),-1);
+                        break;
+                     case 307:
+                        this.darkness.visible = true;
+                        this.darkness.alpha = 1;
+                        this.LEVEL_END_FORCE = "restart";
+                        break;
+                     case 308:
+                        this.darkness.visible = false;
+                        this.darkness.alpha = 0;
+                        this.LEVEL_END_FORCE = "";
+                        break;
+                     case 309:
+                        this.darkness.visible = true;
+                        this.darkness.alpha = 1;
+                        this.LEVEL_END_FORCE = "exit";
+                        break;
+                     case 310:
+                        if(this.TRIGGER_PLAYER_INITIATOR == this.MP_myid)
+                        {
+                           this.darkness.visible = true;
+                           this.darkness.alpha = 1;
+                           this.LEVEL_END_FORCE = "exit";
+                        }
+                        break;
+                     case 311:
+                        if(this.TRIGGER_PLAYER_KILLER == this.MP_myid)
+                        {
+                           this.darkness.visible = true;
+                           this.darkness.alpha = 1;
+                           this.LEVEL_END_FORCE = "exit";
+                        }
+                        break;
+                     case 312:
+                        this.mens[int(this.triggers[a].actions_targetA[tr])].curwea = int(this.triggers[a].actions_targetB[tr]);
+                        this.RedrawPsi(int(this.triggers[a].actions_targetA[tr]));
+                        break;
+                     case 313:
+                        if(this.mens[int(this.triggers[a].actions_targetA[tr])].curwea != -1)
+                        {
+                           this.guns[this.mens[int(this.triggers[a].actions_targetA[tr])].curwea].picken_by = -1;
+                           this.mens[int(this.triggers[a].actions_targetA[tr])].curwea = -1;
+                        }
+                        break;
+                     case 314:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.mens[int(this.triggers[a].actions_targetB[tr])].dying ? 1 : 0;
+                        break;
+                     case 315:
+                        if(this.TRIGGER_PLAYER_INITIATOR == -1)
+                        {
+                           this.level_variables[this.triggers[a].actions_targetA[tr]] = 0;
+                        }
+                        else
+                        {
+                           this.level_variables[this.triggers[a].actions_targetA[tr]] = this.mens[this.TRIGGER_PLAYER_INITIATOR].dying ? 1 : 0;
+                        }
+                        break;
+                     case 316:
+                        if(this.TRIGGER_PLAYER_KILLER == -1)
+                        {
+                           this.level_variables[this.triggers[a].actions_targetA[tr]] = 0;
+                        }
+                        else
+                        {
+                           this.level_variables[this.triggers[a].actions_targetA[tr]] = this.mens[this.TRIGGER_PLAYER_KILLER].dying ? 1 : 0;
+                        }
+                        break;
+                     case 317:
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.mens[this.TRIGGER_PLAYER_INITIATOR].team = this.triggers[a].actions_targetB[tr];
+                        this.UpdateCharProps(this.mens[this.TRIGGER_PLAYER_INITIATOR]);
+                        this.SpawnPlayerImmediately(this.mens[this.TRIGGER_PLAYER_INITIATOR]);
+                        this.i4 = 0;
+                        while(this.i4 < this.playerstotal)
+                        {
+                           if(this.mens[this.i4].io)
+                           {
+                              this.UpdateTeamColor(this.mens[this.i4]);
+                           }
+                           ++this.i4;
+                        }
+                        break;
+                     case 318:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        mc = this.mens[this.triggers[a].actions_targetA[tr]];
+                        mc.can_be_hit = false;
+                        break;
+                     case 319:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        mc = this.mens[this.triggers[a].actions_targetA[tr]];
+                        mc.can_be_hit = true;
+                        break;
+                     case 320:
+                        (function():*
+                        {
+                           var _loc1_:* = undefined;
+                           var _loc2_:* = undefined;
+                           _loc1_ = MP_myid;
+                           _loc2_ = int(triggers[a].actions_targetA[tr]);
+                           if(mens[_loc2_].io)
+                           {
+                              MP_myid = _loc2_;
+                              if(int(triggers[a].actions_targetB[tr]) == 1)
+                              {
+                                 GSPEED = 0.01;
+                                 new_active.visible = true;
+                                 new_active.gotoAndPlay(1);
+                                 PlaySound_full(s_team_switch);
+                              }
+                              mens[_loc2_].isplayer = true;
+                              mens[_loc1_].isplayer = false;
+                              UpdateWeps();
+                           }
+                        })();
+                        break;
+                     case 321:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        mc = this.mens[this.triggers[a].actions_targetA[tr]];
+                        mc.can_drop_guns = false;
+                        break;
+                     case 322:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        mc = this.mens[this.triggers[a].actions_targetA[tr]];
+                        mc.can_drop_guns = true;
+                        break;
+                     case 323:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.regions[this.triggers[a].actions_targetA[tr]].x = this.guns[this.triggers[a].actions_targetB[tr]].x - this.regions[this.triggers[a].actions_targetA[tr]].w / 2;
+                        this.regions[this.triggers[a].actions_targetA[tr]].y = this.guns[this.triggers[a].actions_targetB[tr]].y - this.regions[this.triggers[a].actions_targetA[tr]].h / 2;
+                        break;
+                     case 324:
+                        this.triggers[a].actions_targetA[tr] = int(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.guns[this.triggers[a].actions_targetA[tr]].onreload = this.triggers[a].actions_targetB[tr];
+                        break;
+                     case 325:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.ReplaceWithVariables(this.level_variables[this.triggers[a].actions_targetB[tr]]);
+                        break;
+                     case 326:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.ReplaceWithVariables(this.triggers[a].actions_targetB[tr]);
+                        break;
+                     case 327:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = Math.random() * Number(this.level_variables[this.triggers[a].actions_targetB[tr]]);
+                        break;
+                     case 328:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = Math.floor(Math.random() * (Number(this.level_variables[this.triggers[a].actions_targetB[tr]]) - 1));
+                        break;
+                     case 329:
+                        this.triggers[a].actions_targetA[tr] = Number(this.level_variables[this.triggers[a].actions_targetA[tr]]);
+                        this.triggers[a].actions_targetB[tr] = Number(this.level_variables[this.triggers[a].actions_targetB[tr]]);
+                        this.hp_box.alpha = this.triggers[a].actions_targetA[tr];
+                        this.tinted_hp_prog.alpha = this.triggers[a].actions_targetA[tr];
+                        this.vehhp.alpha = this.triggers[a].actions_targetA[tr];
+                        this.weps.alpha = this.triggers[a].actions_targetA[tr];
+                        this.nrg.alpha = this.triggers[a].actions_targetA[tr];
+                        this.pcg.alpha = this.triggers[a].actions_targetA[tr];
+                        this.qmenu.alpha = this.triggers[a].actions_targetA[tr];
+                        this.team_blue.alpha = this.triggers[a].actions_targetA[tr];
+                        this.team_red.alpha = this.triggers[a].actions_targetA[tr];
+                        if(!this.gamemenu.visible)
+                        {
+                           this.myCursor.alpha = this.triggers[a].actions_targetB[tr];
+                        }
+                        break;
+                     case 330:
+                        this.triggers[a].actions_targetA[tr] = Number(this.triggers[a].actions_targetA[tr]);
+                        this.triggers[a].actions_targetB[tr] = Number(this.triggers[a].actions_targetB[tr]);
+                        this.hp_box.alpha = this.triggers[a].actions_targetA[tr];
+                        this.tinted_hp_prog.alpha = this.triggers[a].actions_targetA[tr];
+                        this.vehhp.alpha = this.triggers[a].actions_targetA[tr];
+                        this.weps.alpha = this.triggers[a].actions_targetA[tr];
+                        this.nrg.alpha = this.triggers[a].actions_targetA[tr];
+                        this.pcg.alpha = this.triggers[a].actions_targetA[tr];
+                        this.qmenu.alpha = this.triggers[a].actions_targetA[tr];
+                        this.team_blue.alpha = this.triggers[a].actions_targetA[tr];
+                        this.team_red.alpha = this.triggers[a].actions_targetA[tr];
+                        if(!this.gamemenu.visible)
+                        {
+                           this.myCursor.alpha = this.triggers[a].actions_targetB[tr];
+                        }
+                        break;
+                     case 331:
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.GAMEPLAY_MODIFICATIONS;
+                        break;
+                     case 332:
+                        this.triggers[a].actions_targetA[tr] = this.triggers[a].actions_targetA[tr];
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        if(this.guns[this.triggers[a].actions_targetB[tr]].picken_by == -1 || this.mens[this.guns[this.triggers[a].actions_targetB[tr]].picken_by].curwea != this.guns[this.triggers[a].actions_targetB[tr]].idd)
+                        {
+                           this.level_variables[this.triggers[a].actions_targetA[tr]] = 0;
+                        }
+                        else
+                        {
+                           this.level_variables[this.triggers[a].actions_targetA[tr]] = 1;
+                        }
+                        break;
+                     case 333:
+                        this.triggers[a].actions_targetA[tr] = this.triggers[a].actions_targetA[tr];
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        if(this.guns[this.triggers[a].actions_targetB[tr]].picken_by == -1)
+                        {
+                           this.level_variables[this.triggers[a].actions_targetA[tr]] = 0;
+                        }
+                        else
+                        {
+                           this.level_variables[this.triggers[a].actions_targetA[tr]] = 1;
+                        }
+                        break;
+                     case 334:
+                        this.triggers[a].actions_targetA[tr] = this.triggers[a].actions_targetA[tr];
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.guns[this.triggers[a].actions_targetB[tr]].ready ? this.guns[this.triggers[a].actions_targetB[tr]].totalFrames : Math.max(0,this.guns[this.triggers[a].actions_targetB[tr]].floatframe - 2);
+                        break;
+                     case 335:
+                        this.triggers[a].actions_targetA[tr] = this.triggers[a].actions_targetA[tr];
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.guns[this.triggers[a].actions_targetB[tr]].ready ? 1 : 0;
+                        break;
+                     case 336:
+                        this.triggers[a].actions_targetA[tr] = this.triggers[a].actions_targetA[tr];
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.guns[this.triggers[a].actions_targetB[tr]].scaleY > 0 ? 1 : -1;
+                        break;
+                     case 337:
+                        this.triggers[a].actions_targetA[tr] = this.triggers[a].actions_targetA[tr];
+                        this.triggers[a].actions_targetB[tr] = int(this.triggers[a].actions_targetB[tr]);
+                        this.level_variables[this.triggers[a].actions_targetA[tr]] = this.mens[this.triggers[a].actions_targetB[tr]].scaleX > 0 ? 1 : -1;
+                        break;
+                     case 338:
+                        this.MP_let_alive_players_hear_dead = false;
+                        break;
+                     case 339:
+                        this.MP_let_alive_players_hear_dead = true;
+                        break;
+                     case 340:
+                        this.MP_allow_leaderboard_details = false;
+                        break;
+                     case 341:
+                        this.MP_allow_leaderboard_details = true;
+                  }
+                  tr++;
+               }
+               if(this.triggers[a].maxcalls != -1)
+               {
+                  --this.triggers[a].maxcalls;
+               }
+            }
+            catch(e:Error)
+            {
+               SpawnLevelLogicErrorIfNeeded(e,"Trigger " + triggers[a].uid + ", Action #" + (tr + 1));
+            }
+            return true;
+         }
+         return false;
       }
       
       public function SpawnLevelLogicErrorIfNeeded(param1:Error, param2:String) : void
@@ -15771,7 +19153,7 @@ package pb2_re34_fla
          this.gamechatbox2["item" + this.chat_i2].y = this.gamechatbox2["item" + this.chat_i3].y + 19;
          this.gamechatbox2["item" + this.chat_i2].visible = true;
          this.gamechatbox2["item" + this.chat_i2].alpha = 1;
-         this.gamechatbox2["item" + this.chat_i2].timer = 300;
+         this.gamechatbox2["item" + this.chat_i2].timer = 750;
          this.gamechatbox2["item" + this.chat_i2].txt.htmlText = "<b>" + param1 + "</b>";
          if(this.gamechatbox2["item" + this.chat_i2].y > 38)
          {
@@ -30541,7 +33923,7 @@ package pb2_re34_fla
                      {
                         if(!this.mc.dead)
                         {
-                           if(!this.MP_mode || !this.MP_app)
+                           if(!this.MP_mode || !this.MP_giveguns)
                            {
                               if(this.mc.alpha > 0)
                               {
@@ -30556,7 +33938,7 @@ package pb2_re34_fla
                      }
                      if(this.mc.char == 5)
                      {
-                        if(!this.MP_mode || !this.MP_app)
+                        if(!this.MP_mode || !this.MP_giveguns)
                         {
                            if(this.mc.alpha > 0)
                            {
@@ -37364,6 +40746,14 @@ package pb2_re34_fla
          {
             _loc1_ = 16;
          }
+         if(this.ggg.gmax24.currentFrame == 2)
+         {
+            _loc1_ = 24;
+         }
+         if(this.ggg.gmax32.currentFrame == 2)
+         {
+            _loc1_ = 32;
+         }
          if(this.ggg.gjoin1.currentFrame == 2)
          {
             _loc2_ = "true";
@@ -37763,11 +41153,17 @@ package pb2_re34_fla
                      this.temp.scaleY = 1;
                      this.temp.txt.scaleX = 1;
                   }
-                  else
+                  else if(this.MP_playerstotal <= 16)
                   {
                      this.temp.y = 23 * this.ch_total * 0.5;
                      this.temp.scaleY = 0.5;
                      this.temp.txt.scaleX = 0.5;
+                  }
+                  else
+                  {
+                     this.temp.y = 23 * this.ch_total * 0.25;
+                     this.temp.scaleY = 0.25;
+                     this.temp.txt.scaleX = 0.25;
                   }
                   this.NoMouse2(this.temp.txt);
                   this.temp.visible = true;
@@ -37874,9 +41270,13 @@ package pb2_re34_fla
                         {
                            this.temp2[teams[team][i]].y = 23 * slot;
                         }
-                        else
+                        else if(this.MP_playerstotal <= 16)
                         {
                            this.temp2[teams[team][i]].y = 23 * slot * 0.5;
+                        }
+                        else
+                        {
+                           this.temp2[teams[team][i]].y = 23 * slot * 0.25;
                         }
                         slot++;
                         i++;
@@ -38381,7 +41781,7 @@ package pb2_re34_fla
       internal function frame1() : *
       {
          this.GAME_VERSION = "1.23";
-         this.GAME_VERSION_SIMPLE = "1.40 C";
+         this.GAME_VERSION_SIMPLE = "1.40 E";
          try
          {
             fscommand("trapallkeys","true");
@@ -42785,8 +46185,8 @@ package pb2_re34_fla
             }
             else
             {
-               ggg.gjoin1.gotoAndStop(2);
-               ggg.gjoin2.gotoAndStop(1);
+               ggg.gjoin1.gotoAndStop(1);
+               ggg.gjoin2.gotoAndStop(2);
                gm_ranked = "true";
             }
             ggg.gtype1.gotoAndStop(2);
@@ -42800,6 +46200,8 @@ package pb2_re34_fla
             ggg.gmax6.gotoAndStop(1);
             ggg.gmax8.gotoAndStop(2);
             ggg.gmax16.gotoAndStop(1);
+            ggg.gmax32.gotoAndStop(1);
+            ggg.gmax24.gotoAndStop(1);
             gm_max = 4;
             ggg.gmap.text = "random approved in rotation";
             ggg.gatt.text = "";
@@ -42808,8 +46210,8 @@ package pb2_re34_fla
             ggg.codeold.gotoAndStop(1);
             ggg.codenew.gotoAndStop(2);
             ggg.codefaq.gotoAndStop(1);
-            ggg.phyold.gotoAndStop(1);
-            ggg.phynew.gotoAndStop(2);
+            ggg.phyold.gotoAndStop(2);
+            ggg.phynew.gotoAndStop(1);
             ggg.phyfaq.gotoAndStop(1);
             ggg.server1.gotoAndStop(2);
             ggg.server2.gotoAndStop(1);
@@ -42863,6 +46265,8 @@ package pb2_re34_fla
             ggg.gmax6.gotoAndStop(1);
             ggg.gmax8.gotoAndStop(1);
             ggg.gmax16.gotoAndStop(1);
+            ggg.gmax32.gotoAndStop(1);
+            ggg.gmax24.gotoAndStop(1);
             ggg.gmax2.gotoAndStop(2);
          });
          this.ggg.gmax3.addEventListener(MouseEvent.CLICK,function():*
@@ -42874,6 +46278,8 @@ package pb2_re34_fla
             ggg.gmax6.gotoAndStop(1);
             ggg.gmax8.gotoAndStop(1);
             ggg.gmax16.gotoAndStop(1);
+            ggg.gmax32.gotoAndStop(1);
+            ggg.gmax24.gotoAndStop(1);
             ggg.gmax3.gotoAndStop(2);
          });
          this.ggg.gmax4.addEventListener(MouseEvent.CLICK,function():*
@@ -42885,6 +46291,8 @@ package pb2_re34_fla
             ggg.gmax6.gotoAndStop(1);
             ggg.gmax8.gotoAndStop(1);
             ggg.gmax16.gotoAndStop(1);
+            ggg.gmax32.gotoAndStop(1);
+            ggg.gmax24.gotoAndStop(1);
             ggg.gmax4.gotoAndStop(2);
          });
          this.ggg.gmax5.addEventListener(MouseEvent.CLICK,function():*
@@ -42896,6 +46304,8 @@ package pb2_re34_fla
             ggg.gmax6.gotoAndStop(1);
             ggg.gmax8.gotoAndStop(1);
             ggg.gmax16.gotoAndStop(1);
+            ggg.gmax32.gotoAndStop(1);
+            ggg.gmax24.gotoAndStop(1);
             ggg.gmax5.gotoAndStop(2);
          });
          this.ggg.gmax6.addEventListener(MouseEvent.CLICK,function():*
@@ -42907,6 +46317,8 @@ package pb2_re34_fla
             ggg.gmax6.gotoAndStop(1);
             ggg.gmax8.gotoAndStop(1);
             ggg.gmax16.gotoAndStop(1);
+            ggg.gmax32.gotoAndStop(1);
+            ggg.gmax24.gotoAndStop(1);
             ggg.gmax6.gotoAndStop(2);
          });
          this.ggg.gmax8.addEventListener(MouseEvent.CLICK,function():*
@@ -42918,6 +46330,8 @@ package pb2_re34_fla
             ggg.gmax6.gotoAndStop(1);
             ggg.gmax8.gotoAndStop(1);
             ggg.gmax16.gotoAndStop(1);
+            ggg.gmax32.gotoAndStop(1);
+            ggg.gmax24.gotoAndStop(1);
             ggg.gmax8.gotoAndStop(2);
          });
          this.ggg.gmax16.addEventListener(MouseEvent.CLICK,function():*
@@ -42929,7 +46343,35 @@ package pb2_re34_fla
             ggg.gmax6.gotoAndStop(1);
             ggg.gmax8.gotoAndStop(1);
             ggg.gmax16.gotoAndStop(1);
+            ggg.gmax32.gotoAndStop(1);
+            ggg.gmax24.gotoAndStop(1);
             ggg.gmax16.gotoAndStop(2);
+         });
+         this.ggg.gmax24.addEventListener(MouseEvent.CLICK,function():*
+         {
+            ggg.gmax2.gotoAndStop(1);
+            ggg.gmax3.gotoAndStop(1);
+            ggg.gmax4.gotoAndStop(1);
+            ggg.gmax5.gotoAndStop(1);
+            ggg.gmax6.gotoAndStop(1);
+            ggg.gmax8.gotoAndStop(1);
+            ggg.gmax16.gotoAndStop(1);
+            ggg.gmax32.gotoAndStop(1);
+            ggg.gmax24.gotoAndStop(1);
+            ggg.gmax24.gotoAndStop(2);
+         });
+         this.ggg.gmax32.addEventListener(MouseEvent.CLICK,function():*
+         {
+            ggg.gmax2.gotoAndStop(1);
+            ggg.gmax3.gotoAndStop(1);
+            ggg.gmax4.gotoAndStop(1);
+            ggg.gmax5.gotoAndStop(1);
+            ggg.gmax6.gotoAndStop(1);
+            ggg.gmax8.gotoAndStop(1);
+            ggg.gmax16.gotoAndStop(1);
+            ggg.gmax32.gotoAndStop(1);
+            ggg.gmax24.gotoAndStop(1);
+            ggg.gmax32.gotoAndStop(2);
          });
          this.ggg.codeold.addEventListener(MouseEvent.CLICK,function():*
          {
@@ -42978,6 +46420,7 @@ package pb2_re34_fla
             ggg.server3.gotoAndStop(1);
             ggg.server4.gotoAndStop(1);
             ggg.server5.gotoAndStop(1);
+            ggg.server6.gotoAndStop(1);
             ggg.server6.gotoAndStop(1);
          });
          this.ggg.server2.addEventListener(MouseEvent.CLICK,function():*
@@ -44695,6 +48138,11 @@ package pb2_re34_fla
             {
                this.hero_list_scale = 0.5;
                this.hero_list_frame_offset = 3;
+            }
+            if(this.MP_playerstotal > 16)
+            {
+               this.hero_list_scale = 0.25;
+               this.hero_list_frame_offset = 6;
             }
             this.i = 0;
             while(this.i < this.MP_playerstotal)
