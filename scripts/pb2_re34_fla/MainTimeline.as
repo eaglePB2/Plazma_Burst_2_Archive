@@ -208,7 +208,7 @@ package pb2_re34_fla
       
       public var flike4:SimpleButton;
       
-      public var flike5:SimpleButton;
+      public var flikee:SimpleButton;
       
       public var flogin:TextField;
       
@@ -11572,7 +11572,6 @@ package pb2_re34_fla
                         this.game.y = -this.mc.y + this.hscreenY;
                      }
                      this.mc.isplayer = new Boolean(true);
-                     ++this.MP_playerstotal;
                   }
                   else
                   {
@@ -16836,8 +16835,8 @@ package pb2_re34_fla
                         {
                            this.herolist.f5.text = "";
                         }
-                        this.herolist.f7.text = this.MP_favor_the_shooter ? "new" : "old";
-                        this.herolist.f8.text = this.MP_app ? "new" : "old";
+                        this.herolist.f7.text = this.MP_favor_the_shooter ? "New" : "Old";
+                        this.herolist.f8.text = this.MP_app ? "New" : "Old";
                      }
                      if(this.DEBUG_MODE)
                      {
@@ -31444,7 +31443,7 @@ package pb2_re34_fla
                }
             }
             ++this.frames_display;
-            if(getTimer() - this.prev_frames >= 1000)
+            if(getTimer() - this.prev_frames >= 500)
             {
                this.temp_fps = this.frames_display * 1000 / (getTimer() - this.prev_frames);
                this.gamefps.text = Math.round(this.temp_fps * 10) / 10;
@@ -31605,8 +31604,10 @@ package pb2_re34_fla
                               i++;
                            }
                         }
-                        look_x = this.mens[this.death_cam].tarx + this.game.x;
-                        look_y = this.mens[this.death_cam].tary + this.game.y;
+                        this.game_scale = 0.75;
+                        this.ok = false;
+                        look_x = this.min_max(0,this.mouse_x,this.screenX);
+                        look_y = this.min_max(0,this.mouse_y,this.screenY);
                      }
                      else
                      {
@@ -31624,11 +31625,6 @@ package pb2_re34_fla
                      {
                         this.game.x = Math.round(discretion_x * ((-this.ax[this.mens[this.death_cam].b_toe] * this.game_scale + this.hscreenX - look_x + this.hscreenX + this.game.x) / 2)) / discretion_x;
                         this.game.y = Math.round(discretion_y * ((-this.ay[this.mens[this.death_cam].b_toe] * this.game_scale + this.hscreenY - look_y + this.hscreenY + this.game.y) / 2 + Math.sin(getTimer() * 0.05) * this.SHAKEAMMOUT * this.game_scale)) / discretion_y;
-                     }
-                     if(this.MP_spectator)
-                     {
-                        this.myCursor.x = (this.myCursor.x + look_x) / 2 - this.game.x + old_x;
-                        this.myCursor.y = (this.myCursor.y + look_y) / 2 - this.game.y + old_y;
                      }
                   }
                   else
@@ -36499,6 +36495,7 @@ package pb2_re34_fla
          removeChild(this.menu_buttons2);
          removeChild(this.earth);
          removeChild(this.flike);
+         removeChild(this.flikee);
          removeEventListener(Event.ENTER_FRAME,this.onEnterFrame2);
       }
       
@@ -38161,6 +38158,11 @@ package pb2_re34_fla
                      this.temp.scaleY = 0.5;
                      this.temp.txt.scaleX = 0.5;
                   }
+                  else if(this.MP_playerstotal <= 24)
+                  {
+                     this.temp.y = 23 * this.ch_total * 0.345;
+                     this.temp.scaleY = 0.375;
+                  }
                   else
                   {
                      this.temp.y = 23 * this.ch_total * 0.25;
@@ -38275,6 +38277,10 @@ package pb2_re34_fla
                         else if(this.MP_playerstotal <= 16)
                         {
                            this.temp2[teams[team][i]].y = 23 * slot * 0.5;
+                        }
+                        else if(this.MP_playerstotal <= 24)
+                        {
+                           this.temp2[teams[team][i]].y = 23 * slot * 0.345;
                         }
                         else
                         {
@@ -38863,7 +38869,7 @@ package pb2_re34_fla
       internal function frame1() : *
       {
          this.GAME_VERSION = "1.23";
-         this.GAME_VERSION_SIMPLE = "1.40";
+         this.GAME_VERSION_SIMPLE = "1.41";
          try
          {
             fscommand("trapallkeys","true");
@@ -41050,7 +41056,7 @@ package pb2_re34_fla
             PlaySound_full(ss_info_act);
             try
             {
-               navigateToURL(new URLRequest("http://www.facebook.com/pages/Coolbuddy-Games/177306910591"),"_blank");
+               navigateToURL(new URLRequest("https://discord.gg/plazmaburst"),"_blank");
             }
             catch(e:Error)
             {
@@ -41061,6 +41067,25 @@ package pb2_re34_fla
             PlaySound_full(ss_info);
          });
          this.flike.addEventListener(MouseEvent.MOUSE_DOWN,function():*
+         {
+            PlaySound_full(ss_info_off);
+         });
+         this.flikee.addEventListener(MouseEvent.CLICK,function():*
+         {
+            PlaySound_full(ss_info_act);
+            try
+            {
+               navigateToURL(new URLRequest("https://www.patreon.com/Eric_Gurt"),"_blank");
+            }
+            catch(e:Error)
+            {
+            }
+         });
+         this.flikee.addEventListener(MouseEvent.MOUSE_OVER,function():*
+         {
+            PlaySound_full(ss_info);
+         });
+         this.flikee.addEventListener(MouseEvent.MOUSE_DOWN,function():*
          {
             PlaySound_full(ss_info_off);
          });
@@ -41228,7 +41253,7 @@ package pb2_re34_fla
             PlaySound_full(ss_info_act);
             try
             {
-               navigateToURL(new URLRequest("http://www.facebook.com/pages/Coolbuddy-Games/177306910591"),"_blank");
+               navigateToURL(new URLRequest("https://discord.gg/plazmaburst"),"_blank");
             }
             catch(e:Error)
             {
@@ -44370,7 +44395,6 @@ package pb2_re34_fla
          this.MP_gamestate = 0;
          this.tooltip_updated = false;
          this.gamechat_input_text = "";
-         this.MP_playerstotal = 0;
          this.MP_force_disconnect = false;
          this.MP_chat_input = false;
          this.MP_custom_events = "";
@@ -45394,6 +45418,11 @@ package pb2_re34_fla
             }
             if(this.MP_playerstotal > 16)
             {
+               this.hero_list_scale = 0.345;
+               this.hero_list_frame_offset = 6;
+            }
+            if(this.MP_playerstotal > 24)
+            {
                this.hero_list_scale = 0.25;
                this.hero_list_frame_offset = 6;
             }
@@ -45911,7 +45940,7 @@ package pb2_re34_fla
             PlaySound_full(ss_info_act);
             try
             {
-               navigateToURL(new URLRequest("http://www.facebook.com/pages/Coolbuddy-Games/177306910591"),"_blank");
+               navigateToURL(new URLRequest("https://discord.gg/plazmaburst"),"_blank");
             }
             catch(e:Error)
             {
@@ -46124,25 +46153,6 @@ package pb2_re34_fla
             PlaySound_full(ss_info_off);
          });
          addEventListener(Event.ENTER_FRAME,this.onEnterFrame_ac);
-         this.flike5.addEventListener(MouseEvent.CLICK,function():*
-         {
-            PlaySound_full(ss_info_act);
-            try
-            {
-               navigateToURL(new URLRequest("http://www.facebook.com/pages/Coolbuddy-Games/177306910591"),"_blank");
-            }
-            catch(e:Error)
-            {
-            }
-         });
-         this.flike5.addEventListener(MouseEvent.MOUSE_OVER,function():*
-         {
-            PlaySound_full(ss_info);
-         });
-         this.flike5.addEventListener(MouseEvent.MOUSE_DOWN,function():*
-         {
-            PlaySound_full(ss_info_off);
-         });
       }
       
       internal function frame23() : *

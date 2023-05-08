@@ -44,7 +44,7 @@ package
          this.attachment = 1;
          this.xpos1 = 0.7;
          this.xpos2 = 1;
-         this.stat_power = 1.6;
+         this.stat_power = 1.9;
          this.stat_count = 1;
          this.stat_averange = 0;
          this.stat_averange_min = 0;
@@ -57,6 +57,25 @@ package
          this.stat_cursor = 0;
          this.cost = 2500;
          this.costupg = 850;
+         if(!MovieClip(root).MP_mode)
+         {
+            if(this.upg == 0)
+            {
+               this.stat_power *= 1;
+            }
+            if(this.upg == 1)
+            {
+               this.stat_power *= 1.15;
+            }
+            if(this.upg == 2)
+            {
+               this.stat_power *= 1.25;
+            }
+            if(this.upg == 3)
+            {
+               this.stat_power *= 1.35;
+            }
+         }
          this.len1 = 0;
          this.len2 = 40;
          this.size1 = 12;
