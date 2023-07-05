@@ -5180,6 +5180,10 @@ package pb2_re34_fla
                            {
                               this.temp.gotoAndStop(4);
                            }
+                           if(b["#tour"] == "yes")
+                           {
+                              this.temp.gotoAndStop(5);
+                           }
                            this.temp.txt.text = this.Censored(b["#n"]);
                            this.temp.txt2.text = this.Censored(b["#t"]);
                            if(b["#p"] == "yes")
@@ -13255,10 +13259,11 @@ package pb2_re34_fla
       {
          /*
           * Decompilation error
-          * Timeout (1 minute) was reached
-          * Instruction count: 26855
+          * Code may be obfuscated
+          * Tip: You can try enabling "Deobfuscate code" option in Settings
+          * Error type: ExecutionException (java.lang.StackOverflowError)
           */
-         throw new flash.errors.IllegalOperationError("Not decompiled due to timeout");
+         throw new flash.errors.IllegalOperationError("Not decompiled due to error");
       }
       
       public function SpawnLevelLogicErrorIfNeeded(param1:Error, param2:String) : void
@@ -16758,6 +16763,7 @@ package pb2_re34_fla
          var mdl:Array = null;
          var old_nick:* = undefined;
          var allow_see_chat:Boolean = false;
+         var nick:* = undefined;
          var victim:int = 0;
          var datafrom:int = 0;
          var special_object:Object = null;
@@ -18145,80 +18151,92 @@ package pb2_re34_fla
                                  {
                                     this.spawn_text_for = int(this.array2[this.i][1]);
                                     this.str = this.array2[this.i][2];
-                                    if(this.DISPLAY_CHAT >= 1)
+                                    if(this.spawn_text_for >= 0)
                                     {
-                                       this.mcc = this.mens[this.spawn_text_for];
-                                       if(this.MP_type == 1)
+                                       if(this.DISPLAY_CHAT >= 1)
                                        {
-                                          this.array2[this.i][0] = "chat";
-                                       }
-                                       if(this.array2[this.i][0] == "chat" || this.array2[this.i][0] == "tchat" && this.mcc.team == this.mens[this.MP_myid].team)
-                                       {
-                                          while(this.str != this.str.replace("[eq]","="))
+                                          this.mcc = this.mens[this.spawn_text_for];
+                                          if(this.MP_type == 1)
                                           {
-                                             this.str = this.str.replace("[eq]","=");
+                                             this.array2[this.i][0] = "chat";
                                           }
-                                          while(this.str != this.str.replace("[i]","|"))
+                                          if(this.array2[this.i][0] == "chat" || this.array2[this.i][0] == "tchat" && this.mcc.team == this.mens[this.MP_myid].team)
                                           {
-                                             this.str = this.str.replace("[i]","|");
-                                          }
-                                          while(this.str != this.str.replace("[dc]",";"))
-                                          {
-                                             this.str = this.str.replace("[dc]",";");
-                                          }
-                                          while(this.str != this.str.replace("[lt]","<"))
-                                          {
-                                             this.str = this.str.replace("[lt]","<");
-                                          }
-                                          while(this.str != this.str.replace("[gt]",">"))
-                                          {
-                                             this.str = this.str.replace("[gt]",">");
-                                          }
-                                          while(this.str != this.str.replace("[2q]","\""))
-                                          {
-                                             this.str = this.str.replace("[2q]","\"");
-                                          }
-                                          while(this.str != this.str.replace("[sl]","/"))
-                                          {
-                                             this.str = this.str.replace("[sl]","/");
-                                          }
-                                          while(this.str != this.str.replace("[rsl]","\\"))
-                                          {
-                                             this.str = this.str.replace("[rsl]","\\");
-                                          }
-                                          this.str = this.Censored(this.str);
-                                          allow_see_chat = this.MP_let_alive_players_hear_dead || this.MP_spectator || this.mcc.dead == this.mens[this.MP_myid].dead || Boolean(this.mens[this.MP_myid].dead);
-                                          if(allow_see_chat)
-                                          {
-                                             if(!this.ANONYMOUS_MODE)
+                                             while(this.str != this.str.replace("[eq]","="))
                                              {
-                                                this.PlaySound_full(this.s_chat);
+                                                this.str = this.str.replace("[eq]","=");
                                              }
-                                             this.Effect(this.ax[this.mcc.b_head_start],this.ay[this.mcc.b_head_start] - 25,20,0,0);
-                                             while(this.str != this.str.replace("<","&lt;"))
+                                             while(this.str != this.str.replace("[i]","|"))
                                              {
-                                                this.str = this.str.replace("<","&lt;");
+                                                this.str = this.str.replace("[i]","|");
                                              }
-                                             while(this.str != this.str.replace(">","&gt;"))
+                                             while(this.str != this.str.replace("[dc]",";"))
                                              {
-                                                this.str = this.str.replace(">","&gt;");
+                                                this.str = this.str.replace("[dc]",";");
                                              }
-                                             if(!this.ANONYMOUS_MODE)
+                                             while(this.str != this.str.replace("[lt]","<"))
                                              {
-                                                if(this.MP_type == 1)
+                                                this.str = this.str.replace("[lt]","<");
+                                             }
+                                             while(this.str != this.str.replace("[gt]",">"))
+                                             {
+                                                this.str = this.str.replace("[gt]",">");
+                                             }
+                                             while(this.str != this.str.replace("[2q]","\""))
+                                             {
+                                                this.str = this.str.replace("[2q]","\"");
+                                             }
+                                             while(this.str != this.str.replace("[sl]","/"))
+                                             {
+                                                this.str = this.str.replace("[sl]","/");
+                                             }
+                                             while(this.str != this.str.replace("[rsl]","\\"))
+                                             {
+                                                this.str = this.str.replace("[rsl]","\\");
+                                             }
+                                             this.str = this.Censored(this.str);
+                                             allow_see_chat = this.MP_let_alive_players_hear_dead || this.MP_spectator || this.mcc.dead == this.mens[this.MP_myid].dead || Boolean(this.mens[this.MP_myid].dead);
+                                             if(allow_see_chat)
+                                             {
+                                                if(!this.ANONYMOUS_MODE)
                                                 {
-                                                   this.ChatNewMsg("<font color=\"#78DBE2\">" + this.mcc.nick.split("<").join("&lt;").split(">").join("&gt;") + "</font><font color=\"#FFFFFF\">: " + this.str + "</font>");
+                                                   this.PlaySound_full(this.s_chat);
                                                 }
-                                                else
+                                                this.Effect(this.ax[this.mcc.b_head_start],this.ay[this.mcc.b_head_start] - 25,20,0,0);
+                                                while(this.str != this.str.replace("<","&lt;"))
                                                 {
-                                                   this.ok = this.mcc.dead;
-                                                   this.ChatNewMsg("<font color=\"" + (this.PREDEF_COLORS[this.mcc.team] != undefined ? this.PREDEF_COLORS[this.mcc.team] : "#78DBE2") + "\">" + (this.array2[this.i][0] == "tchat" ? "[Team Chat]" : "") + (Boolean(this.mcc.dead) && this.MP_type == 2 ? (this.MP_let_alive_players_hear_dead ? "*Dead* " : "[Dead-only] ") : "") + "(" + this.PREDEF_TEAMS[this.mcc.team] + ") " + this.mcc.nick.split("<").join("&lt;").split(">").join("&gt;") + "</font><font color=\"#FFFFFF\">: " + this.str + "</font>");
+                                                   this.str = this.str.replace("<","&lt;");
+                                                }
+                                                while(this.str != this.str.replace(">","&gt;"))
+                                                {
+                                                   this.str = this.str.replace(">","&gt;");
+                                                }
+                                                if(!this.ANONYMOUS_MODE)
+                                                {
+                                                   if(this.MP_type == 1)
+                                                   {
+                                                      this.ChatNewMsg("<font color=\"#78DBE2\">" + this.mcc.nick.split("<").join("&lt;").split(">").join("&gt;") + "</font><font color=\"#FFFFFF\">: " + this.str + "</font>");
+                                                   }
+                                                   else
+                                                   {
+                                                      this.ok = this.mcc.dead;
+                                                      this.ChatNewMsg("<font color=\"" + (this.PREDEF_COLORS[this.mcc.team] != undefined ? this.PREDEF_COLORS[this.mcc.team] : "#78DBE2") + "\">" + (this.array2[this.i][0] == "tchat" ? "[Team Chat]" : "") + (Boolean(this.mcc.dead) && this.MP_type == 2 ? (this.MP_let_alive_players_hear_dead ? "*Dead* " : "[Dead-only] ") : "") + "(" + this.PREDEF_TEAMS[this.mcc.team] + ") " + this.mcc.nick.split("<").join("&lt;").split(">").join("&gt;") + "</font><font color=\"#FFFFFF\">: " + this.str + "</font>");
+                                                   }
                                                 }
                                              }
                                           }
                                        }
+                                       this.UserSays(this.spawn_text_for,this.str);
                                     }
-                                    this.UserSays(this.spawn_text_for,this.str);
+                                    else
+                                    {
+                                       nick = "<font color=\"#FFFF00\">[Spectator]</font>";
+                                       if(this.array2[this.i].length > 3)
+                                       {
+                                          nick += "<font color=\"#78DBE2\">" + this.array2[this.i][3] + "</font>";
+                                       }
+                                       this.ChatNewMsg(nick + ": " + this.str + "</font>");
+                                    }
                                  }
                               }
                               if(this.array2[this.i][0] == "chat2")
@@ -21425,9 +21443,9 @@ package pb2_re34_fla
       {
          var _loc2_:int = 0;
          var _loc3_:String = null;
-         var _loc4_:int = 0;
-         var _loc5_:* = undefined;
-         var _loc6_:String = null;
+         var _loc4_:String = null;
+         var _loc5_:int = 0;
+         var _loc6_:* = undefined;
          var _loc7_:Number = NaN;
          var _loc8_:Number = NaN;
          this.VarChangePreventStart();
@@ -21586,8 +21604,119 @@ package pb2_re34_fla
                   }
                }
             }
-            if(this.MP_spectator)
+            if(this.MP_spectator && this.MP_mode)
             {
+               if(this.MP_clan == "1")
+               {
+                  if(this.MP_chat_input)
+                  {
+                     if(param1.keyCode == 13)
+                     {
+                        this.MP_chat_input = false;
+                        this.chat_win.gamechat_input.text = "";
+                        if(this.gamechat_input_text.length > 0)
+                        {
+                           this.MP_last_message_patience -= (getTimer() - this.MP_last_message) / 550;
+                           if(this.MP_last_message_patience < 0)
+                           {
+                              this.MP_last_message_patience = 0;
+                           }
+                           this.MP_last_message_patience += 20000 / Math.max(300,getTimer() - this.MP_last_message);
+                           this.MP_last_message = getTimer();
+                           if(this.MP_pass == "")
+                           {
+                              if(this.MP_last_message_patience > 110)
+                              {
+                                 if(Boolean(this.mens[this.MP_myid].dead) || Boolean(this.mens[this.MP_myid].lastshotby == -1) || getTimer() - this.mens[this.MP_myid].whenlastshot > 7000)
+                                 {
+                                    this.DialogSay("Disconnected. You didn\'t stopped it, so we are sorry","#FF0000");
+                                    this.MP_force_disconnect = true;
+                                 }
+                              }
+                              else if(this.MP_last_message_patience > 90)
+                              {
+                                 this.DialogSay("Please don\'t send messages so quickly. You will be disconnected if you will continue","#FFFF00");
+                              }
+                              else if(this.MP_last_message_patience > 80)
+                              {
+                                 this.DialogSay("Please don\'t send messages so quickly. It is not allowed","#FFFF00");
+                              }
+                           }
+                           while(this.gamechat_input_text != this.gamechat_input_text.replace("=","[eq]"))
+                           {
+                              this.gamechat_input_text = this.gamechat_input_text.replace("=","[eq]");
+                           }
+                           while(this.gamechat_input_text != this.gamechat_input_text.replace("|","[i]"))
+                           {
+                              this.gamechat_input_text = this.gamechat_input_text.replace("|","[i]");
+                           }
+                           while(this.gamechat_input_text != this.gamechat_input_text.replace(";","[dc]"))
+                           {
+                              this.gamechat_input_text = this.gamechat_input_text.replace(";","[dc]");
+                           }
+                           while(this.gamechat_input_text != this.gamechat_input_text.replace("<","[lt]"))
+                           {
+                              this.gamechat_input_text = this.gamechat_input_text.replace("<","[lt]");
+                           }
+                           while(this.gamechat_input_text != this.gamechat_input_text.replace(">","[gt]"))
+                           {
+                              this.gamechat_input_text = this.gamechat_input_text.replace(">","[gt]");
+                           }
+                           while(this.gamechat_input_text != this.gamechat_input_text.replace("\"","[2q]"))
+                           {
+                              this.gamechat_input_text = this.gamechat_input_text.replace("\"","[2q]");
+                           }
+                           while(this.gamechat_input_text != this.gamechat_input_text.replace("/","[sl]"))
+                           {
+                              this.gamechat_input_text = this.gamechat_input_text.replace("/","[sl]");
+                           }
+                           while(this.gamechat_input_text != this.gamechat_input_text.replace("\\","[rsl]"))
+                           {
+                              this.gamechat_input_text = this.gamechat_input_text.replace("\\","[rsl]");
+                           }
+                           if(this.MP_chat_input_for == "all")
+                           {
+                              this.MP_custom_events += ";chat|" + this.gamechat_input_text;
+                           }
+                           else if(this.MP_chat_input_for == "team")
+                           {
+                              this.MP_custom_events += ";tchat|" + this.gamechat_input_text;
+                           }
+                           if(this.DISPLAY_CHAT < 1)
+                           {
+                              if(this.MP_mode)
+                              {
+                                 this.DialogSay("Note: You\'ve said something, but you have \'\'DISPLAY CHAT\'\' set to \'\'NO\'\' in your Graphics & Gameplay settings.","#FFFF00");
+                              }
+                           }
+                        }
+                        this.chat_win.visible = false;
+                     }
+                     if(param1.keyCode == 8)
+                     {
+                        this.gamechat_input_text = this.gamechat_input_text.slice(0,this.gamechat_input_text.length - 1);
+                        this.chat_win.gamechat_input.htmlText = "<b>" + this.gamechat_input_text + "</b>";
+                     }
+                     else
+                     {
+                        _loc3_ = String.fromCharCode(param1.charCode);
+                        if(this.allowedText.indexOf(_loc3_) != -1)
+                        {
+                           this.gamechat_input_text += _loc3_;
+                           this.chat_win.gamechat_input.htmlText = "<b>" + this.gamechat_input_text.split("<").join("&lt;").split(">").join("&gt;") + "</b>";
+                        }
+                     }
+                  }
+                  else if(param1.keyCode == 13)
+                  {
+                     this.MP_chat_input = true;
+                     this.MP_chat_input_for = "all";
+                     this.chat_win.gamechat_input.text = "";
+                     this.gamechat_input_text = "";
+                     this.chat_win.chatmode.gotoAndStop(this.MP_chat_input_for);
+                     this.chat_win.visible = true;
+                  }
+               }
                this.VarChangePreventEnd();
                return;
             }
@@ -21683,8 +21812,8 @@ package pb2_re34_fla
                            }
                            if(this.gamechat_input_text.indexOf("give ") == 0)
                            {
-                              _loc3_ = this.gamechat_input_text.substr(5);
-                              this.mc = this.MakeGunByClass(_loc3_,{
+                              _loc4_ = this.gamechat_input_text.substr(5);
+                              this.mc = this.MakeGunByClass(_loc4_,{
                                  "x":this.mens[this.MP_myid].x,
                                  "y":this.mens[this.MP_myid].y,
                                  "upg":3,
@@ -21700,10 +21829,10 @@ package pb2_re34_fla
                               {
                                  if(_loc2_ != this.MP_myid)
                                  {
-                                    _loc4_ = int(this.gamechat_input_text.substr(13));
+                                    _loc5_ = int(this.gamechat_input_text.substr(13));
                                     this.mc = this.mens[_loc2_];
                                     this.mc.palette[0] = this.mc.palette[1] = this.mc.palette[2] = this.mc.palette[3] = "-";
-                                    this.mc.char = _loc4_;
+                                    this.mc.char = _loc5_;
                                     this.mc.mdl_head = this.mc.char;
                                     this.mc.mdl_leg1_upper = this.mc.char;
                                     this.mc.mdl_leg1_middle = this.mc.char;
@@ -21727,10 +21856,10 @@ package pb2_re34_fla
                            else if(this.gamechat_input_text.indexOf("skin ") == 0)
                            {
                               _loc2_ = this.MP_myid;
-                              _loc4_ = int(this.gamechat_input_text.substr(5));
+                              _loc5_ = int(this.gamechat_input_text.substr(5));
                               this.mc = this.mens[_loc2_];
                               this.mc.palette[0] = this.mc.palette[1] = this.mc.palette[2] = this.mc.palette[3] = "-";
-                              this.mc.char = _loc4_;
+                              this.mc.char = _loc5_;
                               this.mc.mdl_head = this.mc.char;
                               this.mc.mdl_leg1_upper = this.mc.char;
                               this.mc.mdl_leg1_middle = this.mc.char;
@@ -22040,11 +22169,11 @@ package pb2_re34_fla
                      {
                         if(getTimer() - this.LAST_VOTE > 60000)
                         {
-                           _loc5_ = Number(this.gamechat_input_text.substr(6,this.gamechat_input_text.length));
-                           if(Boolean(isNaN(_loc5_)) || !isNaN(_loc5_) && (_loc5_ < 10 || _loc5_ > 1000))
+                           _loc6_ = Number(this.gamechat_input_text.substr(6,this.gamechat_input_text.length));
+                           if(Boolean(isNaN(_loc6_)) || !isNaN(_loc6_) && (_loc6_ < 10 || _loc6_ > 1000))
                            {
                               this.DialogSay("\'\'" + this.gamechat_input_text.substr(6,this.gamechat_input_text.length) + "\'\' is not a correct ping value.","#FFFF00");
-                              if(!isNaN(_loc5_) && (_loc5_ < 10 || _loc5_ > 1000))
+                              if(!isNaN(_loc6_) && (_loc6_ < 10 || _loc6_ > 1000))
                               {
                                  this.LAST_VOTE = getTimer();
                               }
@@ -22257,10 +22386,10 @@ package pb2_re34_fla
                }
                else
                {
-                  _loc6_ = String.fromCharCode(param1.charCode);
-                  if(this.allowedText.indexOf(_loc6_) != -1)
+                  _loc3_ = String.fromCharCode(param1.charCode);
+                  if(this.allowedText.indexOf(_loc3_) != -1)
                   {
-                     this.gamechat_input_text += _loc6_;
+                     this.gamechat_input_text += _loc3_;
                      this.chat_win.gamechat_input.htmlText = "<b>" + this.gamechat_input_text.split("<").join("&lt;").split(">").join("&gt;") + "</b>";
                   }
                }
@@ -31597,7 +31726,7 @@ package pb2_re34_fla
                               i++;
                            }
                         }
-                        this.game_scale = 0.75;
+                        this.game_scale = 0.65;
                         this.ok = false;
                         look_x = this.min_max(0,this.mouse_x,this.screenX);
                         look_y = this.min_max(0,this.mouse_y,this.screenY);
@@ -38862,7 +38991,7 @@ package pb2_re34_fla
       internal function frame1() : *
       {
          this.GAME_VERSION = "1.23";
-         this.GAME_VERSION_SIMPLE = "1.41";
+         this.GAME_VERSION_SIMPLE = "1.42";
          try
          {
             fscommand("trapallkeys","true");
@@ -43493,8 +43622,8 @@ package pb2_re34_fla
             ggg.gatt.text = "";
             ggg.gfps.text = "1000";
             ggg.gm_mods.text = "";
-            ggg.codeold.gotoAndStop(1);
-            ggg.codenew.gotoAndStop(2);
+            ggg.codeold.gotoAndStop(2);
+            ggg.codenew.gotoAndStop(1);
             ggg.phyold.gotoAndStop(2);
             ggg.phynew.gotoAndStop(1);
             ggg.server0.gotoAndStop(2);
