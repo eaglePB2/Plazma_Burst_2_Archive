@@ -26,7 +26,7 @@ package
    use namespace namespace8;
    use namespace namespace9;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol1516")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol1526")]
    public dynamic class mrjaksnes_android_sniper extends MovieClip
    {
       

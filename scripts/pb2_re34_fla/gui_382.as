@@ -26,7 +26,7 @@ package pb2_re34_fla
    use namespace namespace8;
    use namespace namespace9;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol1450")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol1460")]
    public dynamic class gui_382 extends MovieClip
    {
       
