@@ -26,7 +26,7 @@ package
    use namespace namespace8;
    use namespace namespace9;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol651")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol657")]
    public dynamic class roxxar_android_railgun extends MovieClip
    {
       

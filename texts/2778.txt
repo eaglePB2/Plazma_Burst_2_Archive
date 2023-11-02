@@ -1,1 +1,1 @@
-- Events
+DISPLAY CHAT:

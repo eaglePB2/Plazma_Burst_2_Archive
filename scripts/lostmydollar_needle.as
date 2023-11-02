@@ -26,7 +26,7 @@ package
    use namespace namespace8;
    use namespace namespace9;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol1697")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol1772")]
    public dynamic class lostmydollar_needle extends MovieClip
    {
       
@@ -44,7 +44,7 @@ package
          this.attachment = 1;
          this.xpos1 = 0.7;
          this.xpos2 = 1;
-         this.stat_power = 1.9;
+         this.stat_power = 1.7;
          this.stat_count = 1;
          this.stat_averange = 0;
          this.stat_averange_min = 0;

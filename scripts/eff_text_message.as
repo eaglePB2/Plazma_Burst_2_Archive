@@ -26,7 +26,7 @@ package
    use namespace namespace8;
    use namespace namespace9;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol569")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol584")]
    public dynamic class eff_text_message extends MovieClip
    {
       

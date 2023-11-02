@@ -2,7 +2,7 @@ package
 {
    import flash.media.Sound;
    
-   [Embed(source="/_assets/364_crossfire_sentinel_hurt1.mp3")]
+   [Embed(source="/_assets/379_crossfire_sentinel_hurt1.mp3")]
    public dynamic class crossfire_sentinel_hurt1 extends Sound
    {
       

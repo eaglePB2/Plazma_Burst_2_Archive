@@ -26,7 +26,7 @@ package
    use namespace namespace8;
    use namespace namespace9;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol2147")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol2223")]
    public dynamic class darkstar_1_rl extends MovieClip
    {
       

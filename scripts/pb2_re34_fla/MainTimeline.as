@@ -148,6 +148,8 @@ package pb2_re34_fla
       
       public var csh_2:MovieClip;
       
+      public var csh_warning:MovieClip;
+      
       public var cur_1:MovieClip;
       
       public var cur_2:MovieClip;
@@ -434,10 +436,6 @@ package pb2_re34_fla
       
       public var pnumbers:TextField;
       
-      public var proxy_btn:MovieClip;
-      
-      public var proxy_btn_txt:TextField;
-      
       public var q_1:MovieClip;
       
       public var q_2:MovieClip;
@@ -486,6 +484,8 @@ package pb2_re34_fla
       
       public var se_2:MovieClip;
       
+      public var server_list_box:MovieClip;
+      
       public var server_lobby:TextField;
       
       public var simplegui:MovieClip;
@@ -521,6 +521,12 @@ package pb2_re34_fla
       public var ui_mini:MovieClip;
       
       public var ui_no:MovieClip;
+      
+      public var uibackground:MovieClip;
+      
+      public var uibg_1:MovieClip;
+      
+      public var uibg_2:MovieClip;
       
       public var v_1:MovieClip;
       
@@ -575,6 +581,8 @@ package pb2_re34_fla
       public var myReportLoader:*;
       
       public var MP_server:String;
+      
+      public var MP_alt_server:String;
       
       public var MP_mrate_server:String;
       
@@ -692,11 +700,7 @@ package pb2_re34_fla
       
       public var MP_mainserver_port:int;
       
-      public var MP_proxyserver_ip:String;
-      
-      public var MP_proxyserver_port:int;
-      
-      public var isProxySelected:Boolean;
+      public var proxySelection:int;
       
       public var lobby_chat_intervalId:uint;
       
@@ -722,7 +726,11 @@ package pb2_re34_fla
       
       public var fps_counter:Boolean;
       
+      public var ui_bg:Boolean;
+      
       public var proxyTimeout:Boolean;
+      
+      public var proxyServers:Array;
       
       public var action_draw:Object;
       
@@ -1725,6 +1733,36 @@ package pb2_re34_fla
       public var s_arrin_welcome2:arrin_welcome2;
       
       public var s_arrin_welcome3:arrin_welcome3;
+      
+      public var s_Grosk_death1:Grosk_death1;
+      
+      public var s_Grosk_death2:Grosk_death2;
+      
+      public var s_Grosk_hurt1:Grosk_hurt1;
+      
+      public var s_Grosk_hurt2:Grosk_hurt2;
+      
+      public var s_Grosk_hurt3:Grosk_hurt3;
+      
+      public var s_Grosk_dying1:Grosk_dying1;
+      
+      public var s_Grosk_dying2:Grosk_dying2;
+      
+      public var s_Grosk_welcome1:Grosk_welcome1;
+      
+      public var s_Grosk_welcome2:Grosk_welcome2;
+      
+      public var s_Grosk_welcome3:Grosk_welcome3;
+      
+      public var s_Grosk_welcome4:Grosk_welcome4;
+      
+      public var s_Grosk_welcome5:Grosk_welcome5;
+      
+      public var s_Grosk_edown1:Grosk_edown1;
+      
+      public var s_Grosk_edown2:Grosk_edown2;
+      
+      public var s_Grosk_edown3:Grosk_edown3;
       
       public var s_fail_shot:fail_shot;
       
@@ -2834,6 +2872,8 @@ package pb2_re34_fla
       
       public var credits_target_offset:Number;
       
+      public var listVisible:Boolean;
+      
       public var coverup_active:Boolean;
       
       public var server_cur:int;
@@ -3582,32 +3622,51 @@ package pb2_re34_fla
          }
       }
       
-      public function refreshCensorshipIngame() : void
+      public function replaceSymbols(param1:String) : String
       {
-         if(this.CENSORESHIP)
+         while(param1 != param1.replace("[eq]","="))
          {
-            this.conmenu_set.csh_1.gotoAndStop(1);
-            this.conmenu_set.csh_2.gotoAndStop(2);
+            param1 = param1.replace("[eq]","=");
          }
-         else
+         while(param1 != param1.replace("[i]","|"))
          {
-            this.conmenu_set.csh_1.gotoAndStop(2);
-            this.conmenu_set.csh_2.gotoAndStop(1);
+            param1 = param1.replace("[i]","|");
          }
+         while(param1 != param1.replace("[dc]",";"))
+         {
+            param1 = param1.replace("[dc]",";");
+         }
+         while(param1 != param1.replace("[lt]","<"))
+         {
+            param1 = param1.replace("[lt]","<");
+         }
+         while(param1 != param1.replace("[gt]",">"))
+         {
+            param1 = param1.replace("[gt]",">");
+         }
+         while(param1 != param1.replace("[2q]","\""))
+         {
+            param1 = param1.replace("[2q]","\"");
+         }
+         while(param1 != param1.replace("[sl]","/"))
+         {
+            param1 = param1.replace("[sl]","/");
+         }
+         while(param1 != param1.replace("[rsl]","\\"))
+         {
+            param1 = param1.replace("[rsl]","\\");
+         }
+         return param1;
       }
       
       public function refreshServer() : void
       {
-         if(this.isProxySelected)
+         if(this.proxySelection >= this.proxyServers.length)
          {
-            this.MP_SERVER_IP = this.MP_proxyserver_ip;
-            this.MP_SERVER_PORT = this.MP_proxyserver_port;
+            this.proxySelection = 0;
          }
-         else
-         {
-            this.MP_SERVER_IP = this.MP_mainserver_ip;
-            this.MP_SERVER_PORT = this.MP_mainserver_port;
-         }
+         this.MP_SERVER_IP = this.proxyServers[this.proxySelection].ip;
+         this.MP_SERVER_PORT = parseInt(this.proxyServers[this.proxySelection].port);
       }
       
       public function TraceLinePlayer(param1:Number, param2:Number, param3:Number, param4:Number) : Boolean
@@ -3823,33 +3882,68 @@ package pb2_re34_fla
          this.myLoader.load(this.myRequest);
       }
       
+      public function fetch_proxy_server() : void
+      {
+      }
+      
+      public function populateProxies() : void
+      {
+      }
+      
       public function lobby_server_failed(param1:IOErrorEvent) : void
       {
          this.myLoader.removeEventListener(Event.COMPLETE,this.lobby_server_done);
          this.myLoader.removeEventListener(IOErrorEvent.IO_ERROR,this.lobby_server_failed);
          if(currentLabel == "loginform")
          {
-            this.LAST_ERROR = "Can\'t connect to lobby server";
+            this.LAST_ERROR = "Can\'t connect to lobby server,Please check net or Try again.";
             this.errtxt.text = "CAN\'T CONNECT TO LOBBY SERVER";
             gotoAndStop("menu");
-         }
-         if(currentLabel == "menu")
-         {
-            this.LAST_ERROR = "Can\'t connect to lobby server";
-            this.errmenu.txt.text = "Couldn\'t connect to lobby server\n You\'re either offline or lobby server is not reachable";
-            this.errmenu.visible = true;
          }
       }
       
       public function lobby_server_done(param1:Event) : void
       {
+         var _loc4_:Object = null;
          this.myLoader.removeEventListener(Event.COMPLETE,this.lobby_server_done);
          this.myLoader.removeEventListener(IOErrorEvent.IO_ERROR,this.lobby_server_failed);
          var _loc2_:Array = this.myLoader.data.split("|");
          this.MP_mainserver_ip = _loc2_[0];
          this.MP_mainserver_port = parseInt(_loc2_[1]);
-         this.MP_proxyserver_ip = _loc2_[2];
-         this.MP_proxyserver_port = parseInt(_loc2_[3]);
+         var _loc3_:Object = {
+            "name":"Main",
+            "ip":this.MP_mainserver_ip,
+            "port":this.MP_mainserver_port
+         };
+         this.proxyServers[0] = _loc3_;
+         if(_loc2_.length > 3)
+         {
+            _loc4_ = {
+               "name":_loc2_[2],
+               "ip":_loc2_[3],
+               "port":_loc2_[4]
+            };
+            this.proxyServers[1] = _loc4_;
+         }
+         this.refreshServer();
+         if(currentLabel == "loginform")
+         {
+            this.MP_UpdateServerList();
+         }
+         this.ConnectToMpServer();
+      }
+      
+      public function proxy_server_failed(param1:IOErrorEvent) : void
+      {
+         this.myLoader2noserver.removeEventListener(Event.COMPLETE,this.proxy_server_done);
+         this.myLoader2noserver.removeEventListener(IOErrorEvent.IO_ERROR,this.proxy_server_failed);
+      }
+      
+      public function proxy_server_done(param1:Event) : void
+      {
+         this.myLoader2noserver.removeEventListener(Event.COMPLETE,this.proxy_server_done);
+         this.myLoader2noserver.removeEventListener(IOErrorEvent.IO_ERROR,this.proxy_server_failed);
+         this.populateProxies(this.myLoader2noserver.data);
          this.refreshServer();
          this.ConnectToMpServer();
       }
@@ -5079,11 +5173,13 @@ package pb2_re34_fla
          {
             this.disableLobbyChat();
          }
+         this.MP_socket.close();
          if(currentLabel == "loginform")
          {
             if(this.proxyTimeout)
             {
-               this.msgtxt.text = "RECONNECTING TO " + this.proxy_btn_txt.text;
+               this.errtxt.text = "";
+               this.msgtxt.text = "RECONNECTING TO " + this.proxyServers[this.proxySelection].name;
             }
             else
             {
@@ -5543,6 +5639,10 @@ package pb2_re34_fla
                            {
                               this.temp.gotoAndStop(5);
                            }
+                           if(b["#fullmatch"] == "yes")
+                           {
+                              this.temp.gotoAndStop(6);
+                           }
                            this.temp.txt.text = this.Censored(b["#n"]);
                            this.temp.txt2.text = this.Censored(b["#t"]);
                            if(b["#p"] == "yes")
@@ -5864,6 +5964,10 @@ package pb2_re34_fla
                      }
                      else if(a_join[0] == "chcking")
                      {
+                        if(this.joinmenu_mp)
+                        {
+                           this.joinmenu_mp.statusText.text = "PENDING VERIFICATION, PLEASE WAIT...";
+                        }
                         setTimeout(function():*
                         {
                            if(MP_game_socket.connected)
@@ -5878,6 +5982,10 @@ package pb2_re34_fla
                               }
                            }
                         },100);
+                     }
+                     else if(this.joinmenu_mp)
+                     {
+                        this.joinmenu_mp.statusText.text = a[0];
                      }
                   }
                }
@@ -6278,6 +6386,7 @@ package pb2_re34_fla
             this.my_so.data["screen_effects"] = true;
             this.my_so.data["violence"] = true;
             this.my_so.data["altcur"] = true;
+            this.my_so.data["ui_bg"] = true;
             this.my_so.data["censoreship"] = true;
             this.my_so.data["display_chat"] = 2;
             this.my_so.data["fx_vol"] = 0.5;
@@ -6357,7 +6466,8 @@ package pb2_re34_fla
          this.SCREEN_EFFECTS = Boolean(this.my_so.data["screen_effects"]);
          this.VIOLENCE = Boolean(this.my_so.data["violence"]);
          this.ALTCUR = Boolean(this.my_so.data["altcur"]);
-         this.CENSORESHIP = true;
+         this.ui_bg = Boolean(this.my_so.data["ui_bg"]);
+         this.CENSORESHIP = Boolean(this.my_so.data["censoreship"]);
          if(this.my_so.data["display_chat"] == undefined)
          {
             this.DISPLAY_CHAT = 2;
@@ -6506,11 +6616,11 @@ package pb2_re34_fla
          }
          if(this.my_so.data["proxy_selected"] == undefined)
          {
-            this.isProxySelected = false;
+            this.proxySelection = 0;
          }
          else
          {
-            this.isProxySelected = Boolean(this.my_so.data["proxy_selected"]);
+            this.proxySelection = int(this.my_so.data["proxy_selected"]);
          }
       }
       
@@ -6681,7 +6791,8 @@ package pb2_re34_fla
          this.my_so.data["title_qp_mp"] = this.title_qp_mp;
          this.my_so.data["ui_type"] = this.ui_type;
          this.my_so.data["fps_counter"] = this.fps_counter;
-         this.my_so.data["proxy_selected"] = this.isProxySelected;
+         this.my_so.data["proxy_selected"] = this.proxySelection;
+         this.my_so.data["ui_bg"] = this.ui_bg;
          try
          {
             this.my_so.flush();
@@ -10344,6 +10455,61 @@ package pb2_re34_fla
             param1.voice = this.voices.usurpation;
             this.RedrawPsi(param1.idd);
             param1.nick = "Heavy Usurpation Soldier";
+            param1.blood_red = 0.3;
+            param1.blood_green = 1.3;
+            param1.blood_blue = 2;
+         }
+         else if(param1.char == 171)
+         {
+            param1.armored = 1;
+            param1.voice = this.voices.grub;
+            this.RedrawPsi(param1.idd);
+            param1.nick = "CyberGrub S1lk";
+         }
+         else if(param1.char == 172)
+         {
+            param1.armored = 1;
+            param1.voice = this.voices.grosk;
+            this.RedrawPsi(param1.idd);
+            param1.nick = "Grosk";
+         }
+         else if(param1.char == 173)
+         {
+            param1.armored = 1;
+            param1.voice = this.voices.marine;
+            this.RedrawPsi(param1.idd);
+            param1.nick = "Futuristic Knight";
+         }
+         else if(param1.char == 174)
+         {
+            param1.armored = 1;
+            param1.voice = this.voices.proxy;
+            this.RedrawPsi(param1.idd);
+            param1.nick = "Uncivil Proxy";
+         }
+         else if(param1.char == 175)
+         {
+            param1.armored = 1;
+            param1.voice = this.voices.cs;
+            this.RedrawPsi(param1.idd);
+            param1.nick = "Nexxon Contractor";
+         }
+         else if(param1.char == 176)
+         {
+            param1.armored = 1;
+            param1.voice = this.voices.usurpation_destroyer;
+            this.RedrawPsi(param1.idd);
+            param1.nick = "Assimilated Reakhohsha Operative";
+            param1.blood_red = 1;
+            param1.blood_green = 2;
+            param1.blood_blue = 0;
+         }
+         else if(param1.char == 177)
+         {
+            param1.armored = 1;
+            param1.voice = this.voices.marine;
+            this.RedrawPsi(param1.idd);
+            param1.nick = "Slayer";
          }
          else
          {
@@ -13701,10 +13867,11 @@ package pb2_re34_fla
       {
          /*
           * Decompilation error
-          * Timeout (1 minute) was reached
-          * Instruction count: 32011
+          * Code may be obfuscated
+          * Tip: You can try enabling "Deobfuscate code" option in Settings
+          * Error type: ExecutionException (java.lang.StackOverflowError)
           */
-         throw new flash.errors.IllegalOperationError("Not decompiled due to timeout");
+         throw new flash.errors.IllegalOperationError("Not decompiled due to error");
       }
       
       public function SpawnLevelLogicErrorIfNeeded(param1:Error, param2:String) : void
@@ -18596,6 +18763,7 @@ package pb2_re34_fla
                                  {
                                     this.spawn_text_for = int(this.array2[this.i][1]);
                                     this.str = this.array2[this.i][2];
+                                    this.str = this.replaceSymbols(this.str);
                                     if(this.spawn_text_for >= 0)
                                     {
                                        if(this.DISPLAY_CHAT >= 1)
@@ -18607,38 +18775,6 @@ package pb2_re34_fla
                                           }
                                           if(this.array2[this.i][0] == "chat" || this.array2[this.i][0] == "tchat" && this.mcc.team == this.mens[this.MP_myid].team)
                                           {
-                                             while(this.str != this.str.replace("[eq]","="))
-                                             {
-                                                this.str = this.str.replace("[eq]","=");
-                                             }
-                                             while(this.str != this.str.replace("[i]","|"))
-                                             {
-                                                this.str = this.str.replace("[i]","|");
-                                             }
-                                             while(this.str != this.str.replace("[dc]",";"))
-                                             {
-                                                this.str = this.str.replace("[dc]",";");
-                                             }
-                                             while(this.str != this.str.replace("[lt]","<"))
-                                             {
-                                                this.str = this.str.replace("[lt]","<");
-                                             }
-                                             while(this.str != this.str.replace("[gt]",">"))
-                                             {
-                                                this.str = this.str.replace("[gt]",">");
-                                             }
-                                             while(this.str != this.str.replace("[2q]","\""))
-                                             {
-                                                this.str = this.str.replace("[2q]","\"");
-                                             }
-                                             while(this.str != this.str.replace("[sl]","/"))
-                                             {
-                                                this.str = this.str.replace("[sl]","/");
-                                             }
-                                             while(this.str != this.str.replace("[rsl]","\\"))
-                                             {
-                                                this.str = this.str.replace("[rsl]","\\");
-                                             }
                                              skipCensor = false;
                                              if(this.array2[this.i].length >= 4)
                                              {
@@ -19976,17 +20112,6 @@ package pb2_re34_fla
                                        this.MP_assigning_special = Number(this.array3[1]);
                                        this.MP_myspecials[this.MP_assigning_special].stat = 2;
                                        this.MP_myspecials[this.MP_assigning_special].id_in_full_list = Number(this.array3[2]);
-                                    }
-                                 }
-                              }
-                              else if(this.array2[this.i][0] == "ac")
-                              {
-                                 if(this.array2[this.i][1] != "")
-                                 {
-                                    if(Number(this.array2[this.i][1]) == this.MP_myid)
-                                    {
-                                       this.CENSORESHIP = false;
-                                       this.refreshCensorshipIngame();
                                     }
                                  }
                               }
@@ -22154,31 +22279,28 @@ package pb2_re34_fla
                }
                if(this.MP_clan == "1" || this.MP_clan == "2")
                {
-                  if(param1.keyCode == 189 && !this.key_zoom_out && this.game_scale >= 0.1)
+                  if(this.MP_chat_input == false)
                   {
-                     this.game_scale -= 0.05;
-                     this.key_zoom_out = true;
-                  }
-                  if(param1.keyCode == 187 && !this.key_zoom_in && this.game_scale <= 9)
-                  {
-                     this.game_scale += 0.05;
-                     this.key_zoom_in = true;
-                  }
-                  if(param1.keyCode == 65 || param1.keyCode == 37)
-                  {
-                     this.key_left = true;
-                  }
-                  if(param1.keyCode == 68 || param1.keyCode == 39)
-                  {
-                     this.key_right = true;
-                  }
-                  if(param1.keyCode == 87 || param1.keyCode == 38 || param1.keyCode == 32)
-                  {
-                     this.key_up = true;
-                  }
-                  if(param1.keyCode == 83 || param1.keyCode == 40 || param1.keyCode == 17)
-                  {
-                     this.key_down = true;
+                     switch(param1.keyCode)
+                     {
+                        case 37:
+                        case 65:
+                           this.key_left = true;
+                           break;
+                        case 39:
+                        case 68:
+                           this.key_right = true;
+                           break;
+                        case 32:
+                        case 38:
+                        case 87:
+                           this.key_up = true;
+                           break;
+                        case 17:
+                        case 40:
+                        case 83:
+                           this.key_down = true;
+                     }
                   }
                }
                this.VarChangePreventEnd();
@@ -22566,6 +22688,12 @@ package pb2_re34_fla
                               this.DialogSay("Lin : Current FPS :  240 , Note: Flash Player may not support","#00FF00");
                               this.ok = false;
                            }
+                           if(this.gamechat_input_text == "fps 999")
+                           {
+                              stage.frameRate = 999;
+                              this.DialogSay("Lin : Current FPS :  999 , Note: Flash Player may not support","#00FF00");
+                              this.ok = false;
+                           }
                            if(this.gamechat_input_text == "give all")
                            {
                               _loc2_ = 0;
@@ -22668,18 +22796,6 @@ package pb2_re34_fla
                      {
                         stage.frameRate = 90;
                         this.DialogSay("Lin : Current FPS :  90 , Note: Flash Player may not support","#00FF00");
-                        this.ok = false;
-                     }
-                     if(this.gamechat_input_text == "-fps 144")
-                     {
-                        stage.frameRate = 144;
-                        this.DialogSay("Lin : Current FPS :  144 , Note: Flash Player may not support","#00FF00");
-                        this.ok = false;
-                     }
-                     if(this.gamechat_input_text == "-fps 240")
-                     {
-                        stage.frameRate = 240;
-                        this.DialogSay("Lin : Current FPS :  240 , Note: Flash Player may not support","#00FF00");
                         this.ok = false;
                      }
                      if(this.gamechat_input_text.substr(0,5) == "-ping")
@@ -23349,6 +23465,14 @@ package pb2_re34_fla
                      }
                   }
                }
+               else if(param1.delta > 0 && this.game_scale <= 9)
+               {
+                  this.game_scale += 0.03;
+               }
+               else if(this.game_scale >= 0.1)
+               {
+                  this.game_scale -= 0.03;
+               }
             }
          }
          this.VarChangePreventEnd();
@@ -23417,14 +23541,6 @@ package pb2_re34_fla
             if(param1.keyCode == 86 || param1.keyCode == 8)
             {
                this.key_grab = false;
-            }
-            if(param1.keyCode == 189)
-            {
-               this.key_zoom_out = false;
-            }
-            if(param1.keyCode == 187)
-            {
-               this.key_zoom_in = false;
             }
          }
          this.VarChangePreventEnd();
@@ -37998,37 +38114,54 @@ package pb2_re34_fla
          this.credits_stop_frames = 30;
       }
       
-      public function MP_UpdateServerList() : void
+      public function MP_UpdateServerList(param1:Boolean = false) : void
       {
-         var servers_tot:int = 0;
-         var i:int = 0;
          var mc:* = undefined;
-         while(server_list_box.numChildren > 0)
-         {
-            server_list_box.removeChildAt(0);
-         }
-         servers_tot = int(this.servers_name.length);
+         var l:int = 0;
+         var i:int = 0;
+         var hide:Boolean = param1;
+         this.server_list_box.removeChildren(0);
+         mc = new server_list_item();
+         this.server_list_box.addChild(mc);
+         this.server_list_box["server_btn0"] = mc;
+         this.server_list_box["server_btn0"].gotoAndStop(2);
+         this.server_list_box["server_btn0"].y = i * 18;
+         this.server_list_box["server_btn0"].txt.mouseEnabled = false;
+         this.server_list_box["server_btn0"].txt.text = this.proxyServers[this.proxySelection].name;
+         l = 1;
          i = 0;
-         while(i < servers_tot)
+         while(i < this.proxyServers.length)
          {
-            mc = new server_list_item();
-            server_list_box.addChild(mc);
-            server_list_box["server_btn" + i] = mc;
-            server_list_box["server_btn" + i].gotoAndStop(this.server_cur == i ? 2 : 1);
-            server_list_box["server_btn" + i].y = i * 18;
-            server_list_box["server_btn" + i].txt.mouseEnabled = false;
-            server_list_box["server_btn" + i].txt.text = this.servers_name[i];
-            (function():*
+            if(i != this.proxySelection)
             {
-               var i2:* = undefined;
-               i2 = i;
-               server_list_box["server_btn" + i].clickable_area.addEventListener(MouseEvent.CLICK,function(param1:*):*
+               mc = new server_list_item();
+               this.server_list_box.addChild(mc);
+               this.server_list_box["server_btn" + l] = mc;
+               this.server_list_box["server_btn" + l].gotoAndStop(1);
+               this.server_list_box["server_btn" + l].y = l * 18;
+               this.server_list_box["server_btn" + l].txt.mouseEnabled = false;
+               this.server_list_box["server_btn" + l].txt.text = this.proxyServers[i].name;
+               (function():*
                {
-                  PlaySound_full(ss_info_act);
-                  SocketConnectFloodProtect(i2);
-               });
-            })();
+                  var i2:* = undefined;
+                  i2 = i;
+                  server_list_box["server_btn" + l].clickable_area.addEventListener(MouseEvent.CLICK,function(param1:*):*
+                  {
+                     PlaySound_full(ss_info_act);
+                     proxySelection = i2;
+                     refreshServer();
+                     MP_UpdateServerList(true);
+                     SaveGame();
+                     MP_SwitchServer();
+                  });
+               })();
+               l += 1;
+            }
             i++;
+         }
+         if(hide)
+         {
+            this.server_list_box.removeChildren(1);
          }
       }
       
@@ -38059,7 +38192,8 @@ package pb2_re34_fla
          catch(e:*)
          {
          }
-         this.msgtxt.text = "RECONNECTING TO " + this.proxy_btn_txt.text;
+         this.errtxt.text = "";
+         this.msgtxt.text = "RECONNECTING TO " + this.proxyServers[this.proxySelection].name;
          setTimeout(function():*
          {
             ConnectToServer(0);
@@ -38299,21 +38433,21 @@ package pb2_re34_fla
          {
             this.MPLIST_APPROVED = 1;
             this.MPLIST_RANKED = 1;
-            this.MPLIST_HIDE_FULL = 1;
+            this.MPLIST_HIDE_FULL = 2;
             this.simplegui.simple_1.alpha = 1;
          }
          else if(param1 == 2)
          {
             this.MPLIST_APPROVED = 1;
             this.MPLIST_RANKED = 3;
-            this.MPLIST_HIDE_FULL = 1;
+            this.MPLIST_HIDE_FULL = 2;
             this.simplegui.simple_2.alpha = 1;
          }
          else if(param1 == 3)
          {
             this.MPLIST_APPROVED = 2;
             this.MPLIST_RANKED = 2;
-            this.MPLIST_HIDE_FULL = 1;
+            this.MPLIST_HIDE_FULL = 2;
             this.simplegui.simple_3.alpha = 1;
          }
          this.MP_default_set = param1;
@@ -38547,7 +38681,7 @@ package pb2_re34_fla
          this.MPLIST_RANKED = 2;
          this.MPLIST_WITH_FRIENDS = 2;
          this.MPLIST_NO_ENEMIES = 2;
-         this.MPLIST_HIDE_FULL = 1;
+         this.MPLIST_HIDE_FULL = 2;
       }
       
       public function onEnterFrame_ac2(param1:Event) : void
@@ -39528,7 +39662,7 @@ package pb2_re34_fla
       internal function frame1() : *
       {
          this.GAME_VERSION = "1.23";
-         this.GAME_VERSION_SIMPLE = "1.44";
+         this.GAME_VERSION_SIMPLE = "1.45";
          try
          {
             fscommand("trapallkeys","true");
@@ -39553,6 +39687,7 @@ package pb2_re34_fla
          this.mySaveLoadLoader = this.GetNewURLLoader();
          this.myReportLoader = this.GetNewURLLoader();
          this.MP_server = "https://www.plazmaburst2.com/pb2/server.php";
+         this.MP_alt_server = "https://ca.pb2legacy.ovh/server.php";
          this.MP_mrate_server = "https://www.plazmaburst2.com/mrate.php";
          this.MP_screenshot_server = "https://www.plazmaburst2.com/mscreenshot.php";
          this.MP_exp_server = "https://www.plazmaburst2.com/exp.php";
@@ -39758,9 +39893,7 @@ package pb2_re34_fla
          this.online_players = "";
          this.MP_mainserver_ip = "localhost";
          this.MP_mainserver_port = 10015;
-         this.MP_proxyserver_ip = "localhost";
-         this.MP_proxyserver_port = 10015;
-         this.isProxySelected = false;
+         this.proxySelection = 0;
          this.lobby_chat_enabled = false;
          this.lobby_chat_log = "";
          this.lobby_chat_last_sent = 0;
@@ -39793,7 +39926,9 @@ package pb2_re34_fla
          this.prev_frames = 0;
          this.in_car = false;
          this.fps_counter = true;
+         this.ui_bg = true;
          this.proxyTimeout = false;
+         this.proxyServers = new Array();
          this.waters = new Array();
          this.override_login_password = this.loaderInfo.parameters.l == undefined;
          this.def_login = this.loaderInfo.parameters.l;
@@ -40039,7 +40174,7 @@ package pb2_re34_fla
          this.SCREEN_EFFECTS = true;
          this.VIOLENCE = true;
          this.ALTCUR = true;
-         this.CENSORESHIP = true;
+         this.CENSORESHIP = false;
          this.DISPLAY_CHAT = 2;
          this.FX_VOLUME = 0.5;
          this.MUSIC_VOLUME = 0.5;
@@ -40524,6 +40659,21 @@ package pb2_re34_fla
          this.s_arrin_welcome1 = new arrin_welcome1();
          this.s_arrin_welcome2 = new arrin_welcome2();
          this.s_arrin_welcome3 = new arrin_welcome3();
+         this.s_Grosk_death1 = new Grosk_death1();
+         this.s_Grosk_death2 = new Grosk_death2();
+         this.s_Grosk_hurt1 = new Grosk_hurt1();
+         this.s_Grosk_hurt2 = new Grosk_hurt2();
+         this.s_Grosk_hurt3 = new Grosk_hurt3();
+         this.s_Grosk_dying1 = new Grosk_dying1();
+         this.s_Grosk_dying2 = new Grosk_dying2();
+         this.s_Grosk_welcome1 = new Grosk_welcome1();
+         this.s_Grosk_welcome2 = new Grosk_welcome2();
+         this.s_Grosk_welcome3 = new Grosk_welcome3();
+         this.s_Grosk_welcome4 = new Grosk_welcome4();
+         this.s_Grosk_welcome5 = new Grosk_welcome5();
+         this.s_Grosk_edown1 = new Grosk_edown1();
+         this.s_Grosk_edown2 = new Grosk_edown2();
+         this.s_Grosk_edown3 = new Grosk_edown3();
          this.s_wea_moonhawk_smg2.custom_volume = 1;
          this.s_wea_roxxar_rifle.custom_volume = 4;
          this.s_beam1.custom_volume = 2;
@@ -40863,6 +41013,13 @@ package pb2_re34_fla
                "enemy_spotted":[this.s_arrin_welcome1,this.s_arrin_welcome2,this.s_arrin_welcome3],
                "hurt":[this.s_arrin_hurt1,this.s_arrin_hurt2],
                "dying":[this.s_arrin_dying]
+            },
+            "grosk":{
+               "death":[this.s_Grosk_death1,this.s_Grosk_death2],
+               "enemy_down":[this.s_Grosk_edown1,this.s_Grosk_edown2,this.s_Grosk_edown3],
+               "enemy_spotted":[this.s_Grosk_welcome1,this.s_Grosk_welcome2,this.s_Grosk_welcome3],
+               "hurt":[this.s_Grosk_hurt1,this.s_Grosk_hurt2,this.s_Grosk_hurt3],
+               "dying":[this.s_Grosk_dying1,this.s_Grosk_dying2]
             },
             "civilian_male":{
                "death":this.LibSoundStringArray(2.2 * 0.75,["civilian_male_death1","civilian_male_death2"]),
@@ -41483,6 +41640,16 @@ package pb2_re34_fla
          {
             Mouse.hide();
          }
+         if(this.ui_bg)
+         {
+            this.earth.visible = false;
+            this.uibackground.visible = false;
+         }
+         else
+         {
+            this.earth.visible = true;
+            this.uibackground.visible = true;
+         }
          if(this.NetworkLoad_failed && !this.NetworkLoad_complete)
          {
             this.NetworkLoad_failed = false;
@@ -41816,7 +41983,6 @@ package pb2_re34_fla
             }
          });
          this.UpdateMenuHue();
-         this.refreshServer();
          this.fetch_lobby_server();
       }
       
@@ -42004,6 +42170,14 @@ package pb2_re34_fla
          {
             PlaySound_full(ss_info_off);
          });
+         if(this.ui_bg)
+         {
+            this.uibackground.visible = false;
+         }
+         else
+         {
+            this.uibackground.visible = true;
+         }
       }
       
       internal function frame6() : *
@@ -42533,6 +42707,14 @@ package pb2_re34_fla
             PlaySound_full(ss_info_off);
          });
          this.SaveGame();
+         if(this.ui_bg)
+         {
+            this.uibackground.visible = false;
+         }
+         else
+         {
+            this.uibackground.visible = true;
+         }
       }
       
       internal function frame7() : *
@@ -42617,6 +42799,14 @@ package pb2_re34_fla
          {
             PlaySound_full(ss_info_off);
          });
+         if(this.ui_bg)
+         {
+            this.uibackground.visible = false;
+         }
+         else
+         {
+            this.uibackground.visible = true;
+         }
       }
       
       internal function frame8() : *
@@ -42671,6 +42861,14 @@ package pb2_re34_fla
          {
             PlaySound_full(ss_info_off);
          });
+         if(this.ui_bg)
+         {
+            this.uibackground.visible = false;
+         }
+         else
+         {
+            this.uibackground.visible = true;
+         }
       }
       
       internal function frame9() : *
@@ -42746,6 +42944,14 @@ package pb2_re34_fla
          this.credits_target_offset = 0;
          addEventListener(Event.ENTER_FRAME,this.onEnterFrameCredits);
          stage.addEventListener(MouseEvent.MOUSE_WHEEL,this.CreditsWheel);
+         if(this.ui_bg)
+         {
+            this.uibackground.visible = false;
+         }
+         else
+         {
+            this.uibackground.visible = true;
+         }
       }
       
       internal function frame10() : *
@@ -42784,6 +42990,14 @@ package pb2_re34_fla
          {
             PlaySound_full(ss_info_off);
          });
+         if(this.ui_bg)
+         {
+            this.uibackground.visible = false;
+         }
+         else
+         {
+            this.uibackground.visible = true;
+         }
       }
       
       internal function frame11() : *
@@ -42795,11 +43009,21 @@ package pb2_re34_fla
          }
          this.darkness.visible = false;
          this.darkness.alpha = 0;
-         this.proxy_btn.visible = false;
-         this.proxy_btn_txt.visible = false;
          this.mupd.visible = false;
          this.mupd.ttt.gotoAndStop(1);
-         this.proxy_btn_txt.mouseEnabled = false;
+         this.listVisible = false;
+         this.server_list_box.addEventListener(MouseEvent.CLICK,function():*
+         {
+            if(listVisible)
+            {
+               MP_UpdateServerList(true);
+            }
+            else
+            {
+               MP_UpdateServerList(false);
+            }
+            listVisible = !listVisible;
+         });
          this.coverup_active = false;
          if(this.MP_AUTO_LOGIN)
          {
@@ -43033,61 +43257,6 @@ package pb2_re34_fla
          {
             PlaySound_full(ss_info_off);
          });
-         this.proxy_btn.addEventListener(MouseEvent.MOUSE_OVER,function():*
-         {
-            proxy_btn.gotoAndStop(2);
-            PlaySound_full(ss_info);
-         });
-         this.proxy_btn.addEventListener(MouseEvent.MOUSE_OUT,function():*
-         {
-            if(isProxySelected)
-            {
-               proxy_btn.gotoAndStop(3);
-            }
-            else
-            {
-               proxy_btn.gotoAndStop(1);
-            }
-            PlaySound_full(ss_info);
-         });
-         this.proxy_btn.addEventListener(MouseEvent.CLICK,function():*
-         {
-            PlaySound_full(ss_info_act);
-            if(isProxySelected)
-            {
-               isProxySelected = false;
-               proxy_btn_txt.text = "California";
-               proxy_btn.gotoAndStop(1);
-            }
-            else
-            {
-               isProxySelected = true;
-               proxy_btn_txt.text = "HongKong";
-               proxy_btn.gotoAndStop(3);
-            }
-            proxyTimeout = true;
-            proxy_btn.enabled = false;
-            proxy_btn.mouseEnabled = false;
-            setTimeout(function():*
-            {
-               proxyTimeout = false;
-               proxy_btn.enabled = true;
-               proxy_btn.mouseEnabled = true;
-            },1000);
-            refreshServer();
-            SaveGame();
-            MP_SwitchServer();
-         });
-         if(this.isProxySelected)
-         {
-            this.proxy_btn_txt.text = "HongKong";
-            this.proxy_btn.gotoAndStop(3);
-         }
-         else
-         {
-            this.proxy_btn_txt.text = "California";
-            this.proxy_btn.gotoAndStop(1);
-         }
          this.last_loaded_sever_uid = -9999;
          this.servers_name = new Array();
          this.servers_ip = new Array();
@@ -43124,6 +43293,15 @@ package pb2_re34_fla
             mp_auto_con_2.gotoAndStop(2);
             mp_auto_con_1.gotoAndStop(1);
          });
+         if(this.ui_bg)
+         {
+            this.uibackground.visible = false;
+         }
+         else
+         {
+            this.uibackground.visible = true;
+         }
+         this.MP_UpdateServerList(true);
          try
          {
             if(this.mh == "")
@@ -43197,6 +43375,14 @@ package pb2_re34_fla
          {
             PlaySound_full(ss_info_off);
          });
+         if(this.ui_bg)
+         {
+            this.uibackground.visible = false;
+         }
+         else
+         {
+            this.uibackground.visible = true;
+         }
       }
       
       internal function frame13() : *
@@ -43205,9 +43391,18 @@ package pb2_re34_fla
          this.UpdateGravitatorVol();
          this.darkness.visible = false;
          this.darkness.alpha = 0;
+         this.csh_warning.visible = false;
          this.mupd.visible = false;
          this.mupd.ttt.gotoAndStop(1);
          this.ResetVol();
+         if(this.ui_bg)
+         {
+            this.uibackground.visible = false;
+         }
+         else
+         {
+            this.uibackground.visible = true;
+         }
          if(this.game_state_timer != -1)
          {
             clearInterval(this.game_state_timer);
@@ -43765,6 +43960,47 @@ package pb2_re34_fla
             csh_2.gotoAndStop(2);
             csh_1.gotoAndStop(1);
          });
+         this.csh_1.addEventListener(MouseEvent.CLICK,function():*
+         {
+            csh_warning.visible = true;
+         });
+         this.csh_warning.b_close2.addEventListener(MouseEvent.CLICK,function():*
+         {
+            PlaySound_full(ss_info_act);
+            CENSORESHIP = false;
+            csh_1.gotoAndStop(2);
+            csh_2.gotoAndStop(1);
+            csh_warning.visible = false;
+         });
+         this.csh_warning.b_close2.addEventListener(MouseEvent.MOUSE_OVER,function():*
+         {
+            PlaySound_full(ss_info);
+         });
+         this.csh_warning.b_close2.addEventListener(MouseEvent.MOUSE_DOWN,function():*
+         {
+            PlaySound_full(ss_info_off);
+         });
+         this.csh_warning.b_close1.addEventListener(MouseEvent.CLICK,function():*
+         {
+            PlaySound_full(ss_info_act);
+            csh_warning.visible = false;
+         });
+         this.csh_warning.b_close1.addEventListener(MouseEvent.MOUSE_OVER,function():*
+         {
+            PlaySound_full(ss_info);
+         });
+         this.csh_warning.b_close1.addEventListener(MouseEvent.MOUSE_DOWN,function():*
+         {
+            PlaySound_full(ss_info_off);
+         });
+         this.lang_win.b_close2.addEventListener(MouseEvent.MOUSE_OVER,function():*
+         {
+            PlaySound_full(ss_info);
+         });
+         this.lang_win.b_close2.addEventListener(MouseEvent.MOUSE_DOWN,function():*
+         {
+            PlaySound_full(ss_info_off);
+         });
          this.dch_2.addEventListener(MouseEvent.CLICK,function():*
          {
             DISPLAY_CHAT = 2;
@@ -43940,6 +44176,28 @@ package pb2_re34_fla
             fps_no.gotoAndStop(1);
             fps_yes.gotoAndStop(2);
          });
+         this.uibg_1.gotoAndStop(1);
+         this.uibg_2.gotoAndStop(1);
+         if(this.ui_bg)
+         {
+            this.uibg_1.gotoAndStop(2);
+         }
+         else
+         {
+            this.uibg_2.gotoAndStop(2);
+         }
+         this.uibg_1.addEventListener(MouseEvent.CLICK,function():*
+         {
+            ui_bg = true;
+            uibg_1.gotoAndStop(2);
+            uibg_2.gotoAndStop(1);
+         });
+         this.uibg_2.addEventListener(MouseEvent.CLICK,function():*
+         {
+            ui_bg = false;
+            uibg_1.gotoAndStop(1);
+            uibg_2.gotoAndStop(2);
+         });
          this.lang_win.visible = false;
          this.lang_help.addEventListener(MouseEvent.CLICK,function():*
          {
@@ -43998,12 +44256,21 @@ package pb2_re34_fla
          {
             PlaySound_full(ss_info_off);
          });
+         if(this.ui_bg)
+         {
+            this.uibackground.visible = false;
+         }
+         else
+         {
+            this.uibackground.visible = true;
+         }
       }
       
       internal function frame15() : *
       {
          this.darkness.visible = false;
          this.darkness.alpha = 0;
+         this.lang_win.visible = false;
          this.errmenu_mp.visible = false;
          this.errmenu_mp.txt.text = "Can\'t connect to the match (Map not found?).";
          this.joinmenu_mp.visible = false;
@@ -44526,6 +44793,25 @@ package pb2_re34_fla
          {
             PlaySound_full(ss_info_off);
          });
+         this.ggg.app_mapidget.addEventListener(MouseEvent.CLICK,function():*
+         {
+            PlaySound_full(ss_info_act);
+            try
+            {
+               navigateToURL(new URLRequest("https://www.plazmaburst2.com/?a=&s=7&ac=www.PlazmaBurst2.com&id=663495"),"_blank");
+            }
+            catch(e:Error)
+            {
+            }
+         });
+         this.ggg.app_mapidget.addEventListener(MouseEvent.MOUSE_OVER,function():*
+         {
+            PlaySound_full(ss_info);
+         });
+         this.ggg.app_mapidget.addEventListener(MouseEvent.MOUSE_DOWN,function():*
+         {
+            PlaySound_full(ss_info_off);
+         });
          this.DefaultMP();
          this.a_1.gotoAndStop(1);
          this.a_2.gotoAndStop(1);
@@ -44877,7 +45163,6 @@ package pb2_re34_fla
                }
             },16);
          })();
-         this.lang_win.visible = false;
          this.ggg.lang_help.addEventListener(MouseEvent.CLICK,function():*
          {
             PlaySound_full(ss_info_act);
@@ -44904,6 +45189,14 @@ package pb2_re34_fla
          {
             PlaySound_full(ss_info_off);
          });
+         if(this.ui_bg)
+         {
+            this.uibackground.visible = false;
+         }
+         else
+         {
+            this.uibackground.visible = true;
+         }
          this.rech_started = false;
          this.rech_0();
       }
@@ -45013,6 +45306,14 @@ package pb2_re34_fla
             });
             loader.load(new URLRequest("https://www.plazmaburst2.com/map_preview_by_id.php?id=" + MP_map_name));
          })();
+         if(this.ui_bg)
+         {
+            this.uibackground.visible = false;
+         }
+         else
+         {
+            this.uibackground.visible = true;
+         }
       }
       
       internal function frame17() : *
@@ -45093,6 +45394,7 @@ package pb2_re34_fla
          this.WATER_NAME = "Water";
          this.ACID_NAME = "Acid";
          this.hintf.visible = false;
+         this.conmenu_set.csh_warning.visible = false;
          this.hintf.alpha = true;
          this.CURRENT_HINT = "";
          this.THIS_HINT = "";
@@ -46002,7 +46304,14 @@ package pb2_re34_fla
          this.conmenu_set.dch_2.gotoAndStop(1);
          this.conmenu_set.dch_1.gotoAndStop(1);
          this.conmenu_set.dch_0.gotoAndStop(1);
-         this.refreshCensorshipIngame();
+         if(this.CENSORESHIP)
+         {
+            this.conmenu_set.csh_2.gotoAndStop(2);
+         }
+         else
+         {
+            this.conmenu_set.csh_1.gotoAndStop(2);
+         }
          if(this.DISPLAY_CHAT == 2)
          {
             this.conmenu_set.dch_2.gotoAndStop(2);
@@ -46020,6 +46329,39 @@ package pb2_re34_fla
             CENSORESHIP = true;
             conmenu_set.csh_2.gotoAndStop(2);
             conmenu_set.csh_1.gotoAndStop(1);
+         });
+         this.conmenu_set.csh_1.addEventListener(MouseEvent.CLICK,function():*
+         {
+            conmenu_set.csh_warning.visible = true;
+         });
+         this.conmenu_set.csh_warning.b_close2.addEventListener(MouseEvent.CLICK,function():*
+         {
+            PlaySound_full(ss_info_act);
+            CENSORESHIP = false;
+            conmenu_set.csh_1.gotoAndStop(2);
+            conmenu_set.csh_2.gotoAndStop(1);
+            conmenu_set.csh_warning.visible = false;
+         });
+         this.conmenu_set.csh_warning.b_close2.addEventListener(MouseEvent.MOUSE_OVER,function():*
+         {
+            PlaySound_full(ss_info);
+         });
+         this.conmenu_set.csh_warning.b_close2.addEventListener(MouseEvent.MOUSE_DOWN,function():*
+         {
+            PlaySound_full(ss_info_off);
+         });
+         this.conmenu_set.csh_warning.b_close1.addEventListener(MouseEvent.CLICK,function():*
+         {
+            PlaySound_full(ss_info_act);
+            conmenu_set.csh_warning.visible = false;
+         });
+         this.conmenu_set.csh_warning.b_close1.addEventListener(MouseEvent.MOUSE_OVER,function():*
+         {
+            PlaySound_full(ss_info);
+         });
+         this.conmenu_set.csh_warning.b_close1.addEventListener(MouseEvent.MOUSE_DOWN,function():*
+         {
+            PlaySound_full(ss_info_off);
          });
          this.conmenu_set.dch_2.addEventListener(MouseEvent.CLICK,function():*
          {
@@ -46778,6 +47120,14 @@ package pb2_re34_fla
          {
             PlaySound_full(ss_info_off);
          });
+         if(this.ui_bg)
+         {
+            this.uibackground.visible = false;
+         }
+         else
+         {
+            this.uibackground.visible = true;
+         }
       }
       
       internal function frame21() : *
@@ -46850,6 +47200,14 @@ package pb2_re34_fla
          {
             CallQuickPick(272,205 - 18,1,cmid);
          });
+         if(this.ui_bg)
+         {
+            this.uibackground.visible = false;
+         }
+         else
+         {
+            this.uibackground.visible = true;
+         }
       }
       
       internal function frame22() : *
@@ -46977,6 +47335,14 @@ package pb2_re34_fla
             PlaySound_full(ss_info_off);
          });
          addEventListener(Event.ENTER_FRAME,this.onEnterFrame_ac);
+         if(this.ui_bg)
+         {
+            this.uibackground.visible = false;
+         }
+         else
+         {
+            this.uibackground.visible = true;
+         }
       }
       
       internal function frame23() : *

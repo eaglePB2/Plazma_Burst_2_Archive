@@ -2,7 +2,7 @@ package
 {
    import flash.display.BitmapData;
    
-   [Embed(source="/_assets/473_pbfttp_corner_left.png")]
+   [Embed(source="/_assets/488_pbfttp_corner_left.png")]
    public dynamic class pbfttp_corner_left extends BitmapData
    {
       

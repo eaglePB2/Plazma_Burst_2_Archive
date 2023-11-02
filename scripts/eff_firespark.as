@@ -26,7 +26,7 @@ package
    use namespace namespace8;
    use namespace namespace9;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol1828")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol1903")]
    public dynamic class eff_firespark extends MovieClip
    {
       

@@ -2,7 +2,7 @@ package
 {
    import flash.display.BitmapData;
    
-   [Embed(source="/_assets/488_light_panel_clean_low.png")]
+   [Embed(source="/_assets/503_light_panel_clean_low.png")]
    public dynamic class light_panel_clean_low extends BitmapData
    {
       

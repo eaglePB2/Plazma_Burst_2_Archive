@@ -26,7 +26,7 @@ package
    use namespace namespace8;
    use namespace namespace9;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol521")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol536")]
    public dynamic class eff_wood_debris extends MovieClip
    {
       

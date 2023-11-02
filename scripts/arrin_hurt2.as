@@ -2,7 +2,7 @@ package
 {
    import flash.media.Sound;
    
-   [Embed(source="/_assets/424_arrin_hurt2.mp3")]
+   [Embed(source="/_assets/439_arrin_hurt2.mp3")]
    public dynamic class arrin_hurt2 extends Sound
    {
       

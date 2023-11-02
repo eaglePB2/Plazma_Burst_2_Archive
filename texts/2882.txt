@@ -1,5 +1,3 @@
-PRESS "
+Custom Maps
 --- RECORDSEPARATOR ---
-I'm ready
---- RECORDSEPARATOR ---
-" TO VOTE FOR GAME START.
+(unranked matches)

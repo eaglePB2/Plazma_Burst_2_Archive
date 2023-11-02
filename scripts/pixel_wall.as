@@ -2,7 +2,7 @@ package
 {
    import flash.display.BitmapData;
    
-   [Embed(source="/_assets/454_pixel_wall.png")]
+   [Embed(source="/_assets/469_pixel_wall.png")]
    public dynamic class pixel_wall extends BitmapData
    {
       

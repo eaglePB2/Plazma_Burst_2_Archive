@@ -1,1 +1,7 @@
-Choose chatroom
+- MOVE LEFT
+--- RECORDSEPARATOR ---
+- MOVE RIGHT
+--- RECORDSEPARATOR ---
+- JUMP
+--- RECORDSEPARATOR ---
+- DUCK
