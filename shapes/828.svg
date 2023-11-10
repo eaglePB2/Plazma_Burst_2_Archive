@@ -29,7 +29,7 @@
     <path d="M-1.85 8.95 L-0.9 9.25" ffdec:has-small-stroke="true" ffdec:original-stroke-width="0.85" fill="none" stroke="#0f0f0f" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.0"/>
     <path d="M-2.3 10.55 L-1.4 10.8" ffdec:has-small-stroke="true" ffdec:original-stroke-width="0.85" fill="none" stroke="#0f0f0f" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.0"/>
     <path d="M4.15 -1.65 L3.55 -0.9 4.25 0.85 4.95 1.35 5.35 2.95 4.6 3.5 4.9 5.25 4.1 6.35" ffdec:has-small-stroke="true" ffdec:original-stroke-width="0.85" fill="none" stroke="#252525" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.0"/>
-    <path d="M0.05 -0.65 L1.3 -0.75 M0.95 -0.5 L1.35 -0.2" ffdec:has-small-stroke="true" ffdec:original-stroke-width="0.85" fill="none" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.0"/>
+    <path d="M0.95 -0.5 L1.35 -0.2 M0.05 -0.65 L1.3 -0.75" ffdec:has-small-stroke="true" ffdec:original-stroke-width="0.85" fill="none" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.0"/>
     <path d="M4.0 6.6 L-1.95 4.7" ffdec:has-small-stroke="true" ffdec:original-stroke-width="0.85" fill="none" stroke="#0f0f0f" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.0"/>
   </g>
   <defs>

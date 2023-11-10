@@ -1,1 +1,1 @@
-Game state data here
+Apply game state

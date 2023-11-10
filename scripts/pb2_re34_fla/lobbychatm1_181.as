@@ -26,7 +26,7 @@ package pb2_re34_fla
    use namespace namespace8;
    use namespace namespace9;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol2961")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol2960")]
    public dynamic class lobbychatm1_181 extends MovieClip
    {
       

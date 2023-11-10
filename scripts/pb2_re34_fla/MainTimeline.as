@@ -226,8 +226,6 @@ package pb2_re34_fla
       
       public var frr_3:MovieClip;
       
-      public var frr_4:MovieClip;
-      
       public var game:MovieClip;
       
       public var game_state_text:TextField;
@@ -5058,7 +5056,7 @@ package pb2_re34_fla
       
       public function UpdateFramerate() : void
       {
-         stage.frameRate = this.FRAMERATE == 1 ? 20 : (this.FRAMERATE == 2 ? 30 : (this.FRAMERATE == 4 ? 999 : 60));
+         stage.frameRate = this.FRAMERATE == 1 ? 20 : (this.FRAMERATE == 2 ? 30 : 999);
       }
       
       public function AskForCache(param1:MovieClip) : void
@@ -6386,7 +6384,7 @@ package pb2_re34_fla
             this.my_so.data["screen_effects"] = true;
             this.my_so.data["violence"] = true;
             this.my_so.data["altcur"] = true;
-            this.my_so.data["ui_bg"] = true;
+            this.my_so.data["ui_bg"] = false;
             this.my_so.data["censoreship"] = true;
             this.my_so.data["display_chat"] = 2;
             this.my_so.data["fx_vol"] = 0.5;
@@ -22668,30 +22666,6 @@ package pb2_re34_fla
                            if(this.gamechat_input_text == "zoom 25")
                            {
                               this.game_scale = 0.25;
-                              this.ok = false;
-                           }
-                           if(this.gamechat_input_text == "fps 90")
-                           {
-                              stage.frameRate = 90;
-                              this.DialogSay("Lin : Current FPS :  90 , Note: Flash Player may not support","#00FF00");
-                              this.ok = false;
-                           }
-                           if(this.gamechat_input_text == "fps 144")
-                           {
-                              stage.frameRate = 144;
-                              this.DialogSay("Lin : Current FPS :  144 , Note: Flash Player may not support","#00FF00");
-                              this.ok = false;
-                           }
-                           if(this.gamechat_input_text == "fps 240")
-                           {
-                              stage.frameRate = 240;
-                              this.DialogSay("Lin : Current FPS :  240 , Note: Flash Player may not support","#00FF00");
-                              this.ok = false;
-                           }
-                           if(this.gamechat_input_text == "fps 999")
-                           {
-                              stage.frameRate = 999;
-                              this.DialogSay("Lin : Current FPS :  999 , Note: Flash Player may not support","#00FF00");
                               this.ok = false;
                            }
                            if(this.gamechat_input_text == "give all")
@@ -43862,7 +43836,6 @@ package pb2_re34_fla
          this.frr_1.gotoAndStop(1);
          this.frr_2.gotoAndStop(1);
          this.frr_3.gotoAndStop(1);
-         this.frr_4.gotoAndStop(1);
          if(this.FRAMERATE == 1)
          {
             this.frr_1.gotoAndStop(2);
@@ -43875,17 +43848,12 @@ package pb2_re34_fla
          {
             this.frr_3.gotoAndStop(2);
          }
-         if(this.FRAMERATE == 4)
-         {
-            this.frr_4.gotoAndStop(2);
-         }
          this.frr_1.addEventListener(MouseEvent.CLICK,function():*
          {
             FRAMERATE = 1;
             frr_1.gotoAndStop(2);
             frr_2.gotoAndStop(1);
             frr_3.gotoAndStop(1);
-            frr_4.gotoAndStop(1);
             UpdateFramerate();
          });
          this.frr_2.addEventListener(MouseEvent.CLICK,function():*
@@ -43894,7 +43862,6 @@ package pb2_re34_fla
             frr_2.gotoAndStop(2);
             frr_1.gotoAndStop(1);
             frr_3.gotoAndStop(1);
-            frr_4.gotoAndStop(1);
             UpdateFramerate();
          });
          this.frr_3.addEventListener(MouseEvent.CLICK,function():*
@@ -43903,7 +43870,6 @@ package pb2_re34_fla
             frr_3.gotoAndStop(2);
             frr_1.gotoAndStop(1);
             frr_2.gotoAndStop(1);
-            frr_4.gotoAndStop(1);
             UpdateFramerate();
          });
          this.cm_2.addEventListener(MouseEvent.CLICK,function():*
@@ -45930,8 +45896,6 @@ package pb2_re34_fla
          this.conmenu_set.frr_1.gotoAndStop(1);
          this.conmenu_set.frr_2.gotoAndStop(1);
          this.conmenu_set.frr_3.gotoAndStop(1);
-         this.conmenu_set.frr_3.gotoAndStop(1);
-         this.conmenu_set.frr_4.gotoAndStop(1);
          if(this.FRAMERATE == 1)
          {
             this.conmenu_set.frr_1.gotoAndStop(2);
@@ -45944,17 +45908,12 @@ package pb2_re34_fla
          {
             this.conmenu_set.frr_3.gotoAndStop(2);
          }
-         else if(this.FRAMERATE == 4)
-         {
-            this.conmenu_set.frr_4.gotoAndStop(2);
-         }
          this.conmenu_set.frr_1.addEventListener(MouseEvent.CLICK,function():*
          {
             FRAMERATE = 1;
             conmenu_set.frr_1.gotoAndStop(2);
             conmenu_set.frr_2.gotoAndStop(1);
             conmenu_set.frr_3.gotoAndStop(1);
-            conmenu_set.frr_4.gotoAndStop(1);
             UpdateFramerate();
          });
          this.conmenu_set.frr_2.addEventListener(MouseEvent.CLICK,function():*
@@ -45963,7 +45922,6 @@ package pb2_re34_fla
             conmenu_set.frr_2.gotoAndStop(2);
             conmenu_set.frr_1.gotoAndStop(1);
             conmenu_set.frr_3.gotoAndStop(1);
-            conmenu_set.frr_4.gotoAndStop(1);
             UpdateFramerate();
          });
          this.conmenu_set.frr_3.addEventListener(MouseEvent.CLICK,function():*
@@ -45972,7 +45930,6 @@ package pb2_re34_fla
             conmenu_set.frr_3.gotoAndStop(2);
             conmenu_set.frr_1.gotoAndStop(1);
             conmenu_set.frr_2.gotoAndStop(1);
-            conmenu_set.frr_4.gotoAndStop(1);
             UpdateFramerate();
          });
          if(this.SUPER_COMPUTER)
