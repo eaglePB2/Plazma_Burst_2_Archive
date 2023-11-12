@@ -1,26 +1,12 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<svg xmlns:ffdec="https://www.free-decompiler.com/flash" xmlns:xlink="http://www.w3.org/1999/xlink" ffdec:objectType="shape" height="18.65px" width="19.4px" xmlns="http://www.w3.org/2000/svg">
-  <g transform="matrix(1.0, 0.0, 0.0, 1.0, 6.55, 16.95)">
-    <path d="M9.65 -6.6 L11.2 -5.35 12.05 -4.4 12.2 -1.9 12.1 -0.3 11.3 0.75 10.3 1.45 4.9 -0.05 Q1.8 -1.05 0.95 -3.4 0.7 -4.35 0.95 -5.45 L0.9 -5.35 0.75 -4.7 -0.05 -3.4 -0.45 -3.55 -1.6 -3.25 -1.85 -3.15 -1.85 -2.6 -5.25 -5.8 -5.25 -7.85 -2.8 -7.4 0.25 -9.25 1.15 -9.45 Q2.15 -9.4 5.8 -7.95 9.35 -6.55 9.65 -6.6" fill="#414141" fill-rule="evenodd" stroke="none"/>
-    <path d="M-0.05 -3.4 L0.75 -4.7 0.9 -5.35 0.95 -5.45 Q0.7 -4.35 0.95 -3.4 L-0.05 -3.4" fill="#d27e02" fill-rule="evenodd" stroke="none"/>
-    <path d="M3.2 -0.8 L2.7 0.95 -1.85 0.45 -1.85 -3.1 -1.7 -3.2 -0.45 -3.55 -0.05 -3.4 0.95 -3.4 Q1.7 -0.95 3.2 -0.8" fill="#333333" fill-rule="evenodd" stroke="none"/>
-    <path d="M6.6 -15.1 L4.2 -13.2 Q1.85 -11.85 0.35 -12.55 L-3.75 -12.2 Q-5.75 -12.2 -4.4 -13.6 -1.3 -15.95 1.45 -16.1 3.35 -16.2 6.6 -15.1 M-5.9 -9.45 L-1.2 -6.05 0.25 -3.7 -0.7 -3.65 -1.85 -3.5 Q-2.9 -3.6 -3.65 -4.25 -4.85 -5.15 -5.5 -6.9 -6.05 -8.45 -5.9 -9.45" fill="#424433" fill-rule="evenodd" stroke="none"/>
-    <path d="M-0.05 -3.4 L0.9 -3.6 1.25 -3.7 0.9 -5.35 0.95 -5.45 -0.55 -6.15 -1.05 -8.0 -3.4 -9.3 -5.95 -9.1 Q-6.15 -4.2 -1.55 -3.0 M-0.45 -3.55 L-1.6 -3.25 -1.85 -3.15 M1.75 -1.6 L0.9 -3.6 M12.05 -4.4 L12.35 -2.25 12.1 -0.3 Q11.9 0.45 11.35 0.8 10.75 1.05 10.6 1.2 L3.2 -0.8 M10.25 -2.5 L12.3 -2.5 12.1 -0.9 10.75 -0.95 M11.7 -3.95 Q7.4 -4.0 6.65 -0.15" fill="none" stroke="#202020" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.0"/>
-    <path d="M3.2 -0.8 L2.7 0.95 -1.85 0.45 -1.85 -3.1 -1.7 -3.2 -0.45 -3.55 -0.05 -3.4 0.95 -3.4 Q1.7 -0.95 3.2 -0.8 Z" fill="none" stroke="#171717" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.0"/>
-    <path d="M8.4 -13.95 L5.85 -12.5 6.9 -10.45 8.6 -10.5 Q6.35 -10.3 5.2 -9.2 L5.8 -7.25 Q9.6 -4.55 11.4 -5.45 L11.7 -5.35 11.8 -4.8 9.25 -4.95 Q8.2 -5.05 4.45 -4.0 1.0 -3.05 0.7 -3.25 L-1.2 -6.05 -3.7 -8.1 Q-5.15 -9.1 -6.2 -9.15 -6.3 -11.5 -5.35 -12.45 L0.35 -12.55 Q1.85 -11.85 4.2 -13.2 L6.6 -15.1 7.65 -14.6 8.4 -13.95 M3.0 -4.55 L4.25 -6.5 3.4 -9.95 -0.1 -10.5 -1.05 -8.6 1.3 -5.4 3.0 -4.55" fill="#393a32" fill-rule="evenodd" stroke="none"/>
-    <path d="M3.0 -4.55 L1.3 -5.4 -1.05 -8.6 -0.1 -10.5 3.4 -9.95 4.25 -6.5 3.0 -4.55" fill="#343a3a" fill-rule="evenodd" stroke="none"/>
-    <path d="M11.4 -5.45 Q9.6 -4.55 5.8 -7.25 L5.2 -9.2 Q6.65 -10.6 9.85 -10.55 10.95 -9.65 11.4 -5.45" fill="url(#gradient0)" fill-rule="evenodd" stroke="none"/>
-    <path d="M6.05 -2.95 L4.7 -3.95 5.5 -5.5 7.4 -4.2 6.05 -2.95" fill="#255a60" fill-rule="evenodd" stroke="none"/>
-    <path d="M8.35 -14.15 Q7.7 -14.85 6.6 -15.1 4.25 -13.1 0.7 -12.65 L-5.5 -12.3 Q-6.2 -11.55 -6.0 -9.25 -4.55 -9.1 -3.25 -7.85 L-0.95 -5.5 1.0 -3.2 M6.6 -15.1 Q3.35 -16.45 1.75 -16.45 0.4 -16.45 -2.4 -15.35 L-4.65 -13.55 Q-5.95 -12.35 -5.5 -12.3 M12.3 -3.8 Q12.1 -4.8 11.4 -5.45" fill="none" stroke="#22201d" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.0"/>
-    <path d="M11.15 -11.15 L6.8 -10.55 5.85 -12.5 8.15 -14.1 Q9.0 -13.85 9.95 -13.0 11.1 -12.05 11.15 -11.15" fill="#343a3a" fill-rule="evenodd" stroke="none"/>
-    <path d="M3.0 -4.55 L1.3 -5.4 -1.05 -8.6 -0.1 -10.5 3.4 -9.95 4.25 -6.5 3.0 -4.55 Z" fill="none" stroke="#272421" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.0"/>
-    <path d="M6.0 -3.05 L4.7 -3.95 5.5 -5.5 7.35 -4.3 6.0 -3.05 M11.4 -5.45 Q9.6 -4.55 5.8 -7.25 L5.2 -9.2 Q6.65 -10.6 9.85 -10.55 10.95 -9.65 11.4 -5.45 Z" fill="none" stroke="#283234" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.0"/>
-    <path d="M5.85 -12.5 L6.95 -10.3 11.2 -11.0 Q11.1 -12.3 10.0 -13.15 L8.45 -14.0 Q7.55 -13.75 5.85 -12.5 Z" fill="none" stroke="#22201d" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.0"/>
+<svg xmlns:ffdec="https://www.free-decompiler.com/flash" xmlns:xlink="http://www.w3.org/1999/xlink" ffdec:objectType="shape" height="6.05px" width="6.4px" xmlns="http://www.w3.org/2000/svg">
+  <g transform="matrix(1.0, 0.0, 0.0, 1.0, -7.4, 11.75)">
+    <path d="M12.05 -10.4 L12.7 -10.9 13.2 -11.1 13.8 -5.7 11.5 -6.25 10.85 -6.2 10.15 -6.05 9.55 -6.1 Q9.7 -6.5 8.5 -9.15 L7.4 -11.45 8.65 -11.75 9.4 -11.55 10.7 -10.9 12.05 -10.4" fill="url(#gradient0)" fill-rule="evenodd" stroke="none"/>
   </g>
   <defs>
-    <linearGradient gradientTransform="matrix(0.0038, 0.0, 0.0, 0.0038, 8.3, -7.9)" gradientUnits="userSpaceOnUse" id="gradient0" spreadMethod="pad" x1="-819.2" x2="819.2">
-      <stop offset="0.0" stop-color="#264155"/>
-      <stop offset="1.0" stop-color="#239a7b"/>
+    <linearGradient gradientTransform="matrix(0.0033, 0.0, 0.0, 0.0033, 10.45, -8.75)" gradientUnits="userSpaceOnUse" id="gradient0" spreadMethod="pad" x1="-819.2" x2="819.2">
+      <stop offset="0.0" stop-color="#e9c3f2"/>
+      <stop offset="1.0" stop-color="#d5b2dd" stop-opacity="0.043137256"/>
     </linearGradient>
   </defs>
 </svg>

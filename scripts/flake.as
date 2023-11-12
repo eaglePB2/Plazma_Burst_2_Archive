@@ -2,7 +2,7 @@ package
 {
    import flash.display.MovieClip;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol1899")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol1976")]
    public dynamic class flake extends MovieClip
    {
       

@@ -1,1 +1,11 @@
-Are you sure you want to perform this operation?This means that inappropriate words will not be filtered in multiplayer
+- CHAT
+--- RECORDSEPARATOR ---
+- TEAM CHAT
+--- RECORDSEPARATOR ---
+- LEADER TABLE
+--- RECORDSEPARATOR ---
+- SHIELD NADE
+--- RECORDSEPARATOR ---
+- TELEPORT NADE
+--- RECORDSEPARATOR ---
+- HE GRENADE

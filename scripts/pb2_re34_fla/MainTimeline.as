@@ -5056,7 +5056,7 @@ package pb2_re34_fla
       
       public function UpdateFramerate() : void
       {
-         stage.frameRate = this.FRAMERATE == 1 ? 20 : (this.FRAMERATE == 2 ? 30 : 999);
+         stage.frameRate = this.FRAMERATE == 1 ? 20 : (this.FRAMERATE == 2 ? 30 : 120);
       }
       
       public function AskForCache(param1:MovieClip) : void
@@ -10508,6 +10508,33 @@ package pb2_re34_fla
             param1.voice = this.voices.marine;
             this.RedrawPsi(param1.idd);
             param1.nick = "Slayer";
+         }
+         else if(param1.char == 178)
+         {
+            param1.armored = 1;
+            param1.voice = this.voices.crossfire_sentinel;
+            this.RedrawPsi(param1.idd);
+            param1.nick = "NEXXON CAPTAIN";
+         }
+         else if(param1.char == 179)
+         {
+            param1.armored = 1;
+            param1.voice = this.voices.falkok;
+            this.RedrawPsi(param1.idd);
+            param1.nick = "Savage Falkok";
+            param1.blood_red = 40 / 255;
+            param1.blood_green = 79 / 255;
+            param1.blood_blue = 240 / 255;
+         }
+         else if(param1.char == 180)
+         {
+            param1.armored = 1;
+            param1.voice = this.voices.falkok_phoenix;
+            this.RedrawPsi(param1.idd);
+            param1.nick = "Savage Phoneix";
+            param1.blood_red = 40 / 255;
+            param1.blood_green = 79 / 255;
+            param1.blood_blue = 240 / 255;
          }
          else
          {
@@ -38716,6 +38743,11 @@ package pb2_re34_fla
          }
       }
       
+      public function onExitFrame_ac2(param1:Event) : void
+      {
+         this.MP_clan = "";
+      }
+      
       public function sc_upB(param1:MouseEvent) : void
       {
          this.ok = true;
@@ -44234,6 +44266,10 @@ package pb2_re34_fla
       
       internal function frame15() : *
       {
+         if(this.MP_clan.length < 1)
+         {
+            gotoAndStop("main");
+         }
          this.darkness.visible = false;
          this.darkness.alpha = 0;
          this.lang_win.visible = false;

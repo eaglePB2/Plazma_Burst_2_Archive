@@ -26,7 +26,7 @@ package
    use namespace namespace8;
    use namespace namespace9;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol1834")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol1911")]
    public dynamic class lazyrain_alien_laser_rifle extends MovieClip
    {
       

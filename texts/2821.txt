@@ -1,1 +1,3 @@
-ALL GAME LIST
+Language/
+--- RECORDSEPARATOR ---
+语言
