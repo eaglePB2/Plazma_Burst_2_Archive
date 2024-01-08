@@ -572,6 +572,8 @@ package pb2_re34_fla
       
       public var mySaveLoadLoader:*;
       
+      public var myServerLoader:*;
+      
       public var myVariables:URLVariables;
       
       public var myVariables_parallel:URLVariables;
@@ -730,11 +732,31 @@ package pb2_re34_fla
       
       public var proxyServers:Array;
       
+      public var limb_breaking_allowed:Boolean;
+      
+      public var kinetic_through_walls:Boolean;
+      
+      public var kinetic_range:int;
+      
       public var action_draw:Object;
       
       public var current_draw:Sprite;
       
       public var waters:Array;
+      
+      public var bgs:Array;
+      
+      public var reflect_distance:Number;
+      
+      public var global_collision:Boolean;
+      
+      public var FIX_GUN_DESYNCHRONIZATION:Boolean;
+      
+      public var fall_impact_stability:Boolean;
+      
+      public var fall_impact_height:Number;
+      
+      public var ambient_sounds:Boolean;
       
       public var override_login_password:Boolean;
       
@@ -6248,19 +6270,50 @@ package pb2_re34_fla
          {
             if(param2 == 0 || param2 == 1)
             {
-               param1.head.filters = new Array(this.clrs[this.skin_color_head[param2]]);
-               param1.body.filters = new Array(this.clrs[this.skin_color_body[param2]]);
-               param1.arm1.upper.filters = new Array(this.clrs[this.skin_color_arms[param2]]);
-               param1.arm1.lower.filters = new Array(this.clrs[this.skin_color_arms[param2]]);
-               param1.arm2.upper.filters = new Array(this.clrs[this.skin_color_arms[param2]]);
-               param1.arm2.lower.filters = new Array(this.clrs[this.skin_color_arms[param2]]);
-               param1.leg1.upper.filters = new Array(this.clrs[this.skin_color_legs[param2]]);
-               param1.leg1.middle.filters = new Array(this.clrs[this.skin_color_legs[param2]]);
-               param1.leg1.lower.filters = new Array(this.clrs[this.skin_color_legs[param2]]);
-               param1.leg2.upper.filters = new Array(this.clrs[this.skin_color_legs[param2]]);
-               param1.leg2.middle.filters = new Array(this.clrs[this.skin_color_legs[param2]]);
-               param1.leg2.lower.filters = new Array(this.clrs[this.skin_color_legs[param2]]);
-               param1.toe.filters = new Array(this.clrs[this.skin_color_legs[param2]]);
+               if(this.skin_color_head[param2] != 0)
+               {
+                  param1.head.filters = new Array(this.clrs[this.skin_color_head[param2]]);
+                  param1.body.filters = new Array(this.clrs[this.skin_color_body[param2]]);
+               }
+               else
+               {
+                  param1.head.filters = [];
+                  param1.body.filters = [];
+               }
+               if(this.skin_color_arms[param2] != 0)
+               {
+                  param1.arm1.upper.filters = new Array(this.clrs[this.skin_color_arms[param2]]);
+                  param1.arm1.lower.filters = new Array(this.clrs[this.skin_color_arms[param2]]);
+                  param1.arm2.upper.filters = new Array(this.clrs[this.skin_color_arms[param2]]);
+                  param1.arm2.lower.filters = new Array(this.clrs[this.skin_color_arms[param2]]);
+               }
+               else
+               {
+                  param1.arm1.upper.filters = [];
+                  param1.arm1.lower.filters = [];
+                  param1.arm2.upper.filters = [];
+                  param1.arm2.lower.filters = [];
+               }
+               if(this.skin_color_legs[param2] != 0)
+               {
+                  param1.leg1.upper.filters = new Array(this.clrs[this.skin_color_legs[param2]]);
+                  param1.leg1.middle.filters = new Array(this.clrs[this.skin_color_legs[param2]]);
+                  param1.leg1.lower.filters = new Array(this.clrs[this.skin_color_legs[param2]]);
+                  param1.leg2.upper.filters = new Array(this.clrs[this.skin_color_legs[param2]]);
+                  param1.leg2.middle.filters = new Array(this.clrs[this.skin_color_legs[param2]]);
+                  param1.leg2.lower.filters = new Array(this.clrs[this.skin_color_legs[param2]]);
+                  param1.toe.filters = new Array(this.clrs[this.skin_color_legs[param2]]);
+               }
+               else
+               {
+                  param1.leg1.upper.filters = [];
+                  param1.leg1.middle.filters = [];
+                  param1.leg1.lower.filters = [];
+                  param1.leg2.upper.filters = [];
+                  param1.leg2.middle.filters = [];
+                  param1.leg2.lower.filters = [];
+                  param1.toe.filters = [];
+               }
             }
          }
       }
@@ -6296,23 +6349,55 @@ package pb2_re34_fla
       
       public function UpdatePlayerColorMP(param1:MovieClip, param2:Boolean = false) : void
       {
-         var _loc3_:ColorMatrixFilter = this.BlueHue(param1.palette[0]);
-         var _loc4_:ColorMatrixFilter = this.BlueHue(param1.palette[1]);
-         var _loc5_:ColorMatrixFilter = this.BlueHue(param1.palette[2]);
-         var _loc6_:ColorMatrixFilter = this.BlueHue(param1.palette[3]);
-         param1.head.filters = new Array(_loc3_);
-         param1.body.filters = new Array(_loc6_);
-         param1.arm1.upper.filters = new Array(_loc4_);
-         param1.arm1.lower.filters = new Array(_loc4_);
-         param1.arm2.upper.filters = new Array(_loc4_);
-         param1.arm2.lower.filters = new Array(_loc4_);
-         param1.leg1.upper.filters = new Array(_loc5_);
-         param1.leg1.middle.filters = new Array(_loc5_);
-         param1.leg1.lower.filters = new Array(_loc5_);
-         param1.leg2.upper.filters = new Array(_loc5_);
-         param1.leg2.middle.filters = new Array(_loc5_);
-         param1.leg2.lower.filters = new Array(_loc5_);
-         param1.toe.filters = new Array(_loc5_);
+         var _loc3_:Array = null;
+         var _loc4_:Array = null;
+         var _loc5_:Array = null;
+         var _loc6_:Array = null;
+         if(param1.palette[0] != "-")
+         {
+            _loc3_ = new Array(this.BlueHue(param1.palette[0]));
+         }
+         else
+         {
+            _loc3_ = [];
+         }
+         if(param1.palette[1] != "-")
+         {
+            _loc4_ = new Array(this.BlueHue(param1.palette[1]));
+         }
+         else
+         {
+            _loc4_ = [];
+         }
+         if(param1.palette[2] != "-")
+         {
+            _loc6_ = new Array(this.BlueHue(param1.palette[2]));
+         }
+         else
+         {
+            _loc6_ = [];
+         }
+         if(param1.palette[3] != "-")
+         {
+            _loc5_ = new Array(this.BlueHue(param1.palette[3]));
+         }
+         else
+         {
+            _loc5_ = [];
+         }
+         param1.head.filters = _loc3_;
+         param1.body.filters = _loc5_;
+         param1.arm1.upper.filters = _loc4_;
+         param1.arm1.lower.filters = _loc4_;
+         param1.arm2.upper.filters = _loc4_;
+         param1.arm2.lower.filters = _loc4_;
+         param1.leg1.upper.filters = _loc6_;
+         param1.leg1.middle.filters = _loc6_;
+         param1.leg1.lower.filters = _loc6_;
+         param1.leg2.upper.filters = _loc6_;
+         param1.leg2.middle.filters = _loc6_;
+         param1.leg2.lower.filters = _loc6_;
+         param1.toe.filters = _loc6_;
       }
       
       public function LoadGame() : void
@@ -7647,10 +7732,11 @@ package pb2_re34_fla
       
       public function ForceRasterize(param1:Sprite) : void
       {
+         var _loc2_:Rectangle = null;
          var _loc3_:BitmapData = null;
          var _loc4_:Matrix = null;
          var _loc5_:Bitmap = null;
-         var _loc2_:Rectangle = param1.getBounds(param1);
+         _loc2_ = param1.getBounds(param1);
          if(_loc2_.width > 1 && _loc2_.height > 1 && _loc2_.width < 8191 && _loc2_.height < 8191 && _loc2_.width * _loc2_.height < 16777215)
          {
             _loc3_ = new BitmapData(_loc2_.width,_loc2_.height,true,0);
@@ -8728,6 +8814,9 @@ package pb2_re34_fla
       public function create_player(param1:MovieClip, param2:Number, param3:Number) : void
       {
          this.mens[this.playerstotal] = param1;
+         param1.no_psi = false;
+         param1.hp_gui_enabled = -1;
+         param1.sword_life = -1;
          param1.idd = new int(this.playerstotal);
          param1.info = undefined;
          param1.exp_potential = 0.666;
@@ -8796,6 +8885,7 @@ package pb2_re34_fla
             param1.mp_offset_y = Number(0);
          }
          param1.mp_must_shoot_once = undefined;
+         param1.change_gun = 0;
          param1.login_name = new String();
          param1.login_name = "";
          param1.last_contact = new int(0);
@@ -9686,6 +9776,8 @@ package pb2_re34_fla
          if(_loc4_ != null)
          {
             this.NoMouse(_loc4_);
+            _loc4_.custom_life = -1;
+            _loc4_.custom_speed = -1;
             if(param2.onshot == undefined)
             {
                _loc4_.onshot = -1;
@@ -10397,10 +10489,13 @@ package pb2_re34_fla
          }
          else if(param1.char == 163)
          {
-            param1.armored = 1;
-            param1.voice = this.voices.marine;
+            param1.armored = 0;
+            param1.voice = this.voices.hexagon;
             this.RedrawPsi(param1.idd);
-            param1.nick = "Lite Battlesuit Oryx";
+            param1.nick = "Raider";
+            param1.blood_red = 255 / 255;
+            param1.blood_green = 0 / 255;
+            param1.blood_blue = 0 / 255;
          }
          else if(param1.char == 164)
          {
@@ -10487,54 +10582,397 @@ package pb2_re34_fla
          }
          else if(param1.char == 175)
          {
-            param1.armored = 1;
-            param1.voice = this.voices.cs;
+            param1.armored = 0;
+            param1.voice = this.voices.crossfire_sentinel;
             this.RedrawPsi(param1.idd);
-            param1.nick = "Nexxon Contractor";
+            param1.nick = "Serkova Insertion Unit";
+            param1.blood_red = 255 / 255;
+            param1.blood_green = 0 / 255;
+            param1.blood_blue = 0 / 255;
          }
          else if(param1.char == 176)
          {
-            param1.armored = 1;
-            param1.voice = this.voices.usurpation_destroyer;
+            param1.armored = 0;
+            param1.voice = this.voices.cs;
             this.RedrawPsi(param1.idd);
-            param1.nick = "Assimilated Reakhohsha Operative";
-            param1.blood_red = 1;
-            param1.blood_green = 2;
-            param1.blood_blue = 0;
+            param1.nick = "Moon Marksman";
+            param1.blood_red = 255 / 255;
+            param1.blood_green = 0 / 255;
+            param1.blood_blue = 0 / 255;
          }
          else if(param1.char == 177)
          {
-            param1.armored = 1;
-            param1.voice = this.voices.marine;
+            param1.armored = 0;
+            param1.voice = this.voices.cs;
             this.RedrawPsi(param1.idd);
-            param1.nick = "Slayer";
+            param1.nick = "Guardian";
+            param1.blood_red = 255 / 255;
+            param1.blood_green = 0 / 255;
+            param1.blood_blue = 0 / 255;
          }
          else if(param1.char == 178)
          {
-            param1.armored = 1;
-            param1.voice = this.voices.crossfire_sentinel;
+            param1.armored = 0;
+            param1.voice = this.voices.marine;
             this.RedrawPsi(param1.idd);
-            param1.nick = "NEXXON CAPTAIN";
+            param1.nick = "Marine";
+            param1.blood_red = 255 / 255;
+            param1.blood_green = 0 / 255;
+            param1.blood_blue = 0 / 255;
          }
          else if(param1.char == 179)
          {
-            param1.armored = 1;
-            param1.voice = this.voices.falkok;
+            param1.armored = 0;
+            param1.voice = this.voices.proxy_helmetless;
             this.RedrawPsi(param1.idd);
-            param1.nick = "Savage Falkok";
-            param1.blood_red = 40 / 255;
-            param1.blood_green = 79 / 255;
-            param1.blood_blue = 240 / 255;
+            param1.nick = "Elurra";
+            param1.blood_red = 255 / 255;
+            param1.blood_green = 0 / 255;
+            param1.blood_blue = 0 / 255;
          }
          else if(param1.char == 180)
          {
-            param1.armored = 1;
-            param1.voice = this.voices.falkok_phoenix;
+            param1.armored = 0;
+            param1.voice = this.voices.hexagon;
             this.RedrawPsi(param1.idd);
-            param1.nick = "Savage Phoneix";
-            param1.blood_red = 40 / 255;
-            param1.blood_green = 79 / 255;
-            param1.blood_blue = 240 / 255;
+            param1.nick = "Phantom";
+            param1.blood_red = 255 / 255;
+            param1.blood_green = 0 / 255;
+            param1.blood_blue = 0 / 255;
+         }
+         else if(param1.char == 181)
+         {
+            param1.armored = 0;
+            param1.voice = this.voices.cs;
+            this.RedrawPsi(param1.idd);
+            param1.nick = "Huntsman";
+            param1.blood_red = 255 / 255;
+            param1.blood_green = 0 / 255;
+            param1.blood_blue = 0 / 255;
+         }
+         else if(param1.char == 182)
+         {
+            param1.armored = 0;
+            param1.voice = this.voices.cs;
+            this.RedrawPsi(param1.idd);
+            param1.nick = "Huntsman";
+            param1.blood_red = 255 / 255;
+            param1.blood_green = 0 / 255;
+            param1.blood_blue = 0 / 255;
+         }
+         else if(param1.char == 183)
+         {
+            param1.armored = 2;
+            param1.voice = this.voices.grosk;
+            this.RedrawPsi(param1.idd);
+            param1.nick = "Lt. Ferro";
+            param1.blood_red = 255 / 255;
+            param1.blood_green = 0 / 255;
+            param1.blood_blue = 0 / 255;
+         }
+         else if(param1.char == 184)
+         {
+            param1.armored = 0;
+            param1.voice = this.voices.crossfire_sentinel;
+            this.RedrawPsi(param1.idd);
+            param1.nick = "Titan";
+            param1.blood_red = 255 / 255;
+            param1.blood_green = 0 / 255;
+            param1.blood_blue = 0 / 255;
+         }
+         else if(param1.char == 185)
+         {
+            param1.armored = 0;
+            param1.voice = this.voices.proxy_helmetless;
+            this.RedrawPsi(param1.idd);
+            param1.nick = "Elurra";
+            param1.blood_red = 255 / 255;
+            param1.blood_green = 0 / 255;
+            param1.blood_blue = 0 / 255;
+         }
+         else if(param1.char == 186)
+         {
+            param1.armored = 0;
+            param1.voice = this.voices.hexagon;
+            this.RedrawPsi(param1.idd);
+            param1.nick = "Drohnen Heavy";
+            param1.blood_red = 255 / 255;
+            param1.blood_green = 0 / 255;
+            param1.blood_blue = 0 / 255;
+         }
+         else if(param1.char == 187)
+         {
+            param1.armored = 0;
+            param1.voice = this.voices.orakin;
+            this.RedrawPsi(param1.idd);
+            param1.nick = "Cromastakan";
+            param1.blood_red = 125 / 255;
+            param1.blood_green = 33 / 255;
+            param1.blood_blue = 119 / 255;
+         }
+         else if(param1.char == 188)
+         {
+            param1.armored = 0;
+            param1.voice = this.voices.marine;
+            this.RedrawPsi(param1.idd);
+            param1.nick = "Sgt. Davais";
+            param1.blood_red = 255 / 255;
+            param1.blood_green = 0 / 255;
+            param1.blood_blue = 0 / 255;
+         }
+         else if(param1.char == 189)
+         {
+            param1.armored = 0;
+            param1.voice = this.voices.cs;
+            this.RedrawPsi(param1.idd);
+            param1.nick = "Maroon";
+            param1.blood_red = 255 / 255;
+            param1.blood_green = 0 / 255;
+            param1.blood_blue = 0 / 255;
+         }
+         else if(param1.char == 190)
+         {
+            param1.armored = 0;
+            param1.voice = this.voices.cs;
+            this.RedrawPsi(param1.idd);
+            param1.nick = "Civil Security Heavy";
+            param1.blood_red = 255 / 255;
+            param1.blood_green = 0 / 255;
+            param1.blood_blue = 0 / 255;
+         }
+         else if(param1.char == 191)
+         {
+            param1.armored = 0;
+            param1.voice = this.voices.cs;
+            this.RedrawPsi(param1.idd);
+            param1.nick = "Serkova Recon Unit";
+            param1.blood_red = 255 / 255;
+            param1.blood_green = 0 / 255;
+            param1.blood_blue = 0 / 255;
+         }
+         else if(param1.char == 192)
+         {
+            param1.armored = 0;
+            param1.voice = this.voices.crossfire_sentinel;
+            this.RedrawPsi(param1.idd);
+            param1.nick = "Drohnen Drifter";
+            param1.blood_red = 123 / 255;
+            param1.blood_green = 104 / 255;
+            param1.blood_blue = 238 / 255;
+         }
+         else if(param1.char == 193)
+         {
+            param1.armored = 0;
+            param1.voice = this.voices.crossfire_sentinel;
+            this.RedrawPsi(param1.idd);
+            param1.nick = "Moon Captain";
+            param1.blood_red = 255 / 255;
+            param1.blood_green = 0 / 255;
+            param1.blood_blue = 0 / 255;
+         }
+         else if(param1.char == 194)
+         {
+            param1.armored = 0;
+            param1.voice = this.voices.hexagon;
+            this.RedrawPsi(param1.idd);
+            param1.nick = "Phantom";
+            param1.blood_red = 255 / 255;
+            param1.blood_green = 0 / 255;
+            param1.blood_blue = 0 / 255;
+         }
+         else if(param1.char == 195)
+         {
+            param1.armored = 0;
+            param1.voice = this.voices.ghost;
+            this.RedrawPsi(param1.idd);
+            param1.nick = "Wraith";
+            param1.blood_red = 120 / 255;
+            param1.blood_green = 0 / 255;
+            param1.blood_blue = 0 / 255;
+         }
+         else if(param1.char == 196)
+         {
+            param1.armored = 0;
+            param1.voice = this.voices.cs;
+            this.RedrawPsi(param1.idd);
+            param1.nick = "Serkova Armored Unit";
+            param1.blood_red = 255 / 255;
+            param1.blood_green = 0 / 255;
+            param1.blood_blue = 0 / 255;
+         }
+         else if(param1.char == 197)
+         {
+            param1.armored = 0;
+            param1.voice = this.voices.hexagon;
+            this.RedrawPsi(param1.idd);
+            param1.nick = "Phantom";
+            param1.blood_red = 255 / 255;
+            param1.blood_green = 0 / 255;
+            param1.blood_blue = 0 / 255;
+         }
+         else if(param1.char == 198)
+         {
+            param1.armored = 0;
+            param1.voice = this.voices.cs;
+            this.RedrawPsi(param1.idd);
+            param1.nick = "Civil Security Heavy";
+            param1.blood_red = 255 / 255;
+            param1.blood_green = 0 / 255;
+            param1.blood_blue = 0 / 255;
+         }
+         else if(param1.char == 199)
+         {
+            param1.armored = 0;
+            param1.voice = this.voices.crossfire_sentinel;
+            this.RedrawPsi(param1.idd);
+            param1.nick = "Drohnen Skimisher";
+            param1.blood_red = 255 / 255;
+            param1.blood_green = 0 / 255;
+            param1.blood_blue = 0 / 255;
+         }
+         else if(param1.char == 200)
+         {
+            param1.armored = 0;
+            param1.voice = this.voices.silk;
+            this.RedrawPsi(param1.idd);
+            param1.nick = "Moon Scout";
+            param1.blood_red = 255 / 255;
+            param1.blood_green = 0 / 255;
+            param1.blood_blue = 0 / 255;
+         }
+         else if(param1.char == 201)
+         {
+            param1.armored = 0;
+            param1.voice = this.voices.hexagon;
+            this.RedrawPsi(param1.idd);
+            param1.nick = "Moon Marine";
+            param1.blood_red = 255 / 255;
+            param1.blood_green = 0 / 255;
+            param1.blood_blue = 0 / 255;
+         }
+         else if(param1.char == 202)
+         {
+            param1.armored = 0;
+            param1.voice = this.voices.cs;
+            this.RedrawPsi(param1.idd);
+            param1.nick = "Serkova Assault Unit";
+            param1.blood_red = 255 / 255;
+            param1.blood_green = 0 / 255;
+            param1.blood_blue = 0 / 255;
+         }
+         else if(param1.char == 203)
+         {
+            param1.armored = 0;
+            param1.voice = this.voices.cs;
+            this.RedrawPsi(param1.idd);
+            param1.nick = "Serkova Gunner Unit";
+            param1.blood_red = 255 / 255;
+            param1.blood_green = 0 / 255;
+            param1.blood_blue = 0 / 255;
+         }
+         else if(param1.char == 204)
+         {
+            param1.armored = 0;
+            param1.voice = this.voices.cs;
+            this.RedrawPsi(param1.idd);
+            param1.nick = "Serkova Granadier Unit";
+            param1.blood_red = 255 / 255;
+            param1.blood_green = 0 / 255;
+            param1.blood_blue = 0 / 255;
+         }
+         else if(param1.char == 205)
+         {
+            param1.armored = 0;
+            param1.voice = this.voices.crossfire_sentinel;
+            this.RedrawPsi(param1.idd);
+            param1.nick = "Serkova Team Leader";
+            param1.blood_red = 255 / 255;
+            param1.blood_green = 0 / 255;
+            param1.blood_blue = 0 / 255;
+         }
+         else if(param1.char == 206)
+         {
+            param1.armored = 0;
+            param1.voice = this.voices.cs;
+            this.RedrawPsi(param1.idd);
+            param1.nick = "Serkova Rescue Unit";
+            param1.blood_red = 255 / 255;
+            param1.blood_green = 0 / 255;
+            param1.blood_blue = 0 / 255;
+         }
+         else if(param1.char == 207)
+         {
+            param1.armored = 0;
+            param1.voice = this.voices.cs;
+            this.RedrawPsi(param1.idd);
+            param1.nick = "Serkova Technician Unit";
+            param1.blood_red = 255 / 255;
+            param1.blood_green = 0 / 255;
+            param1.blood_blue = 0 / 255;
+         }
+         else if(param1.char == 208)
+         {
+            param1.armored = 0;
+            param1.voice = this.voices.grub;
+            this.RedrawPsi(param1.idd);
+            param1.nick = "Serkova Grub";
+            param1.blood_red = 255 / 255;
+            param1.blood_green = 255 / 255;
+            param1.blood_blue = 0 / 255;
+         }
+         else if(param1.char == 209)
+         {
+            param1.armored = 1;
+            param1.voice = this.voices.grub;
+            this.RedrawPsi(param1.idd);
+            param1.nick = "Serkova Reinforced Grub";
+            param1.blood_red = 255 / 255;
+            param1.blood_green = 255 / 255;
+            param1.blood_blue = 0 / 255;
+         }
+         else if(param1.char == 210)
+         {
+            param1.armored = 2;
+            param1.voice = this.voices.cs;
+            this.RedrawPsi(param1.idd);
+            param1.nick = "Serkova Devastator Grub ";
+            param1.blood_red = 255 / 255;
+            param1.blood_green = 255 / 255;
+            param1.blood_blue = 0 / 255;
+         }
+         else if(param1.char == 211)
+         {
+            param1.armored = 2;
+            param1.voice = this.voices.android;
+            this.RedrawPsi(param1.idd);
+            param1.nick = "XBT-117 Android";
+         }
+         else if(param1.char == 212)
+         {
+            param1.armored = 0;
+            param1.voice = this.voices.orakin;
+            this.RedrawPsi(param1.idd);
+            param1.nick = "Teneguilae";
+            param1.blood_red = 125 / 255;
+            param1.blood_green = 33 / 255;
+            param1.blood_blue = 119 / 255;
+         }
+         else if(param1.char == 213)
+         {
+            param1.armored = 0;
+            param1.voice = this.voices.cs;
+            this.RedrawPsi(param1.idd);
+            param1.nick = "Walker";
+         }
+         else if(param1.char == 214)
+         {
+            param1.armored = 0;
+            param1.voice = this.voices.grub;
+            this.RedrawPsi(param1.idd);
+            param1.nick = "Space Grub";
+            param1.blood_red = 1.8;
+            param1.blood_green = 1.5;
+            param1.blood_blue = 0.4;
          }
          else
          {
@@ -10884,6 +11322,14 @@ package pb2_re34_fla
          var _versionInfo:Number = NaN;
          this.tnds = 10;
          loadmap_stage = "0";
+         this.ambient_sounds = true;
+         this.fall_impact_height = 1;
+         this.fall_impact_stability = false;
+         this.kinetic_through_walls = false;
+         this.kinetic_range = 750;
+         this.reflect_distance = 30;
+         this.global_collision = true;
+         this.limb_breaking_allowed = true;
          this.action_draw = {};
          this.current_draw = new Sprite();
          this.mxnds1 = 0;
@@ -10892,6 +11338,14 @@ package pb2_re34_fla
          this.tnds = 10;
          try
          {
+            this.am_base_ch.stop();
+            this.am_wind_ch.stop();
+            this.am_base_ch = this.s_am_base.play(0,0,this.am_base_Transform);
+            this.am_base_ch.soundTransform.volume = 0;
+            this.am_base_ch.addEventListener(Event.SOUND_COMPLETE,this.am_base_PlayAgain);
+            this.am_wind_ch = this.s_am_wind.play(0,0,this.am_wind_Transform);
+            this.am_wind_ch.soundTransform.volume = 0;
+            this.am_wind_ch.addEventListener(Event.SOUND_COMPLETE,this.am_wind_PlayAgain);
             this.optimalupd = true;
             POST_ERR_CODE = "";
             this.CUR_MUSIC_VOLUME = 0;
@@ -11202,6 +11656,16 @@ package pb2_re34_fla
                }
                if(a == "water")
                {
+                  this.waters[this.watertotal] = new water();
+                  if(b["#attach"] != "-1" && b["#attach"] != "" && b["#attach"] != undefined)
+                  {
+                     this.attachments.push({
+                        "parent":b["#attach"],
+                        "id":this.watertotal,
+                        "child":this.waters[this.watertotal],
+                        "type":5
+                     });
+                  }
                   this.wax[this.watertotal] = new Number(b["#x"]);
                   this.way[this.watertotal] = new Number(b["#y"]);
                   this.waw[this.watertotal] = new Number(b["#w"]);
@@ -11276,6 +11740,14 @@ package pb2_re34_fla
                   this.regions[this.regionstotal].y = new Number(b["#y"]);
                   this.regions[this.regionstotal].w = new Number(b["#w"]);
                   this.regions[this.regionstotal].h = new Number(b["#h"]);
+                  if(b["#uses_timer"] != undefined)
+                  {
+                     this.regions[this.regionstotal].uses_timer = b["#uses_timer"] == "true";
+                  }
+                  else
+                  {
+                     this.regions[this.regionstotal].uses_timer = false;
+                  }
                   if(b["#use_target"].charAt(0) == "#")
                   {
                      this.regions[this.regionstotal].use_target = b["#use_target"];
@@ -11347,6 +11819,14 @@ package pb2_re34_fla
                {
                   this.triggers[this.triggerstotal] = new Object();
                   this.triggers[this.triggerstotal].enabledd = new Boolean();
+                  if(b["#execute"] != undefined && b["#execute"] == "true")
+                  {
+                     this.triggers[this.triggerstotal].execute = true;
+                  }
+                  else
+                  {
+                     this.triggers[this.triggerstotal].execute = false;
+                  }
                   if(b["#enabled"] == "true")
                   {
                      this.triggers[this.triggerstotal].enabledd = true;
@@ -11735,7 +12215,16 @@ package pb2_re34_fla
                      this.mc.custom_bitmap.smoothing = true;
                      this.mc.custom_bitmap.visible = true;
                   }
+                  if(b["#text"] != undefined)
+                  {
+                     this.mc.txt.text = b["#text"];
+                  }
                   this.decors[this.decorstotal] = this.mc;
+                  this.decors[this.decorstotal].model = model;
+                  if(this.decors[this.decorstotal].txt != undefined)
+                  {
+                     this.decors[this.decorstotal].txt.text = b["#text"] != undefined ? b["#text"] : "";
+                  }
                   this.PushSynonym(b["#uid"],this.decorstotal);
                   if(b["#attach"] != "-1" && b["#attach"] != "" && b["#attach"] != undefined)
                   {
@@ -11976,6 +12465,10 @@ package pb2_re34_fla
                   if(b["#mark"] == "naive_hit_confirmation")
                   {
                      this.NAIVE_HIT_CONFIRMATION = true;
+                  }
+                  if(b["#mark"] == "fix_gun_desynchronization")
+                  {
+                     this.FIX_GUN_DESYNCHRONIZATION = true;
                   }
                   if(!this.MP_mode)
                   {
@@ -12601,7 +13094,12 @@ package pb2_re34_fla
             while(i < this.attachments.length)
             {
                this.attachments[i].parent = this.doors[this.DecodeUID(this.attachments[i].parent)];
-               if(this.attachments[i].type == 3)
+               if(this.attachments[i].type == 5)
+               {
+                  this.attachments[i].dx = this.wax[this.attachments[i].id] - this.attachments[i].parent.x;
+                  this.attachments[i].dy = this.way[this.attachments[i].id] - this.attachments[i].parent.y;
+               }
+               else if(this.attachments[i].type == 3)
                {
                   this.attachments[i].dx = this.pushx[this.attachments[i].child] - this.attachments[i].parent.x;
                   this.attachments[i].dy = this.pushy[this.attachments[i].child] - this.attachments[i].parent.y;
@@ -12624,7 +13122,7 @@ package pb2_re34_fla
             {
                if(this.wa_friction[i])
                {
-                  this.temp = this.graphics_3d_front.addChildAt(new water(),this.graphics_3d_front.numChildren);
+                  this.temp = this.graphics_3d_front.addChildAt(this.waters[i],this.graphics_3d_front.numChildren);
                   this.waters[i] = this.temp;
                   this.NoMouse(this.temp);
                   this.temp.x = this.wax[i];
@@ -13670,6 +14168,16 @@ package pb2_re34_fla
                   loadmap_stage = 1804;
                }
                loadmap_stage = 19;
+               i = 0;
+               while(i < this.triggerstotal)
+               {
+                  if(this.triggers[i].execute)
+                  {
+                     this.EXEC_TRIGGER(i);
+                  }
+                  i++;
+               }
+               loadmap_stage = 20;
                this.GCTime();
             }
             else
@@ -13892,11 +14400,10 @@ package pb2_re34_fla
       {
          /*
           * Decompilation error
-          * Code may be obfuscated
-          * Tip: You can try enabling "Deobfuscate code" option in Settings
-          * Error type: ExecutionException (java.lang.StackOverflowError)
+          * Timeout (1 minute) was reached
+          * Instruction count: 38797
           */
-         throw new flash.errors.IllegalOperationError("Not decompiled due to error");
+         throw new flash.errors.IllegalOperationError("Not decompiled due to timeout");
       }
       
       public function SpawnLevelLogicErrorIfNeeded(param1:Error, param2:String) : void
@@ -14113,6 +14620,7 @@ package pb2_re34_fla
       public function create_vehicle(param1:MovieClip, param2:Number, param3:Number) : void
       {
          this.vehicles[this.vehiclestotal] = param1;
+         param1.ondestroyed = -1;
          param1.gotoAndStop(2);
          param1.typ = param2;
          param1.dead = false;
@@ -14515,49 +15023,52 @@ package pb2_re34_fla
             {
                if(!this.mens[param1].brk_legs)
                {
-                  if(this.mens[param1].armored == 2)
+                  if(this.limb_breaking_allowed)
                   {
-                     this.PlaySound(this.s_metal_gib,this.ax[this.mens[param1].b_toe],this.ay[this.mens[param1].b_toe]);
-                  }
-                  else
-                  {
-                     this.PlaySound(this.s_blood_leg_arm,this.ax[this.mens[param1].b_toe],this.ay[this.mens[param1].b_toe]);
-                  }
-                  this.mens[param1].brk_legs = true;
-                  if(this.VIOLENCE)
-                  {
-                     this.RestoreLimbColor(this.mens[param1].leg1.middle);
-                     this.RestoreLimbColor(this.mens[param1].leg2.middle);
-                     this.mens[param1].leg1.lower.visible = false;
-                     this.mens[param1].leg2.lower.visible = false;
-                     this.mens[param1].leg1.middle.gotoAndStop(30);
-                     this.mens[param1].leg2.middle.gotoAndStop(30);
-                     this.mens[param1].leg1.middle.transform.colorTransform = new ColorTransform(this.mens[param1].blood_red,this.mens[param1].blood_green,this.mens[param1].blood_blue,1,0,0,0,0);
-                     this.mens[param1].leg2.middle.transform.colorTransform = new ColorTransform(this.mens[param1].blood_red,this.mens[param1].blood_green,this.mens[param1].blood_blue,1,0,0,0,0);
-                  }
-                  this.arad[this.mens[param1].b_leg1] *= 0.3;
-                  this.arad[this.mens[param1].b_leg2] *= 0.3;
-                  this.chdef[this.mens[param1].ch_leg1_max] = 20 * this.mens[param1].scale;
-                  this.chdef[this.mens[param1].ch_leg2_max] = 20 * this.mens[param1].scale;
-                  this.chio[this.mens[param1].ch_leg1_damp] = -1;
-                  this.chio[this.mens[param1].ch_leg2_damp] = -1;
-                  this.chdef[this.mens[param1].ch_body_ang1] *= 0.6;
-                  this.chdef[this.mens[param1].ch_body_ang2] *= 0.6;
-                  this.effcolor = param1;
-                  this.FlowAt(this.ax[this.mens[param1].b_leg1],this.ay[this.mens[param1].b_leg1] - Math.random() * 20,0,-2 + Math.random() * 4,-2 + Math.random() * 4,6);
-                  this.FlowAt(this.ax[this.mens[param1].b_leg1],this.ay[this.mens[param1].b_leg1] - Math.random() * 20,0,-2 + Math.random() * 4,-2 + Math.random() * 4,6);
-                  this.MakeDying(this.mens[param1]);
-                  if(this.MP_mode & this.MP_giveguns)
-                  {
-                     if(this.mens[param1].hea > 0)
+                     if(this.mens[param1].armored == 2)
                      {
-                        if(this.mens[param1].isplayer)
+                        this.PlaySound(this.s_metal_gib,this.ax[this.mens[param1].b_toe],this.ay[this.mens[param1].b_toe]);
+                     }
+                     else
+                     {
+                        this.PlaySound(this.s_blood_leg_arm,this.ax[this.mens[param1].b_toe],this.ay[this.mens[param1].b_toe]);
+                     }
+                     this.mens[param1].brk_legs = true;
+                     if(this.VIOLENCE)
+                     {
+                        this.RestoreLimbColor(this.mens[param1].leg1.middle);
+                        this.RestoreLimbColor(this.mens[param1].leg2.middle);
+                        this.mens[param1].leg1.lower.visible = false;
+                        this.mens[param1].leg2.lower.visible = false;
+                        this.mens[param1].leg1.middle.gotoAndStop(30);
+                        this.mens[param1].leg2.middle.gotoAndStop(30);
+                        this.mens[param1].leg1.middle.transform.colorTransform = new ColorTransform(this.mens[param1].blood_red,this.mens[param1].blood_green,this.mens[param1].blood_blue,1,0,0,0,0);
+                        this.mens[param1].leg2.middle.transform.colorTransform = new ColorTransform(this.mens[param1].blood_red,this.mens[param1].blood_green,this.mens[param1].blood_blue,1,0,0,0,0);
+                     }
+                     this.arad[this.mens[param1].b_leg1] *= 0.3;
+                     this.arad[this.mens[param1].b_leg2] *= 0.3;
+                     this.chdef[this.mens[param1].ch_leg1_max] = 20 * this.mens[param1].scale;
+                     this.chdef[this.mens[param1].ch_leg2_max] = 20 * this.mens[param1].scale;
+                     this.chio[this.mens[param1].ch_leg1_damp] = -1;
+                     this.chio[this.mens[param1].ch_leg2_damp] = -1;
+                     this.chdef[this.mens[param1].ch_body_ang1] *= 0.6;
+                     this.chdef[this.mens[param1].ch_body_ang2] *= 0.6;
+                     this.effcolor = param1;
+                     this.FlowAt(this.ax[this.mens[param1].b_leg1],this.ay[this.mens[param1].b_leg1] - Math.random() * 20,0,-2 + Math.random() * 4,-2 + Math.random() * 4,6);
+                     this.FlowAt(this.ax[this.mens[param1].b_leg1],this.ay[this.mens[param1].b_leg1] - Math.random() * 20,0,-2 + Math.random() * 4,-2 + Math.random() * 4,6);
+                     this.MakeDying(this.mens[param1]);
+                     if(this.MP_mode & this.MP_giveguns)
+                     {
+                        if(this.mens[param1].hea > 0)
                         {
-                           if(this.mens[param1].lastshotby == this.MP_myid)
+                           if(this.mens[param1].isplayer)
                            {
-                              if(this.mens[param1].team != this.mens[this.MP_myid])
+                              if(this.mens[param1].lastshotby == this.MP_myid)
                               {
-                                 this.ExpTask(this.EXP_TYPE_BREAK_ALIVE_PLAYERS_LEGS_IN_APPROVED,this.mens[param1].nick);
+                                 if(this.mens[param1].team != this.mens[this.MP_myid])
+                                 {
+                                    this.ExpTask(this.EXP_TYPE_BREAK_ALIVE_PLAYERS_LEGS_IN_APPROVED,this.mens[param1].nick);
+                                 }
                               }
                            }
                         }
@@ -14586,52 +15097,55 @@ package pb2_re34_fla
             {
                if(!this.mens[param1].brk_arms)
                {
-                  if(this.mens[param1].armored == 2)
+                  if(this.limb_breaking_allowed)
                   {
-                     this.PlaySound(this.s_metal_gib,this.ax[this.mens[param1].b_toe],this.ay[this.mens[param1].b_toe]);
-                  }
-                  else
-                  {
-                     this.PlaySound(this.s_blood_leg_arm,this.ax[this.mens[param1].b_body],this.ay[this.mens[param1].b_body]);
-                  }
-                  this.mens[param1].brk_arms = true;
-                  if(this.VIOLENCE)
-                  {
-                     this.RestoreLimbColor(this.mens[param1].arm1.lower);
-                     this.RestoreLimbColor(this.mens[param1].arm2.lower);
-                     this.mens[param1].arm1.lower.gotoAndStop(20);
-                     this.mens[param1].arm2.lower.gotoAndStop(20);
-                     if(this.mens[param1].arm1.lower.psi != null)
+                     if(this.mens[param1].armored == 2)
                      {
-                        this.mens[param1].arm1.lower.psi.visible = false;
+                        this.PlaySound(this.s_metal_gib,this.ax[this.mens[param1].b_toe],this.ay[this.mens[param1].b_toe]);
                      }
-                     if(this.mens[param1].arm2.lower.psi != null)
+                     else
                      {
-                        this.mens[param1].arm2.lower.psi.visible = false;
+                        this.PlaySound(this.s_blood_leg_arm,this.ax[this.mens[param1].b_body],this.ay[this.mens[param1].b_body]);
                      }
-                  }
-                  this.arad[this.mens[param1].b_arm1] *= 0.4;
-                  this.arad[this.mens[param1].b_arm2] *= 0.4;
-                  if(this.VIOLENCE)
-                  {
-                     this.mens[param1].arm1.lower.transform.colorTransform = new ColorTransform(this.mens[param1].blood_red,this.mens[param1].blood_green,this.mens[param1].blood_blue,1,0,0,0,0);
-                     this.mens[param1].arm2.lower.transform.colorTransform = new ColorTransform(this.mens[param1].blood_red,this.mens[param1].blood_green,this.mens[param1].blood_blue,1,0,0,0,0);
-                  }
-                  this.effcolor = param1;
-                  this.FlowAt(this.ax[this.mens[param1].b_arm1],this.ay[this.mens[param1].b_arm1],0,-2 + Math.random() * 4,-2 + Math.random() * 4,6);
-                  this.FlowAt(this.ax[this.mens[param1].b_arm2],this.ay[this.mens[param1].b_arm2],0,-2 + Math.random() * 4,-2 + Math.random() * 4,6);
-                  this.MakeDying(this.mens[param1]);
-                  if(this.MP_mode & this.MP_giveguns)
-                  {
-                     if(this.mens[param1].hea > 0)
+                     this.mens[param1].brk_arms = true;
+                     if(this.VIOLENCE)
                      {
-                        if(this.mens[param1].isplayer)
+                        this.RestoreLimbColor(this.mens[param1].arm1.lower);
+                        this.RestoreLimbColor(this.mens[param1].arm2.lower);
+                        this.mens[param1].arm1.lower.gotoAndStop(20);
+                        this.mens[param1].arm2.lower.gotoAndStop(20);
+                        if(this.mens[param1].arm1.lower.psi != null)
                         {
-                           if(this.mens[param1].lastshotby == this.MP_myid)
+                           this.mens[param1].arm1.lower.psi.visible = false;
+                        }
+                        if(this.mens[param1].arm2.lower.psi != null)
+                        {
+                           this.mens[param1].arm2.lower.psi.visible = false;
+                        }
+                     }
+                     this.arad[this.mens[param1].b_arm1] *= 0.4;
+                     this.arad[this.mens[param1].b_arm2] *= 0.4;
+                     if(this.VIOLENCE)
+                     {
+                        this.mens[param1].arm1.lower.transform.colorTransform = new ColorTransform(this.mens[param1].blood_red,this.mens[param1].blood_green,this.mens[param1].blood_blue,1,0,0,0,0);
+                        this.mens[param1].arm2.lower.transform.colorTransform = new ColorTransform(this.mens[param1].blood_red,this.mens[param1].blood_green,this.mens[param1].blood_blue,1,0,0,0,0);
+                     }
+                     this.effcolor = param1;
+                     this.FlowAt(this.ax[this.mens[param1].b_arm1],this.ay[this.mens[param1].b_arm1],0,-2 + Math.random() * 4,-2 + Math.random() * 4,6);
+                     this.FlowAt(this.ax[this.mens[param1].b_arm2],this.ay[this.mens[param1].b_arm2],0,-2 + Math.random() * 4,-2 + Math.random() * 4,6);
+                     this.MakeDying(this.mens[param1]);
+                     if(this.MP_mode & this.MP_giveguns)
+                     {
+                        if(this.mens[param1].hea > 0)
+                        {
+                           if(this.mens[param1].isplayer)
                            {
-                              if(this.mens[param1].team != this.mens[this.MP_myid])
+                              if(this.mens[param1].lastshotby == this.MP_myid)
                               {
-                                 this.ExpTask(this.EXP_TYPE_BREAK_ALIVE_PLAYERS_ARMS_IN_APPROVED,this.mens[param1].nick);
+                                 if(this.mens[param1].team != this.mens[this.MP_myid])
+                                 {
+                                    this.ExpTask(this.EXP_TYPE_BREAK_ALIVE_PLAYERS_ARMS_IN_APPROVED,this.mens[param1].nick);
+                                 }
                               }
                            }
                         }
@@ -14652,54 +15166,57 @@ package pb2_re34_fla
             {
                if(!this.mens[param1].brk_body)
                {
-                  this.mens[param1].brk_body = true;
-                  if(this.mens[param1].armored == 2)
+                  if(this.limb_breaking_allowed)
                   {
-                     this.PlaySound(this.s_metal_gib,this.ax[this.mens[param1].b_toe],this.ay[this.mens[param1].b_toe]);
-                  }
-                  else if(Math.random() > 0.5)
-                  {
-                     this.PlaySound(this.s_blood_body,this.ax[this.mens[param1].b_body],this.ay[this.mens[param1].b_body]);
-                  }
-                  else
-                  {
-                     this.PlaySound(this.s_blood_body2,this.ax[this.mens[param1].b_body],this.ay[this.mens[param1].b_body]);
-                  }
-                  if(this.mens[param1].team != this.mens[this.MP_myid].team)
-                  {
-                     this.incBadge(15);
-                  }
-                  if(this.VIOLENCE || this.MP_mode)
-                  {
-                     this.RestoreLimbColor(this.mens[param1].body);
-                     this.chio[this.mens[param1].ch_body] = -1;
-                     this.chio[this.mens[param1].ch_spine] = -1;
-                     this.chio[this.mens[param1].ch_body_ang1] = -1;
-                     this.chio[this.mens[param1].ch_body_ang2] = -1;
-                     this.mens[param1].toe.bloddy.visible = true;
-                     this.mens[param1].body.gotoAndStop(5);
-                  }
-                  this.hurt_x4 = (this.ax[this.mens[param1].b_toe] + this.ax[this.mens[param1].b_body]) / 2;
-                  this.hurt_y4 = (this.ay[this.mens[param1].b_toe] + this.ay[this.mens[param1].b_body]) / 2;
-                  this.hurt_xx2 = (this.atox[this.mens[param1].b_toe] + this.atox[this.mens[param1].b_body]) / 2;
-                  this.hurt_yy2 = (this.atoy[this.mens[param1].b_toe] + this.atoy[this.mens[param1].b_body]) / 2;
-                  if(this.VIOLENCE || this.MP_mode)
-                  {
-                     this.mens[param1].b_brk1 = this.CreatePoint(this.hurt_x4,this.hurt_y4,(this.hurt_xx2 + this.atox[this.mens[param1].b_body]) / 2,(this.hurt_yy2 + this.atoy[this.mens[param1].b_body]) / 2,7,false,1,param1);
-                     this.mens[param1].b_brk2 = this.CreatePoint(this.hurt_x4,this.hurt_y4,(this.hurt_xx2 + this.atox[this.mens[param1].b_toe]) / 2,(this.hurt_yy2 + this.atoy[this.mens[param1].b_toe]) / 2,7,false,1,param1);
-                     this.mens[param1].ch_brk1 = this.Connect(this.mens[param1].b_toe,this.mens[param1].b_brk2,0,this.chdef[this.mens[param1].ch_body] * 0.75,-1);
-                     this.mens[param1].ch_brk2 = this.Connect(this.mens[param1].b_body,this.mens[param1].b_brk1,0,this.chdef[this.mens[param1].ch_body] * 0.75,-1);
-                     this.mens[param1].body.transform.colorTransform = new ColorTransform(this.mens[param1].blood_red,this.mens[param1].blood_green,this.mens[param1].blood_blue,1,0,0,0,0);
-                     this.mens[param1].toe.bloddy.transform.colorTransform = new ColorTransform(this.mens[param1].blood_red,this.mens[param1].blood_green,this.mens[param1].blood_blue,1,0,0,0,0);
-                  }
-                  this.effcolor = param1;
-                  this.FlowAt(this.ax[this.mens[param1].b_toe],this.ay[this.mens[param1].b_toe] - Math.random() * 15,0,-6 + Math.random() * 12,-6 + Math.random() * 12,7);
-                  this.FlowAt(this.ax[this.mens[param1].b_toe],this.ay[this.mens[param1].b_toe] - Math.random() * 15,0,-6 + Math.random() * 12,-6 + Math.random() * 12,7);
-                  this.FlowAt(this.ax[this.mens[param1].b_toe],this.ay[this.mens[param1].b_toe] - Math.random() * 15,0,-6 + Math.random() * 12,-6 + Math.random() * 12,7);
-                  this.mens[param1].dying = true;
-                  if(this.mens[param1].hea > 0)
-                  {
-                     this.mens[param1].hea = 0;
+                     this.mens[param1].brk_body = true;
+                     if(this.mens[param1].armored == 2)
+                     {
+                        this.PlaySound(this.s_metal_gib,this.ax[this.mens[param1].b_toe],this.ay[this.mens[param1].b_toe]);
+                     }
+                     else if(Math.random() > 0.5)
+                     {
+                        this.PlaySound(this.s_blood_body,this.ax[this.mens[param1].b_body],this.ay[this.mens[param1].b_body]);
+                     }
+                     else
+                     {
+                        this.PlaySound(this.s_blood_body2,this.ax[this.mens[param1].b_body],this.ay[this.mens[param1].b_body]);
+                     }
+                     if(this.mens[param1].team != this.mens[this.MP_myid].team)
+                     {
+                        this.incBadge(15);
+                     }
+                     if(this.VIOLENCE || this.MP_mode)
+                     {
+                        this.RestoreLimbColor(this.mens[param1].body);
+                        this.chio[this.mens[param1].ch_body] = -1;
+                        this.chio[this.mens[param1].ch_spine] = -1;
+                        this.chio[this.mens[param1].ch_body_ang1] = -1;
+                        this.chio[this.mens[param1].ch_body_ang2] = -1;
+                        this.mens[param1].toe.bloddy.visible = true;
+                        this.mens[param1].body.gotoAndStop(5);
+                     }
+                     this.hurt_x4 = (this.ax[this.mens[param1].b_toe] + this.ax[this.mens[param1].b_body]) / 2;
+                     this.hurt_y4 = (this.ay[this.mens[param1].b_toe] + this.ay[this.mens[param1].b_body]) / 2;
+                     this.hurt_xx2 = (this.atox[this.mens[param1].b_toe] + this.atox[this.mens[param1].b_body]) / 2;
+                     this.hurt_yy2 = (this.atoy[this.mens[param1].b_toe] + this.atoy[this.mens[param1].b_body]) / 2;
+                     if(this.VIOLENCE || this.MP_mode)
+                     {
+                        this.mens[param1].b_brk1 = this.CreatePoint(this.hurt_x4,this.hurt_y4,(this.hurt_xx2 + this.atox[this.mens[param1].b_body]) / 2,(this.hurt_yy2 + this.atoy[this.mens[param1].b_body]) / 2,7,false,1,param1);
+                        this.mens[param1].b_brk2 = this.CreatePoint(this.hurt_x4,this.hurt_y4,(this.hurt_xx2 + this.atox[this.mens[param1].b_toe]) / 2,(this.hurt_yy2 + this.atoy[this.mens[param1].b_toe]) / 2,7,false,1,param1);
+                        this.mens[param1].ch_brk1 = this.Connect(this.mens[param1].b_toe,this.mens[param1].b_brk2,0,this.chdef[this.mens[param1].ch_body] * 0.75,-1);
+                        this.mens[param1].ch_brk2 = this.Connect(this.mens[param1].b_body,this.mens[param1].b_brk1,0,this.chdef[this.mens[param1].ch_body] * 0.75,-1);
+                        this.mens[param1].body.transform.colorTransform = new ColorTransform(this.mens[param1].blood_red,this.mens[param1].blood_green,this.mens[param1].blood_blue,1,0,0,0,0);
+                        this.mens[param1].toe.bloddy.transform.colorTransform = new ColorTransform(this.mens[param1].blood_red,this.mens[param1].blood_green,this.mens[param1].blood_blue,1,0,0,0,0);
+                     }
+                     this.effcolor = param1;
+                     this.FlowAt(this.ax[this.mens[param1].b_toe],this.ay[this.mens[param1].b_toe] - Math.random() * 15,0,-6 + Math.random() * 12,-6 + Math.random() * 12,7);
+                     this.FlowAt(this.ax[this.mens[param1].b_toe],this.ay[this.mens[param1].b_toe] - Math.random() * 15,0,-6 + Math.random() * 12,-6 + Math.random() * 12,7);
+                     this.FlowAt(this.ax[this.mens[param1].b_toe],this.ay[this.mens[param1].b_toe] - Math.random() * 15,0,-6 + Math.random() * 12,-6 + Math.random() * 12,7);
+                     this.mens[param1].dying = true;
+                     if(this.mens[param1].hea > 0)
+                     {
+                        this.mens[param1].hea = 0;
+                     }
                   }
                }
             }
@@ -14726,35 +15243,38 @@ package pb2_re34_fla
             {
                if(!this.mens[param1].brk_head)
                {
-                  if(this.mens[param1].armored == 2)
+                  if(this.limb_breaking_allowed)
                   {
-                     this.PlaySound(this.s_metal_gib,this.ax[this.mens[param1].b_toe],this.ay[this.mens[param1].b_toe]);
+                     if(this.mens[param1].armored == 2)
+                     {
+                        this.PlaySound(this.s_metal_gib,this.ax[this.mens[param1].b_toe],this.ay[this.mens[param1].b_toe]);
+                     }
+                     else if(Math.random() > 0.5)
+                     {
+                        this.PlaySound(this.s_blood_head,this.ax[this.mens[param1].b_body],this.ay[this.mens[param1].b_body]);
+                     }
+                     else
+                     {
+                        this.PlaySound(this.s_blood_head2,this.ax[this.mens[param1].b_body],this.ay[this.mens[param1].b_body]);
+                     }
+                     if(this.VIOLENCE)
+                     {
+                        this.RestoreLimbColor(this.mens[param1].head);
+                        this.mens[param1].head.gotoAndStop(10);
+                        this.mens[param1].head.transform.colorTransform = new ColorTransform(this.mens[param1].blood_red,this.mens[param1].blood_green,this.mens[param1].blood_blue,1,0,0,0,0);
+                     }
+                     this.mens[param1].brk_head = true;
+                     if(this.mens[param1].hea > 0)
+                     {
+                        this.mens[param1].hea = 0;
+                     }
+                     this.arad[this.mens[param1].b_head_start] *= 0.5;
+                     this.arad[this.mens[param1].b_head_end] *= 0.1;
+                     this.effcolor = param1;
+                     this.FlowAt(this.ax[this.mens[param1].b_head_start],this.ay[this.mens[param1].b_head_start] - Math.random() * 5,0,-30 + Math.random() * 60,-30 + Math.random() * 60 - 5,6);
+                     this.FlowAt(this.ax[this.mens[param1].b_head_start],this.ay[this.mens[param1].b_head_start] - Math.random() * 5,0,-30 + Math.random() * 60,-30 + Math.random() * 60 - 10,6);
+                     this.FlowAt(this.ax[this.mens[param1].b_head_start],this.ay[this.mens[param1].b_head_start] - Math.random() * 5,0,-40 + Math.random() * 80,-40 + Math.random() * 80 - 10,8);
                   }
-                  else if(Math.random() > 0.5)
-                  {
-                     this.PlaySound(this.s_blood_head,this.ax[this.mens[param1].b_body],this.ay[this.mens[param1].b_body]);
-                  }
-                  else
-                  {
-                     this.PlaySound(this.s_blood_head2,this.ax[this.mens[param1].b_body],this.ay[this.mens[param1].b_body]);
-                  }
-                  if(this.VIOLENCE)
-                  {
-                     this.RestoreLimbColor(this.mens[param1].head);
-                     this.mens[param1].head.gotoAndStop(10);
-                     this.mens[param1].head.transform.colorTransform = new ColorTransform(this.mens[param1].blood_red,this.mens[param1].blood_green,this.mens[param1].blood_blue,1,0,0,0,0);
-                  }
-                  this.mens[param1].brk_head = true;
-                  if(this.mens[param1].hea > 0)
-                  {
-                     this.mens[param1].hea = 0;
-                  }
-                  this.arad[this.mens[param1].b_head_start] *= 0.5;
-                  this.arad[this.mens[param1].b_head_end] *= 0.1;
-                  this.effcolor = param1;
-                  this.FlowAt(this.ax[this.mens[param1].b_head_start],this.ay[this.mens[param1].b_head_start] - Math.random() * 5,0,-30 + Math.random() * 60,-30 + Math.random() * 60 - 5,6);
-                  this.FlowAt(this.ax[this.mens[param1].b_head_start],this.ay[this.mens[param1].b_head_start] - Math.random() * 5,0,-30 + Math.random() * 60,-30 + Math.random() * 60 - 10,6);
-                  this.FlowAt(this.ax[this.mens[param1].b_head_start],this.ay[this.mens[param1].b_head_start] - Math.random() * 5,0,-40 + Math.random() * 80,-40 + Math.random() * 80 - 10,8);
                }
             }
             else if(this.mens[param1].brk_head)
@@ -16630,7 +17150,7 @@ package pb2_re34_fla
             {
                if(this.mens[param1].curwea == -1)
                {
-                  if(Boolean(this.EASY_MODE && this.mens[param1].team != this.mens[this.MP_myid].team) && Boolean(this.mens[param1].dying) || this.NO_PSI)
+                  if(Boolean(this.EASY_MODE && this.mens[param1].team != this.mens[this.MP_myid].team) && Boolean(this.mens[param1].dying) || Boolean(this.mens[param1].no_psi))
                   {
                      this.mens[param1].arm1.lower.psi.visible = false;
                      this.mens[param1].arm2.lower.psi.visible = false;
@@ -19889,6 +20409,7 @@ package pb2_re34_fla
                                     {
                                        if(this.mens[int(this.array3[0])])
                                        {
+                                          this.mens[int(this.array3[0])].change_gun = int(this.array3[3]);
                                           this.mens[int(this.array3[0])].mp_must_shoot_once = getTimer();
                                        }
                                     }
@@ -19903,6 +20424,7 @@ package pb2_re34_fla
                                     {
                                        if(this.mens[int(this.array3[0])])
                                        {
+                                          this.mens[int(this.array3[0])].change_gun = int(this.array3[4]);
                                           this.mens[int(this.array3[0])].mp_shot_correct = {
                                              "x":Number(this.array3[1]),
                                              "y":Number(this.array3[2]),
@@ -20462,9 +20984,12 @@ package pb2_re34_fla
                               param1.stability -= this.Math_abs(param1.toy - param11) * 0.2;
                            }
                         }
-                        else if(this.Math_abs(param1.toy - param11) > 17)
+                        else if(this.Math_abs(param1.toy - param11) > 17 * this.fall_impact_height)
                         {
-                           param1.stability -= this.Math_abs(param1.toy - param11) * 0.05;
+                           if(!this.fall_impact_stability)
+                           {
+                              param1.stability -= this.Math_abs(param1.toy - param11) * 0.05;
+                           }
                         }
                         if(this.Math_abs(param1.toy - param11) * this.GLOBAL_FALL_SENSITIVITY_MULT > 17)
                         {
@@ -20678,7 +21203,15 @@ package pb2_re34_fla
          }
          else
          {
-            if(param1.team != this.mens[this.MP_myid].team || !this.PLAZMA_GAME)
+            if(param1.hp_gui_enabled != -1)
+            {
+               param1.gui.visible = param1.hp_gui_enabled;
+               if(param1.hea > 0)
+               {
+                  param1.gui.alpha = 1;
+               }
+            }
+            else if(param1.team != this.mens[this.MP_myid].team || !this.PLAZMA_GAME)
             {
                param1.gui.visible = false;
             }
@@ -22754,6 +23287,14 @@ package pb2_re34_fla
                            this.LOW_HPS = false;
                         }
                      }
+                     if(this.gamechat_input_text == "bot 1pro")
+                     {
+                        this.MP_half_bot = true;
+                        if(this.MP_mode)
+                        {
+                           this.PRO_BOTS = true;
+                        }
+                     }
                      if(this.gamechat_input_text == "bot 0")
                      {
                         this.MP_half_bot = false;
@@ -22791,12 +23332,6 @@ package pb2_re34_fla
                      {
                         stage.frameRate = 50;
                         this.DialogSay("You set FPS Limit to 50","#00FF00");
-                        this.ok = false;
-                     }
-                     if(this.gamechat_input_text == "-fps 90")
-                     {
-                        stage.frameRate = 90;
-                        this.DialogSay("Lin : Current FPS :  90 , Note: Flash Player may not support","#00FF00");
                         this.ok = false;
                      }
                      if(this.gamechat_input_text.substr(0,5) == "-ping")
@@ -23920,10 +24455,15 @@ package pb2_re34_fla
                               {
                                  if(this.doors[this.i].h == this.regions[this.i2].h)
                                  {
-                                    if(this.regions[this.i2].use_target != -1)
+                                    if(this.regions[this.i2].use_target != -1 && !this.regions[this.i2].uses_timer)
                                     {
                                        this.triggers[this.regions[this.i2].use_target].forcehyperjump = false;
                                        this.EXEC_TRIGGER(this.regions[this.i2].use_target);
+                                    }
+                                    else if(this.regions[this.i2].use_target != -1 && Boolean(this.regions[this.i2].uses_timer))
+                                    {
+                                       this.timers[this.regions[this.i2].use_target].forcehyperjump = false;
+                                       this.timers[this.regions[this.i2].use_target].enabledd = true;
                                     }
                                  }
                               }
@@ -24024,6 +24564,11 @@ package pb2_re34_fla
                   this.pushy[this.attachments[_loc3_].child] = this.doors[param1].y + this.attachments[_loc3_].dy;
                   this.pushw[this.attachments[_loc3_].child] = this.doors[param1].x + this.attachments[_loc3_].dx2;
                   this.pushh[this.attachments[_loc3_].child] = this.doors[param1].y + this.attachments[_loc3_].dy2;
+               }
+               else if(this.attachments[_loc3_].type == 5)
+               {
+                  this.wax[this.attachments[_loc3_].id] = this.attachments[_loc3_].child.x = this.doors[param1].x + this.attachments[_loc3_].dx;
+                  this.way[this.attachments[_loc3_].id] = this.attachments[_loc3_].child.y = this.doors[param1].y + this.attachments[_loc3_].dy;
                }
             }
             _loc3_++;
@@ -24251,7 +24796,7 @@ package pb2_re34_fla
                                           {
                                              if(this.puls[_loc4_].cclass == 0 || this.puls[_loc4_].currentFrame == 14)
                                              {
-                                                if(this.Dist2D(this.puls[_loc1_].x,this.puls[_loc1_].y,this.puls[_loc4_].x,this.puls[_loc4_].y) < 30)
+                                                if(this.Dist2D(this.puls[_loc1_].x,this.puls[_loc1_].y,this.puls[_loc4_].x,this.puls[_loc4_].y) < this.reflect_distance)
                                                 {
                                                    if(this.puls[_loc4_].currentFrame == 14)
                                                    {
@@ -25033,6 +25578,36 @@ package pb2_re34_fla
                               }
                            }
                            this.ok = true;
+                           _loc4_ = 0;
+                           while(_loc4_ < this.regionstotal)
+                           {
+                              if(this.regions[_loc4_].use_on == 16)
+                              {
+                                 if(this.puls[_loc1_].x > this.regions[_loc4_].x)
+                                 {
+                                    if(this.puls[_loc1_].x < this.regions[_loc4_].x + this.regions[_loc4_].w)
+                                    {
+                                       if(this.puls[_loc1_].y > this.regions[_loc4_].y)
+                                       {
+                                          if(this.puls[_loc1_].y < this.regions[_loc4_].y + this.regions[_loc4_].h)
+                                          {
+                                             if(this.regions[_loc4_].use_target != -1 && !this.regions[_loc4_].uses_timer)
+                                             {
+                                                this.triggers[this.regions[_loc4_].use_target].forcehyperjump = false;
+                                                this.EXEC_TRIGGER(this.regions[_loc4_].use_target);
+                                             }
+                                             else if(Boolean(this.regions[_loc4_].use_target != -1) && Boolean(this.regions[_loc4_].uses_timer) && !this.timers[this.regions[_loc4_].use_target].enabledd)
+                                             {
+                                                this.timers[this.regions[_loc4_].use_target].forcehyperjump = false;
+                                                this.timers[this.regions[_loc4_].use_target].enabledd = true;
+                                             }
+                                          }
+                                       }
+                                    }
+                                 }
+                              }
+                              _loc4_++;
+                           }
                            _loc4_ = 0;
                            while(_loc4_ < this.watertotal)
                            {
@@ -28022,7 +28597,8 @@ package pb2_re34_fla
                                  {
                                     if(this.mc.y - 41 < this.regions[this.i2].y + this.regions[this.i2].h)
                                     {
-                                       if(Boolean(this.regions[this.i2].use_on == 1 && (i == this.MP_myid && this.key_pick && this.mc.incar == -1) || this.regions[this.i2].use_on == 2 && this.mc.incar == -1 || this.regions[this.i2].use_on == 3 && this.mc.incar != -1 || this.regions[this.i2].use_on == 4 || (this.regions[this.i2].use_on == 6 || this.regions[this.i2].use_on == 7) && this.mc.isplayer && (!this.MP_mode || i == this.MP_myid) && this.mc.hea > 0 || this.regions[this.i2].use_on == 9 && (i == this.MP_myid && this.key_pick && this.mc.team == 12 && this.mc.incar == -1) || this.regions[this.i2].use_on == 10 && (i == this.MP_myid && this.key_pick && this.mc.team == 13 && this.mc.incar == -1)) || Boolean(this.regions[this.i2].use_on == 13 && (i == this.MP_myid && this.mc.team == 12 && this.mc.incar == -1 && this.mc.hea > 0)) || this.regions[this.i2].use_on == 14 && (i == this.MP_myid && this.mc.team == 13 && this.mc.incar == -1 && this.mc.hea > 0))
+                                       if(Boolean(this.regions[this.i2].use_on == 1 && (i == this.MP_myid && this.key_pick && this.mc.incar == -1) || this.regions[this.i2].use_on == 2 && this.mc.incar == -1 || this.regions[this.i2].use_on == 3 && this.mc.incar != -1 || this.regions[this.i2].use_on == 4 || (this.regions[this.i2].use_on == 6 || this.regions[this.i2].use_on == 7) && this.mc.isplayer && (!this.MP_mode || i == this.MP_myid) && this.mc.hea > 0 || this.regions[this.i2].use_on == 9 && (i == this.MP_myid && this.key_pick && this.mc.team == 12 && this.mc.incar == -1) || this.regions[this.i2].use_on == 10 && (i == this.MP_myid && this.key_pick && this.mc.team == 13 && this.mc.incar == -1) || this.regions[this.i2].use_on == 13 && (i == this.MP_myid && this.mc.team == 12 && this.mc.incar == -1 && this.mc.hea > 0) || this.regions[this.i2].use_on == 14 && (i == this.MP_myid && this.mc.team == 13 && this.mc.incar == -1 && this.mc.hea > 0)) || Boolean(this.regions[this.i2].use_on == 17 && ((!this.MP_mode || this.MP_mode) && i != this
+                                       .MP_myid && this.mc.hea > 0)) || this.regions[this.i2].use_on == 18 && ((!this.MP_mode || this.MP_mode) && i != this.MP_myid && (this.mc.team != this.mens[this.MP_myid].team && this.mc.hea > 0)))
                                        {
                                           if(this.regions[this.i2].use_on == 7)
                                           {
@@ -28048,7 +28624,7 @@ package pb2_re34_fla
                                                 ++this.i3;
                                              }
                                           }
-                                          if(this.regions[this.i2].use_on == 6 || this.regions[this.i2].use_on < 6 || this.ok2 || this.regions[this.i2].use_on == 9 || this.regions[this.i2].use_on == 10 || this.regions[this.i2].use_on == 13 || this.regions[this.i2].use_on == 14)
+                                          if(this.regions[this.i2].use_on == 6 || this.regions[this.i2].use_on < 6 || this.ok2 || this.regions[this.i2].use_on == 9 || this.regions[this.i2].use_on == 10 || this.regions[this.i2].use_on == 13 || this.regions[this.i2].use_on == 14 || this.regions[this.i2].use_on == 17 || this.regions[this.i2].use_on == 18)
                                           {
                                              if(this.regions[this.i2].use_target != -1)
                                              {
@@ -28056,7 +28632,7 @@ package pb2_re34_fla
                                                 {
                                                    if(this.regions[this.i2].play_sound)
                                                    {
-                                                      if(Boolean(this.triggers[this.regions[this.i2].use_target].enabledd) && (this.triggers[this.regions[this.i2].use_target].maxcalls > 0 || this.triggers[this.regions[this.i2].use_target].maxcalls == -1))
+                                                      if(Boolean(!this.regions[this.i2].uses_timer && this.triggers[this.regions[this.i2].use_target].enabledd) && (Boolean(this.triggers[this.regions[this.i2].use_target].maxcalls > 0 || this.triggers[this.regions[this.i2].use_target].maxcalls == -1)) || Boolean(this.regions[this.i2].uses_timer) && (Boolean(this.timers[this.regions[this.i2].use_target].maxcalls > 0 || this.timers[this.regions[this.i2].use_target].maxcalls == -1)))
                                                       {
                                                          this.PlaySound(this.s_t_switch2,this.regions[this.i2].x + this.regions[this.i2].w / 2,this.regions[this.i2].y + this.regions[this.i2].h / 2);
                                                       }
@@ -28067,21 +28643,32 @@ package pb2_re34_fla
                                                    }
                                                    this.key_pick = false;
                                                 }
-                                                if(Boolean(this.MP_mode && i == this.MP_myid) && Boolean(this.triggers[this.regions[this.i2].use_target].enabledd) && (this.triggers[this.regions[this.i2].use_target].maxcalls > 0 || this.triggers[this.regions[this.i2].use_target].maxcalls == -1))
+                                                if(!this.regions[this.i2].uses_timer)
                                                 {
-                                                   this.MP_custom_events += ";exec|" + this.regions[this.i2].use_target + "#" + i + "#" + this.i2;
+                                                   if(Boolean(this.MP_mode && i == this.MP_myid) && Boolean(this.triggers[this.regions[this.i2].use_target].enabledd) && (this.triggers[this.regions[this.i2].use_target].maxcalls > 0 || this.triggers[this.regions[this.i2].use_target].maxcalls == -1))
+                                                   {
+                                                      this.MP_custom_events += ";exec|" + this.regions[this.i2].use_target + "#" + i + "#" + this.i2;
+                                                   }
                                                 }
                                                 if(!this.MP_mode || this.regions[this.i2].use_on != 1)
                                                 {
-                                                   this.TRIGGER_PLAYER_INITIATOR = i;
-                                                   this.triggers[this.regions[this.i2].use_target].forcehyperjump = false;
-                                                   this.EXEC_TRIGGER(this.regions[this.i2].use_target);
+                                                   if(!this.regions[this.i2].uses_timer)
+                                                   {
+                                                      this.TRIGGER_PLAYER_INITIATOR = i;
+                                                      this.triggers[this.regions[this.i2].use_target].forcehyperjump = false;
+                                                      this.EXEC_TRIGGER(this.regions[this.i2].use_target);
+                                                   }
+                                                   else
+                                                   {
+                                                      this.timers[this.regions[this.i2].use_target].forcehyperjump = false;
+                                                      this.timers[this.regions[this.i2].use_target].enabledd = true;
+                                                   }
                                                 }
                                                 if(this.regions[this.i2].use_on == 1 || this.regions[this.i2].use_on == 9 || this.regions[this.i2].use_on == 10)
                                                 {
                                                    if(this.regions[this.i2].mc != undefined)
                                                    {
-                                                      if(Boolean(this.triggers[this.regions[this.i2].use_target].enabledd) && (this.triggers[this.regions[this.i2].use_target].maxcalls > 0 || this.triggers[this.regions[this.i2].use_target].maxcalls == -1))
+                                                      if(Boolean(!this.regions[this.i2].uses_timer && this.triggers[this.regions[this.i2].use_target].enabledd) && (Boolean(this.triggers[this.regions[this.i2].use_target].maxcalls > 0 || this.triggers[this.regions[this.i2].use_target].maxcalls == -1)) || Boolean(this.regions[this.i2].uses_timer) && (Boolean(this.timers[this.regions[this.i2].use_target].maxcalls > 0 || this.timers[this.regions[this.i2].use_target].maxcalls == -1)))
                                                       {
                                                          this.regions[this.i2].mc.gotoAndStop(2);
                                                       }
@@ -28141,14 +28728,36 @@ package pb2_re34_fla
                            this.mc.tary = (this.mouse_y - this.game.y) / this.game_scale;
                            if(Boolean(is_firing) && this.MP_gamestate == 0)
                            {
-                              if(this.mc.act_fire == false)
+                              if(this.FIX_GUN_DESYNCHRONIZATION)
                               {
-                                 if(!this.MP_favor_the_shooter)
+                                 if(this.mc.curwea != -1)
                                  {
-                                    this.MP_custom_events += ";ss|" + this.MP_myid + "#" + this.mc.tarx + "#" + this.mc.tary;
+                                    if(this.mc.wep_pause <= 0 && Boolean(this.guns[this.mc.curwea].ready))
+                                    {
+                                       if(this.mc.act_fire == false && !this.MP_favor_the_shooter)
+                                       {
+                                          this.MP_custom_events += ";ss|" + this.MP_myid + "#" + this.mc.tarx + "#" + this.mc.tary + "#" + this.mc.curwea;
+                                       }
+                                       this.mc.act_fire = true;
+                                    }
+                                 }
+                                 else
+                                 {
+                                    if(this.mc.act_fire == false && !this.MP_favor_the_shooter)
+                                    {
+                                       this.MP_custom_events += ";ss|" + this.MP_myid + "#" + this.mc.tarx + "#" + this.mc.tary + "#" + this.mc.curwea;
+                                    }
+                                    this.mc.act_fire = true;
                                  }
                               }
-                              this.mc.act_fire = true;
+                              else
+                              {
+                                 if(this.mc.act_fire == false && !this.MP_favor_the_shooter)
+                                 {
+                                    this.MP_custom_events += ";ss|" + this.MP_myid + "#" + this.mc.tarx + "#" + this.mc.tary + "#" + -9999;
+                                 }
+                                 this.mc.act_fire = true;
+                              }
                            }
                            else
                            {
@@ -29297,7 +29906,24 @@ package pb2_re34_fla
                                        {
                                           if(!this.MP_favor_the_shooter)
                                           {
-                                             this.MP_custom_events += ";ss|" + this.MP_myid + "#" + this.mc.tarx + "#" + this.mc.tary;
+                                             if(this.FIX_GUN_DESYNCHRONIZATION)
+                                             {
+                                                if(this.mc.curwea != -1)
+                                                {
+                                                   if(this.mc.wep_pause <= 0 && Boolean(this.guns[this.mc.curwea].ready))
+                                                   {
+                                                      this.MP_custom_events += ";ss|" + this.MP_myid + "#" + this.mc.tarx + "#" + this.mc.tary + "#" + this.mc.curwea;
+                                                   }
+                                                }
+                                                else
+                                                {
+                                                   this.MP_custom_events += ";ss|" + this.MP_myid + "#" + this.mc.tarx + "#" + this.mc.tary + "#" + this.mc.curwea;
+                                                }
+                                             }
+                                             else
+                                             {
+                                                this.MP_custom_events += ";ss|" + this.MP_myid + "#" + this.mc.tarx + "#" + this.mc.tary + "#" + -9999;
+                                             }
                                           }
                                        }
                                     }
@@ -29618,6 +30244,11 @@ package pb2_re34_fla
                         }
                         if(this.mc.mp_must_shoot_once != undefined && this.mc.mp_must_shoot_once > getTimer() - 500)
                         {
+                           if(this.mc.change_gun != -9999)
+                           {
+                              this.mc.curwea = this.mc.change_gun;
+                              this.RedrawPsi(i);
+                           }
                            this.mc.act_fire = true;
                         }
                         if(Boolean(this.mc.act_fire) && this.mc.wep_pause <= 0)
@@ -29796,7 +30427,14 @@ package pb2_re34_fla
                                              if(getTimer() > this.MP_last_clear_shot_time + 150)
                                              {
                                                 this.MP_last_clear_shot_time = getTimer();
-                                                this.MP_custom_events += ";acs|" + [this.MP_myid,this.puls[this.pulscur].x,this.puls[this.pulscur].y,init_shot_rot].join("#");
+                                                if(this.FIX_GUN_DESYNCHRONIZATION)
+                                                {
+                                                   this.MP_custom_events += ";acs|" + [this.MP_myid,this.puls[this.pulscur].x,this.puls[this.pulscur].y,init_shot_rot,this.mens[this.MP_myid].curwea].join("#");
+                                                }
+                                                else
+                                                {
+                                                   this.MP_custom_events += ";acs|" + [this.MP_myid,this.puls[this.pulscur].x,this.puls[this.pulscur].y,init_shot_rot,-9999].join("#");
+                                                }
                                              }
                                           }
                                           this.puls[this.pulscur].lastin = i;
@@ -29905,6 +30543,15 @@ package pb2_re34_fla
                                                 }
                                              }
                                              this.SetAtomOriginalPosition(this.puls[this.pulscur].attached,this.ax[this.mc.b_body],this.ay[this.mc.b_body]);
+                                          }
+                                          if(this.mc2.custom_life != -1)
+                                          {
+                                             this.puls[this.pulscur].maxbulletlife *= this.mc2.custom_life;
+                                          }
+                                          if(this.mc2.custom_speed != -1)
+                                          {
+                                             this.puls[this.pulscur].spx *= this.mc2.custom_speed;
+                                             this.puls[this.pulscur].spy *= this.mc2.custom_speed;
                                           }
                                           this.nextpul();
                                           ++this.i3;
@@ -30101,6 +30748,10 @@ package pb2_re34_fla
                                        this.puls[this.pulscur].life = 0;
                                        this.puls[this.pulscur].thisis = "swords";
                                        this.puls[this.pulscur].maxbulletlife = 6;
+                                       if(this.mens[i].sword_life != -1)
+                                       {
+                                          this.puls[this.pulscur].maxbulletlife = this.mens[i].sword_life;
+                                       }
                                        this.puls[this.pulscur].cclass = 3;
                                        this.puls[this.pulscur].x = this.ax[this.mc.b_body];
                                        this.puls[this.pulscur].y = this.ay[this.mc.b_body];
@@ -30619,106 +31270,109 @@ package pb2_re34_fla
                               if(this.mens[this.i2].io)
                               {
                                  this.mc2 = this.mens[this.i2];
-                                 if(this.mc2.team != this.mc.team || this.mc.team > 0 || this.mc2.team > 0)
+                                 if(this.global_collision)
                                  {
-                                    if(this.mc2.stability > 0)
+                                    if(this.mc2.team != this.mc.team || this.mc.team > 0 || this.mc2.team > 0)
                                     {
-                                       if(this.mc2.hea > 0)
+                                       if(this.mc2.stability > 0)
                                        {
-                                          if(this.mc.x + 10 * this.mc.scale > this.mc2.x - 20 * this.mc2.scale)
+                                          if(this.mc2.hea > 0)
                                           {
-                                             if(this.mc.x - 10 * this.mc.scale < this.mc2.x + 20 * this.mc2.scale)
+                                             if(this.mc.x + 10 * this.mc.scale > this.mc2.x - 20 * this.mc2.scale)
                                              {
-                                                if(this.mc.y - this.mc.sit * this.sitmax * this.mc.scale > this.mc2.y - 82 * this.mc2.scale)
+                                                if(this.mc.x - 10 * this.mc.scale < this.mc2.x + 20 * this.mc2.scale)
                                                 {
-                                                   if(this.mc.y - 82 * this.mc.scale < this.mc2.y - this.mc2.sit * this.sitmax * this.mc2.scale)
+                                                   if(this.mc.y - this.mc.sit * this.sitmax * this.mc.scale > this.mc2.y - 82 * this.mc2.scale)
                                                    {
-                                                      cx = this.Math_abs(this.mc2.x - this.mc.x) * 2.5;
-                                                      cy = this.Math_abs(this.mc2.y - this.mc.y);
-                                                      if(this.mc.y < this.mc2.y - 82 * this.mc2.scale + this.mc.sit * this.sitmax * this.mc.scale + 32)
+                                                      if(this.mc.y - 82 * this.mc.scale < this.mc2.y - this.mc2.sit * this.sitmax * this.mc2.scale)
                                                       {
-                                                         cx = 0;
-                                                         cy = 1;
-                                                      }
-                                                      if(cx > cy)
-                                                      {
-                                                         this.u = (this.mc.x + this.mc2.x) / 2;
-                                                         this.v = (this.mc.tox * this.mc.mobility + this.mc2.tox * this.mc2.mobility) / (this.mc.mobility + this.mc2.mobility);
-                                                         if(this.mc.x < this.mc2.x)
+                                                         cx = this.Math_abs(this.mc2.x - this.mc.x) * 2.5;
+                                                         cy = this.Math_abs(this.mc2.y - this.mc.y);
+                                                         if(this.mc.y < this.mc2.y - 82 * this.mc2.scale + this.mc.sit * this.sitmax * this.mc.scale + 32)
                                                          {
-                                                            this.mc.x = this.u - 15;
-                                                            this.mc2.x = this.u + 15;
-                                                            this.mc.tox = this.v - 0.1;
-                                                            this.mc2.tox = this.v + 0.1;
+                                                            cx = 0;
+                                                            cy = 1;
+                                                         }
+                                                         if(cx > cy)
+                                                         {
+                                                            this.u = (this.mc.x + this.mc2.x) / 2;
+                                                            this.v = (this.mc.tox * this.mc.mobility + this.mc2.tox * this.mc2.mobility) / (this.mc.mobility + this.mc2.mobility);
+                                                            if(this.mc.x < this.mc2.x)
+                                                            {
+                                                               this.mc.x = this.u - 15;
+                                                               this.mc2.x = this.u + 15;
+                                                               this.mc.tox = this.v - 0.1;
+                                                               this.mc2.tox = this.v + 0.1;
+                                                            }
+                                                            else
+                                                            {
+                                                               this.mc2.x = this.u - 15;
+                                                               this.mc.x = this.u + 15;
+                                                               this.mc2.tox = this.v - 0.1;
+                                                               this.mc.tox = this.v + 0.1;
+                                                            }
                                                          }
                                                          else
                                                          {
-                                                            this.mc2.x = this.u - 15;
-                                                            this.mc.x = this.u + 15;
-                                                            this.mc2.tox = this.v - 0.1;
-                                                            this.mc.tox = this.v + 0.1;
-                                                         }
-                                                      }
-                                                      else
-                                                      {
-                                                         this.u = (this.mc.y - (82 - this.mc.sit * this.sitmax) * this.mc.scale / 2 + this.mc2.y - (82 - this.mc2.sit * this.sitmax) * this.mc2.scale / 2) / 2;
-                                                         this.v = (this.mc.toy * this.mc.mobility + this.mc2.toy * this.mc2.mobility) / (this.mc.mobility + this.mc2.mobility);
-                                                         if(this.mc.y < this.mc2.y)
-                                                         {
-                                                            if(this.mc.toy >= this.mc2.toy)
+                                                            this.u = (this.mc.y - (82 - this.mc.sit * this.sitmax) * this.mc.scale / 2 + this.mc2.y - (82 - this.mc2.sit * this.sitmax) * this.mc2.scale / 2) / 2;
+                                                            this.v = (this.mc.toy * this.mc.mobility + this.mc2.toy * this.mc2.mobility) / (this.mc.mobility + this.mc2.mobility);
+                                                            if(this.mc.y < this.mc2.y)
                                                             {
-                                                               this.mc.y = this.u + this.mc.sit * this.sitmax / 2 * this.mc.scale;
-                                                               if(!this.mc2.stand)
+                                                               if(this.mc.toy >= this.mc2.toy)
                                                                {
-                                                                  this.mc2.y = this.u + 82 * this.mc2.scale - this.mc.sit * this.sitmax / 2 * this.mc.scale;
+                                                                  this.mc.y = this.u + this.mc.sit * this.sitmax / 2 * this.mc.scale;
+                                                                  if(!this.mc2.stand)
+                                                                  {
+                                                                     this.mc2.y = this.u + 82 * this.mc2.scale - this.mc.sit * this.sitmax / 2 * this.mc.scale;
+                                                                  }
+                                                                  this.mc.toy = this.v;
+                                                                  this.mc2.toy = this.v;
+                                                                  if(!this.mc.stand)
+                                                                  {
+                                                                     this.mc.stand = true;
+                                                                     this.x4 = this.mc2.tox;
+                                                                     this.mc.tox += (this.x4 / 6 - this.mc.tox * 1 / 6) * this.thispulspeed;
+                                                                     if(this.mc.tox > this.x4 + 0.5 * 3 * this.thispulspeed)
+                                                                     {
+                                                                        this.mc.tox -= 0.5 * 3 * this.thispulspeed;
+                                                                     }
+                                                                     else if(this.mc.tox < this.x4 - 0.5 * 3 * this.thispulspeed)
+                                                                     {
+                                                                        this.mc.tox += 0.5 * 3 * this.thispulspeed;
+                                                                     }
+                                                                     else
+                                                                     {
+                                                                        this.mc.tox = this.x4;
+                                                                     }
+                                                                  }
                                                                }
-                                                               this.mc.toy = this.v;
-                                                               this.mc2.toy = this.v;
+                                                            }
+                                                            else if(this.mc.toy <= this.mc2.toy)
+                                                            {
+                                                               this.mc2.y = this.u + this.mc2.sit * this.sitmax / 2;
                                                                if(!this.mc.stand)
                                                                {
-                                                                  this.mc.stand = true;
-                                                                  this.x4 = this.mc2.tox;
-                                                                  this.mc.tox += (this.x4 / 6 - this.mc.tox * 1 / 6) * this.thispulspeed;
-                                                                  if(this.mc.tox > this.x4 + 0.5 * 3 * this.thispulspeed)
+                                                                  this.mc.y = this.u + 82 - this.mc2.sit * this.sitmax / 2;
+                                                               }
+                                                               this.mc2.toy = this.v;
+                                                               this.mc.toy = this.v;
+                                                               if(!this.mc2.stand)
+                                                               {
+                                                                  this.mc2.stand = true;
+                                                                  this.x4 = this.mc.tox;
+                                                                  this.mc2.tox += (this.x4 / 6 - this.mc2.tox * 1 / 6) * this.thispulspeed;
+                                                                  if(this.mc2.tox > this.x4 + 0.5 * 3 * this.thispulspeed)
                                                                   {
-                                                                     this.mc.tox -= 0.5 * 3 * this.thispulspeed;
+                                                                     this.mc2.tox -= 0.5 * 3 * this.thispulspeed;
                                                                   }
-                                                                  else if(this.mc.tox < this.x4 - 0.5 * 3 * this.thispulspeed)
+                                                                  else if(this.mc2.tox < this.x4 - 0.5 * 3 * this.thispulspeed)
                                                                   {
-                                                                     this.mc.tox += 0.5 * 3 * this.thispulspeed;
+                                                                     this.mc2.tox += 0.5 * 3 * this.thispulspeed;
                                                                   }
                                                                   else
                                                                   {
-                                                                     this.mc.tox = this.x4;
+                                                                     this.mc2.tox = this.x4;
                                                                   }
-                                                               }
-                                                            }
-                                                         }
-                                                         else if(this.mc.toy <= this.mc2.toy)
-                                                         {
-                                                            this.mc2.y = this.u + this.mc2.sit * this.sitmax / 2;
-                                                            if(!this.mc.stand)
-                                                            {
-                                                               this.mc.y = this.u + 82 - this.mc2.sit * this.sitmax / 2;
-                                                            }
-                                                            this.mc2.toy = this.v;
-                                                            this.mc.toy = this.v;
-                                                            if(!this.mc2.stand)
-                                                            {
-                                                               this.mc2.stand = true;
-                                                               this.x4 = this.mc.tox;
-                                                               this.mc2.tox += (this.x4 / 6 - this.mc2.tox * 1 / 6) * this.thispulspeed;
-                                                               if(this.mc2.tox > this.x4 + 0.5 * 3 * this.thispulspeed)
-                                                               {
-                                                                  this.mc2.tox -= 0.5 * 3 * this.thispulspeed;
-                                                               }
-                                                               else if(this.mc2.tox < this.x4 - 0.5 * 3 * this.thispulspeed)
-                                                               {
-                                                                  this.mc2.tox += 0.5 * 3 * this.thispulspeed;
-                                                               }
-                                                               else
-                                                               {
-                                                                  this.mc2.tox = this.x4;
                                                                }
                                                             }
                                                          }
@@ -31189,19 +31843,19 @@ package pb2_re34_fla
                            if(this.u < 70)
                            {
                            }
-                           if(this.u > 750)
+                           if(this.u > this.kinetic_range)
                            {
-                              this.u = 750;
+                              this.u = this.kinetic_range;
                            }
                            if(this.cinetic_target != -1)
                            {
                               if(this.aio[this.cinetic_target] == true || this.aio[this.cinetic_target] == false)
                               {
-                                 if(this.TraceLine(this.ax[this.mc.b_arm2],this.ay[this.mc.b_arm2],this.ax[this.cinetic_target],this.ay[this.cinetic_target]))
+                                 if(this.TraceLine(this.ax[this.mc.b_arm2],this.ay[this.mc.b_arm2],this.ax[this.cinetic_target],this.ay[this.cinetic_target]) || this.kinetic_through_walls)
                                  {
                                     if(this.Dist2D(this.atox[this.mc.b_body],this.atoy[this.mc.b_body],this.atox[this.cinetic_target],this.atoy[this.cinetic_target]) < 8 || this.VectorDist2D(this.atox[this.mc.b_body],this.atoy[this.mc.b_body]) < 8)
                                     {
-                                       if(this.u < 800)
+                                       if(this.u < this.kinetic_range + 50)
                                        {
                                           if(this.u < 1)
                                           {
@@ -32545,16 +33199,14 @@ package pb2_re34_fla
                      if(Boolean(this.vehicles[i].x > this.render_minX - 400 && this.vehicles[i].x < this.render_maxX + 400 && this.vehicles[i].y > this.render_minY - 400 && this.vehicles[i].y < this.render_maxY + 400) || Boolean(this.vehicles[i].master != -1 && this.aactive[this.vehicles[i].master]) || this.vehicles[i].typ == 6 && this.MP_mode)
                      {
                         this.mc = this.vehicles[i];
-                        this.aactive[-200 - i] = true;
-                        if(this.MP_mode)
+                        if(this.mc.ondestroyed != -1 && this.mc.hea <= 0 && !this.mc.dead)
                         {
-                           if(this.mc.hea <= 0)
-                           {
-                              if(!this.mc.dead)
-                              {
-                                 this.mc.hea = 1;
-                              }
-                           }
+                           this.EXEC_TRIGGER(this.mc.ondestroyed);
+                        }
+                        this.aactive[-200 - i] = true;
+                        if(this.MP_mode && this.mc.hea <= 0 && !this.mc.dead)
+                        {
+                           this.mc.hea = 1;
                         }
                         if(this.mc.typ == 0)
                         {
@@ -36103,29 +36755,35 @@ package pb2_re34_fla
       
       public function am_base_PlayAgain(param1:*) : void
       {
-         this.am_base_ch.removeEventListener(Event.SOUND_COMPLETE,this.am_base_PlayAgain);
-         this.am_base_ch = this.s_am_base.play(0,0,this.am_base_Transform);
-         if(this.am_base_ch == null)
+         if(this.ambient_sounds)
          {
-            this.am_base_working = false;
-         }
-         if(this.am_base_working)
-         {
-            this.am_base_ch.addEventListener(Event.SOUND_COMPLETE,this.am_base_PlayAgain);
+            this.am_base_ch.removeEventListener(Event.SOUND_COMPLETE,this.am_base_PlayAgain);
+            this.am_base_ch = this.s_am_base.play(0,0,this.am_base_Transform);
+            if(this.am_base_ch == null)
+            {
+               this.am_base_working = false;
+            }
+            if(this.am_base_working)
+            {
+               this.am_base_ch.addEventListener(Event.SOUND_COMPLETE,this.am_base_PlayAgain);
+            }
          }
       }
       
       public function am_wind_PlayAgain(param1:*) : void
       {
-         this.am_wind_ch.removeEventListener(Event.SOUND_COMPLETE,this.am_wind_PlayAgain);
-         this.am_wind_ch = this.s_am_wind.play(0,0,this.am_wind_Transform);
-         if(this.am_wind_ch == null)
+         if(this.ambient_sounds)
          {
-            this.am_wind_working = false;
-         }
-         if(this.am_wind_working)
-         {
-            this.am_wind_ch.addEventListener(Event.SOUND_COMPLETE,this.am_wind_PlayAgain);
+            this.am_wind_ch.removeEventListener(Event.SOUND_COMPLETE,this.am_wind_PlayAgain);
+            this.am_wind_ch = this.s_am_wind.play(0,0,this.am_wind_Transform);
+            if(this.am_wind_ch == null)
+            {
+               this.am_wind_working = false;
+            }
+            if(this.am_wind_working)
+            {
+               this.am_wind_ch.addEventListener(Event.SOUND_COMPLETE,this.am_wind_PlayAgain);
+            }
          }
       }
       
@@ -37151,23 +37809,7 @@ package pb2_re34_fla
             if(currentLabel == "gaming")
             {
                html = myMPlayerInfoLoader.data;
-               if(html.indexOf("<w />") != -1)
-               {
-                  html = html.split("<w />").join("");
-                  if(exp_legens[mc.login_name] == undefined)
-                  {
-                     exp_legens[mc.login_name] = true;
-                     ExpTask(EXP_TYPE_LEGEND,mc.login_name);
-                  }
-               }
-               mc.gui.txt2.htmlText = html;
-               mc.gui.txt2.visible = true;
-               mc.gui.txt2.alpha = 0.5;
-               mc.info = {
-                  "A":mc.login_name,
-                  "B":SHOW_EXP_BAR,
-                  "html":myMPlayerInfoLoader.data
-               };
+               updateExpText(html);
             }
          };
          if(!this.MP_mode)
@@ -37251,6 +37893,27 @@ package pb2_re34_fla
          this.myMPlayerInfoLoader.addEventListener(Event.COMPLETE,exp_task_done);
          this.myMPlayerInfoLoader.addEventListener(IOErrorEvent.IO_ERROR,exp_task_failed);
          this.myMPlayerInfoLoader.load(myRequest);
+      }
+      
+      public function updateExpText(param1:String) : void
+      {
+         if(param1.indexOf("<w />") != -1)
+         {
+            html_formatted = param1.split("<w />").join("");
+            if(this.exp_legens[this.mc.login_name] == undefined)
+            {
+               this.exp_legens[this.mc.login_name] = true;
+               this.ExpTask(this.EXP_TYPE_LEGEND,this.mc.login_name);
+            }
+         }
+         this.mc.gui.txt2.htmlText = html_formatted;
+         this.mc.gui.txt2.visible = true;
+         this.mc.gui.txt2.alpha = 0.5;
+         this.mc.info = {
+            "A":this.mc.login_name,
+            "B":this.SHOW_EXP_BAR,
+            "html":param1
+         };
       }
       
       public function UnloadMenuItems() : void
@@ -39668,7 +40331,7 @@ package pb2_re34_fla
       internal function frame1() : *
       {
          this.GAME_VERSION = "1.23";
-         this.GAME_VERSION_SIMPLE = "1.45";
+         this.GAME_VERSION_SIMPLE = "1.47";
          try
          {
             fscommand("trapallkeys","true");
@@ -39691,6 +40354,7 @@ package pb2_re34_fla
          this.myLoader2 = this.GetNewURLLoader();
          this.myLoader2noserver = this.GetNewURLLoader();
          this.mySaveLoadLoader = this.GetNewURLLoader();
+         this.myServerLoader = this.GetNewURLLoader();
          this.myReportLoader = this.GetNewURLLoader();
          this.MP_server = "https://www.plazmaburst2.com/pb2/server.php";
          this.MP_alt_server = "https://ca.pb2legacy.ovh/server.php";
@@ -39936,6 +40600,8 @@ package pb2_re34_fla
          this.proxyTimeout = false;
          this.proxyServers = new Array();
          this.waters = new Array();
+         this.bgs = new Array();
+         this.FIX_GUN_DESYNCHRONIZATION = false;
          this.override_login_password = this.loaderInfo.parameters.l == undefined;
          this.def_login = this.loaderInfo.parameters.l;
          this.def_password = this.loaderInfo.parameters.p;
@@ -41611,7 +42277,7 @@ package pb2_re34_fla
          this.myMPlayerInfoLoader = this.GetNewURLLoader();
          this.player_info_busy = false;
          this.exp_legens = {};
-         this.last_server_list_str = "Local|ca.pb2legacy.ml|10015|0|";
+         this.last_server_list_str = "Local|ca.pb2legacy.ovh|10015|0|";
          stage.addEventListener(KeyboardEvent.KEY_DOWN,this.k_down);
          stage.addEventListener(KeyboardEvent.KEY_UP,this.k_up);
          if(this.mdialog.nickname.text != "")
@@ -41631,6 +42297,7 @@ package pb2_re34_fla
          this.mupd.ttt.gotoAndStop(1);
          this.CREDITS_BY_GAME_END = false;
          this.menu_buttons_tot = 7;
+         this.MP_clan = "";
          try
          {
             this.ResetVol();
@@ -45381,6 +46048,7 @@ package pb2_re34_fla
          this.BOOST_MULT = 1;
          this.BOOST_HIGH_PHYSICS = this.MP_mode && this.MP_giveguns ? 2.8 : 1;
          this.BOOST_LOW_PHYSICS = 1;
+         this.FIX_GUN_DESYNCHRONIZATION = false;
          this.custom_songs = new Vector.<Object>();
          this.custom_images = new Vector.<Object>();
          this.temp_keep_dmg_belows = new Vector.<Object>();

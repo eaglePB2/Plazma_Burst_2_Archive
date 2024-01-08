@@ -2,7 +2,7 @@ package
 {
    import flash.display.MovieClip;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol2445")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol3014")]
    public dynamic class door extends MovieClip
    {
       
