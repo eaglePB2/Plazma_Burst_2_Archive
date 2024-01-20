@@ -2,7 +2,7 @@ package
 {
    import flash.display.BitmapData;
    
-   [Embed(source="/_assets/528_asphalt.png")]
+   [Embed(source="/_assets/591_asphalt.png")]
    public dynamic class asphalt extends BitmapData
    {
       

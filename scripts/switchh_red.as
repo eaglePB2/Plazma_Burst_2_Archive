@@ -2,7 +2,7 @@ package
 {
    import flash.display.MovieClip;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol605")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol668")]
    public dynamic class switchh_red extends MovieClip
    {
       

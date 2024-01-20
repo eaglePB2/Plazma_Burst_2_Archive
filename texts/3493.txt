@@ -1,1 +1,3 @@
-Mode:
+Language/
+--- RECORDSEPARATOR ---
+语言

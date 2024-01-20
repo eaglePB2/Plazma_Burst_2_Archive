@@ -2,7 +2,7 @@ package
 {
    import flash.display.BitmapData;
    
-   [Embed(source="/_assets/500_mud.png")]
+   [Embed(source="/_assets/563_mud.png")]
    public dynamic class mud extends BitmapData
    {
       

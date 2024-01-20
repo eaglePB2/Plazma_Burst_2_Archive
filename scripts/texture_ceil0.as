@@ -2,7 +2,7 @@ package
 {
    import flash.display.MovieClip;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol615")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol678")]
    public dynamic class texture_ceil0 extends MovieClip
    {
       

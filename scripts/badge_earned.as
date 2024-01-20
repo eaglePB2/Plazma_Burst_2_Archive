@@ -2,7 +2,7 @@ package
 {
    import flash.media.Sound;
    
-   [Embed(source="/_assets/435_badge_earned.mp3")]
+   [Embed(source="/_assets/498_badge_earned.mp3")]
    public dynamic class badge_earned extends Sound
    {
       

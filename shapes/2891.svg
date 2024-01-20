@@ -1,19 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<svg xmlns:ffdec="https://www.free-decompiler.com/flash" xmlns:xlink="http://www.w3.org/1999/xlink" ffdec:objectType="shape" height="20.3px" width="6.7px" xmlns="http://www.w3.org/2000/svg">
-  <g transform="matrix(1.0, 0.0, 0.0, 1.0, -54.45, 10.25)">
-    <path d="M56.7 -10.0 L56.75 -10.0 57.3 -10.25 Q58.9 -10.25 60.0 -7.2 61.15 -4.15 61.15 0.0 61.15 4.2 60.0 7.0 58.9 10.05 57.3 10.05 L56.75 10.05 Q56.75 9.8 56.7 10.05 L56.7 -10.0" fill="url(#gradient0)" fill-rule="evenodd" stroke="none"/>
-    <path d="M56.7 10.05 Q55.85 9.55 55.35 7.0 54.45 4.2 54.45 0.0 54.45 -4.15 55.35 -7.2 55.85 -9.75 56.7 -10.0 L56.7 10.05" fill="url(#gradient1)" fill-rule="evenodd" stroke="none"/>
+<svg xmlns:ffdec="https://www.free-decompiler.com/flash" xmlns:xlink="http://www.w3.org/1999/xlink" ffdec:objectType="shape" height="100.0px" width="100.0px" xmlns="http://www.w3.org/2000/svg">
+  <g transform="matrix(1.0, 0.0, 0.0, 1.0, 50.0, 50.0)">
+    <pattern height="32" id="PatternID_2891_1" overflow="visible" patternTransform="matrix(3.125, 0.0, 0.0, 3.125, -50.0, -50.0)" patternUnits="userSpaceOnUse" viewBox="0 0 32 32" width="32">
+      <image height="32" style="image-rendering:optimizeSpeed; image-rendering:pixelated" width="32" xlink:href="data:image/PNG;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAAA10lEQVR4Xr2RgQ7DIAhE/XQ+bX/mZjEMBc+0YC8k4zp6D22pJ0VE5ffzudRM6Tazfw9wQksAxTTcigW0kVIihQCcXgOFAPHduXyATpdduLcRuDaAKVpbDQMWAey+FrO3ccA0yetzpQFWD5sFAPuaC9hYDOA5u51+iO0eEKyzAAn0AXzSZzWl+4BITemcOQBqTGN4z3SwicoBtLtV0oEzQJ+XR4HVKcPXxgD9H7bSazBLjyUAgGYA3dE/Zi2yJxCRufRbdgmQnt95bKV5F0B58gHp6oCRnawv6uHGgiSHLFIAAAAASUVORK5CYII="/>
+    </pattern>
+    <path d="M-50.0 -50.0 L50.0 -50.0 50.0 50.0 -50.0 50.0 -50.0 -50.0" ffdec:fill-bitmapId="2890" fill-rule="evenodd" style="fill:url(#PatternID_2891_1)"/>
   </g>
-  <defs>
-    <radialGradient cx="0" cy="0" gradientTransform="matrix(0.0, 0.011, -0.0047, 0.0, 57.3, 0.0)" gradientUnits="userSpaceOnUse" id="gradient0" r="819.2" spreadMethod="pad">
-      <stop offset="0.17647058823529413" stop-color="#ffffff"/>
-      <stop offset="0.5529411764705883" stop-color="#ffffff" stop-opacity="0.77254903"/>
-      <stop offset="1.0" stop-color="#ffcccc" stop-opacity="0.0"/>
-    </radialGradient>
-    <radialGradient cx="0" cy="0" gradientTransform="matrix(0.0, 0.011, -0.0032, 0.0, 57.05, 0.0)" gradientUnits="userSpaceOnUse" id="gradient1" r="819.2" spreadMethod="pad">
-      <stop offset="0.17647058823529413" stop-color="#ffffff"/>
-      <stop offset="0.5529411764705883" stop-color="#ffffff" stop-opacity="0.77254903"/>
-      <stop offset="1.0" stop-color="#ffcccc" stop-opacity="0.0"/>
-    </radialGradient>
-  </defs>
 </svg>

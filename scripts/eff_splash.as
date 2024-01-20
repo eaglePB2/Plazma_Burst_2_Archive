@@ -26,7 +26,7 @@ package
    use namespace namespace8;
    use namespace namespace9;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol622")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol685")]
    public dynamic class eff_splash extends MovieClip
    {
       

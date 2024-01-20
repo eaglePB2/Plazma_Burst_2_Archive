@@ -2,7 +2,7 @@ package
 {
    import flash.media.Sound;
    
-   [Embed(source="/_assets/434_barrel.mp3")]
+   [Embed(source="/_assets/497_barrel.mp3")]
    public dynamic class barrel extends Sound
    {
       

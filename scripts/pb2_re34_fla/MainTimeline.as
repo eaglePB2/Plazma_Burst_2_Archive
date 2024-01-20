@@ -758,6 +758,8 @@ package pb2_re34_fla
       
       public var ambient_sounds:Boolean;
       
+      public var chat_bubble:*;
+      
       public var override_login_password:Boolean;
       
       public var def_login:*;
@@ -1783,6 +1785,132 @@ package pb2_re34_fla
       public var s_Grosk_edown2:Grosk_edown2;
       
       public var s_Grosk_edown3:Grosk_edown3;
+      
+      public var s_drohnenfem_death1:drohnenfem_death1;
+      
+      public var s_drohnenfem_death2:drohnenfem_death2;
+      
+      public var s_drohnenfem_death3:drohnenfem_death3;
+      
+      public var s_drohnenfem_hurt1:drohnenfem_hurt1;
+      
+      public var s_drohnenfem_hurt2:drohnenfem_hurt2;
+      
+      public var s_drohnenfem_hurt3:drohnenfem_hurt3;
+      
+      public var s_drohnenfem_dying1:drohnenfem_dying1;
+      
+      public var s_drohnenfem_welcome1:drohnenfem_welcome1;
+      
+      public var s_drohnenfem_welcome2:drohnenfem_welcome2;
+      
+      public var s_drohnenfem_welcome3:drohnenfem_welcome3;
+      
+      public var s_drohnenfem_edown1:drohnenfem_edown1;
+      
+      public var s_drohnenfem_edown2:drohnenfem_edown2;
+      
+      public var s_drohnenfem_edown3:drohnenfem_edown3;
+      
+      public var s_drohnentroop_death1:drohnentroop_death1;
+      
+      public var s_drohnentroop_death2:drohnentroop_death2;
+      
+      public var s_drohnentroop_death3:drohnentroop_death3;
+      
+      public var s_drohnentroop_hurt1:drohnentroop_hurt1;
+      
+      public var s_drohnentroop_hurt2:drohnentroop_hurt2;
+      
+      public var s_drohnentroop_hurt3:drohnentroop_hurt3;
+      
+      public var s_drohnentroop_dying1:drohnentroop_dying1;
+      
+      public var s_drohnentroop_welcome1:drohnentroop_welcome1;
+      
+      public var s_drohnentroop_welcome2:drohnentroop_welcome2;
+      
+      public var s_drohnentroop_welcome3:drohnentroop_welcome3;
+      
+      public var s_drohnentroop_edown1:drohnentroop_edown1;
+      
+      public var s_drohnentroop_edown2:drohnentroop_edown2;
+      
+      public var s_drohnentroop_edown3:drohnentroop_edown3;
+      
+      public var s_serkova_death1:serkova_death1;
+      
+      public var s_serkova_hurt1:serkova_hurt1;
+      
+      public var s_serkova_welcome1:serkova_welcome1;
+      
+      public var s_serkova_welcome2:serkova_welcome2;
+      
+      public var s_serkova_welcome3:serkova_welcome3;
+      
+      public var s_serkova_edown1:serkova_edown1;
+      
+      public var s_serkova_edown2:serkova_edown2;
+      
+      public var s_ferro_death1:ferro_death1;
+      
+      public var s_ferro_death2:ferro_death2;
+      
+      public var s_ferro_hurt1:ferro_hurt1;
+      
+      public var s_ferro_hurt2:ferro_hurt2;
+      
+      public var s_ferro_welcome1:ferro_welcome1;
+      
+      public var s_ferro_welcome2:ferro_welcome2;
+      
+      public var s_ferro_welcome3:ferro_welcome3;
+      
+      public var s_ferro_edown1:ferro_edown1;
+      
+      public var s_ferro_edown2:ferro_edown2;
+      
+      public var s_ferro_edown3:ferro_edown3;
+      
+      public var s_elurra_death1:elurra_death1;
+      
+      public var s_elurra_hurt1:elurra_hurt1;
+      
+      public var s_elurra_hurt2:elurra_hurt2;
+      
+      public var s_elurra_dying1:elurra_dying1;
+      
+      public var s_elurra_welcome1:elurra_welcome1;
+      
+      public var s_elurra_welcome2:elurra_welcome2;
+      
+      public var s_elurra_welcome3:elurra_welcome3;
+      
+      public var s_elurra_edown1:elurra_edown1;
+      
+      public var s_elurra_edown2:elurra_edown2;
+      
+      public var s_oldproxy_death1:oldproxy_death1;
+      
+      public var s_oldproxy_hurt1:oldproxy_hurt1;
+      
+      public var s_oldproxy_hurt2:oldproxy_hurt2;
+      
+      public var s_oldproxy_hurt3:oldproxy_hurt3;
+      
+      public var s_oldproxy_welcome1:oldproxy_welcome1;
+      
+      public var s_oldproxy_welcome2:oldproxy_welcome2;
+      
+      public var s_oldproxy_welcome3:oldproxy_welcome3;
+      
+      public var s_oldproxy_edown1:oldproxy_edown1;
+      
+      public var s_oldproxy_edown2:oldproxy_edown2;
+      
+      public var s_oldproxy_edown3:oldproxy_edown3;
+      
+      public var s_oldproxy_dying1:oldproxy_dying1;
       
       public var s_fail_shot:fail_shot;
       
@@ -5870,16 +5998,19 @@ package pb2_re34_fla
                               this.lobbywindow.chatmessages.htmlText = "";
                            }
                         }
-                        login_color = "#78DBE2";
-                        if(b["#a"] == "yes")
+                        if(b["#t"] != null)
                         {
-                           login_color = "#DA0E0E";
+                           login_color = "#78DBE2";
+                           if(b["#a"] == "yes")
+                           {
+                              login_color = "#DA0E0E";
+                           }
+                           msg_htmltext = "<FONT COLOR=\"" + login_color + "\">" + b["#f"] + "</FONT>" + ": " + this.unmaskChatInput(b["#t"]) + "\n";
+                           this.lobby_chat_log += msg_htmltext;
+                           newMessages = true;
                         }
-                        msg_htmltext = "<FONT COLOR=\"" + login_color + "\">" + b["#f"] + "</FONT>" + ": " + this.unmaskChatInput(b["#t"]) + "\n";
-                        this.lobbywindow.chatmessages.htmlText += msg_htmltext;
-                        this.lobby_chat_log += msg_htmltext;
-                        newMessages = true;
                      }
+                     this.lobbywindow.chatmessages.htmlText = this.lobby_chat_log;
                      if(newMessages && this.lobbywindow.chatmessages.numLines > 13)
                      {
                         this.lobbywindow.chatmessages.scrollV = this.lobbywindow.chatmessages.numLines;
@@ -8311,16 +8442,35 @@ package pb2_re34_fla
                   this.NoMouse(this.ef[this.nextef]);
                   this.ef[this.nextef].typ = 6;
                   this.ef[this.nextef].msgtext.text = this.str;
+                  if(this.chat_bubble[1] != -1)
+                  {
+                     this.ef[this.nextef].msgtext.text = this.chat_bubble[0];
+                  }
                   this.xx = this.ef[this.nextef].msgtext.textWidth + 10;
                   this.ef[this.nextef].msgtext.x = -this.xx / 2;
                   this.ef[this.nextef].msgtext.width = this.xx;
                   this.ef[this.nextef].strquad.x = this.ef[this.nextef].msgtext.x;
                   this.ef[this.nextef].strquad.scaleX = this.xx / 100;
                   this.ef[this.nextef].attached = this.spawn_text_for;
-                  if(this.mens[this.spawn_text_for].dead)
+                  if(this.chat_bubble[1] != -1)
                   {
-                     this.ef[this.nextef].msgtext.alpha = 0.5;
+                     this.ef[this.nextef].attached = this.chat_bubble[1];
                   }
+                  if(this.chat_bubble[1] != -1)
+                  {
+                     if(this.mens[this.chat_bubble[1]].dead)
+                     {
+                        this.ef[this.nextef].msgtext.alpha = 0.5;
+                     }
+                  }
+                  if(this.chat_bubble[1] == -1)
+                  {
+                     if(this.mens[this.spawn_text_for].dead)
+                     {
+                        this.ef[this.nextef].msgtext.alpha = 0.5;
+                     }
+                  }
+                  this.chat_bubble = [-1,-1];
                }
             }
             else if(param3 == 21)
@@ -10033,6 +10183,11 @@ package pb2_re34_fla
             {
                param1.nick = "Zephyr";
             }
+            else if(param1.char == 72)
+            {
+               param1.nick = "White Proxy";
+               param1.voice = this.voices.oldproxy;
+            }
             else if(param1.char == 132)
             {
                param1.nick = "Crossfire Headhunter";
@@ -10583,7 +10738,7 @@ package pb2_re34_fla
          else if(param1.char == 175)
          {
             param1.armored = 0;
-            param1.voice = this.voices.crossfire_sentinel;
+            param1.voice = this.voices.serkova;
             this.RedrawPsi(param1.idd);
             param1.nick = "Serkova Insertion Unit";
             param1.blood_red = 255 / 255;
@@ -10623,7 +10778,7 @@ package pb2_re34_fla
          else if(param1.char == 179)
          {
             param1.armored = 0;
-            param1.voice = this.voices.proxy_helmetless;
+            param1.voice = this.voices.elurra;
             this.RedrawPsi(param1.idd);
             param1.nick = "Elurra";
             param1.blood_red = 255 / 255;
@@ -10633,7 +10788,7 @@ package pb2_re34_fla
          else if(param1.char == 180)
          {
             param1.armored = 0;
-            param1.voice = this.voices.hexagon;
+            param1.voice = this.voices.serkova;
             this.RedrawPsi(param1.idd);
             param1.nick = "Phantom";
             param1.blood_red = 255 / 255;
@@ -10663,7 +10818,7 @@ package pb2_re34_fla
          else if(param1.char == 183)
          {
             param1.armored = 2;
-            param1.voice = this.voices.grosk;
+            param1.voice = this.voices.ferro;
             this.RedrawPsi(param1.idd);
             param1.nick = "Lt. Ferro";
             param1.blood_red = 255 / 255;
@@ -10683,7 +10838,7 @@ package pb2_re34_fla
          else if(param1.char == 185)
          {
             param1.armored = 0;
-            param1.voice = this.voices.proxy_helmetless;
+            param1.voice = this.voices.elurra;
             this.RedrawPsi(param1.idd);
             param1.nick = "Elurra";
             param1.blood_red = 255 / 255;
@@ -10693,7 +10848,7 @@ package pb2_re34_fla
          else if(param1.char == 186)
          {
             param1.armored = 0;
-            param1.voice = this.voices.hexagon;
+            param1.voice = this.voices.drohnentroop;
             this.RedrawPsi(param1.idd);
             param1.nick = "Drohnen Heavy";
             param1.blood_red = 255 / 255;
@@ -10713,7 +10868,7 @@ package pb2_re34_fla
          else if(param1.char == 188)
          {
             param1.armored = 0;
-            param1.voice = this.voices.marine;
+            param1.voice = this.voices.serkova;
             this.RedrawPsi(param1.idd);
             param1.nick = "Sgt. Davais";
             param1.blood_red = 255 / 255;
@@ -10733,9 +10888,9 @@ package pb2_re34_fla
          else if(param1.char == 190)
          {
             param1.armored = 0;
-            param1.voice = this.voices.cs;
+            param1.voice = this.voices.drohnentroop;
             this.RedrawPsi(param1.idd);
-            param1.nick = "Civil Security Heavy";
+            param1.nick = "Drohnen Skimisher";
             param1.blood_red = 255 / 255;
             param1.blood_green = 0 / 255;
             param1.blood_blue = 0 / 255;
@@ -10743,7 +10898,7 @@ package pb2_re34_fla
          else if(param1.char == 191)
          {
             param1.armored = 0;
-            param1.voice = this.voices.cs;
+            param1.voice = this.voices.serkova;
             this.RedrawPsi(param1.idd);
             param1.nick = "Serkova Recon Unit";
             param1.blood_red = 255 / 255;
@@ -10753,7 +10908,7 @@ package pb2_re34_fla
          else if(param1.char == 192)
          {
             param1.armored = 0;
-            param1.voice = this.voices.crossfire_sentinel;
+            param1.voice = this.voices.drohnenfem;
             this.RedrawPsi(param1.idd);
             param1.nick = "Drohnen Drifter";
             param1.blood_red = 123 / 255;
@@ -10773,7 +10928,7 @@ package pb2_re34_fla
          else if(param1.char == 194)
          {
             param1.armored = 0;
-            param1.voice = this.voices.hexagon;
+            param1.voice = this.voices.serkova;
             this.RedrawPsi(param1.idd);
             param1.nick = "Phantom";
             param1.blood_red = 255 / 255;
@@ -10783,7 +10938,7 @@ package pb2_re34_fla
          else if(param1.char == 195)
          {
             param1.armored = 0;
-            param1.voice = this.voices.ghost;
+            param1.voice = this.voices.drohnenfem;
             this.RedrawPsi(param1.idd);
             param1.nick = "Wraith";
             param1.blood_red = 120 / 255;
@@ -10793,7 +10948,7 @@ package pb2_re34_fla
          else if(param1.char == 196)
          {
             param1.armored = 0;
-            param1.voice = this.voices.cs;
+            param1.voice = this.voices.serkova;
             this.RedrawPsi(param1.idd);
             param1.nick = "Serkova Armored Unit";
             param1.blood_red = 255 / 255;
@@ -10803,7 +10958,7 @@ package pb2_re34_fla
          else if(param1.char == 197)
          {
             param1.armored = 0;
-            param1.voice = this.voices.hexagon;
+            param1.voice = this.voices.serkova;
             this.RedrawPsi(param1.idd);
             param1.nick = "Phantom";
             param1.blood_red = 255 / 255;
@@ -10815,7 +10970,7 @@ package pb2_re34_fla
             param1.armored = 0;
             param1.voice = this.voices.cs;
             this.RedrawPsi(param1.idd);
-            param1.nick = "Civil Security Heavy";
+            param1.nick = "Blue Civil Security Heavy";
             param1.blood_red = 255 / 255;
             param1.blood_green = 0 / 255;
             param1.blood_blue = 0 / 255;
@@ -10823,9 +10978,9 @@ package pb2_re34_fla
          else if(param1.char == 199)
          {
             param1.armored = 0;
-            param1.voice = this.voices.crossfire_sentinel;
+            param1.voice = this.voices.cs;
             this.RedrawPsi(param1.idd);
-            param1.nick = "Drohnen Skimisher";
+            param1.nick = "Red Civil Security Heavy";
             param1.blood_red = 255 / 255;
             param1.blood_green = 0 / 255;
             param1.blood_blue = 0 / 255;
@@ -10853,7 +11008,7 @@ package pb2_re34_fla
          else if(param1.char == 202)
          {
             param1.armored = 0;
-            param1.voice = this.voices.cs;
+            param1.voice = this.voices.serkova;
             this.RedrawPsi(param1.idd);
             param1.nick = "Serkova Assault Unit";
             param1.blood_red = 255 / 255;
@@ -10863,7 +11018,7 @@ package pb2_re34_fla
          else if(param1.char == 203)
          {
             param1.armored = 0;
-            param1.voice = this.voices.cs;
+            param1.voice = this.voices.serkova;
             this.RedrawPsi(param1.idd);
             param1.nick = "Serkova Gunner Unit";
             param1.blood_red = 255 / 255;
@@ -10873,7 +11028,7 @@ package pb2_re34_fla
          else if(param1.char == 204)
          {
             param1.armored = 0;
-            param1.voice = this.voices.cs;
+            param1.voice = this.voices.serkova;
             this.RedrawPsi(param1.idd);
             param1.nick = "Serkova Granadier Unit";
             param1.blood_red = 255 / 255;
@@ -10883,7 +11038,7 @@ package pb2_re34_fla
          else if(param1.char == 205)
          {
             param1.armored = 0;
-            param1.voice = this.voices.crossfire_sentinel;
+            param1.voice = this.voices.serkova;
             this.RedrawPsi(param1.idd);
             param1.nick = "Serkova Team Leader";
             param1.blood_red = 255 / 255;
@@ -10893,7 +11048,7 @@ package pb2_re34_fla
          else if(param1.char == 206)
          {
             param1.armored = 0;
-            param1.voice = this.voices.cs;
+            param1.voice = this.voices.serkova;
             this.RedrawPsi(param1.idd);
             param1.nick = "Serkova Rescue Unit";
             param1.blood_red = 255 / 255;
@@ -10903,7 +11058,7 @@ package pb2_re34_fla
          else if(param1.char == 207)
          {
             param1.armored = 0;
-            param1.voice = this.voices.cs;
+            param1.voice = this.voices.serkova;
             this.RedrawPsi(param1.idd);
             param1.nick = "Serkova Technician Unit";
             param1.blood_red = 255 / 255;
@@ -10933,7 +11088,7 @@ package pb2_re34_fla
          else if(param1.char == 210)
          {
             param1.armored = 2;
-            param1.voice = this.voices.cs;
+            param1.voice = this.voices.grub;
             this.RedrawPsi(param1.idd);
             param1.nick = "Serkova Devastator Grub ";
             param1.blood_red = 255 / 255;
@@ -11322,9 +11477,10 @@ package pb2_re34_fla
          var _versionInfo:Number = NaN;
          this.tnds = 10;
          loadmap_stage = "0";
+         this.chat_bubble = [-1,-1];
          this.ambient_sounds = true;
          this.fall_impact_height = 1;
-         this.fall_impact_stability = false;
+         this.fall_impact_stability = 1;
          this.kinetic_through_walls = false;
          this.kinetic_range = 750;
          this.reflect_distance = 30;
@@ -11336,16 +11492,23 @@ package pb2_re34_fla
          this.mxnds2 = 0;
          this.mxnds3 = 0;
          this.tnds = 10;
+         this.str = "";
          try
          {
-            this.am_base_ch.stop();
-            this.am_wind_ch.stop();
-            this.am_base_ch = this.s_am_base.play(0,0,this.am_base_Transform);
-            this.am_base_ch.soundTransform.volume = 0;
-            this.am_base_ch.addEventListener(Event.SOUND_COMPLETE,this.am_base_PlayAgain);
-            this.am_wind_ch = this.s_am_wind.play(0,0,this.am_wind_Transform);
-            this.am_wind_ch.soundTransform.volume = 0;
-            this.am_wind_ch.addEventListener(Event.SOUND_COMPLETE,this.am_wind_PlayAgain);
+            try
+            {
+               this.am_base_ch.stop();
+               this.am_wind_ch.stop();
+               this.am_base_ch = this.s_am_base.play(0,0,this.am_base_Transform);
+               this.am_base_ch.soundTransform.volume = 0;
+               this.am_base_ch.addEventListener(Event.SOUND_COMPLETE,this.am_base_PlayAgain);
+               this.am_wind_ch = this.s_am_wind.play(0,0,this.am_wind_Transform);
+               this.am_wind_ch.soundTransform.volume = 0;
+               this.am_wind_ch.addEventListener(Event.SOUND_COMPLETE,this.am_wind_PlayAgain);
+            }
+            catch(error:Error)
+            {
+            }
             this.optimalupd = true;
             POST_ERR_CODE = "";
             this.CUR_MUSIC_VOLUME = 0;
@@ -12215,15 +12378,11 @@ package pb2_re34_fla
                      this.mc.custom_bitmap.smoothing = true;
                      this.mc.custom_bitmap.visible = true;
                   }
-                  if(b["#text"] != undefined)
-                  {
-                     this.mc.txt.text = b["#text"];
-                  }
                   this.decors[this.decorstotal] = this.mc;
                   this.decors[this.decorstotal].model = model;
                   if(this.decors[this.decorstotal].txt != undefined)
                   {
-                     this.decors[this.decorstotal].txt.text = b["#text"] != undefined ? b["#text"] : "";
+                     this.decors[this.decorstotal].txt.text = b["#text"] != undefined ? String(b["#text"]) : "Hello World!";
                   }
                   this.PushSynonym(b["#uid"],this.decorstotal);
                   if(b["#attach"] != "-1" && b["#attach"] != "" && b["#attach"] != undefined)
@@ -14401,7 +14560,7 @@ package pb2_re34_fla
          /*
           * Decompilation error
           * Timeout (1 minute) was reached
-          * Instruction count: 38797
+          * Instruction count: 26357
           */
          throw new flash.errors.IllegalOperationError("Not decompiled due to timeout");
       }
@@ -17150,7 +17309,7 @@ package pb2_re34_fla
             {
                if(this.mens[param1].curwea == -1)
                {
-                  if(Boolean(this.EASY_MODE && this.mens[param1].team != this.mens[this.MP_myid].team) && Boolean(this.mens[param1].dying) || Boolean(this.mens[param1].no_psi))
+                  if(Boolean(this.EASY_MODE && this.mens[param1].team != this.mens[this.MP_myid].team && this.mens[param1].dying) || Boolean(this.NO_PSI) || Boolean(!this.NO_PSI) && Boolean(this.mens[param1].no_psi))
                   {
                      this.mens[param1].arm1.lower.psi.visible = false;
                      this.mens[param1].arm2.lower.psi.visible = false;
@@ -17234,7 +17393,14 @@ package pb2_re34_fla
          this.gamechatbox2["item" + this.chat_i2].y = this.gamechatbox2["item" + this.chat_i3].y + 19;
          this.gamechatbox2["item" + this.chat_i2].visible = true;
          this.gamechatbox2["item" + this.chat_i2].alpha = 1;
-         this.gamechatbox2["item" + this.chat_i2].timer = 750;
+         if(this.DISPLAY_CHAT == 1)
+         {
+            this.gamechatbox2["item" + this.chat_i2].timer = 300;
+         }
+         else
+         {
+            this.gamechatbox2["item" + this.chat_i2].timer = 750;
+         }
          this.gamechatbox2["item" + this.chat_i2].txt.htmlText = "<b>" + param1 + "</b>";
          if(this.gamechatbox2["item" + this.chat_i2].y > 38)
          {
@@ -35762,47 +35928,50 @@ package pb2_re34_fla
             this.xx = 0;
             if(this.myCursor.currentFrame == 7)
             {
-               if(this.mens[this.MP_myid].curwea != -1)
+               if(this.ALTCUR)
                {
-                  this.mc2 = this.guns[this.mens[this.MP_myid].curwea];
-                  if(this.mc2.stat_averange_min != this.mc2.stat_averange_max)
+                  if(this.mens[this.MP_myid].curwea != -1)
                   {
-                     this.xx = (this.mc2.av - this.mc2.stat_averange_min) * 4;
+                     this.mc2 = this.guns[this.mens[this.MP_myid].curwea];
+                     if(this.mc2.stat_averange_min != this.mc2.stat_averange_max)
+                     {
+                        this.xx = (this.mc2.av - this.mc2.stat_averange_min) * 4;
+                     }
+                     if(this.mc2.stat_cursor == 0)
+                     {
+                        this.myCursor.ch1.visible = this.myCursor.ch2.visible = true;
+                        this.myCursor.ch3.visible = this.myCursor.ch4.visible = false;
+                     }
+                     if(this.mc2.stat_cursor == 1)
+                     {
+                        this.myCursor.ch1.visible = this.myCursor.ch2.visible = this.myCursor.ch4.visible = false;
+                        this.myCursor.ch3.visible = true;
+                     }
+                     if(this.mc2.stat_cursor == 2)
+                     {
+                        this.myCursor.ch1.visible = this.myCursor.ch2.visible = this.myCursor.ch3.visible = false;
+                        this.myCursor.ch4.visible = true;
+                     }
                   }
-                  if(this.mc2.stat_cursor == 0)
-                  {
-                     this.myCursor.ch1.visible = this.myCursor.ch2.visible = true;
-                     this.myCursor.ch3.visible = this.myCursor.ch4.visible = false;
-                  }
-                  if(this.mc2.stat_cursor == 1)
-                  {
-                     this.myCursor.ch1.visible = this.myCursor.ch2.visible = this.myCursor.ch4.visible = false;
-                     this.myCursor.ch3.visible = true;
-                  }
-                  if(this.mc2.stat_cursor == 2)
+                  else
                   {
                      this.myCursor.ch1.visible = this.myCursor.ch2.visible = this.myCursor.ch3.visible = false;
                      this.myCursor.ch4.visible = true;
                   }
+                  if(this.xx > 0)
+                  {
+                     this.myCursor.ch1.alpha = this.myCursor.ch2.alpha = this.myCursor.ch3.alpha = this.myCursor.ch4.alpha = 0.5 / (this.xx + 1);
+                  }
+                  else
+                  {
+                     this.myCursor.ch1.alpha = this.myCursor.ch2.alpha = this.myCursor.ch3.alpha = this.myCursor.ch4.alpha = 1;
+                  }
+                  if(this.xx > 1)
+                  {
+                     this.xx = 1;
+                  }
+                  this.myCursor.ch1.scaleX = this.myCursor.ch2.scaleX = this.myCursor.ch3.scaleX = this.myCursor.ch4.scaleX = this.myCursor.ch3.scaleY = this.myCursor.ch4.scaleY = this.xx * this.xx + 0.5;
                }
-               else
-               {
-                  this.myCursor.ch1.visible = this.myCursor.ch2.visible = this.myCursor.ch3.visible = false;
-                  this.myCursor.ch4.visible = true;
-               }
-               if(this.xx > 0)
-               {
-                  this.myCursor.ch1.alpha = this.myCursor.ch2.alpha = this.myCursor.ch3.alpha = this.myCursor.ch4.alpha = 0.5 / (this.xx + 1);
-               }
-               else
-               {
-                  this.myCursor.ch1.alpha = this.myCursor.ch2.alpha = this.myCursor.ch3.alpha = this.myCursor.ch4.alpha = 1;
-               }
-               if(this.xx > 1)
-               {
-                  this.xx = 1;
-               }
-               this.myCursor.ch1.scaleX = this.myCursor.ch2.scaleX = this.myCursor.ch3.scaleX = this.myCursor.ch4.scaleX = this.myCursor.ch3.scaleY = this.myCursor.ch4.scaleY = this.xx * this.xx + 0.5;
                if(this.TOOLTIPS && !this.ANONYMOUS_MODE)
                {
                   if(this.Math_abs(this.lastcurx - this.myCursor.x - this.game.x) + this.Math_abs(this.lastcury - this.myCursor.y - this.game.y) < 10)
@@ -37809,7 +37978,23 @@ package pb2_re34_fla
             if(currentLabel == "gaming")
             {
                html = myMPlayerInfoLoader.data;
-               updateExpText(html);
+               if(html_in.indexOf("<w />") != -1)
+               {
+                  html_formatted = html_in.split("<w />").join("");
+                  if(exp_legens[mc.login_name] == undefined)
+                  {
+                     exp_legens[mc.login_name] = true;
+                     ExpTask(EXP_TYPE_LEGEND,mc.login_name);
+                  }
+               }
+               mc.gui.txt2.htmlText = html_formatted;
+               mc.gui.txt2.visible = true;
+               mc.gui.txt2.alpha = 0.5;
+               mc.info = {
+                  "A":mc.login_name,
+                  "B":SHOW_EXP_BAR,
+                  "html":html_in
+               };
             }
          };
          if(!this.MP_mode)
@@ -37893,27 +38078,6 @@ package pb2_re34_fla
          this.myMPlayerInfoLoader.addEventListener(Event.COMPLETE,exp_task_done);
          this.myMPlayerInfoLoader.addEventListener(IOErrorEvent.IO_ERROR,exp_task_failed);
          this.myMPlayerInfoLoader.load(myRequest);
-      }
-      
-      public function updateExpText(param1:String) : void
-      {
-         if(param1.indexOf("<w />") != -1)
-         {
-            html_formatted = param1.split("<w />").join("");
-            if(this.exp_legens[this.mc.login_name] == undefined)
-            {
-               this.exp_legens[this.mc.login_name] = true;
-               this.ExpTask(this.EXP_TYPE_LEGEND,this.mc.login_name);
-            }
-         }
-         this.mc.gui.txt2.htmlText = html_formatted;
-         this.mc.gui.txt2.visible = true;
-         this.mc.gui.txt2.alpha = 0.5;
-         this.mc.info = {
-            "A":this.mc.login_name,
-            "B":this.SHOW_EXP_BAR,
-            "html":param1
-         };
       }
       
       public function UnloadMenuItems() : void
@@ -40602,6 +40766,7 @@ package pb2_re34_fla
          this.waters = new Array();
          this.bgs = new Array();
          this.FIX_GUN_DESYNCHRONIZATION = false;
+         this.chat_bubble = new Array();
          this.override_login_password = this.loaderInfo.parameters.l == undefined;
          this.def_login = this.loaderInfo.parameters.l;
          this.def_password = this.loaderInfo.parameters.p;
@@ -41121,6 +41286,30 @@ package pb2_re34_fla
                      myCursor.visible = true;
                   }
                }
+               else if(TOOLTIPS && tooltip_updated)
+               {
+                  if(currentLabel != "gaming" || currentLabel == "gaming" && (gamemenu.visible && !system_non_stop && !mens[MP_myid].dead))
+                  {
+                     myCursor.visible = false;
+                     myCursor.gotoAndPlay(1);
+                  }
+                  else
+                  {
+                     if(!myCursor.visible)
+                     {
+                        myCursor.visible = true;
+                     }
+                     if(myCursor.currentFrame != 7)
+                     {
+                        myCursor.gotoAndStop(7);
+                     }
+                     if(mouseX != 0 || mouseY != 0)
+                     {
+                        myCursor.x = mouseX;
+                        myCursor.y = mouseY;
+                     }
+                  }
+               }
                else
                {
                   Mouse.show();
@@ -41346,6 +41535,69 @@ package pb2_re34_fla
          this.s_Grosk_edown1 = new Grosk_edown1();
          this.s_Grosk_edown2 = new Grosk_edown2();
          this.s_Grosk_edown3 = new Grosk_edown3();
+         this.s_drohnenfem_death1 = new drohnenfem_death1();
+         this.s_drohnenfem_death2 = new drohnenfem_death2();
+         this.s_drohnenfem_death3 = new drohnenfem_death3();
+         this.s_drohnenfem_hurt1 = new drohnenfem_hurt1();
+         this.s_drohnenfem_hurt2 = new drohnenfem_hurt2();
+         this.s_drohnenfem_hurt3 = new drohnenfem_hurt3();
+         this.s_drohnenfem_dying1 = new drohnenfem_dying1();
+         this.s_drohnenfem_welcome1 = new drohnenfem_welcome1();
+         this.s_drohnenfem_welcome2 = new drohnenfem_welcome2();
+         this.s_drohnenfem_welcome3 = new drohnenfem_welcome3();
+         this.s_drohnenfem_edown1 = new drohnenfem_edown1();
+         this.s_drohnenfem_edown2 = new drohnenfem_edown2();
+         this.s_drohnenfem_edown3 = new drohnenfem_edown3();
+         this.s_drohnentroop_death1 = new drohnentroop_death1();
+         this.s_drohnentroop_death2 = new drohnentroop_death2();
+         this.s_drohnentroop_death3 = new drohnentroop_death3();
+         this.s_drohnentroop_hurt1 = new drohnentroop_hurt1();
+         this.s_drohnentroop_hurt2 = new drohnentroop_hurt2();
+         this.s_drohnentroop_hurt3 = new drohnentroop_hurt3();
+         this.s_drohnentroop_dying1 = new drohnentroop_dying1();
+         this.s_drohnentroop_welcome1 = new drohnentroop_welcome1();
+         this.s_drohnentroop_welcome2 = new drohnentroop_welcome2();
+         this.s_drohnentroop_welcome3 = new drohnentroop_welcome3();
+         this.s_drohnentroop_edown1 = new drohnentroop_edown1();
+         this.s_drohnentroop_edown2 = new drohnentroop_edown2();
+         this.s_drohnentroop_edown3 = new drohnentroop_edown3();
+         this.s_serkova_death1 = new serkova_death1();
+         this.s_serkova_hurt1 = new serkova_hurt1();
+         this.s_serkova_welcome1 = new serkova_welcome1();
+         this.s_serkova_welcome2 = new serkova_welcome2();
+         this.s_serkova_welcome3 = new serkova_welcome3();
+         this.s_serkova_edown1 = new serkova_edown1();
+         this.s_serkova_edown2 = new serkova_edown2();
+         this.s_ferro_death1 = new ferro_death1();
+         this.s_ferro_death2 = new ferro_death2();
+         this.s_ferro_hurt1 = new ferro_hurt1();
+         this.s_ferro_hurt2 = new ferro_hurt2();
+         this.s_ferro_welcome1 = new ferro_welcome1();
+         this.s_ferro_welcome2 = new ferro_welcome2();
+         this.s_ferro_welcome3 = new ferro_welcome3();
+         this.s_ferro_edown1 = new ferro_edown1();
+         this.s_ferro_edown2 = new ferro_edown2();
+         this.s_ferro_edown3 = new ferro_edown3();
+         this.s_elurra_death1 = new elurra_death1();
+         this.s_elurra_hurt1 = new elurra_hurt1();
+         this.s_elurra_hurt2 = new elurra_hurt2();
+         this.s_elurra_dying1 = new elurra_dying1();
+         this.s_elurra_welcome1 = new elurra_welcome1();
+         this.s_elurra_welcome2 = new elurra_welcome2();
+         this.s_elurra_welcome3 = new elurra_welcome3();
+         this.s_elurra_edown1 = new elurra_edown1();
+         this.s_elurra_edown2 = new elurra_edown2();
+         this.s_oldproxy_death1 = new oldproxy_death1();
+         this.s_oldproxy_hurt1 = new oldproxy_hurt1();
+         this.s_oldproxy_hurt2 = new oldproxy_hurt2();
+         this.s_oldproxy_hurt3 = new oldproxy_hurt3();
+         this.s_oldproxy_welcome1 = new oldproxy_welcome1();
+         this.s_oldproxy_welcome2 = new oldproxy_welcome2();
+         this.s_oldproxy_welcome3 = new oldproxy_welcome3();
+         this.s_oldproxy_edown1 = new oldproxy_edown1();
+         this.s_oldproxy_edown2 = new oldproxy_edown2();
+         this.s_oldproxy_edown3 = new oldproxy_edown3();
+         this.s_oldproxy_dying1 = new oldproxy_dying1();
          this.s_wea_moonhawk_smg2.custom_volume = 1;
          this.s_wea_roxxar_rifle.custom_volume = 4;
          this.s_beam1.custom_volume = 2;
@@ -41692,6 +41944,48 @@ package pb2_re34_fla
                "enemy_spotted":[this.s_Grosk_welcome1,this.s_Grosk_welcome2,this.s_Grosk_welcome3],
                "hurt":[this.s_Grosk_hurt1,this.s_Grosk_hurt2,this.s_Grosk_hurt3],
                "dying":[this.s_Grosk_dying1,this.s_Grosk_dying2]
+            },
+            "oldproxy":{
+               "death":[this.s_oldproxy_death1],
+               "hurt":[this.s_oldproxy_hurt1,this.s_oldproxy_hurt2,this.s_oldproxy_hurt3],
+               "enemy_down":[this.s_oldproxy_edown1,this.s_oldproxy_edown2,this.s_oldproxy_edown3],
+               "enemy_spotted":[this.s_oldproxy_welcome1,this.s_oldproxy_welcome2,this.s_oldproxy_welcome3],
+               "dying":[this.s_oldproxy_dying1]
+            },
+            "elurra":{
+               "death":[this.s_elurra_death1],
+               "enemy_down":[this.s_elurra_edown1,this.s_elurra_edown2],
+               "enemy_spotted":[this.s_elurra_welcome1,this.s_elurra_welcome2,this.s_elurra_welcome3],
+               "hurt":[this.s_elurra_hurt1,this.s_elurra_hurt2],
+               "dying":[this.s_elurra_dying1]
+            },
+            "drohnenfem":{
+               "death":[this.s_drohnenfem_death1,this.s_drohnenfem_death2,this.s_drohnenfem_death3],
+               "enemy_down":[this.s_drohnenfem_edown1,this.s_drohnenfem_edown2,this.s_drohnenfem_edown3],
+               "enemy_spotted":[this.s_drohnenfem_welcome1,this.s_drohnenfem_welcome2,this.s_drohnenfem_welcome3],
+               "hurt":[this.s_drohnenfem_hurt1,this.s_drohnenfem_hurt2,this.s_drohnenfem_hurt3],
+               "dying":[this.s_drohnenfem_dying1]
+            },
+            "serkova":{
+               "death":[this.s_serkova_death1],
+               "enemy_down":[this.s_serkova_edown1,this.s_serkova_edown2],
+               "enemy_spotted":[this.s_serkova_welcome1,this.s_serkova_welcome2,this.s_serkova_welcome3],
+               "hurt":[this.s_serkova_hurt1],
+               "dying":[]
+            },
+            "ferro":{
+               "death":[this.s_ferro_death1,this.s_ferro_death2],
+               "enemy_down":[this.s_ferro_edown1,this.s_ferro_edown2,this.s_ferro_edown3],
+               "enemy_spotted":[this.s_ferro_welcome1,this.s_ferro_welcome2,this.s_ferro_welcome3],
+               "hurt":[this.s_ferro_hurt1,this.s_ferro_hurt2],
+               "dying":[]
+            },
+            "drohnentroop":{
+               "death":[this.s_drohnentroop_death1,this.s_drohnentroop_death2,this.s_drohnentroop_death3],
+               "enemy_down":[this.s_drohnentroop_edown1,this.s_drohnentroop_edown2,this.s_drohnentroop_edown3],
+               "enemy_spotted":[this.s_drohnentroop_welcome1,this.s_drohnentroop_welcome2,this.s_drohnentroop_welcome3],
+               "hurt":[this.s_drohnentroop_hurt1,this.s_drohnentroop_hurt2,this.s_drohnentroop_hurt3],
+               "dying":[this.s_drohnentroop_dying1]
             },
             "civilian_male":{
                "death":this.LibSoundStringArray(2.2 * 0.75,["civilian_male_death1","civilian_male_death2"]),

@@ -26,7 +26,7 @@ package
    use namespace namespace8;
    use namespace namespace9;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol2390")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol2493")]
    public dynamic class m4a1_real extends MovieClip
    {
       
