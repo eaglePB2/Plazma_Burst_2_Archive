@@ -2,7 +2,7 @@ package
 {
    import flash.display.MovieClip;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol2706")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol2723")]
    public dynamic class eff_shieldy extends MovieClip
    {
       

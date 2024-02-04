@@ -10148,7 +10148,7 @@ package pb2_re34_fla
                param1.blood_blue = 2;
             }
          }
-         else if(param1.char == 3 || param1.char == 61 || param1.char == 72 || param1.char == 75 || param1.char == 76 || param1.char == 35 || param1.char == 132 || param1.char == 135 || param1.char == 136 || param1.char == 138)
+         else if(param1.char == 3 || param1.char == 61 || param1.char == 72 || param1.char == 75 || param1.char == 76 || param1.char == 35 || param1.char == 132 || param1.char == 135 || param1.char == 136 || param1.char == 138 || param1.char == 180)
          {
             param1.armored = 1;
             this.RedrawPsi(param1.idd);
@@ -10371,7 +10371,7 @@ package pb2_re34_fla
             param1.blood_green = 0;
             param1.blood_blue = 0;
          }
-         else if(param1.char == 9 || param1.char == 81 || param1.char == 82)
+         else if(param1.char == 9 || param1.char == 81 || param1.char == 82 || param1.char == 194)
          {
             param1.armored = 2;
             param1.voice = this.voices.android;
@@ -10754,16 +10754,6 @@ package pb2_re34_fla
             param1.blood_green = 0 / 255;
             param1.blood_blue = 0 / 255;
          }
-         else if(param1.char == 180)
-         {
-            param1.armored = 0;
-            param1.voice = this.voices.serkova;
-            this.RedrawPsi(param1.idd);
-            param1.nick = "Phantom";
-            param1.blood_red = 255 / 255;
-            param1.blood_green = 0 / 255;
-            param1.blood_blue = 0 / 255;
-         }
          else if(param1.char == 181)
          {
             param1.armored = 0;
@@ -10890,16 +10880,6 @@ package pb2_re34_fla
             param1.voice = this.voices.crossfire_sentinel;
             this.RedrawPsi(param1.idd);
             param1.nick = "Moon Captain";
-            param1.blood_red = 255 / 255;
-            param1.blood_green = 0 / 255;
-            param1.blood_blue = 0 / 255;
-         }
-         else if(param1.char == 194)
-         {
-            param1.armored = 0;
-            param1.voice = this.voices.serkova;
-            this.RedrawPsi(param1.idd);
-            param1.nick = "Phantom";
             param1.blood_red = 255 / 255;
             param1.blood_green = 0 / 255;
             param1.blood_blue = 0 / 255;
@@ -11097,6 +11077,26 @@ package pb2_re34_fla
             param1.blood_red = 1.8;
             param1.blood_green = 1.5;
             param1.blood_blue = 0.4;
+         }
+         else if(param1.char == 215)
+         {
+            param1.armored = 0;
+            param1.voice = this.voices.serkova;
+            this.RedrawPsi(param1.idd);
+            param1.nick = "Phantom";
+            param1.blood_red = 255 / 255;
+            param1.blood_green = 0 / 255;
+            param1.blood_blue = 0 / 255;
+         }
+         else if(param1.char == 216)
+         {
+            param1.armored = 0;
+            param1.voice = this.voices.serkova;
+            this.RedrawPsi(param1.idd);
+            param1.nick = "Phantom";
+            param1.blood_red = 255 / 255;
+            param1.blood_green = 0 / 255;
+            param1.blood_blue = 0 / 255;
          }
          else
          {
@@ -25714,36 +25714,6 @@ package pb2_re34_fla
                            }
                            this.ok = true;
                            _loc4_ = 0;
-                           while(_loc4_ < this.regionstotal)
-                           {
-                              if(this.regions[_loc4_].use_on == 16)
-                              {
-                                 if(this.puls[_loc1_].x > this.regions[_loc4_].x)
-                                 {
-                                    if(this.puls[_loc1_].x < this.regions[_loc4_].x + this.regions[_loc4_].w)
-                                    {
-                                       if(this.puls[_loc1_].y > this.regions[_loc4_].y)
-                                       {
-                                          if(this.puls[_loc1_].y < this.regions[_loc4_].y + this.regions[_loc4_].h)
-                                          {
-                                             if(this.regions[_loc4_].use_target != -1 && !this.regions[_loc4_].uses_timer)
-                                             {
-                                                this.triggers[this.regions[_loc4_].use_target].forcehyperjump = false;
-                                                this.EXEC_TRIGGER(this.regions[_loc4_].use_target);
-                                             }
-                                             else if(Boolean(this.regions[_loc4_].use_target != -1) && Boolean(this.regions[_loc4_].uses_timer) && !this.timers[this.regions[_loc4_].use_target].enabledd)
-                                             {
-                                                this.timers[this.regions[_loc4_].use_target].forcehyperjump = false;
-                                                this.timers[this.regions[_loc4_].use_target].enabledd = true;
-                                             }
-                                          }
-                                       }
-                                    }
-                                 }
-                              }
-                              _loc4_++;
-                           }
-                           _loc4_ = 0;
                            while(_loc4_ < this.watertotal)
                            {
                               if(this.puls[_loc1_].x > this.wax[_loc4_])
@@ -26397,44 +26367,47 @@ package pb2_re34_fla
                                              {
                                                 this.mc2 = this.mens[_loc4_];
                                                 this.i3 = -1;
-                                                if(this.CheckHit(_loc1_,this.mc2.b_head_end) || this.CheckHit(_loc1_,this.mc2.b_head_start))
+                                                if(this.Dist2D(this.puls[_loc1_].x,this.puls[_loc1_].y,this.mc2.x,this.mc2.y) < 300 * this.mc2.scale)
                                                 {
-                                                   this.i3 = this.mc2.b_head_end;
-                                                   this.str = "head";
-                                                }
-                                                else if(this.CheckHit(_loc1_,this.mc2.b_body) || !this.mc2.brk_body && this.CheckCross(this.puls[_loc1_].lx,this.puls[_loc1_].ly,this.puls[_loc1_].nx,this.puls[_loc1_].ny,this.ax[this.mc2.b_body],this.ay[this.mc2.b_body],this.ax[this.mc2.b_toe],this.ay[this.mc2.b_toe],_loc1_))
-                                                {
-                                                   this.i3 = this.mc2.b_body;
-                                                   this.str = "body";
-                                                }
-                                                else if(this.CheckHit(_loc1_,this.mc2.b_toe))
-                                                {
-                                                   this.i3 = this.mc2.b_toe;
-                                                   this.str = "legs";
-                                                }
-                                                else if(this.CheckHit(_loc1_,this.mc2.b_arm1))
-                                                {
-                                                   this.i3 = this.mc2.b_arm1;
-                                                   this.str = "arms";
-                                                }
-                                                else if(this.CheckHit(_loc1_,this.mc2.b_arm2))
-                                                {
-                                                   this.i3 = this.mc2.b_arm2;
-                                                   this.str = "arms";
-                                                }
-                                                else if(this.CheckHit(_loc1_,this.mc2.b_leg1) || this.CheckCross(this.puls[_loc1_].lx,this.puls[_loc1_].ly,this.puls[_loc1_].nx,this.puls[_loc1_].ny,this.ax[this.mc2.b_toe],this.ay[this.mc2.b_toe],this.ax[this.mc2.b_leg1],this.ay[this.mc2.b_leg1],_loc1_))
-                                                {
-                                                   this.i3 = this.mc2.b_leg1;
-                                                   this.str = "legs";
-                                                }
-                                                else if(this.CheckHit(_loc1_,this.mc2.b_leg2) || this.CheckCross(this.puls[_loc1_].lx,this.puls[_loc1_].ly,this.puls[_loc1_].nx,this.puls[_loc1_].ny,this.ax[this.mc2.b_toe],this.ay[this.mc2.b_toe],this.ax[this.mc2.b_leg2],this.ay[this.mc2.b_leg2],_loc1_))
-                                                {
-                                                   this.i3 = this.mc2.b_leg2;
-                                                   this.str = "legs";
-                                                }
-                                                else
-                                                {
-                                                   this.i3 = -1;
+                                                   if(this.CheckHit(_loc1_,this.mc2.b_head_end) || this.CheckHit(_loc1_,this.mc2.b_head_start))
+                                                   {
+                                                      this.i3 = this.mc2.b_head_end;
+                                                      this.str = "head";
+                                                   }
+                                                   else if(this.CheckHit(_loc1_,this.mc2.b_body) || !this.mc2.brk_body && this.CheckCross(this.puls[_loc1_].lx,this.puls[_loc1_].ly,this.puls[_loc1_].nx,this.puls[_loc1_].ny,this.ax[this.mc2.b_body],this.ay[this.mc2.b_body],this.ax[this.mc2.b_toe],this.ay[this.mc2.b_toe],_loc1_))
+                                                   {
+                                                      this.i3 = this.mc2.b_body;
+                                                      this.str = "body";
+                                                   }
+                                                   else if(this.CheckHit(_loc1_,this.mc2.b_toe))
+                                                   {
+                                                      this.i3 = this.mc2.b_toe;
+                                                      this.str = "legs";
+                                                   }
+                                                   else if(this.CheckHit(_loc1_,this.mc2.b_arm1))
+                                                   {
+                                                      this.i3 = this.mc2.b_arm1;
+                                                      this.str = "arms";
+                                                   }
+                                                   else if(this.CheckHit(_loc1_,this.mc2.b_arm2))
+                                                   {
+                                                      this.i3 = this.mc2.b_arm2;
+                                                      this.str = "arms";
+                                                   }
+                                                   else if(this.CheckHit(_loc1_,this.mc2.b_leg1) || this.CheckCross(this.puls[_loc1_].lx,this.puls[_loc1_].ly,this.puls[_loc1_].nx,this.puls[_loc1_].ny,this.ax[this.mc2.b_toe],this.ay[this.mc2.b_toe],this.ax[this.mc2.b_leg1],this.ay[this.mc2.b_leg1],_loc1_))
+                                                   {
+                                                      this.i3 = this.mc2.b_leg1;
+                                                      this.str = "legs";
+                                                   }
+                                                   else if(this.CheckHit(_loc1_,this.mc2.b_leg2) || this.CheckCross(this.puls[_loc1_].lx,this.puls[_loc1_].ly,this.puls[_loc1_].nx,this.puls[_loc1_].ny,this.ax[this.mc2.b_toe],this.ay[this.mc2.b_toe],this.ax[this.mc2.b_leg2],this.ay[this.mc2.b_leg2],_loc1_))
+                                                   {
+                                                      this.i3 = this.mc2.b_leg2;
+                                                      this.str = "legs";
+                                                   }
+                                                   else
+                                                   {
+                                                      this.i3 = -1;
+                                                   }
                                                 }
                                                 if(this.i3 != -1)
                                                 {
@@ -34769,7 +34742,7 @@ package pb2_re34_fla
                                        }
                                        if(allow_reload)
                                        {
-                                          this.MakeGunByClass(this.guns[i].model,this.guns[i],true);
+                                          this.guns[i].gotoAndStop(1);
                                        }
                                     }
                                  }

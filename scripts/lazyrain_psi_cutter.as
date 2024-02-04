@@ -26,7 +26,7 @@ package
    use namespace namespace8;
    use namespace namespace9;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol2542")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol2559")]
    public dynamic class lazyrain_psi_cutter extends MovieClip
    {
       

@@ -1,1 +1,1 @@
-FULL
+FRAME RATE (FPS):
