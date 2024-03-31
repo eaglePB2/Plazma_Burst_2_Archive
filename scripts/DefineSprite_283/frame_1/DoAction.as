@@ -1,2 +1,0 @@
-stop();
-this.visible = false;

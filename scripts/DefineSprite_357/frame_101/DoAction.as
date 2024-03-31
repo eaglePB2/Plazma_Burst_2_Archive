@@ -1,1 +1,0 @@
-this.gotoAndStop(110);
