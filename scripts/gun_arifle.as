@@ -25,20 +25,19 @@ package
    import flash.utils.*;
    import flash.xml.*;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol162")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol345")]
    public dynamic class gun_arifle extends MovieClip
    {
       
       public function gun_arifle()
       {
          super();
-         addFrameScript(0,this.frame1,8,this.frame9);
+         addFrameScript(0,this.frame1,14,this.frame15);
       }
       
       public function onmade() : void
       {
          this.wep = 2;
-         this.command = 1;
          this.zpos = 7;
          this.ready = true;
          this.attachment = 1;
@@ -63,7 +62,7 @@ package
       {
       }
       
-      internal function frame9() : *
+      internal function frame15() : *
       {
          this.ready = true;
          this.gotoAndStop(2);

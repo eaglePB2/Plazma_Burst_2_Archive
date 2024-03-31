@@ -25,7 +25,7 @@ package
    import flash.utils.*;
    import flash.xml.*;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol158")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol341")]
    public dynamic class gun_shotgun extends MovieClip
    {
       
@@ -38,11 +38,10 @@ package
       public function onmade() : void
       {
          this.wep = 3;
-         this.command = 0;
          this.zpos = 9;
          this.ready = true;
          this.attachment = 0;
-         this.xpos1 = 0.9;
+         this.xpos1 = 1;
          this.xpos2 = 1;
          this.stat_power = 1.6;
          this.stat_count = 3;

@@ -25,20 +25,19 @@ package
    import flash.utils.*;
    import flash.xml.*;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol181")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol338")]
    public dynamic class gun_railgun extends MovieClip
    {
       
       public function gun_railgun()
       {
          super();
-         addFrameScript(0,this.frame1,13,this.frame14,24,this.frame25);
+         addFrameScript(0,this.frame1,17,this.frame18,29,this.frame30);
       }
       
       public function onmade() : void
       {
          this.wep = 4;
-         this.command = 0;
          this.zpos = 3;
          this.ready = true;
          this.attachment = 1;
@@ -63,12 +62,12 @@ package
       {
       }
       
-      internal function frame14() : *
+      internal function frame18() : *
       {
          MovieClip(root).PlaySound(MovieClip(root).s_reload);
       }
       
-      internal function frame25() : *
+      internal function frame30() : *
       {
          this.ready = true;
          this.gotoAndStop(2);

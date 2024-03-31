@@ -2,7 +2,7 @@ package
 {
    import flash.display.MovieClip;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol92")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol104")]
    public dynamic class veh_jeep extends MovieClip
    {
       

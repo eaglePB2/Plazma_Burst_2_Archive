@@ -2,7 +2,7 @@ package
 {
    import flash.display.MovieClip;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol115")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol116")]
    public dynamic class bar_orange extends MovieClip
    {
       

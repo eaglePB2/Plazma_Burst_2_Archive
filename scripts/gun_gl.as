@@ -25,7 +25,7 @@ package
    import flash.utils.*;
    import flash.xml.*;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol170")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol314")]
    public dynamic class gun_gl extends MovieClip
    {
       
@@ -38,7 +38,6 @@ package
       public function onmade() : void
       {
          this.wep = 6;
-         this.command = 0;
          this.zpos = 3;
          this.ready = true;
          this.attachment = 1;
@@ -51,7 +50,7 @@ package
          this.stat_class = 4;
          this.sou = MovieClip(root).s_wea_gl;
          this.len1 = 0;
-         this.len2 = 25;
+         this.len2 = 15;
          this.size1 = 9;
          this.size2 = 7;
          this.forcars = false;

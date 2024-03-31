@@ -2,7 +2,7 @@ package
 {
    import flash.display.MovieClip;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol119")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol120")]
    public dynamic class eff_bubble extends MovieClip
    {
       

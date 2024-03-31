@@ -2,7 +2,7 @@ package
 {
    import flash.display.MovieClip;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol152")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol305")]
    public dynamic class eff_blood extends MovieClip
    {
       
