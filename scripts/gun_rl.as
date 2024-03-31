@@ -1,38 +1,39 @@
 package
 {
-   import adobe.utils.*;
    import flash.accessibility.*;
-   import flash.desktop.*;
    import flash.display.*;
    import flash.errors.*;
    import flash.events.*;
-   import flash.external.*;
    import flash.filters.*;
    import flash.geom.*;
-   import flash.globalization.*;
    import flash.media.*;
    import flash.net.*;
    import flash.net.drm.*;
-   import flash.printing.*;
-   import flash.profiler.*;
-   import flash.sampler.*;
-   import flash.sensors.*;
    import flash.system.*;
    import flash.text.*;
-   import flash.text.engine.*;
    import flash.text.ime.*;
    import flash.ui.*;
    import flash.utils.*;
-   import flash.xml.*;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol318")]
+   use namespace namespace1;
+   use namespace namespace2;
+   use namespace namespace3;
+   use namespace namespace4;
+   use namespace namespace5;
+   use namespace namespace6;
+   use namespace namespace7;
+   use namespace namespace8;
+   use namespace namespace9;
+   use namespace namespace10;
+   
+   [Embed(source="/_assets/assets.swf", symbol="symbol446")]
    public dynamic class gun_rl extends MovieClip
    {
       
       public function gun_rl()
       {
          super();
-         addFrameScript(0,this.frame1,59,this.frame60);
+         addFrameScript(0,this.frame1,29,this.frame30);
       }
       
       public function onmade() : void
@@ -62,7 +63,7 @@ package
       {
       }
       
-      internal function frame60() : *
+      internal function frame30() : *
       {
          this.ready = true;
          this.gotoAndStop(2);
@@ -70,3 +71,13 @@ package
    }
 }
 
+namespace namespace1 = "adobe.utils";
+namespace namespace2 = "flash.desktop";
+namespace namespace3 = "flash.external";
+namespace namespace4 = "flash.globalization";
+namespace namespace5 = "flash.printing";
+namespace namespace6 = "flash.profiler";
+namespace namespace7 = "flash.sampler";
+namespace namespace8 = "flash.sensors";
+namespace namespace9 = "flash.text.engine";
+namespace namespace10 = "flash.xml";

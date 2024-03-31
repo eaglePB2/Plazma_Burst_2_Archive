@@ -2,7 +2,7 @@ package
 {
    import flash.media.Sound;
    
-   [Embed(source="/_assets/1_wea2.mp3")]
+   [Embed(source="/_assets/2_wea2.mp3")]
    public dynamic class wea2 extends Sound
    {
       

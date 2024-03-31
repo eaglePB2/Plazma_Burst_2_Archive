@@ -1,31 +1,32 @@
 package
 {
-   import adobe.utils.*;
    import flash.accessibility.*;
-   import flash.desktop.*;
    import flash.display.*;
    import flash.errors.*;
    import flash.events.*;
-   import flash.external.*;
    import flash.filters.*;
    import flash.geom.*;
-   import flash.globalization.*;
    import flash.media.*;
    import flash.net.*;
    import flash.net.drm.*;
-   import flash.printing.*;
-   import flash.profiler.*;
-   import flash.sampler.*;
-   import flash.sensors.*;
    import flash.system.*;
    import flash.text.*;
-   import flash.text.engine.*;
    import flash.text.ime.*;
    import flash.ui.*;
    import flash.utils.*;
-   import flash.xml.*;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol338")]
+   use namespace namespace1;
+   use namespace namespace2;
+   use namespace namespace3;
+   use namespace namespace4;
+   use namespace namespace5;
+   use namespace namespace6;
+   use namespace namespace7;
+   use namespace namespace8;
+   use namespace namespace9;
+   use namespace namespace10;
+   
+   [Embed(source="/_assets/assets.swf", symbol="symbol463")]
    public dynamic class gun_railgun extends MovieClip
    {
       
@@ -41,7 +42,7 @@ package
          this.zpos = 3;
          this.ready = true;
          this.attachment = 1;
-         this.xpos1 = 0.6;
+         this.xpos1 = 0.4;
          this.xpos2 = 1;
          this.stat_power = 4;
          this.stat_count = 1;
@@ -75,3 +76,13 @@ package
    }
 }
 
+namespace namespace1 = "adobe.utils";
+namespace namespace2 = "flash.desktop";
+namespace namespace3 = "flash.external";
+namespace namespace4 = "flash.globalization";
+namespace namespace5 = "flash.printing";
+namespace namespace6 = "flash.profiler";
+namespace namespace7 = "flash.sampler";
+namespace namespace8 = "flash.sensors";
+namespace namespace9 = "flash.text.engine";
+namespace namespace10 = "flash.xml";

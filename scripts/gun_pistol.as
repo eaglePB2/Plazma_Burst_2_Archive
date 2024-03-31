@@ -1,35 +1,34 @@
 package
 {
-   import adobe.utils.*;
    import flash.accessibility.*;
-   import flash.desktop.*;
    import flash.display.*;
    import flash.errors.*;
    import flash.events.*;
-   import flash.external.*;
    import flash.filters.*;
    import flash.geom.*;
-   import flash.globalization.*;
    import flash.media.*;
    import flash.net.*;
    import flash.net.drm.*;
-   import flash.printing.*;
-   import flash.profiler.*;
-   import flash.sampler.*;
-   import flash.sensors.*;
    import flash.system.*;
    import flash.text.*;
-   import flash.text.engine.*;
    import flash.text.ime.*;
    import flash.ui.*;
    import flash.utils.*;
-   import flash.xml.*;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol151")]
+   use namespace namespace1;
+   use namespace namespace2;
+   use namespace namespace3;
+   use namespace namespace4;
+   use namespace namespace5;
+   use namespace namespace6;
+   use namespace namespace7;
+   use namespace namespace8;
+   use namespace namespace9;
+   use namespace namespace10;
+   
+   [Embed(source="/_assets/assets.swf", symbol="symbol415")]
    public dynamic class gun_pistol extends MovieClip
    {
-      
-      public var upg1:MovieClip;
       
       public function gun_pistol()
       {
@@ -42,12 +41,12 @@ package
          this.wep = 1;
          this.zpos = 7;
          this.attachment = 0;
-         this.xpos1 = 1;
-         this.xpos2 = 0.9;
+         this.xpos1 = 0.9;
+         this.xpos2 = 1;
          this.ready = true;
-         this.stat_power = 1.4;
+         this.stat_power = 1.3;
          this.stat_count = 1;
-         this.stat_averange = 0.1;
+         this.stat_averange = 0.17;
          this.stat_bullets = 3;
          this.stat_class = 0;
          this.sou = MovieClip(root).s_wea_pistol;
@@ -72,3 +71,13 @@ package
    }
 }
 
+namespace namespace1 = "adobe.utils";
+namespace namespace2 = "flash.desktop";
+namespace namespace3 = "flash.external";
+namespace namespace4 = "flash.globalization";
+namespace namespace5 = "flash.printing";
+namespace namespace6 = "flash.profiler";
+namespace namespace7 = "flash.sampler";
+namespace namespace8 = "flash.sensors";
+namespace namespace9 = "flash.text.engine";
+namespace namespace10 = "flash.xml";
