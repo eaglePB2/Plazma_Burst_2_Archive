@@ -2,7 +2,7 @@ package
 {
    import flash.display.MovieClip;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol80")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol141")]
    public dynamic class eff_firespark extends MovieClip
    {
       

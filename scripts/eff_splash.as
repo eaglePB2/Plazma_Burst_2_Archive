@@ -2,7 +2,7 @@ package
 {
    import flash.display.MovieClip;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol50")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol117")]
    public dynamic class eff_splash extends MovieClip
    {
       
