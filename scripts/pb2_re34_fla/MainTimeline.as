@@ -6,6 +6,8 @@ package pb2_re34_fla
    import com.hurlant.util.*;
    import com.jac.mouse.*;
    import fl.motion.*;
+   import fl.transitions.*;
+   import fl.transitions.easing.*;
    import flash.accessibility.*;
    import flash.display.*;
    import flash.errors.*;
@@ -232,11 +234,23 @@ package pb2_re34_fla
       
       public var gamechatbox2:MovieClip;
       
+      public var gamedeaths:TextField;
+      
+      public var gamedeaths_hint:TextField;
+      
       public var gamefps:TextField;
       
       public var gamefps_hint:TextField;
       
+      public var gamekills:TextField;
+      
+      public var gamekills_hint:TextField;
+      
       public var gamemenu:MovieClip;
+      
+      public var gameping:TextField;
+      
+      public var gameping_hint:TextField;
       
       public var ggg:MovieClip;
       
@@ -546,6 +560,10 @@ package pb2_re34_fla
       
       public var GAME_VERSION_SIMPLE:String;
       
+      public var fadeOutTime:Number;
+      
+      public var tween:Tween;
+      
       public var proper_scale_mode:String;
       
       public var proper_stage_align:String;
@@ -726,6 +744,8 @@ package pb2_re34_fla
       
       public var fps_counter:Boolean;
       
+      public var kd_counter:Boolean;
+      
       public var ui_bg:Boolean;
       
       public var proxyTimeout:Boolean;
@@ -737,6 +757,8 @@ package pb2_re34_fla
       public var kinetic_through_walls:Boolean;
       
       public var kinetic_range:int;
+      
+      public var SP_OWN_EXP:Boolean;
       
       public var action_draw:Object;
       
@@ -2018,7 +2040,9 @@ package pb2_re34_fla
       
       public var s_android2_welcome2:android2_welcome2;
       
-      public var s_android_die:android_die_1;
+      public var s_android_die_1:android_die_1;
+      
+      public var s_android_die:android_die;
       
       public var s_android_welcome1:android_welcome1;
       
@@ -2029,6 +2053,8 @@ package pb2_re34_fla
       public var s_android_hurt:android_hurt;
       
       public var s_android_enemy_down1:android_enemy_down1;
+      
+      public var s_android_welcome:android_welcome;
       
       public var s_f_death1:f_death1;
       
@@ -2969,6 +2995,10 @@ package pb2_re34_fla
       public var TROOPS_GONE:Boolean;
       
       public var menu_hue_timeout:*;
+      
+      public var tween11:Tween;
+      
+      public var tween22:Tween;
       
       public var camp_btn:Array;
       
@@ -6802,6 +6832,14 @@ package pb2_re34_fla
          {
             this.fps_counter = int(this.my_so.data["fps_counter"]);
          }
+         if(this.my_so.data["kd_counter"] == undefined)
+         {
+            this.kd_counter = 0;
+         }
+         else
+         {
+            this.kd_counter = int(this.my_so.data["kd_counter"]);
+         }
          if(this.my_so.data["proxy_selected"] == undefined)
          {
             this.proxySelection = 0;
@@ -6979,6 +7017,7 @@ package pb2_re34_fla
          this.my_so.data["title_qp_mp"] = this.title_qp_mp;
          this.my_so.data["ui_type"] = this.ui_type;
          this.my_so.data["fps_counter"] = this.fps_counter;
+         this.my_so.data["kd_counter"] = this.kd_counter;
          this.my_so.data["proxy_selected"] = this.proxySelection;
          this.my_so.data["ui_bg"] = this.ui_bg;
          try
@@ -8963,7 +9002,7 @@ package pb2_re34_fla
          param1.antigravity_radius = 200;
          param1.can_be_hit = true;
          param1.can_drop_guns = true;
-         param1.isGhost = false;
+         param1.isGhost = true;
          param1.voice = this.voices.usurpation;
          param1.jump_scale = 1;
          param1.scale = 1;
@@ -10161,6 +10200,10 @@ package pb2_re34_fla
             {
                param1.nick = "Crossfire Headhunter";
             }
+            else if(param1.char == 180)
+            {
+               param1.nick = "Dark Proxy";
+            }
             else if(param1.char == 135 || param1.char == 136)
             {
                param1.nick = "Silk";
@@ -10371,7 +10414,7 @@ package pb2_re34_fla
             param1.blood_green = 0;
             param1.blood_blue = 0;
          }
-         else if(param1.char == 9 || param1.char == 81 || param1.char == 82 || param1.char == 194)
+         else if(param1.char == 9 || param1.char == 81 || param1.char == 82)
          {
             param1.armored = 2;
             param1.voice = this.voices.android;
@@ -10817,7 +10860,7 @@ package pb2_re34_fla
          else if(param1.char == 187)
          {
             param1.armored = 0;
-            param1.voice = this.voices.orakin;
+            param1.voice = this.voices.usurpation;
             this.RedrawPsi(param1.idd);
             param1.nick = "Cromastakan";
             param1.blood_red = 125 / 255;
@@ -10883,6 +10926,17 @@ package pb2_re34_fla
             param1.blood_red = 255 / 255;
             param1.blood_green = 0 / 255;
             param1.blood_blue = 0 / 255;
+         }
+         else if(param1.char == 194)
+         {
+            param1.armored = 2;
+            param1.voice = this.voices.oldandroid;
+            this.RedrawPsi(param1.idd);
+            param1.nick = "Dark Android SLC-56";
+            param1.mobility = 2;
+            param1.blood_red = 0;
+            param1.blood_green = 0;
+            param1.blood_blue = 0;
          }
          else if(param1.char == 195)
          {
@@ -11106,10 +11160,10 @@ package pb2_re34_fla
             param1.blood_green = 0;
             param1.blood_blue = 0;
          }
-         if(Boolean(param1.charset_by_user) || this.MP_mode && this.MP_type != 2)
+         if(Boolean(param1.charset_by_user) || this.MP_mode)
          {
             param1.mobility = 1;
-            param1.isGhost = false;
+            param1.isGhost = true;
          }
          if(this.MP_mode)
          {
@@ -14528,10 +14582,11 @@ package pb2_re34_fla
       {
          /*
           * Decompilation error
-          * Timeout (1 minute) was reached
-          * Instruction count: 26407
+          * Code may be obfuscated
+          * Tip: You can try enabling "Deobfuscate code" option in Settings
+          * Error type: ExecutionException (java.lang.StackOverflowError)
           */
-         throw new flash.errors.IllegalOperationError("Not decompiled due to timeout");
+         throw new flash.errors.IllegalOperationError("Not decompiled due to error");
       }
       
       public function SpawnLevelLogicErrorIfNeeded(param1:Error, param2:String) : void
@@ -18082,6 +18137,12 @@ package pb2_re34_fla
                      this.ENEMY_SENDER_lowestping = true;
                      this.MP_ping_last = getTimer();
                      mp_error_addr = 1001;
+                     if(this.MP_mode)
+                     {
+                        this.gameping.text = this.MP_ping2;
+                        this.gamekills.text = this.MP_kills;
+                        this.gamedeaths.text = this.MP_deaths;
+                     }
                      if(this.herolist.visible)
                      {
                         if(!this.MP_spectator)
@@ -19040,12 +19101,12 @@ package pb2_re34_fla
                                           {
                                              if(this.mc.team == this.mens[this.MP_myid].team)
                                              {
-                                                this.mc.alpha = 0.5;
+                                                this.mc.alpha = 0.15;
                                              }
                                           }
                                           else
                                           {
-                                             this.mc.alpha = 1;
+                                             this.mc.alpha = 0;
                                           }
                                           this.mc.deadtim = 0;
                                           if(this.param["p" + this.i + "st"] != undefined)
@@ -19414,6 +19475,10 @@ package pb2_re34_fla
                         }
                         ++this.i;
                      }
+                     setTimeout(function():*
+                     {
+                        CheckIfPlayerInfoUpdateNeeded(mens[MP_myid]);
+                     },1000);
                      mp_error_addr = 1008;
                      if(this.param["lastid"] != "" && this.param["lastid"] != undefined)
                      {
@@ -21180,7 +21245,7 @@ package pb2_re34_fla
                         {
                            if(!param1.stand)
                            {
-                              param1.tox += (param10 / 6 - param1.tox / 6 / param1.scale) * this.thispulspeed * param1.scale;
+                              param1.tox += param10 / 6 * this.thispulspeed * param1.scale;
                               if(param1.tox > param10 + 1.5 * this.thispulspeed * param1.scale)
                               {
                                  param1.tox -= 1.5 * this.thispulspeed * param1.scale;
@@ -21301,10 +21366,7 @@ package pb2_re34_fla
          }
          if(this.MP_mode)
          {
-            if(param1.idd == this.MP_myid)
-            {
-               this.CheckIfPlayerInfoUpdateNeeded(param1);
-            }
+            this.CheckIfPlayerInfoUpdateNeeded(param1);
          }
          param1.notspawned = false;
          param1.leg1.upper.gotoAndStop(param1.mdl_leg1_upper);
@@ -21877,7 +21939,7 @@ package pb2_re34_fla
             {
                if(this.around[param1])
                {
-                  this.atoy[param1] *= Math.pow(0.95,this.thispulspeed);
+                  this.atoy[param1] *= 1;
                }
                else
                {
@@ -21928,7 +21990,7 @@ package pb2_re34_fla
             {
                if(this.around[param1])
                {
-                  this.atox[param1] *= Math.pow(0.95,this.thispulspeed);
+                  this.atox[param1] *= 1;
                }
                else
                {
@@ -24136,13 +24198,16 @@ package pb2_re34_fla
                      }
                   }
                }
-               else if(param1.delta > 0 && this.game_scale <= 9)
+               else if(this.MP_clan == "1" || this.MP_clan == "2")
                {
-                  this.game_scale += 0.03;
-               }
-               else if(this.game_scale >= 0.1)
-               {
-                  this.game_scale -= 0.03;
+                  if(param1.delta > 0 && this.game_scale <= 9)
+                  {
+                     this.game_scale += 0.03;
+                  }
+                  else if(this.game_scale >= 0.1)
+                  {
+                     this.game_scale -= 0.03;
+                  }
                }
             }
          }
@@ -26367,7 +26432,7 @@ package pb2_re34_fla
                                              {
                                                 this.mc2 = this.mens[_loc4_];
                                                 this.i3 = -1;
-                                                if(this.Dist2D(this.puls[_loc1_].x,this.puls[_loc1_].y,this.mc2.x,this.mc2.y) < 300 * this.mc2.scale)
+                                                if(this.Dist2D(this.puls[_loc1_].x,this.puls[_loc1_].y,this.ax[this.mc2.b_toe],this.ay[this.mc2.b_toe]) < 300 * this.mc2.scale)
                                                 {
                                                    if(this.CheckHit(_loc1_,this.mc2.b_head_end) || this.CheckHit(_loc1_,this.mc2.b_head_start))
                                                    {
@@ -32399,12 +32464,8 @@ package pb2_re34_fla
                      {
                         if(!this.mc.dead)
                         {
-                           if(!this.MP_mode || !this.MP_giveguns)
+                           if(this.MP_mode || !this.MP_giveguns)
                            {
-                              if(this.mc.alpha > 0)
-                              {
-                                 this.mc.alpha -= 0.02 * this.GSPEED;
-                              }
                               if(this.mc.dying)
                               {
                                  this.mc.alpha = 0.05 + Math.random() * 0.1;
@@ -32969,7 +33030,7 @@ package pb2_re34_fla
                }
             }
             ++this.frames_display;
-            if(getTimer() - this.prev_frames >= 650)
+            if(getTimer() - this.prev_frames >= 300)
             {
                this.temp_fps = this.frames_display * 1000 / (getTimer() - this.prev_frames);
                this.gamefps.text = Math.round(this.temp_fps * 10) / 10;
@@ -37751,7 +37812,7 @@ package pb2_re34_fla
                   {
                      exp_busy = false;
                      ExpHandleTasks();
-                  },5000);
+                  },1000);
                };
                exp_task_done = function(param1:Event):void
                {
@@ -37984,7 +38045,7 @@ package pb2_re34_fla
                }
             }
          }
-         if(mc == this.mens[this.MP_myid] && !this.MP_spectator)
+         if(mc == this.mens[this.MP_myid] && !this.MP_spectator && this.SP_OWN_EXP)
          {
             if(this.exp_first_sync_await)
             {
@@ -37998,6 +38059,7 @@ package pb2_re34_fla
             mc.gui.txt2.htmlText = html;
             mc.gui.txt2.visible = true;
             mc.gui.txt2.alpha = 0.75;
+            mc.gui.txt2.visible = this.SP_OWN_EXP;
             mc.info = {
                "A":mc.login_name,
                "B":this.SHOW_EXP_BAR,
@@ -40207,6 +40269,21 @@ package pb2_re34_fla
             this.hp_box.visible = true;
             this.tinted_hp_prog.visible = true;
             this.weps.visible = true;
+            if(!this.MP_mode)
+            {
+               this.gameping.visible = false;
+               this.gameping_hint.visible = false;
+            }
+            else if(this.MP_mode && this.fps_counter)
+            {
+               this.gameping.visible = true;
+               this.gameping_hint.visible = true;
+            }
+            else
+            {
+               this.gameping.visible = false;
+               this.gameping_hint.visible = false;
+            }
             if(this.fps_counter)
             {
                this.gamefps.visible = true;
@@ -40221,6 +40298,20 @@ package pb2_re34_fla
             {
                this.nrg.visible = true;
             }
+            if(this.MP_mode && this.kd_counter && !this.MP_spectator)
+            {
+               this.gamekills.visible = true;
+               this.gamekills_hint.visible = true;
+               this.gamedeaths.visible = true;
+               this.gamedeaths_hint.visible = true;
+            }
+            else
+            {
+               this.gamekills.visible = false;
+               this.gamekills_hint.visible = false;
+               this.gamedeaths.visible = false;
+               this.gamedeaths_hint.visible = false;
+            }
             this.pcg.visible = true;
             this.qmenu.visible = true;
             if(this.MP_type == 3)
@@ -40228,11 +40319,31 @@ package pb2_re34_fla
                this.team_blue.visible = true;
                this.team_red.visible = true;
             }
+            else
+            {
+               this.team_blue.visible = false;
+               this.team_red.visible = false;
+            }
          }
          else if(this.ui_type == 1)
          {
             this.hp_box.visible = true;
             this.tinted_hp_prog.visible = true;
+            if(!this.MP_mode)
+            {
+               this.gameping.visible = false;
+               this.gameping_hint.visible = false;
+            }
+            else if(this.MP_mode && this.fps_counter)
+            {
+               this.gameping.visible = true;
+               this.gameping_hint.visible = true;
+            }
+            else
+            {
+               this.gameping.visible = false;
+               this.gameping_hint.visible = false;
+            }
             this.weps.visible = true;
             if(this.fps_counter)
             {
@@ -40248,6 +40359,20 @@ package pb2_re34_fla
             {
                this.nrg.visible = true;
             }
+            if(this.MP_mode && this.kd_counter && !this.MP_spectator)
+            {
+               this.gamekills.visible = true;
+               this.gamekills_hint.visible = true;
+               this.gamedeaths.visible = true;
+               this.gamedeaths_hint.visible = true;
+            }
+            else
+            {
+               this.gamekills.visible = false;
+               this.gamekills_hint.visible = false;
+               this.gamedeaths.visible = false;
+               this.gamedeaths_hint.visible = false;
+            }
             this.pcg.visible = false;
             this.qmenu.visible = false;
             if(this.MP_type == 3)
@@ -40255,9 +40380,29 @@ package pb2_re34_fla
                this.team_blue.visible = true;
                this.team_red.visible = true;
             }
+            else
+            {
+               this.team_blue.visible = false;
+               this.team_red.visible = false;
+            }
          }
          else
          {
+            if(!this.MP_mode)
+            {
+               this.gameping.visible = false;
+               this.gameping_hint.visible = false;
+            }
+            else if(this.MP_mode && this.fps_counter)
+            {
+               this.gameping.visible = true;
+               this.gameping_hint.visible = true;
+            }
+            else
+            {
+               this.gameping.visible = false;
+               this.gameping_hint.visible = false;
+            }
             this.hp_box.visible = false;
             this.tinted_hp_prog.visible = false;
             this.vehhp.visible = false;
@@ -40276,6 +40421,20 @@ package pb2_re34_fla
             {
                this.gamefps.visible = false;
                this.gamefps_hint.visible = false;
+            }
+            if(this.MP_mode && this.kd_counter && !this.MP_spectator)
+            {
+               this.gamekills.visible = true;
+               this.gamekills_hint.visible = true;
+               this.gamedeaths.visible = true;
+               this.gamedeaths_hint.visible = true;
+            }
+            else
+            {
+               this.gamekills.visible = false;
+               this.gamekills_hint.visible = false;
+               this.gamedeaths.visible = false;
+               this.gamedeaths_hint.visible = false;
             }
          }
       }
@@ -40437,7 +40596,7 @@ package pb2_re34_fla
       internal function frame1() : *
       {
          this.GAME_VERSION = "1.23";
-         this.GAME_VERSION_SIMPLE = "1.47";
+         this.GAME_VERSION_SIMPLE = "4.1";
          try
          {
             fscommand("trapallkeys","true");
@@ -40445,9 +40604,11 @@ package pb2_re34_fla
          catch(e:*)
          {
          }
+         this.fadeOutTime = 5;
+         this.tween = new Tween(this.intro_base,"alpha",Regular.easeOut,this.intro_base.alpha,0,this.fadeOutTime,true);
          SoundMixer.soundTransform = new SoundTransform(0,0);
          stop();
-         this.proper_scale_mode = StageScaleMode.SHOW_ALL;
+         this.proper_scale_mode = StageScaleMode.EXACT_FIT;
          this.proper_stage_align = "";
          stage.scaleMode = this.proper_scale_mode;
          stage.align = this.proper_stage_align;
@@ -40702,9 +40863,11 @@ package pb2_re34_fla
          this.prev_frames = 0;
          this.in_car = false;
          this.fps_counter = true;
+         this.kd_counter = false;
          this.ui_bg = true;
          this.proxyTimeout = false;
          this.proxyServers = new Array();
+         this.SP_OWN_EXP = false;
          this.waters = new Array();
          this.bgs = new Array();
          this.FIX_GUN_DESYNCHRONIZATION = false;
@@ -41663,12 +41826,15 @@ package pb2_re34_fla
          this.s_android2_die.custom_volume = 2;
          this.s_android2_hurt.custom_volume = 2;
          this.s_android2_welcome2.custom_volume = 4;
-         this.s_android_die = new android_die_1();
+         this.s_android_die_1 = new android_die_1();
+         this.s_android_die = new android_die();
          this.s_android_welcome1 = new android_welcome1();
          this.s_android_welcome2 = new android_welcome2();
          this.s_android_welcome3 = new android_welcome3();
          this.s_android_hurt = new android_hurt();
          this.s_android_enemy_down1 = new android_enemy_down1();
+         this.s_android_welcome = new android_welcome();
+         this.s_android_welcome.custom_volume = 4;
          this.s_f_death1 = new f_death1();
          this.s_f_death2 = new f_death2();
          this.s_f_death3 = new f_death3();
@@ -41762,9 +41928,17 @@ package pb2_re34_fla
                "dying":[this.s_usurpation_dying]
             },
             "android":{
-               "death":[this.s_android_die],
+               "death":[this.s_android_die_1],
                "enemy_down":[this.s_android_enemy_down1],
                "enemy_spotted":[this.s_android_welcome1,this.s_android_welcome2,this.s_android_welcome3],
+               "hurt":[this.s_android_hurt],
+               "dying":[],
+               "enemy_down_sp_chance":0.333
+            },
+            "oldandroid":{
+               "death":[this.s_android_die],
+               "enemy_down":[],
+               "enemy_spotted":[this.s_android_welcome],
                "hurt":[this.s_android_hurt],
                "dying":[],
                "enemy_down_sp_chance":0.333
@@ -43075,6 +43249,8 @@ package pb2_re34_fla
          this.darkness.alpha = 0;
          this.mupd.visible = false;
          this.mupd.ttt.gotoAndStop(1);
+         this.tween11 = new Tween(this.skin0,"alpha",Regular.easeOut,this.skin0.alpha,0,this.fadeOutTime,true);
+         this.tween22 = new Tween(this.skin1,"alpha",Regular.easeOut,this.skin1.alpha,0,this.fadeOutTime,true);
          stage.scaleMode = this.proper_scale_mode;
          stage.align = this.proper_stage_align;
          this.ResetVol();
@@ -47762,6 +47938,28 @@ package pb2_re34_fla
             fps_counter = 1;
             conmenu_set.fps_no.gotoAndStop(1);
             conmenu_set.fps_yes.gotoAndStop(2);
+            update_ui();
+         });
+         if(this.kd_counter)
+         {
+            this.conmenu_set.kd_yes.gotoAndStop(2);
+         }
+         else
+         {
+            this.conmenu_set.kd_no.gotoAndStop(2);
+         }
+         this.conmenu_set.kd_no.addEventListener(MouseEvent.CLICK,function():*
+         {
+            kd_counter = 0;
+            conmenu_set.kd_no.gotoAndStop(2);
+            conmenu_set.kd_yes.gotoAndStop(1);
+            update_ui();
+         });
+         this.conmenu_set.kd_yes.addEventListener(MouseEvent.CLICK,function():*
+         {
+            kd_counter = 1;
+            conmenu_set.kd_no.gotoAndStop(1);
+            conmenu_set.kd_yes.gotoAndStop(2);
             update_ui();
          });
          if(this.FORCE_CUSTOM_MAP)
