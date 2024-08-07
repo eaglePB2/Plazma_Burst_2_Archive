@@ -6911,7 +6911,7 @@ package pb2_re34_fla
          }
          if(this.my_so.data["fps_counter"] == undefined)
          {
-            this.fps_counter = 1;
+            this.fps_counter = 0;
          }
          else
          {
@@ -6932,6 +6932,14 @@ package pb2_re34_fla
          else
          {
             this.proxySelection = int(this.my_so.data["proxy_selected"]);
+         }
+         if(this.my_so.data["mq"] == undefined)
+         {
+            this.MQ = 0;
+         }
+         else
+         {
+            this.MQ = int(this.my_so.data["mq"]);
          }
       }
       
@@ -14671,7 +14679,7 @@ package pb2_re34_fla
          /*
           * Decompilation error
           * Timeout (1 minute) was reached
-          * Instruction count: 26425
+          * Instruction count: 26445
           */
          throw new flash.errors.IllegalOperationError("Not decompiled due to timeout");
       }
@@ -14850,11 +14858,15 @@ package pb2_re34_fla
                this.WakeUpAtom(_loc10_.b_p1);
                this.ax[_loc10_.b_p1] = _loc10_.x - 10;
                this.ay[_loc10_.b_p1] = _loc10_.y;
+               this.lax[_loc10_.b_p1] = this.ax[_loc10_.b_p1];
+               this.lay[_loc10_.b_p1] = this.ay[_loc10_.b_p1];
                this.atox[_loc10_.b_p2] = 0;
                this.atoy[_loc10_.b_p2] = 0;
                this.WakeUpAtom(_loc10_.b_p2);
                this.ax[_loc10_.b_p2] = _loc10_.x + 10;
                this.ay[_loc10_.b_p2] = _loc10_.y;
+               this.lax[_loc10_.b_p2] = this.ax[_loc10_.b_p2];
+               this.lay[_loc10_.b_p2] = this.ay[_loc10_.b_p2];
                _loc4_++;
             }
          }
@@ -17510,7 +17522,7 @@ package pb2_re34_fla
          }
          else
          {
-            this.gamechatbox2["item" + this.chat_i2].timer = 750;
+            this.gamechatbox2["item" + this.chat_i2].timer = 600;
          }
          this.gamechatbox2["item" + this.chat_i2].txt.htmlText = "<b>" + param1 + "</b>";
          if(this.gamechatbox2["item" + this.chat_i2].y > 38)
@@ -20634,7 +20646,7 @@ package pb2_re34_fla
                                           this.str5 = "</font>";
                                        }
                                        this.str = this.str4 + this.str + this.str5;
-                                       if(this.DISPLAY_CHAT >= 2 || this.DISPLAY_CHAT >= 1 && (this.array3[1] == this.MP_myid || this.array3[0] == this.MP_myid))
+                                       if(this.DISPLAY_CHAT >= 2 || this.DISPLAY_CHAT >= 1)
                                        {
                                           this.ChatNewMsg(this.str);
                                        }
@@ -35518,11 +35530,6 @@ package pb2_re34_fla
                      if(this.timers[i].maxcalls > 0 || this.timers[i].maxcalls == -1)
                      {
                         this.yy2 = 1;
-                        if(this.timers[i].forcehyperjump)
-                        {
-                           this.timers[i].forcehyperjump = false;
-                           this.yy2 = this.MP_ping2 / this.c_sim_rt2;
-                        }
                         this.timers[i].ticknew += this.GSPEED * this.yy2;
                         if(this.timers[i].ticknew >= this.timers[i].ddelay)
                         {
@@ -38231,8 +38238,9 @@ package pb2_re34_fla
          }
          else
          {
-            gotoAndStop("nologinform");
+            this.allow_mp_connect = true;
          }
+         gotoAndStop("loginform");
       }
       
       public function mov(param1:MouseEvent) : void
