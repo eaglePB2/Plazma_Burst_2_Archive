@@ -76,8 +76,6 @@ package pb2_re34_fla
       
       public var beep_1:MovieClip;
       
-      public var beep_2:MovieClip;
-      
       public var body0_next:SimpleButton;
       
       public var body0_prev:SimpleButton;
@@ -91,8 +89,6 @@ package pb2_re34_fla
       public var bt_2:MovieClip;
       
       public var c_1:MovieClip;
-      
-      public var c_2:MovieClip;
       
       public var camp_list:MovieClip;
       
@@ -118,8 +114,6 @@ package pb2_re34_fla
       
       public var cm_1:MovieClip;
       
-      public var cm_2:MovieClip;
-      
       public var cmap_canc:SimpleButton;
       
       public var cmap_crt:SimpleButton;
@@ -127,6 +121,8 @@ package pb2_re34_fla
       public var cmap_pl:SimpleButton;
       
       public var cmid:TextField;
+      
+      public var code_win:MovieClip;
       
       public var conmenu:MovieClip;
       
@@ -146,13 +142,7 @@ package pb2_re34_fla
       
       public var csh_1:MovieClip;
       
-      public var csh_2:MovieClip;
-      
-      public var csh_warning:MovieClip;
-      
       public var cur_1:MovieClip;
-      
-      public var cur_2:MovieClip;
       
       public var cust_back1:SimpleButton;
       
@@ -218,8 +208,6 @@ package pb2_re34_fla
       
       public var fps_no:MovieClip;
       
-      public var fps_yes:MovieClip;
-      
       public var frr_1:MovieClip;
       
       public var frr_2:MovieClip;
@@ -232,9 +220,17 @@ package pb2_re34_fla
       
       public var gamechatbox2:MovieClip;
       
+      public var gamedeaths:TextField;
+      
+      public var gamedeaths_hint:TextField;
+      
       public var gamefps:TextField;
       
       public var gamefps_hint:TextField;
+      
+      public var gamekills:TextField;
+      
+      public var gamekills_hint:TextField;
       
       public var gamemenu:MovieClip;
       
@@ -266,13 +262,9 @@ package pb2_re34_fla
       
       public var hi_1:MovieClip;
       
-      public var hi_2:MovieClip;
-      
       public var hintf:MovieClip;
       
       public var hit_1:MovieClip;
-      
-      public var hit_2:MovieClip;
       
       public var hp_box:MovieClip;
       
@@ -286,11 +278,9 @@ package pb2_re34_fla
       
       public var joinmenu_mp:MovieClip;
       
+      public var kd_no:MovieClip;
+      
       public var lags:MovieClip;
-      
-      public var lang_help:SimpleButton;
-      
-      public var lang_win:MovieClip;
       
       public var legs0_next:SimpleButton;
       
@@ -366,19 +356,17 @@ package pb2_re34_fla
       
       public var mpcoverup:MovieClip;
       
+      public var mq_1:MovieClip;
+      
       public var msgtxt:TextField;
       
       public var mupd:MovieClip;
       
       public var mw_1:MovieClip;
       
-      public var mw_2:MovieClip;
-      
       public var myCursor:MovieClip;
       
       public var n_1:MovieClip;
-      
-      public var n_2:MovieClip;
       
       public var need_heal:MovieClip;
       
@@ -408,8 +396,6 @@ package pb2_re34_fla
       
       public var os_1:MovieClip;
       
-      public var os_2:MovieClip;
-      
       public var p_1:MovieClip;
       
       public var p_2:MovieClip;
@@ -432,11 +418,11 @@ package pb2_re34_fla
       
       public var ph_2:MovieClip;
       
+      public var physics_win:MovieClip;
+      
       public var pnumbers:TextField;
       
       public var q_1:MovieClip;
-      
-      public var q_2:MovieClip;
       
       public var qmenu:MovieClip;
       
@@ -445,8 +431,6 @@ package pb2_re34_fla
       public var ran_2:MovieClip;
       
       public var rec_1:MovieClip;
-      
-      public var rec_2:MovieClip;
       
       public var rmmatch:MovieClip;
       
@@ -457,8 +441,6 @@ package pb2_re34_fla
       public var runner:MovieClip;
       
       public var s_1:MovieClip;
-      
-      public var s_2:MovieClip;
       
       public var sc_down1:SimpleButton;
       
@@ -476,11 +458,7 @@ package pb2_re34_fla
       
       public var screenfade_1:MovieClip;
       
-      public var screenfade_2:MovieClip;
-      
       public var se_1:MovieClip;
-      
-      public var se_2:MovieClip;
       
       public var server_list_box:MovieClip;
       
@@ -510,8 +488,6 @@ package pb2_re34_fla
       
       public var tt_1:MovieClip;
       
-      public var tt_2:MovieClip;
-      
       public var txt:TextField;
       
       public var ui_full:MovieClip;
@@ -524,8 +500,6 @@ package pb2_re34_fla
       
       public var uibg_1:MovieClip;
       
-      public var uibg_2:MovieClip;
-      
       public var v_1:MovieClip;
       
       public var v_1x:MovieClip;
@@ -533,8 +507,6 @@ package pb2_re34_fla
       public var vehhp:MovieClip;
       
       public var vi_1:MovieClip;
-      
-      public var vi_2:MovieClip;
       
       public var weps:MovieClip;
       
@@ -726,6 +698,8 @@ package pb2_re34_fla
       
       public var fps_counter:Boolean;
       
+      public var kd_counter:Boolean;
+      
       public var ui_bg:Boolean;
       
       public var proxyTimeout:Boolean;
@@ -737,6 +711,8 @@ package pb2_re34_fla
       public var kinetic_through_walls:Boolean;
       
       public var kinetic_range:int;
+      
+      public var SP_OWN_EXP:Boolean;
       
       public var action_draw:Object;
       
@@ -1165,6 +1141,8 @@ package pb2_re34_fla
       public var MUSIC_COLDDOWN:int;
       
       public var HQ:Boolean;
+      
+      public var MQ:Boolean;
       
       public var MOUSE_WHEEL:Boolean;
       
@@ -1886,6 +1864,14 @@ package pb2_re34_fla
       
       public var s_elurra_edown2:elurra_edown2;
       
+      public var s_phantom_death1:phantom_death1;
+      
+      public var s_phantom_welcome1:phantom_welcome1;
+      
+      public var s_phantom_welcome2:phantom_welcome2;
+      
+      public var s_phantom_edown1:phantom_edown1;
+      
       public var s_fail_shot:fail_shot;
       
       public var s_psi1:sou_blade_swing1;
@@ -2018,7 +2004,9 @@ package pb2_re34_fla
       
       public var s_android2_welcome2:android2_welcome2;
       
-      public var s_android_die:android_die_1;
+      public var s_android_die_1:android_die_1;
+      
+      public var s_android_die:android_die;
       
       public var s_android_welcome1:android_welcome1;
       
@@ -2029,6 +2017,8 @@ package pb2_re34_fla
       public var s_android_hurt:android_hurt;
       
       public var s_android_enemy_down1:android_enemy_down1;
+      
+      public var s_android_welcome:android_welcome;
       
       public var s_f_death1:f_death1;
       
@@ -3744,6 +3734,73 @@ package pb2_re34_fla
          }
       }
       
+      public function updateTxt2(param1:MovieClip) : void
+      {
+         var _loc2_:Array = null;
+         var _loc3_:String = null;
+         switch(this.SHOW_EXP_BAR)
+         {
+            case 1:
+               param1.gui.txt2.alpha = param1.idd == this.MP_myid ? 0.75 : 0.5;
+               param1.gui.txt2.visible = true;
+               if(param1.custom_tag != "")
+               {
+                  param1.gui.txt2.htmlText = param1.custom_tag;
+               }
+               else if(param1.info_text != "")
+               {
+                  param1.gui.txt2.htmlText = param1.info_text;
+               }
+               else
+               {
+                  param1.gui.txt2.visible = false;
+               }
+               break;
+            case 2:
+               param1.gui.txt2.alpha = param1.idd == this.MP_myid ? 0.75 : 0.5;
+               param1.gui.txt2.visible = true;
+               if(param1.custom_tag != "" && param1.info_text != "")
+               {
+                  _loc2_ = param1.info_text.split("> ");
+                  _loc3_ = _loc2_[_loc2_.length - 1];
+                  param1.gui.txt2.htmlText = param1.custom_tag + " - " + _loc3_;
+               }
+               else if(param1.info_text != "")
+               {
+                  param1.gui.txt2.htmlText = param1.info_text;
+               }
+               else if(param1.custom_tag != "")
+               {
+                  param1.gui.txt2.htmlText = param1.custom_tag;
+               }
+               else
+               {
+                  param1.gui.txt2.visible = false;
+               }
+               break;
+            case 3:
+               param1.gui.txt2.alpha = param1.idd == this.MP_myid ? 0.75 : 0.5;
+               param1.gui.txt2.visible = true;
+               if(param1.info_text != "")
+               {
+                  param1.gui.txt2.htmlText = param1.info_text;
+               }
+         }
+      }
+      
+      public function unmaskTag(param1:String) : String
+      {
+         var _loc2_:String = null;
+         for(_loc2_ in this.patternMasks)
+         {
+            if(param1.indexOf(this.patternMasks[_loc2_]) >= 0)
+            {
+               param1 = param1.split(this.patternMasks[_loc2_]).join(_loc2_);
+            }
+         }
+         return param1;
+      }
+      
       public function replaceSymbols(param1:String) : String
       {
          while(param1 != param1.replace("[eq]","="))
@@ -4024,12 +4081,64 @@ package pb2_re34_fla
          }
       }
       
+      public function MP_UpdateServerList(param1:Boolean = false) : void
+      {
+         var mc:* = undefined;
+         var l:int = 0;
+         var i:int = 0;
+         var hide:Boolean = param1;
+         this.server_list_box.removeChildren(0);
+         mc = new server_list_item();
+         this.server_list_box.addChild(mc);
+         this.server_list_box["server_btn0"] = mc;
+         this.server_list_box["server_btn0"].gotoAndStop(2);
+         this.server_list_box["server_btn0"].y = i * 18;
+         this.server_list_box["server_btn0"].txt.mouseEnabled = false;
+         this.server_list_box["server_btn0"].txt.text = this.proxyServers[this.proxySelection].name;
+         l = 1;
+         i = 0;
+         while(i < this.proxyServers.length)
+         {
+            if(i != this.proxySelection)
+            {
+               mc = new server_list_item();
+               this.server_list_box.addChild(mc);
+               this.server_list_box["server_btn" + l] = mc;
+               this.server_list_box["server_btn" + l].gotoAndStop(1);
+               this.server_list_box["server_btn" + l].y = l * 18;
+               this.server_list_box["server_btn" + l].txt.mouseEnabled = false;
+               this.server_list_box["server_btn" + l].txt.text = this.proxyServers[i].name;
+               (function():*
+               {
+                  var i2:* = undefined;
+                  i2 = i;
+                  server_list_box["server_btn" + l].clickable_area.addEventListener(MouseEvent.CLICK,function(param1:*):*
+                  {
+                     PlaySound_full(ss_info_act);
+                     proxySelection = i2;
+                     refreshServer();
+                     MP_UpdateServerList(true);
+                     SaveGame();
+                     MP_SwitchServer();
+                  });
+               })();
+               l += 1;
+            }
+            i++;
+         }
+         if(hide)
+         {
+            this.server_list_box.removeChildren(1);
+         }
+      }
+      
       public function lobby_server_done(param1:Event) : void
       {
-         var _loc4_:Object = null;
+         var _loc5_:Object = null;
          this.myLoader.removeEventListener(Event.COMPLETE,this.lobby_server_done);
          this.myLoader.removeEventListener(IOErrorEvent.IO_ERROR,this.lobby_server_failed);
          var _loc2_:Array = this.myLoader.data.split("|");
+         this.proxyServers = [];
          this.MP_mainserver_ip = _loc2_[0];
          this.MP_mainserver_port = parseInt(_loc2_[1]);
          var _loc3_:Object = {
@@ -4037,15 +4146,20 @@ package pb2_re34_fla
             "ip":this.MP_mainserver_ip,
             "port":this.MP_mainserver_port
          };
-         this.proxyServers[0] = _loc3_;
-         if(_loc2_.length > 3)
+         this.proxyServers.push(_loc3_);
+         var _loc4_:int = 2;
+         while(_loc4_ < _loc2_.length)
          {
-            _loc4_ = {
-               "name":_loc2_[2],
-               "ip":_loc2_[3],
-               "port":_loc2_[4]
-            };
-            this.proxyServers[1] = _loc4_;
+            if(_loc4_ + 2 < _loc2_.length)
+            {
+               _loc5_ = {
+                  "name":_loc2_[_loc4_],
+                  "ip":_loc2_[_loc4_ + 1],
+                  "port":parseInt(_loc2_[_loc4_ + 2])
+               };
+               this.proxyServers.push(_loc5_);
+            }
+            _loc4_ += 3;
          }
          this.refreshServer();
          if(currentLabel == "loginform")
@@ -4791,7 +4905,7 @@ package pb2_re34_fla
                SpawnLevelLogicErrorIfNeeded(e,"CustomImageApprovalStatus");
             }
          };
-         if(this.custom_images.length > 200)
+         if(this.custom_images.length > 400)
          {
             throw new Error("No more than 200 custom images are allowed per level.");
          }
@@ -5816,7 +5930,7 @@ package pb2_re34_fla
                               }
                               if(b["#g"] == 4)
                               {
-                                 this.temp.txt6.text = "CTF";
+                                 this.temp.txt6.text = "1V1";
                               }
                               if(b["#g"] == 5)
                               {
@@ -5848,7 +5962,7 @@ package pb2_re34_fla
                            {
                               if(b["#c"] == 0)
                               {
-                                 this.temp.mpmode.text = "Old NetCode";
+                                 this.temp.mpmode.text = "Classic";
                               }
                               if(b["#c"] == 1)
                               {
@@ -5859,7 +5973,7 @@ package pb2_re34_fla
                            {
                               if(b["#phy"] == 0)
                               {
-                                 this.temp.phymode.text = "Old Physics";
+                                 this.temp.phymode.text = "Classic";
                               }
                               if(b["#phy"] == 1)
                               {
@@ -6563,7 +6677,7 @@ package pb2_re34_fla
             this.my_so.data["BEEP_ON_DEATH"] = true;
             this.my_so.data["HIT_SOUNDS"] = false;
             this.my_so.data["SCREEN_FADE_EFFECTS"] = true;
-            this.my_so.data["SHOW_EXP_BAR"] = 2;
+            this.my_so.data["SHOW_EXP_BAR"] = 1;
             this.my_so.data["MP_AUTO_LOGIN"] = false;
             this.my_so.data["super_computer"] = false;
             this.my_so.data["ragdoll_collide"] = false;
@@ -6689,6 +6803,7 @@ package pb2_re34_fla
          this.MUSIC_VOLUME = Number(this.my_so.data["music_vol"]);
          this.CUSTOM_MUSIC_VOLUME = Number(this.my_so.data["CUSTOM_MUSIC_VOLUME"]);
          this.HQ = Boolean(this.my_so.data["hq"]);
+         this.MQ = Boolean(this.my_so.data["mq"]);
          this.EASY_MODE = Boolean(this.my_so.data["easy_mode"]);
          this.LOW_HPS = Boolean(this.my_so.data["LOW_HPS"]);
          this.PRO_BOTS = Boolean(this.my_so.data["pro_bots"]);
@@ -6744,7 +6859,7 @@ package pb2_re34_fla
          }
          if(this.my_so.data["SHOW_EXP_BAR"] == undefined)
          {
-            this.SHOW_EXP_BAR = 2;
+            this.SHOW_EXP_BAR = 1;
          }
          else
          {
@@ -6801,6 +6916,14 @@ package pb2_re34_fla
          else
          {
             this.fps_counter = int(this.my_so.data["fps_counter"]);
+         }
+         if(this.my_so.data["kd_counter"] == undefined)
+         {
+            this.kd_counter = 0;
+         }
+         else
+         {
+            this.kd_counter = int(this.my_so.data["kd_counter"]);
          }
          if(this.my_so.data["proxy_selected"] == undefined)
          {
@@ -6959,6 +7082,7 @@ package pb2_re34_fla
          this.my_so.data["music_vol"] = this.MUSIC_VOLUME;
          this.my_so.data["CUSTOM_MUSIC_VOLUME"] = this.CUSTOM_MUSIC_VOLUME;
          this.my_so.data["hq"] = this.HQ;
+         this.my_so.data["mq"] = this.MQ;
          this.my_so.data["mouse_wheel"] = this.MOUSE_WHEEL;
          this.my_so.data["OVERSCROLL"] = this.OVERSCROLL;
          this.my_so.data["RECONNECT_ON_LOST_CONNECTION"] = this.RECONNECT_ON_LOST_CONNECTION;
@@ -6979,6 +7103,7 @@ package pb2_re34_fla
          this.my_so.data["title_qp_mp"] = this.title_qp_mp;
          this.my_so.data["ui_type"] = this.ui_type;
          this.my_so.data["fps_counter"] = this.fps_counter;
+         this.my_so.data["kd_counter"] = this.kd_counter;
          this.my_so.data["proxy_selected"] = this.proxySelection;
          this.my_so.data["ui_bg"] = this.ui_bg;
          try
@@ -9018,6 +9143,8 @@ package pb2_re34_fla
          param1.lastshotby = new int(param1.idd);
          param1.whenlastshot = new int(0);
          param1.lastshotbygun = new String("nothing");
+         param1.custom_tag = "";
+         param1.info_text = "";
          param1.botaction = 0;
          param1.io = new Boolean(true);
          param1.deadtim = new int(0);
@@ -10161,6 +10288,10 @@ package pb2_re34_fla
             {
                param1.nick = "Crossfire Headhunter";
             }
+            else if(param1.char == 180)
+            {
+               param1.nick = "Dark Proxy";
+            }
             else if(param1.char == 135 || param1.char == 136)
             {
                param1.nick = "Silk";
@@ -10371,7 +10502,7 @@ package pb2_re34_fla
             param1.blood_green = 0;
             param1.blood_blue = 0;
          }
-         else if(param1.char == 9 || param1.char == 81 || param1.char == 82 || param1.char == 194)
+         else if(param1.char == 9 || param1.char == 81 || param1.char == 82)
          {
             param1.armored = 2;
             param1.voice = this.voices.android;
@@ -10717,9 +10848,9 @@ package pb2_re34_fla
          else if(param1.char == 176)
          {
             param1.armored = 0;
-            param1.voice = this.voices.cs;
+            param1.voice = this.voices.arrin;
             this.RedrawPsi(param1.idd);
-            param1.nick = "Moon Marksman";
+            param1.nick = "Xenos Scout";
             param1.blood_red = 255 / 255;
             param1.blood_green = 0 / 255;
             param1.blood_blue = 0 / 255;
@@ -10727,9 +10858,9 @@ package pb2_re34_fla
          else if(param1.char == 177)
          {
             param1.armored = 0;
-            param1.voice = this.voices.cs;
+            param1.voice = this.voices.hexagon;
             this.RedrawPsi(param1.idd);
-            param1.nick = "Guardian";
+            param1.nick = "Armored Trooper";
             param1.blood_red = 255 / 255;
             param1.blood_green = 0 / 255;
             param1.blood_blue = 0 / 255;
@@ -10787,9 +10918,9 @@ package pb2_re34_fla
          else if(param1.char == 184)
          {
             param1.armored = 0;
-            param1.voice = this.voices.crossfire_sentinel;
+            param1.voice = this.voices.grosk;
             this.RedrawPsi(param1.idd);
-            param1.nick = "Titan";
+            param1.nick = "Xenos Titan";
             param1.blood_red = 255 / 255;
             param1.blood_green = 0 / 255;
             param1.blood_blue = 0 / 255;
@@ -10817,7 +10948,7 @@ package pb2_re34_fla
          else if(param1.char == 187)
          {
             param1.armored = 0;
-            param1.voice = this.voices.orakin;
+            param1.voice = this.voices.usurpation;
             this.RedrawPsi(param1.idd);
             param1.nick = "Cromastakan";
             param1.blood_red = 125 / 255;
@@ -10877,12 +11008,23 @@ package pb2_re34_fla
          else if(param1.char == 193)
          {
             param1.armored = 0;
-            param1.voice = this.voices.crossfire_sentinel;
+            param1.voice = this.voices.grosk;
             this.RedrawPsi(param1.idd);
-            param1.nick = "Moon Captain";
+            param1.nick = "Xenos Marine";
             param1.blood_red = 255 / 255;
             param1.blood_green = 0 / 255;
             param1.blood_blue = 0 / 255;
+         }
+         else if(param1.char == 194)
+         {
+            param1.armored = 2;
+            param1.voice = this.voices.oldandroid;
+            this.RedrawPsi(param1.idd);
+            param1.nick = "Dark Android SLC-56";
+            param1.mobility = 2;
+            param1.blood_red = 0;
+            param1.blood_green = 0;
+            param1.blood_blue = 0;
          }
          else if(param1.char == 195)
          {
@@ -10907,7 +11049,7 @@ package pb2_re34_fla
          else if(param1.char == 197)
          {
             param1.armored = 0;
-            param1.voice = this.voices.serkova;
+            param1.voice = this.voices.phantom;
             this.RedrawPsi(param1.idd);
             param1.nick = "Phantom";
             param1.blood_red = 255 / 255;
@@ -10939,17 +11081,17 @@ package pb2_re34_fla
             param1.armored = 0;
             param1.voice = this.voices.silk;
             this.RedrawPsi(param1.idd);
-            param1.nick = "Moon Scout";
+            param1.nick = "Xenos Welder";
             param1.blood_red = 255 / 255;
             param1.blood_green = 0 / 255;
             param1.blood_blue = 0 / 255;
          }
          else if(param1.char == 201)
          {
-            param1.armored = 0;
+            param1.armored = 1;
             param1.voice = this.voices.hexagon;
             this.RedrawPsi(param1.idd);
-            param1.nick = "Moon Marine";
+            param1.nick = "Xenos Special Unit";
             param1.blood_red = 255 / 255;
             param1.blood_green = 0 / 255;
             param1.blood_blue = 0 / 255;
@@ -11063,8 +11205,8 @@ package pb2_re34_fla
          }
          else if(param1.char == 213)
          {
-            param1.armored = 0;
-            param1.voice = this.voices.cs;
+            param1.armored = 2;
+            param1.voice = this.voices.android;
             this.RedrawPsi(param1.idd);
             param1.nick = "Walker";
          }
@@ -11081,7 +11223,7 @@ package pb2_re34_fla
          else if(param1.char == 215)
          {
             param1.armored = 0;
-            param1.voice = this.voices.serkova;
+            param1.voice = this.voices.phantom;
             this.RedrawPsi(param1.idd);
             param1.nick = "Phantom";
             param1.blood_red = 255 / 255;
@@ -11091,7 +11233,7 @@ package pb2_re34_fla
          else if(param1.char == 216)
          {
             param1.armored = 0;
-            param1.voice = this.voices.serkova;
+            param1.voice = this.voices.phantom;
             this.RedrawPsi(param1.idd);
             param1.nick = "Phantom";
             param1.blood_red = 255 / 255;
@@ -12718,7 +12860,7 @@ package pb2_re34_fla
                   }
                   this.mc.team = new int(b["#team"]);
                   this.mc.botaction = new int(b["#botaction"]);
-                  if(this.MP_mode && this.MP_type == 1)
+                  if(this.MP_mode && this.MP_type == 1 || this.MP_mode && this.MP_type == 4)
                   {
                      this.mc.team = this.MP_myid + 1;
                   }
@@ -12754,7 +12896,7 @@ package pb2_re34_fla
                   {
                      if(this.MP_mode)
                      {
-                        if(this.MP_type == 1)
+                        if(this.MP_type == 1 || this.MP_type == 4)
                         {
                            this.mc.char = this.skin_model[2];
                         }
@@ -12910,7 +13052,7 @@ package pb2_re34_fla
                   {
                      this.SpawnPlayerImmediately(this.mc);
                   }
-                  if(this.MP_mode && this.MP_type == 1)
+                  if(this.MP_mode && this.MP_type == 1 || this.MP_mode && this.MP_type == 1)
                   {
                      if(this.mc.isplayer)
                      {
@@ -14529,7 +14671,7 @@ package pb2_re34_fla
          /*
           * Decompilation error
           * Timeout (1 minute) was reached
-          * Instruction count: 26407
+          * Instruction count: 26425
           */
          throw new flash.errors.IllegalOperationError("Not decompiled due to timeout");
       }
@@ -16069,7 +16211,7 @@ package pb2_re34_fla
          {
             param5 = 1;
          }
-         param5 = param5 * (param5 * 0.5);
+         param5 *= param5 * 0.5;
          param5 = param5 * (param4.idd == this.MP_myid ? this.GSPEED2 : this.GSPEED);
          if(param5 > 1)
          {
@@ -18012,7 +18154,7 @@ package pb2_re34_fla
             {
                this.str = "Black Team";
             }
-            if(this.MP_type == 1 || !this.MP_allow_leaderboard_details)
+            if(this.MP_type == 1 || !this.MP_allow_leaderboard_details || this.MP_type == 4)
             {
                this.str = "";
             }
@@ -18050,6 +18192,8 @@ package pb2_re34_fla
          var lmapch:Boolean = false;
          var mdl:Array = null;
          var old_nick:* = undefined;
+         var sent_by:* = undefined;
+         var sent_for:* = undefined;
          var skipCensor:Boolean = false;
          var allow_see_chat:Boolean = false;
          var nick:* = undefined;
@@ -18082,6 +18226,11 @@ package pb2_re34_fla
                      this.ENEMY_SENDER_lowestping = true;
                      this.MP_ping_last = getTimer();
                      mp_error_addr = 1001;
+                     if(this.MP_mode)
+                     {
+                        this.gamekills.text = this.MP_kills;
+                        this.gamedeaths.text = this.MP_deaths;
+                     }
                      if(this.herolist.visible)
                      {
                         if(!this.MP_spectator)
@@ -18123,8 +18272,8 @@ package pb2_re34_fla
                         {
                            this.herolist.f5.text = "";
                         }
-                        this.herolist.f7.text = this.MP_favor_the_shooter ? "New" : "Old";
-                        this.herolist.f8.text = this.MP_app ? "New" : "Old";
+                        this.herolist.f7.text = this.MP_favor_the_shooter ? "New" : "Classic";
+                        this.herolist.f8.text = this.MP_app ? "New" : "Classic";
                      }
                      if(this.DEBUG_MODE)
                      {
@@ -18629,7 +18778,7 @@ package pb2_re34_fla
                         {
                            this.str = "Black Team";
                         }
-                        if(this.MP_type == 1)
+                        if(this.MP_type == 1 || this.MP_type == 4)
                         {
                            this.str = "";
                         }
@@ -19414,6 +19563,10 @@ package pb2_re34_fla
                         }
                         ++this.i;
                      }
+                     setTimeout(function():*
+                     {
+                        CheckIfPlayerInfoUpdateNeeded(mens[MP_myid]);
+                     },1000);
                      mp_error_addr = 1008;
                      if(this.param["lastid"] != "" && this.param["lastid"] != undefined)
                      {
@@ -19437,6 +19590,19 @@ package pb2_re34_fla
                            try
                            {
                               this.array2[this.i] = String(this.array2[this.i]).split("|");
+                              if(this.array2[this.i][0] == "cutag")
+                              {
+                                 sent_by = int(this.array2[this.i][2]);
+                                 if(this.MP_myid == sent_by)
+                                 {
+                                    sent_for = int(this.array2[this.i][3]);
+                                    if(this.mens[sent_for] != undefined && this.mens[sent_for].gui.txt2 != null)
+                                    {
+                                       this.mens[sent_for].custom_tag = this.unmaskTag(this.array2[this.i][4]);
+                                       this.updateTxt2(this.mens[sent_for]);
+                                    }
+                                 }
+                              }
                               if(this.array2[this.i][0] == "chat" || this.array2[this.i][0] == "tchat")
                               {
                                  if(this.array2[this.i][1] != "" && this.array2[this.i][1] != "undefined")
@@ -19449,7 +19615,7 @@ package pb2_re34_fla
                                        if(this.DISPLAY_CHAT >= 1)
                                        {
                                           this.mcc = this.mens[this.spawn_text_for];
-                                          if(this.MP_type == 1)
+                                          if(this.MP_type == 1 || this.MP_type == 4)
                                           {
                                              this.array2[this.i][0] = "chat";
                                           }
@@ -19482,7 +19648,7 @@ package pb2_re34_fla
                                                 }
                                                 if(!this.ANONYMOUS_MODE)
                                                 {
-                                                   if(this.MP_type == 1)
+                                                   if(this.MP_type == 1 || this.MP_type == 4)
                                                    {
                                                       this.ChatNewMsg("<font color=\"#78DBE2\">" + this.mcc.nick.split("<").join("&lt;").split(">").join("&gt;") + "</font><font color=\"#FFFFFF\">: " + this.str + "</font>");
                                                    }
@@ -21015,7 +21181,7 @@ package pb2_re34_fla
                               {
                                  this.MP_custom_events += ";gshot|" + param2 + "#" + this.r2(param1.x + 20 * (this.u > 0 ? 1 : -1)) + "#" + this.r2(param1.y - Math.random() * 80) + "#" + this.r2(-3 + Math.random() * 6) + "#" + this.r2(-3 + Math.random() * 6) + "#" + 5 + "#" + -1 + "#2" + "#" + 0;
                               }
-                              if(this.MP_mode && (this.MP_type == 1 || this.MP_type == 3))
+                              if(this.MP_mode && (this.MP_type == 1 || this.MP_type == 3 || this.MP_type == 4))
                               {
                                  param1.hea -= this.Math_pow2(param1.tox - param10) * 0.1 * this.GLOBAL_FALL_DAMAGE_MULT;
                                  param1.hp_body -= this.Math_pow2(param1.tox - param10) * 0.05 * this.GLOBAL_FALL_DAMAGE_MULT * this.GLOBAL_FALL_DAMAGE_MULT_LIMBS;
@@ -21146,7 +21312,7 @@ package pb2_re34_fla
                               }
                               if(this.v > 0)
                               {
-                                 if(this.MP_mode && (this.MP_type == 1 || this.MP_type == 3))
+                                 if(this.MP_mode && (this.MP_type == 1 || this.MP_type == 3 || this.MP_type == 4))
                                  {
                                     param1.hp_legs -= this.Math_pow2(param1.toy - param11) * 0.05 * this.GLOBAL_FALL_DAMAGE_MULT * this.GLOBAL_FALL_DAMAGE_MULT_LIMBS;
                                     param1.hea -= this.Math_pow2(param1.toy - param11) * 0.1 * this.GLOBAL_FALL_DAMAGE_MULT;
@@ -21157,7 +21323,7 @@ package pb2_re34_fla
                                     param1.hea -= this.Math_pow2(param1.toy - param11) * 0.2 * this.GLOBAL_FALL_DAMAGE_MULT;
                                  }
                               }
-                              else if(this.MP_mode && (this.MP_type == 1 || this.MP_type == 3))
+                              else if(this.MP_mode && (this.MP_type == 1 || this.MP_type == 3 || this.MP_type == 4))
                               {
                                  param1.hp_head -= this.Math_pow2(param1.toy - param11) * 0.05 * this.GLOBAL_FALL_DAMAGE_MULT * this.GLOBAL_FALL_DAMAGE_MULT_LIMBS;
                                  param1.hea -= this.Math_pow2(param1.toy - param11) * 0.1 * this.GLOBAL_FALL_DAMAGE_MULT;
@@ -21290,21 +21456,18 @@ package pb2_re34_fla
             param1.gotoAndStop(3);
             param1.gotoAndStop(2);
          }
-         if(param1.info == undefined || this.SHOW_EXP_BAR == 1)
+         if(param1.info == undefined)
          {
             param1.gui.txt2.visible = false;
          }
          else
          {
-            param1.gui.txt2.htmlText = param1.info.html;
-            param1.gui.txt2.alpha = param1.idd == this.MP_myid ? 0.75 : 0.5;
+            param1.info_text = param1.info.html;
+            this.updateTxt2(param1);
          }
          if(this.MP_mode)
          {
-            if(param1.idd == this.MP_myid)
-            {
-               this.CheckIfPlayerInfoUpdateNeeded(param1);
-            }
+            this.CheckIfPlayerInfoUpdateNeeded(param1);
          }
          param1.notspawned = false;
          param1.leg1.upper.gotoAndStop(param1.mdl_leg1_upper);
@@ -21824,7 +21987,7 @@ package pb2_re34_fla
                      this.PlaySound(this.s_body_fall,this.ax[param1],this.ay[param1]);
                      if(!this.MP_mode || this.MP_myid == this.aof[param1] && !this.MP_spectator || !this.mens[this.aof[param1]].isplayer)
                      {
-                        if(this.MP_mode && (this.MP_type == 1 || this.MP_type == 3))
+                        if(this.MP_mode && (this.MP_type == 1 || this.MP_type == 3 || this.MP_type == 4))
                         {
                            this.mens[this.aof[param1]].hea -= this.yy * this.yy * 0.05 * this.GLOBAL_FALL_DAMAGE_MULT;
                         }
@@ -21843,7 +22006,7 @@ package pb2_re34_fla
                         else if(param1 == this.mens[this.aof[param1]].b_head_end || param1 == this.mens[this.aof[param1]].b_head_start)
                         {
                            this.mens[this.aof[param1]].hp_head -= this.yy * this.yy * 0.05 * this.GLOBAL_FALL_DAMAGE_MULT * this.GLOBAL_FALL_DAMAGE_MULT_LIMBS;
-                           if(this.MP_mode && (this.MP_type == 1 || this.MP_type == 3))
+                           if(this.MP_mode && (this.MP_type == 1 || this.MP_type == 3 || this.MP_type == 4))
                            {
                               this.mens[this.aof[param1]].hea -= this.yy * this.yy * 0.1 * this.GLOBAL_FALL_DAMAGE_MULT;
                            }
@@ -24136,13 +24299,16 @@ package pb2_re34_fla
                      }
                   }
                }
-               else if(param1.delta > 0 && this.game_scale <= 9)
+               else if(this.MP_clan == "1" || this.MP_clan == "2")
                {
-                  this.game_scale += 0.03;
-               }
-               else if(this.game_scale >= 0.1)
-               {
-                  this.game_scale -= 0.03;
+                  if(param1.delta > 0 && this.game_scale <= 9)
+                  {
+                     this.game_scale += 0.03;
+                  }
+                  else if(this.game_scale >= 0.1)
+                  {
+                     this.game_scale -= 0.03;
+                  }
                }
             }
          }
@@ -26361,13 +26527,13 @@ package pb2_re34_fla
                                     {
                                        if(this.puls[_loc1_].lastin != _loc4_ || Boolean(this.puls[_loc1_].currentFrame == 41) && Boolean(this.mens[_loc4_].dying))
                                        {
-                                          if(Boolean(this.mens[_loc4_].team != this.mens[this.puls[_loc1_].master].team || this.puls[_loc1_].currentFrame == 41 || this.mens[_loc4_].team != 0 && !this.PRO_BOTS && !this.MP_mode) || (Boolean(this.mens[_loc4_].hea <= 0 || this.mens[_loc4_].dying && !this.MP_mode)) || this.MP_mode && this.MP_type == 1)
+                                          if(Boolean(this.mens[_loc4_].team != this.mens[this.puls[_loc1_].master].team || this.puls[_loc1_].currentFrame == 41 || this.mens[_loc4_].team != 0 && !this.PRO_BOTS && !this.MP_mode || (this.mens[_loc4_].hea <= 0 || this.mens[_loc4_].dying && !this.MP_mode)) || Boolean(this.MP_mode && this.MP_type == 1) || this.MP_mode && this.MP_type == 4)
                                           {
                                              if(this.mens[_loc4_].incar == -1)
                                              {
                                                 this.mc2 = this.mens[_loc4_];
                                                 this.i3 = -1;
-                                                if(this.Dist2D(this.puls[_loc1_].x,this.puls[_loc1_].y,this.mc2.x,this.mc2.y) < 300 * this.mc2.scale)
+                                                if(this.Dist2D(this.puls[_loc1_].x,this.puls[_loc1_].y,this.ax[this.mc2.b_toe],this.ay[this.mc2.b_toe]) < 300 * this.mc2.scale)
                                                 {
                                                    if(this.CheckHit(_loc1_,this.mc2.b_head_end) || this.CheckHit(_loc1_,this.mc2.b_head_start))
                                                    {
@@ -26532,6 +26698,30 @@ package pb2_re34_fla
                                                    }
                                                    if(!(this.MP_mode && this.MP_myid != this.puls[_loc1_].master && this.MP_favor_the_shooter && this.AllowExtraBulletClassSync(this.puls[_loc1_]) && Boolean(this.mens[this.puls[_loc1_].master].isplayer)))
                                                    {
+                                                      this.i4 = 0;
+                                                      while(this.i4 < this.atotal)
+                                                      {
+                                                         if(this.aof[this.i4] == this.aof[this.i3])
+                                                         {
+                                                            if(this.aio[this.i4] == true || this.aio[this.i4] == false)
+                                                            {
+                                                               if(this.i4 == this.i3 || this.Math_pow2(this.ax[this.i4] - this.ax[this.i3]) + this.Math_pow2(this.ay[this.i4] - this.ay[this.i3]) < 900)
+                                                               {
+                                                                  this.atox[this.i4] += this.puls[_loc1_].spx * Math.sqrt(this.puls[_loc1_].power) * 0.05 * (Math.min(this.mc2.mobility * this.mc2.mobility,1) + 1) * this.puls[_loc1_].knockback_multiplier / this.mc2.scale;
+                                                                  this.atoy[this.i4] += this.puls[_loc1_].spy * Math.sqrt(this.puls[_loc1_].power) * 0.05 * (Math.min(this.mc2.mobility * this.mc2.mobility,1) + 1) * this.puls[_loc1_].knockback_multiplier / this.mc2.scale;
+                                                                  this.xx2 = this.ax[this.i4] + this.puls[_loc1_].spx * Math.sqrt(this.puls[_loc1_].power) * 0.05 * (Math.min(this.mc2.mobility * this.mc2.mobility,1) + 1) * this.GSPEED;
+                                                                  this.yy2 = this.ay[this.i4] + this.puls[_loc1_].spy * Math.sqrt(this.puls[_loc1_].power) * 0.05 * (Math.min(this.mc2.mobility * this.mc2.mobility,1) + 1) * this.GSPEED;
+                                                                  if(this.TraceLineF_nopushers(this.ax[this.i4],this.ay[this.i4],this.xx2,this.yy2))
+                                                                  {
+                                                                     this.ax[this.i4] = this.xx2;
+                                                                     this.ay[this.i4] = this.yy2;
+                                                                  }
+                                                                  this.WakeUpAtom(this.i4);
+                                                               }
+                                                            }
+                                                         }
+                                                         ++this.i4;
+                                                      }
                                                       if(this.puls[_loc1_].cclass == 1 || this.puls[_loc1_].cclass == 4 || this.puls[_loc1_].cclass == 5)
                                                       {
                                                          this.puls[_loc1_].visible = false;
@@ -27636,7 +27826,7 @@ package pb2_re34_fla
                   {
                      mc2.hp_body -= v * 25 * physhit;
                   }
-                  mc2.hea -= v * 25;
+                  mc2.hea -= v * 27;
                }
                dmg_scaler = 25;
                this.ablood[mc2.b_body] += v * 2;
@@ -32969,7 +33159,7 @@ package pb2_re34_fla
                }
             }
             ++this.frames_display;
-            if(getTimer() - this.prev_frames >= 650)
+            if(getTimer() - this.prev_frames >= 701)
             {
                this.temp_fps = this.frames_display * 1000 / (getTimer() - this.prev_frames);
                this.gamefps.text = Math.round(this.temp_fps * 10) / 10;
@@ -34721,7 +34911,7 @@ package pb2_re34_fla
                               {
                                  if(!this.guns[i].ready)
                                  {
-                                    if(this.MP_type == 1 || this.MP_type == 3)
+                                    if(this.MP_type == 1 || this.MP_type == 3 || this.MP_type == 4)
                                     {
                                        allow_reload = true;
                                        i2 = 0;
@@ -35016,7 +35206,7 @@ package pb2_re34_fla
                                     {
                                        if(!this.mens[i2].isplayer || this.MP_myid == i2 && !this.MP_spectator)
                                        {
-                                          if(this.mc.command == -1 || this.MP_mode && this.MP_type == 1 || Boolean(this.mc.command != -1 && this.mc.command == this.mens[i2].team) && (Boolean(this.mens[i2].isplayer || this.mens[this.MP_myid].team != this.mens[i2].team)))
+                                          if(this.mc.command == -1 || this.MP_mode && this.MP_type == 1 || this.MP_mode && this.MP_type == 4 || Boolean(this.mc.command != -1 && this.mc.command == this.mens[i2].team) && (Boolean(this.mens[i2].isplayer || this.mens[this.MP_myid].team != this.mens[i2].team)))
                                           {
                                              if(this.mens[i2].stability >= -0.5)
                                              {
@@ -36407,7 +36597,7 @@ package pb2_re34_fla
                            {
                               if(this.multiplayer_repsawn_timer_speed != 0)
                               {
-                                 if(this.MP_type == 1 || this.MP_type == 2 || this.players_online <= 4)
+                                 if(this.MP_type == 1 || this.MP_type == 2 || this.MP_type == 4 || this.players_online <= 4)
                                  {
                                     this.darkness.alpha += Math.max(0.005,0.01 * this.GSPEED * this.multiplayer_repsawn_timer_speed);
                                  }
@@ -36461,7 +36651,7 @@ package pb2_re34_fla
                               this.GCTime();
                               this.ok = true;
                               this.i4 = 0;
-                              if(this.MP_type == 1 || this.MP_type == 3)
+                              if(this.MP_type == 1 || this.MP_type == 3 || this.MP_type == 4)
                               {
                                  while(this.ok && this.i4 < 3000)
                                  {
@@ -37751,7 +37941,7 @@ package pb2_re34_fla
                   {
                      exp_busy = false;
                      ExpHandleTasks();
-                  },5000);
+                  },1000);
                };
                exp_task_done = function(param1:Event):void
                {
@@ -37876,10 +38066,6 @@ package pb2_re34_fla
       public function MaybeInfoUpdateFor(param1:*) : void
       {
          var i:* = param1;
-         if(this.SHOW_EXP_BAR == 1)
-         {
-            return;
-         }
          if(this.mens[i])
          {
             setTimeout(function():*
@@ -37891,8 +38077,8 @@ package pb2_re34_fla
       
       public function CheckIfPlayerInfoUpdateNeeded(param1:*) : void
       {
-         var myRequest:* = undefined;
-         var myVariables:* = undefined;
+         var myRequest:URLRequest = null;
+         var myVariables:URLVariables = null;
          var exp_task_failed:* = undefined;
          var exp_task_done:* = undefined;
          var html:String = null;
@@ -37900,8 +38086,7 @@ package pb2_re34_fla
          exp_task_failed = function(param1:IOErrorEvent):void
          {
             var e:IOErrorEvent = param1;
-            myMPlayerInfoLoader.removeEventListener(Event.COMPLETE,exp_task_done);
-            myMPlayerInfoLoader.removeEventListener(IOErrorEvent.IO_ERROR,exp_task_failed);
+            cleanupListeners();
             setTimeout(function():*
             {
                player_info_busy = false;
@@ -37911,27 +38096,34 @@ package pb2_re34_fla
          {
             var html:String = null;
             var e:Event = param1;
-            myMPlayerInfoLoader.removeEventListener(Event.COMPLETE,exp_task_done);
-            myMPlayerInfoLoader.removeEventListener(IOErrorEvent.IO_ERROR,exp_task_failed);
+            cleanupListeners();
             setTimeout(function():*
             {
                player_info_busy = false;
             },100);
-            if(currentLabel == "gaming")
+            if(currentLabel === "gaming")
             {
                html = myMPlayerInfoLoader.data;
-               if(html.indexOf("<w />") != -1)
+               if(html.indexOf("<w />") !== -1)
                {
                   html = html.split("<w />").join("");
-                  if(exp_legens[mc.login_name] == undefined)
+                  mc.info_text = html;
+                  updateTxt2(mc);
+                  if(exp_legens[mc.login_name] === undefined)
                   {
                      exp_legens[mc.login_name] = true;
                      ExpTask(EXP_TYPE_LEGEND,mc.login_name);
                   }
                }
-               mc.gui.txt2.htmlText = html;
-               mc.gui.txt2.visible = true;
-               mc.gui.txt2.alpha = 0.5;
+               else if(SHOW_EXP_BAR != 3)
+               {
+                  CheckIfPlayerInfoUpdateNeeded(mc);
+               }
+               else
+               {
+                  mc.info_text = html;
+                  updateTxt2(mc);
+               }
                mc.info = {
                   "A":mc.login_name,
                   "B":SHOW_EXP_BAR,
@@ -37939,65 +38131,36 @@ package pb2_re34_fla
                };
             }
          };
-         if(!this.MP_mode)
+         var cleanupListeners:* = function():void
+         {
+            myMPlayerInfoLoader.removeEventListener(Event.COMPLETE,exp_task_done);
+            myMPlayerInfoLoader.removeEventListener(IOErrorEvent.IO_ERROR,exp_task_failed);
+         };
+         if(!this.MP_mode || this.player_info_busy || !mc.isplayer || !mc.visible || !mc.gui.visible || this.GUEST_ACCESS)
          {
             return;
          }
-         if(this.player_info_busy)
+         if(Boolean(mc.info && mc.info.A === mc.login_name) && Boolean(mc.info.B === this.SHOW_EXP_BAR) && Boolean(mc.gui.txt2.visible))
          {
             return;
          }
-         if(this.SHOW_EXP_BAR == 1)
+         if(this.SHOW_EXP_BAR == 1 || this.SHOW_EXP_BAR == 2)
          {
-            if(mc.gui.txt2.visible)
-            {
-               mc.gui.txt2.visible = false;
-            }
-            return;
+            this.MP_custom_events += ";cutag|" + this.MP_myid + "#" + mc.idd + "#" + mc.login_name;
          }
-         if(!mc.gui.txt2.visible)
-         {
-            mc.gui.txt2.visible = true;
-         }
-         if(!mc.isplayer)
-         {
-            return;
-         }
-         if(!mc.visible)
-         {
-            return;
-         }
-         if(!mc.gui.visible)
-         {
-            return;
-         }
-         if(mc.info != undefined)
-         {
-            if(mc.info.A == mc.login_name)
-            {
-               if(mc.info.B == this.SHOW_EXP_BAR)
-               {
-                  if(mc.gui.txt2.visible)
-                  {
-                     return;
-                  }
-               }
-            }
-         }
-         if(mc == this.mens[this.MP_myid] && !this.MP_spectator)
+         if(mc === this.mens[this.MP_myid] && !this.MP_spectator && this.SP_OWN_EXP)
          {
             if(this.exp_first_sync_await)
             {
                return;
             }
-            html = this.SHOW_EXP_BAR == 2 ? "Level " + this.exp_last_level : (this.exp_points_target / this.SKILL_POINTS_SCALE).toFixed(2).split(".").join(" . ") + " SP";
+            html = this.SHOW_EXP_BAR === 2 ? "Level " + this.exp_last_level : (this.exp_points_target / this.SKILL_POINTS_SCALE).toFixed(2).split(".").join(" . ") + " SP";
             if(this.GUEST_ACCESS)
             {
                html = "";
             }
-            mc.gui.txt2.htmlText = html;
-            mc.gui.txt2.visible = true;
-            mc.gui.txt2.alpha = 0.75;
+            mc.info_text = html;
+            this.updateTxt2(mc);
             mc.info = {
                "A":mc.login_name,
                "B":this.SHOW_EXP_BAR,
@@ -38008,7 +38171,7 @@ package pb2_re34_fla
          this.player_info_busy = true;
          myRequest = new URLRequest(this.MP_exp_server);
          myVariables = new URLVariables();
-         if(this.def_login != undefined && this.def_login != "")
+         if(Boolean(this.def_login) && this.def_login !== "")
          {
             myVariables.l = this.def_login;
             myVariables.p = this.def_password;
@@ -38061,7 +38224,7 @@ package pb2_re34_fla
          {
             throw new Error("Hello there! We really should not let modified versions of our game " + "to connect to PB2 servers since it can lead to more server traffic " + "spendings than our ads can cover (and multiplayer of PB2 is traffic-" + "hungry!). Hope you understand this. There is no real protection " + "against connection to all PB2 servers, they are just too cruel " + "when it comes to \"suspicious activity\" bans. We are fine with PB2 " + "modifications in most cases (as long as they will not " + "damage us and game popularity in any way) - feel free to get in " + "touch with Eric Gurt regarding anything like this.");
          }
-         if(this.loaderInfo.url.split("%5F").join("_").indexOf("pb2_re34.swf") != -1 || this.loaderInfo.url.split("%5F").join("_").indexOf("pb2_re34_alt.swf") != -1 || this.loaderInfo.url.split("%5F").join("_").indexOf("pb2-re34-alt.swf") != -1 || this.loaderInfo.url.split("%5F").join("_").indexOf("pb2_re34_alt_1") != -1)
+         if(this.loaderInfo.url.split("%5F").join("_").indexOf("pb2_re34.swf") != -1 || this.loaderInfo.url.split("%5F").join("_").indexOf("pb2_re34_cn.swf") != -1 || this.loaderInfo.url.split("%5F").join("_").indexOf("pb2_re34_alt.swf") != -1 || this.loaderInfo.url.split("%5F").join("_").indexOf("pb2-re34-alt.swf") != -1 || this.loaderInfo.url.split("%5F").join("_").indexOf("pb2_re34_alt_1") != -1)
          {
             this.allow_mp_connect = true;
             gotoAndStop("loginform");
@@ -38884,57 +39047,6 @@ package pb2_re34_fla
          this.credits_stop_frames = 30;
       }
       
-      public function MP_UpdateServerList(param1:Boolean = false) : void
-      {
-         var mc:* = undefined;
-         var l:int = 0;
-         var i:int = 0;
-         var hide:Boolean = param1;
-         this.server_list_box.removeChildren(0);
-         mc = new server_list_item();
-         this.server_list_box.addChild(mc);
-         this.server_list_box["server_btn0"] = mc;
-         this.server_list_box["server_btn0"].gotoAndStop(2);
-         this.server_list_box["server_btn0"].y = i * 18;
-         this.server_list_box["server_btn0"].txt.mouseEnabled = false;
-         this.server_list_box["server_btn0"].txt.text = this.proxyServers[this.proxySelection].name;
-         l = 1;
-         i = 0;
-         while(i < this.proxyServers.length)
-         {
-            if(i != this.proxySelection)
-            {
-               mc = new server_list_item();
-               this.server_list_box.addChild(mc);
-               this.server_list_box["server_btn" + l] = mc;
-               this.server_list_box["server_btn" + l].gotoAndStop(1);
-               this.server_list_box["server_btn" + l].y = l * 18;
-               this.server_list_box["server_btn" + l].txt.mouseEnabled = false;
-               this.server_list_box["server_btn" + l].txt.text = this.proxyServers[i].name;
-               (function():*
-               {
-                  var i2:* = undefined;
-                  i2 = i;
-                  server_list_box["server_btn" + l].clickable_area.addEventListener(MouseEvent.CLICK,function(param1:*):*
-                  {
-                     PlaySound_full(ss_info_act);
-                     proxySelection = i2;
-                     refreshServer();
-                     MP_UpdateServerList(true);
-                     SaveGame();
-                     MP_SwitchServer();
-                  });
-               })();
-               l += 1;
-            }
-            i++;
-         }
-         if(hide)
-         {
-            this.server_list_box.removeChildren(1);
-         }
-      }
-      
       public function MP_ReconnectToServer(param1:Boolean = false) : void
       {
          var prevent_auto_proceed:Boolean = param1;
@@ -39305,7 +39417,7 @@ package pb2_re34_fla
          {
             _loc2_ = "true";
          }
-         if(this.ggg.gjoin2.currentFrame == 2)
+         if(this.ggg.gjoin1.currentFrame == 1)
          {
             _loc2_ = "false";
          }
@@ -39321,11 +39433,16 @@ package pb2_re34_fla
          {
             _loc3_ = 3;
          }
+         if(this.ggg.gtype4.currentFrame == 2)
+         {
+            _loc3_ = 4;
+         }
+         this.ggg.gmax2.currentFrame == 2;
          if(this.ggg.phyold.currentFrame == 2)
          {
             _loc4_ = 0;
          }
-         else if(this.ggg.phynew.currentFrame == 2)
+         else if(this.ggg.phyold.currentFrame == 1)
          {
             _loc4_ = 1;
          }
@@ -39357,7 +39474,7 @@ package pb2_re34_fla
          {
             _loc5_ = 0;
          }
-         else if(this.ggg.codenew.currentFrame == 2)
+         else if(this.ggg.codeold.currentFrame == 1)
          {
             _loc5_ = 1;
          }
@@ -40221,12 +40338,31 @@ package pb2_re34_fla
             {
                this.nrg.visible = true;
             }
+            if(this.MP_mode && this.kd_counter && !this.MP_spectator)
+            {
+               this.gamekills.visible = true;
+               this.gamekills_hint.visible = true;
+               this.gamedeaths.visible = true;
+               this.gamedeaths_hint.visible = true;
+            }
+            else
+            {
+               this.gamekills.visible = false;
+               this.gamekills_hint.visible = false;
+               this.gamedeaths.visible = false;
+               this.gamedeaths_hint.visible = false;
+            }
             this.pcg.visible = true;
             this.qmenu.visible = true;
             if(this.MP_type == 3)
             {
                this.team_blue.visible = true;
                this.team_red.visible = true;
+            }
+            else
+            {
+               this.team_blue.visible = false;
+               this.team_red.visible = false;
             }
          }
          else if(this.ui_type == 1)
@@ -40248,12 +40384,31 @@ package pb2_re34_fla
             {
                this.nrg.visible = true;
             }
+            if(this.MP_mode && this.kd_counter && !this.MP_spectator)
+            {
+               this.gamekills.visible = true;
+               this.gamekills_hint.visible = true;
+               this.gamedeaths.visible = true;
+               this.gamedeaths_hint.visible = true;
+            }
+            else
+            {
+               this.gamekills.visible = false;
+               this.gamekills_hint.visible = false;
+               this.gamedeaths.visible = false;
+               this.gamedeaths_hint.visible = false;
+            }
             this.pcg.visible = false;
             this.qmenu.visible = false;
             if(this.MP_type == 3)
             {
                this.team_blue.visible = true;
                this.team_red.visible = true;
+            }
+            else
+            {
+               this.team_blue.visible = false;
+               this.team_red.visible = false;
             }
          }
          else
@@ -40276,6 +40431,20 @@ package pb2_re34_fla
             {
                this.gamefps.visible = false;
                this.gamefps_hint.visible = false;
+            }
+            if(this.MP_mode && this.kd_counter && !this.MP_spectator)
+            {
+               this.gamekills.visible = true;
+               this.gamekills_hint.visible = true;
+               this.gamedeaths.visible = true;
+               this.gamedeaths_hint.visible = true;
+            }
+            else
+            {
+               this.gamekills.visible = false;
+               this.gamekills_hint.visible = false;
+               this.gamedeaths.visible = false;
+               this.gamedeaths_hint.visible = false;
             }
          }
       }
@@ -40437,7 +40606,7 @@ package pb2_re34_fla
       internal function frame1() : *
       {
          this.GAME_VERSION = "1.23";
-         this.GAME_VERSION_SIMPLE = "1.47";
+         this.GAME_VERSION_SIMPLE = "1.49";
          try
          {
             fscommand("trapallkeys","true");
@@ -40447,7 +40616,7 @@ package pb2_re34_fla
          }
          SoundMixer.soundTransform = new SoundTransform(0,0);
          stop();
-         this.proper_scale_mode = StageScaleMode.SHOW_ALL;
+         this.proper_scale_mode = StageScaleMode.EXACT_FIT;
          this.proper_stage_align = "";
          stage.scaleMode = this.proper_scale_mode;
          stage.align = this.proper_stage_align;
@@ -40682,7 +40851,8 @@ package pb2_re34_fla
             "\"":"[2q]",
             "/":"[sl]",
             "\\":"[rsl]",
-            "&":"[amp]"
+            "&":"[amp]",
+            "#":"[num]"
          };
          this.patternUnMasks = {
             "=":"[eq]",
@@ -40702,9 +40872,11 @@ package pb2_re34_fla
          this.prev_frames = 0;
          this.in_car = false;
          this.fps_counter = true;
+         this.kd_counter = false;
          this.ui_bg = true;
          this.proxyTimeout = false;
          this.proxyServers = new Array();
+         this.SP_OWN_EXP = false;
          this.waters = new Array();
          this.bgs = new Array();
          this.FIX_GUN_DESYNCHRONIZATION = false;
@@ -40961,6 +41133,7 @@ package pb2_re34_fla
          this.CUR_MUSIC_VOLUME = 0;
          this.MUSIC_COLDDOWN = 100;
          this.HQ = true;
+         this.MQ = true;
          this.MOUSE_WHEEL = true;
          this.OVERSCROLL = true;
          this.EASY_MODE = false;
@@ -40969,7 +41142,7 @@ package pb2_re34_fla
          this.BEEP_ON_DEATH = true;
          this.HIT_SOUNDS = false;
          this.SCREEN_FADE_EFFECTS = true;
-         this.SHOW_EXP_BAR = 2;
+         this.SHOW_EXP_BAR = 1;
          this.MP_AUTO_LOGIN = false;
          this.GSPEED = 0.5;
          this.GSPEED2 = 0.5;
@@ -41527,6 +41700,23 @@ package pb2_re34_fla
          this.s_elurra_welcome3 = new elurra_welcome3();
          this.s_elurra_edown1 = new elurra_edown1();
          this.s_elurra_edown2 = new elurra_edown2();
+         this.s_phantom_death1 = new phantom_death1();
+         this.s_phantom_welcome1 = new phantom_welcome1();
+         this.s_phantom_welcome2 = new phantom_welcome2();
+         this.s_phantom_edown1 = new phantom_edown1();
+         this.s_phantom_edown1.custom_volume = 4;
+         this.s_phantom_welcome1.custom_volume = 4;
+         this.s_phantom_welcome2.custom_volume = 4;
+         this.s_phantom_death1.custom_volume = 4;
+         this.s_elurra_death1.custom_volume = 3;
+         this.s_elurra_hurt1.custom_volume = 3;
+         this.s_elurra_hurt2.custom_volume = 3;
+         this.s_elurra_dying1.custom_volume = 3;
+         this.s_elurra_welcome1.custom_volume = 3;
+         this.s_elurra_welcome2.custom_volume = 3;
+         this.s_elurra_welcome3.custom_volume = 3;
+         this.s_elurra_edown1.custom_volume = 3;
+         this.s_elurra_edown2.custom_volume = 3;
          this.s_wea_moonhawk_smg2.custom_volume = 1;
          this.s_wea_roxxar_rifle.custom_volume = 4;
          this.s_beam1.custom_volume = 2;
@@ -41663,12 +41853,15 @@ package pb2_re34_fla
          this.s_android2_die.custom_volume = 2;
          this.s_android2_hurt.custom_volume = 2;
          this.s_android2_welcome2.custom_volume = 4;
-         this.s_android_die = new android_die_1();
+         this.s_android_die_1 = new android_die_1();
+         this.s_android_die = new android_die();
          this.s_android_welcome1 = new android_welcome1();
          this.s_android_welcome2 = new android_welcome2();
          this.s_android_welcome3 = new android_welcome3();
          this.s_android_hurt = new android_hurt();
          this.s_android_enemy_down1 = new android_enemy_down1();
+         this.s_android_welcome = new android_welcome();
+         this.s_android_welcome.custom_volume = 4;
          this.s_f_death1 = new f_death1();
          this.s_f_death2 = new f_death2();
          this.s_f_death3 = new f_death3();
@@ -41762,9 +41955,17 @@ package pb2_re34_fla
                "dying":[this.s_usurpation_dying]
             },
             "android":{
-               "death":[this.s_android_die],
+               "death":[this.s_android_die_1],
                "enemy_down":[this.s_android_enemy_down1],
                "enemy_spotted":[this.s_android_welcome1,this.s_android_welcome2,this.s_android_welcome3],
+               "hurt":[this.s_android_hurt],
+               "dying":[],
+               "enemy_down_sp_chance":0.333
+            },
+            "oldandroid":{
+               "death":[this.s_android_die],
+               "enemy_down":[],
+               "enemy_spotted":[this.s_android_welcome],
                "hurt":[this.s_android_hurt],
                "dying":[],
                "enemy_down_sp_chance":0.333
@@ -41900,6 +42101,13 @@ package pb2_re34_fla
                "enemy_down":[this.s_ferro_edown1,this.s_ferro_edown2,this.s_ferro_edown3],
                "enemy_spotted":[this.s_ferro_welcome1,this.s_ferro_welcome2,this.s_ferro_welcome3],
                "hurt":[this.s_ferro_hurt1,this.s_ferro_hurt2],
+               "dying":[]
+            },
+            "phantom":{
+               "death":[this.s_phantom_death1],
+               "enemy_down":[this.s_phantom_edown1],
+               "enemy_spotted":[this.s_phantom_welcome1,this.s_phantom_welcome2],
+               "hurt":[],
                "dying":[]
             },
             "drohnentroop":{
@@ -42282,7 +42490,7 @@ package pb2_re34_fla
          this.CACHED_MAPS["c17a"] = "<q.^f118^*19^A0^B0^C100^D100^q0^r1^F1^E-1^k0^l-1\"^c354^!1^.73^,160^T0\"^c511^-21^.74^,370^T1\"^c-50^*50^.308^,1010^T2^4227^*20^ivehcannon^s-1^M2\" /><inf x=\"118^*50^Zhero1_guns^;0^3-50^!0^.310^,900^T3^340^*20^.20^,420^T3^380^*62^.120^,420^T3^530^*19^.39^,290^A0^B-1^Y0^g0^635^!00^jantigravity^U-1^O0^P0^665^!00^jantigravity^U-1^O0^P0^3-50^*60^.138^,200^T3\"^d35^-90^u0.4^t0\"^d65^-90^u0.4^t0^380^-6^.7^,70^T3^399^*2^.101^,220^T3^247^*40^.6^,20^(I^3179^*60^.61^,200^T3^3230^*64^.30^,340^T3\" /><vehicle x=\"226^*80^r1^jveh_walker^A0^B0\" hpp=\"500^3250^-20^.263^,800^T1\"^d280^*400^u1^t0\"^d285^*300^u1^t0\"^d275^*490^u1^t0^3330^!0^.30^,30^_420^!0^.30^,30^_323^!6^.40^,11^_417^!6^.40^,110^T0^1356^!01^A0^B0^C150^D150^q1^r1^F8^E-1^k2^l-1^4356^-70^i^&^#^s-1^L4367^!70^irailgun2^s1^M3^4374^!70^irl^s-1^M3^4411^!70^irailgun2^s1^M3^4415^!70^irl^s-1^M3^1374^!91^A0^B0^C400^D400^q1^r-1^F11^E-1^k0^l-1^1338^!01^A0^B0^C150^D150^q1^r1^F8^E-1^k2^l-1^4338^-70^i^&^#^s-1^L1410^-201^A0^B0^C400^D400^q1^r-1^F11^E-1^k0^l-1^1366^!91^A0^B0^C400^D400^q1^r-1^F11^E-1^k0^l-1^1415^-201^A0^B0^C400^D400^q1^r-1^F11^E-1^k0^l-1\" /><vehicle x=\"391^*30^r-1^jveh_walker^A0^B0\" hpp=\"100^4389^*40^ivehcannon^s-1^M2^1391^-31^A0^B0^C150^D150^q1^r1^F8^E-2^k2^l-1^3580^-20^.127^,800^T1^3489^-50^.115^,500^T2^+513^-36^.67^,140^g15\"^d500^-0^u1^t0\"^d530^-0^u1^t0\"^d560^-0^u1^t0\"^d590^-0^u1^t0\"^d390^*80^u1^t0\" /><inf x=\"129^*60^Zshadowmap_size^;40\" /><vehicle x=\"484^!20^r-1^jveh_jeep^A0^B0\" hpp=\"100^1484^!61^A0^B0^C150^D150^q1^r-1^F8^E-2^k2^l-1^4483^!40^ivehminigun^s-1^M2\"^e590^*39^.20^,810^K0^J6^7^G1^m1^o3^m1^p0^m1^n0^m2^o43^m2^p0^m2^n0^)\" /><vehicle x=\"635^!20^r1^jveh_jeep^A0^B0\" hpp=\"200^4635^!20^ivehminigun^s-1^M3^3687^-40^.56^,600^T1^3733^-50^.177^,500^T1^3859^-40^.33^,350^T1^3870^-24^.33^,280^T1^3880^!0^.40^,900^T1^1775^-501^A0^B0^C300^D300^q1^r-1^F8^E-1^k0^l-1^1807^-501^A0^B0^C300^D300^q1^r-1^F8^E-1^k0^l-1^1837^-501^A0^B0^C300^D300^q1^r-1^F8^E-1^k0^l-1^1850^-501^A0^B0^C300^D300^q1^r-1^F8^E-1^k0^l-1^4775^-470^iplasmagun^s-1^L4807^-470^iplasmagun^s-1^L4837^-470^iplasmagun^s-1^L4850^-470^iplasmagun^s-1^M0\" /><inf x=\"135^*70^Zsky^;1^3940^!0^.100^,900^T1\"^e912^-20^.38^,560^K1^J6^7^G1^m1^o7^m1^p1^m1^nc18a^>\" /><vehicle x=\"741^-370^r1^jveh_crate^A0^B0\" hpp=\"100\" /><vehicle x=\"735^-370^r1^jveh_crate^A0^B0\" hpp=\"100^3950^*40^.20^,30^_960^*60^.80^,400^T0\"^d930^*300^u1^t0\"^c952^*37^.88^,700^T0^2954^*10^.9^,19^(I^5960^*141^.80^,810^A-2^B0^Y100^g0^582^*182^.178^,1220^A2^B0^Y100^g0\"^c914^!1^.31^,890^T1^31010^*40^.20^,300^T0^21015^*10^.9^,19^(I^3952^-9^.88^,110^T0\"^e161^*25^.31^,260^K2^J6^7^G1^m1^o43^m1^pPress the USE button to enter a vehicle.^m1^n0^>\"^e273^*47^.41^,710^K3^J6^7^G1^m1^o43^m1^pHold JUMP or DUCK buttons to control the walker\'s body positions.^m1^n0^>\"^e558^*3^.20^,550^K4^J3^7^G1^m1^o43^m1^pPress USE button again to leave walker.^m1^n0^>\"^e665^*40^.42^,760^K5^J6^7^G1^m1^o43^m1^p0^m1^n0^>\" />";
          this.CACHED_MAPS["c18a"] = "<q.^f-10^*369^A0^B10^C100^D100^q0^r1^F1^E-1^k0^l-1\"^c40^*175^.260^,2350^T0\"^c-170^*80^.210^,1600^T1^3-60^*80^.40^,1000^T1^3^*80^.50^,1000^T1\" /><inf x=\"-10^*400^Zhero1_guns^;0^3-120^-40^.160^,400^T2^3-170^!0^.90^,700^T2^3-170^*80^.119^,700^T1^+-20^*20^.20^,400^g1^+-80^-20^.150^,200^g1^+-170^*10^.110^,200^g1^+-80^!0^.20^,100^g1^2-91^*9^.2^,2^(I^2-91^*5^.2^,2^(I^2-91^*1^.2^,2^(I^2-91^-3^.2^,2^(I^2-91^-7^.2^,2^(I^2-98^*10^.10^,20^(H^5-88^*10^.28^,200^A-0.2^B0^Y0^g0^5-60^-20^.120^,200^A-0.2^B0^Y0^g0^5-80^!0^.20^,300^A0^B-0.2^Y0^g0\"^d-10^*1200^u2^t0^5-20^!0^.20^,100^A0^B0.2^Y0^g0\" /><barrel x=\"31^-260^jbar_orange^A0^B0\" /><barrel x=\"-32^-370^jbar_orange^A0^B0\" /><barrel x=\"-87^-70^jbar_orange^A0^B0^128^-281^A-2^B-3^C0^D0^q1^r1^F2^E-1^k0^l-1^112^-401^A-2^B3^C0^D0^q1^r-1^F2^E-1^k0^l-1^1-40^-291^A-2^B-3^C0^D0^q1^r-1^F2^E-1^k0^l-1^1-86^-31^A-2^B0^C0^D0^q1^r-1^F2^E-1^k0^l-1^417^-330^ia^#^s1^L434^-320^ia^#^s1^L4-53^-330^ia^#^s1^L4-84^*20^ia^#^s1^M0\"^d-85^-70^u0.3^t0^+50^*20^.30^,400^g1^370^-20^.69^,10^_40^-40^.170^,40^_80^*22^.59^,52^_30^-41^.20^,39^_40^*60^.30^,30^_50^*60^.70^,200^T0^+70^-30^.100^,100^g1^560^-30^.110^,100^A-0.2^B0^Y0^g0^290^-31^.2^,2^(I^290^-34^.2^,2^(I^290^-37^.2^,2^(I^289^-30^.4^,10^(H\" /><barrel x=\"55^*110^jbar_orange^A0^B0\" /><barrel x=\"65^*10^jbar_orange^A0^B0^164^!21^A-20^B30^C0^D0^q1^r1^F2^E-1^k0^l-1^469^*100^ia^#^s1^M0\"^d95^-380^u0.3^t0\" /><barrel x=\"94^-380^jbar_orange^A0^B0^3124^*60^.42^,20^_133^*11^.74^,41^_113^*66^.17^,230^T0\"^d122^*42^~d122^*230^u0.1^t0^3195^*60^.125^,140^_162^*15^.8^,45^_162^*64^.8^,280^T0^2170^*15^.20^,40^x^y0^z0^h4^I^2170^*40^.20^,40^x^y0^z0^h4^I\"^e170^*64^.20^,40^K2^J6\"^e170^*89^.20^,40^K-1^J4^3190^*64^.8^,56^_162^*111^.8^,26^_190^*111^.8^,26^_113^*98^.17^,230^T0\"^d146^*1040^u0.4^t1^3192^*94^.18^,7^_219^*70^.101^,50^_229^*94^.19^,10^_236^*110^.84^,56^_79^*64^.21^,10^_45^*72^.39^,17^_97^*93^.21^,11^_89^*90^.11^,100^T0^2166^*57^.2^,210^x^y0^z0^h20^I^2168^*15^.2^,210^x^y0^z0^h20^I\"^e168^*36^.2^,210^K-1^J4\"^e166^*36^.2^,210^K-1^J4^7^G1^m1^o0^m1^p13^m1^n2^m2^o0^m2^p12^m2^n3^m3^o25^m3^p0^m3^n0^m4^o-1^m4^p0^m4^n0^$\"^e180^*36^.10^,210^K0^J6^a^G1^X1^W30^7^G1^m1^o0^m1^p11^m1^n1^m2^o0^m2^p10^m2^n0^)^2166^*85^.2^,210^x^y0^z0^h20^I^2168^*85^.2^,210^x^y0^z0^h20^I^2190^*85^.2^,210^x^y0^z0^h20^I^2192^*85^.2^,210^x^y0^z0^h20^I\"^e166^*106^.2^,210^K-1^J4\"^e168^*64^.2^,210^K-1^J4\"^e190^*64^.2^,210^K-1^J4\"^e192^*106^.2^,210^K-1^J4^7^G1^m1^o25^m1^p1^m1^n0^>^a^G1^X3^W60^7^G1^m1^o0^m1^p14^m1^n5^m2^o0^m2^p16^m2^n7^m3^o0^m3^p15^m3^n6^m4^o0^m4^p17^m4^n8^$^3152^*90^.3^,2^_160^*90^.5^,4^_127^*90^.11^,4^_127^*95^.7^,2^_161^*101^.10^,2^_161^*112^.10^,2^_161^*123^.10^,2^_161^*134^.10^,2^_169^*94^.22^,5^_12^*81^.58^,210^T0\"^c12^*160^.28^,810^T0^214^*100^.9^,19^(I^310^*135^.17^,350^T0^259^*100^.9^,19^(I^323^*120^.66^,10^_55^*123^.17^,23^_10^*168^.17^,27^_20^*177^.143^,27^_197^*177^.103^,27^_260^*125^.90^,45^_189^*101^.10^,2^_189^*112^.10^,2^_189^*123^.10^,2^_189^*134^.10^,20^T0\"^d163^*1830^u1^t0\"^d180^*1830^u1^t0\"^d197^*1830^u1^t0\"^d-10^*1400^u1^t0^355^*136^.17^,3^_117^*113^.13^,3^_113^*133^.29^,3^_128^*117^.4^,7^_128^*132^.4^,6^_90^*153^.10^,13^_87^*83^.10^,2^_19^*127^.23^,120^T0^511^*141^.15^,60^A1^B0^Y100^g0^3178^*162^.4^,4^_168^*162^.4^,4^_188^*162^.4^,40^T0^5163^*177^.34^,150^A0^B0^Y100^g0^5197^*244^.63^,670^A-1^B0^Y100^g0^5100^*244^.63^,670^A1^B0^Y100^g0^383^*113^.17^,3^_128^*153^.4^,70^T0^6225^*700^jantigravity^U-1^O0^P0^5220^*90^.9^,200^A0^B-1^Y0^g0^3214^*140^.26^,3^_250^*142^.20^,5^_240^*125^.30^,5^_214^*125^.16^,5^_232^*105^.19^,170^T0\"^d172^*1830^u1^t0\"^d189^*1830^u1^t0\"^d225^*710^u0.4^t0^1168^*239^A4^B7^C0^D0^q1^r1^F2^E-1^k0^l-1^1159^*599^A0^B0^C300^D300^q1^r1^F8^E-1^k0^l-1^1201^*599^A0^B0^C300^D300^q1^r-1^F8^E-1^k0^l-1^1144^*599^A0^B0^C400^D400^q1^r1^F7^E-1^k0^l-1^1216^*599^A0^B0^C400^D400^q1^r-1^F7^E-1^k0^l-1^4143^*630^i^&^#^s-1^L4217^*630^i^&^#^s-1^L1243^*1099^A0^B0^C400^D400^q1^r-1^F7^E-1^k0^l-1^4243^*1120^irl^s-1^L1189^*1119^A0^B0^C400^D400^q1^r-1^F7^E-1^k0^l-1^4189^*1140^irl^s-1^L1220^*1249^A0^B0^C400^D400^q1^r-1^F7^E-1^k0^l-1^4220^*1260^irl^s-1^L1237^*1399^A0^B0^C400^D400^q1^r-1^F7^E-1^k0^l-1^4237^*1410^irl^s-1^L1104^*929^A0^B0^C400^D400^q1^r1^F7^E-1^k0^l-1^4104^*950^irl^s-1^L192^*899^A0^B0^C400^D400^q1^r1^F7^E-1^k0^l-1^492^*920^irl^s-1^L177^*1199^A0^B0^C400^D400^q1^r1^F7^E-1^k0^l-1^1116^*1329^A0^B0^C400^D400^q1^r1^F7^E-1^k0^l-1^478^*1230^irl^s-1^L4117^*1360^irl^s-1^L4117^*1340^irailgun^s-1^L477^*1210^irailgun^s-1^L492^*940^irailgun^s-1^L3190^*137^.8^,15^_162^*137^.8^,150^T0^1136^*899^A0^B0^C1000^D1000^q1^r1^F11^E-1^k3^l-1^4136^*920^irl^s1^M2^4136^*930^irailgun2^s1^M1^4136^*940^iplasmagun^s1^M2^4136^*950^ibfg^s1^M1\" /><barrel x=\"73^*740^jbar_orange^A0^B0\" /><barrel x=\"133^*620^jbar_orange^A0^B0\" /><barrel x=\"123^*1150^jbar_orange^A0^B0\" /><barrel x=\"126^*1150^jbar_orange^A0^B0\" /><barrel x=\"91^*1150^jbar_orange^A0^B0\" /><barrel x=\"53^*1220^jbar_orange^A0^B0\" /><barrel x=\"135^*1350^jbar_orange^A0^B0\" /><barrel x=\"138^*1350^jbar_orange^A0^B0\" /><barrel x=\"203^*960^jbar_orange^A0^B0\" /><barrel x=\"206^*960^jbar_orange^A0^B0\" /><barrel x=\"234^*720^jbar_orange^A0^B0\" /><barrel x=\"231^*720^jbar_orange^A0^B0\" /><barrel x=\"254^*1120^jbar_orange^A0^B0\" /><barrel x=\"219^*1420^jbar_orange^A0^B0\" /><barrel x=\"224^*1420^jbar_orange^A0^B0\" /><barrel x=\"255^*1440^jbar_orange^A0^B0^1223^*939^A0^B0^C1000^D1000^q1^r-1^F11^E-1^k3^l-1^4223^*950^irl^s1^M2^4223^*960^irailgun2^s1^M1^4223^*970^iplasmagun^s1^M2^4223^*980^ibfg^s1^M1^3260^*180^.90^,430^T0\"^c300^*143^.50^,270^T0\"^e270^*140^.39^,200^K4^J6^7^G1^m1^o7^m1^p1^m1^nc19a^>\"^c166^*85^.4^,700^T4\"^c190^*85^.4^,210^T4\" />";
          this.CACHED_MAPS["c19a"] = "<q.^f-80^*679^A0^B0^C100^D100^q0^r1^F1^E-1^k0^l-1\"^c-110^*161^.165^,131^_-170^*107^.96^,28^_-170^*68^.96^,28^_-170^*63^.115^,63^_-79^*90^.14^,5^_-68^*90^.21^,8^_-51^*95^.5^,17^_-49^*66^.10^,3^_-57^*43^.31^,43^_-32^*45^.67^,45^_-2^*51^.8^,10^_-10^*49^.12^,10^_29^*51^.94^,51^_-37^*90^.76^,8^_-38^*95^.5^,17^_29^*90^.18^,24^_41^*123^.82^,83^_-14^*95^.5^,22^_16^*107^.5^,290^T0^2-93^*79^.6^,11^(I\" /><inf x=\"-80^*700^Zhero1_guns^;0^3-50^*110^.36^,2^_-3^*105^.13^,5^_-170^*146^.80^,44^_-17^*64^.28^,4^_-24^*73^.5^,100^T0^1-12^*449^A0^B0^C350^D350^q1^r-1^F8^E-1^k0^l-1^4-12^*480^i^&^#^s-1^L1-2^*639^A0^B0^C350^D350^q1^r-1^F8^E-1^k0^l-1^17^*639^A0^B0^C350^D350^q1^r-1^F8^E-1^k0^l-1^4-2^*670^i^&^#^s-1^L47^*670^i^&^#^s-1^L126^*449^A0^B0^C350^D350^q1^r-1^F8^E-1^k0^l-1^118^*449^A0^B0^C350^D350^q1^r-1^F8^E-1^k0^l-1^418^*480^i^&^#^s-1^L426^*480^i^&^#^s-1^L4-2^*660^irl^s-1^L47^*660^irl^s-1^L418^*470^irl^s-1^L426^*470^irl^s-1^L4-12^*470^irl^s-1^M0\"^d-23^*81^~d5^*81^~d-60^*810^u0.4^t1^3-40^*66^.3^,12^_-63^*54^.20^,21^_22^*70^.9^,40^T0^126^*699^A0^B0^C350^D350^q1^r-1^F8^E-1^k0^l-1^426^*730^i^&^#^s-1^L426^*720^irl^s-1^M0^+-46^*95^.8^,80^g0^+-74^*135^.24^,460^g0^+-33^*108^.19^,180^g0^5-46^*87^.8^,210^A0^B-0.45^Y0^g0^+-9^*100^.25^,100^g0^+-90^*130^.16^,230^g0^+-50^*108^.17^,130^g0^+-14^*110^.5^,150^g0^+-9^*130^.6^,300^g0^+10^*130^.6^,300^g0^+-3^*130^.13^,250^g0^3-20^*130^.4^,11^_-40^*125^.4^,60^T0^+16^*130^.25^,230^g0^+21^*107^.20^,170^g0^+-50^*119^.41^,90^g0^+-50^*130^.10^,110^g0^+-36^*130^.16^,110^g0^+-16^*130^.7^,110^g0^+-40^*130^.4^,50^g0^+-50^*144^.70^,140^g0^3-170^*190^.96^,60^_-105^*190^.55^,55^_-60^*190^.96^,46^_20^*190^.103^,600^T0^1-5^*899^A0^B0^C350^D350^q1^r-1^F8^E-1^k0^l-1^4-5^*930^irl^s-1^L113^*929^A0^B0^C350^D350^q1^r-1^F8^E-1^k0^l-1^413^*960^irl^s-1^L1-6^*1139^A0^B0^C350^D350^q1^r-1^F8^E-1^k0^l-1^117^*1199^A0^B0^C350^D350^q1^r-1^F8^E-1^k0^l-1^126^*1089^A0^B0^C350^D350^q1^r-1^F8^E-1^k0^l-1^4-6^*1170^irl^s-1^L417^*1230^irl^s-1^L426^*1120^irl^s-1^L1-43^*1129^A0^B0^C350^D350^q1^r-1^F8^E-1^k0^l-1^1-32^*1259^A0^B0^C350^D350^q1^r-1^F8^E-1^k0^l-1^1-27^*1129^A0^B0^C350^D350^q1^r-1^F8^E-1^k0^l-1^4-27^*1160^irl^s-1^L4-43^*1160^irl^s-1^L4-32^*1290^irl^s-1^L1-84^*1079^A0^B0^C350^D350^q1^r1^F8^E-1^k0^l-1^1-74^*1189^A0^B0^C350^D350^q1^r1^F8^E-1^k0^l-1^4-84^*1110^irl^s-1^L4-74^*1220^irl^s-1^L4-43^*1150^iplasmagun^s-1^L4-32^*1280^iplasmagun^s-1^L4-27^*1150^iplasmagun^s-1^L4-6^*1160^iplasmagun^s-1^L413^*950^iplasmagun^s-1^M0\"^d-61^*1200^u0.4^t0\"^d1^*1260^u0.4^t0\"^d-29^*1370^u0.4^t0\"^d31^*970^u0.4^t0\"^c-170^*84^.60^,230^T0\"^c55^*134^.68^,150^T0^+41^*130^.82^,70^g0\"^e45^*134^.41^,170^K0^J6^7^G1^m1^o7^m1^p1^m1^nc20a^>^6-42^*660^jantigravity^U-1^O0^P0\" />";
-         this.CACHED_MAPS["c20a"] = "<q.^f-148^*1409^A0^B0^C100^D100^q0^r1^F1^E-1^k1^l-1\"^e127^*135^.11^,200^K2^J4\"^c40^*160^.220^,900^T0\"^c-240^*190^.280^,120^_-160^*140^.40^,10^_-100^*160^.20^,30^_-240^*110^.216^,70^_-240^*140^.100^,700^T0^+-240^*150^.140^,100^g0^+-120^*140^.20^,80^g0\" /><inf x=\"-148^*1450^Zhero1_guns^;0^5-240^*150^.88^,100^A3^B0^Y0^g0^3-100^*115^.30^,15^_-86^*160^.56^,20^_-40^*160^.20^,30^_-50^*115^.30^,350^T0\"^e-68^*123^.16^,140^K0^J1^7^G1^m1^o30^m1^p9^m1^n2^m2^o-1^m2^p0^m2^n2^m3^o0^m3^p0^m3^n3^m4^o40^m4^p1^m4^n0^$\"^e-139^*112^.12^,30^K-1^J4^6-133^*1110^jteleport^U-1^O0^P0\"^d-133^*1110^u0.4^t0^2-27^*131^.5^,170^x^y0^z0^h2^I\"^e-27^*146^.5^,170^K-1^J4^3-240^*190^.290^,40^_12^*136^.18^,3^_28^*116^.32^,6^_-24^*112^.24^,8^_26^*126^.14^,16^_-96^*90^.160^,50^_11^*99^.20^,15^_7^*95^.10^,8^_-30^*136^.15^,6^_96^*90^.140^,50^_-20^*85^.200^,45^_110^*116^.65^,6^_100^*170^.180^,30^_120^*125^.6^,15^_120^*143^.6^,14^_140^*93^.10^,8^_140^*112^.10^,13^_170^*116^.10^,35^_60^*100^.40^,50^T0^1-18^*1359^A0^B0^C500^D500^q1^r1^F7^E-1^k0^l-1^4-18^*1390^igl^s1^M2^1-12^*899^A0^B0^C350^D350^q1^r1^F8^E-1^k0^l-1^4-12^*930^irl^s-1^L118^*1359^A0^B0^C350^D350^q1^r-1^F8^E-1^k0^l-1^135^*1259^A0^B0^C500^D500^q1^r-1^F7^E-1^k0^l-1^145^*1159^A0^B0^C350^D350^q1^r-1^F8^E-1^k0^l-1^156^*1159^A0^B0^C350^D350^q1^r-1^F8^E-1^k0^l-1^435^*1290^irl^s1^M2^445^*1190^irl^s1^M2^418^*1390^irailgun^s1^M2^456^*1190^irailgun^s1^M2^167^*849^A0^B0^C350^D350^q1^r-1^F8^E-1^k0^l-1^191^*849^A0^B0^C350^D350^q1^r-1^F8^E-1^k0^l-1^179^*849^A0^B0^C350^D350^q1^r-1^F8^E-1^k0^l-1^467^*880^irailgun^s-1^L491^*880^irailgun^s-1^L479^*880^irl^s-1^L359^*118^.5^,8^_66^*103^.5^,80^T0^177^*999^A0^B0^C350^D350^q1^r-1^F8^E-1^k0^l-1^477^*1030^irailgun^s-1^L315^*116^.18^,30^T0^124^*1159^A0^B0^C350^D350^q1^r-1^F8^E-1^k0^l-1^121^*1159^A0^B0^C350^D350^q1^r-1^F8^E-1^k0^l-1^1160^*899^A0^B0^C500^D500^q1^r-1^F7^E-1^k0^l-1\" /><barrel x=\"168^*920^jbar_orange^A0^B0\" /><barrel x=\"165^*920^jbar_orange^A0^B0\" /><barrel x=\"19^*1010^jbar_orange^A0^B0\" /><barrel x=\"22^*1010^jbar_orange^A0^B0\" /><barrel x=\"41^*920^jbar_orange^A0^B0\" /><barrel x=\"45^*920^jbar_orange^A0^B0\" /><barrel x=\"-10^*1140^jbar_orange^A0^B0\" /><barrel x=\"-5^*1140^jbar_orange^A0^B0\" /><barrel x=\"-3^*1140^jbar_orange^A0^B0^420^*1190^irailgun2^s1^M2^3-1^*95^.3^,10^_-1^*112^.3^,12^_60^*97^.5^,3^_95^*97^.5^,30^T0^4160^*930^irailgun2^s1^M2^6133^*910^jteleport^U-1^O0^P0^6133^*1090^jteleport2^U-1^O0^P0^6133^*1170^jteleport^U-1^O0^P0^6133^*1390^jteleport2^U-1^O0^P0\"^d133^*1090^u0.4^t0\"^d133^*910^u0.4^t0\"^d133^*1390^u0.4^t0\"^d133^*1170^u0.4^t0^6-133^*1290^jteleport2^U-1^O0^P0\"^d-133^*1290^u0.4^t0^328^*160^.4^,370^T0\"^d3^*124^~d-15^*980^u0.4^t1\" /><barrel x=\"-18^*920^jbar_orange^A0^B0\" /><barrel x=\"-15^*920^jbar_orange^A0^B0\" /><barrel x=\"86^*870^jbar_orange^A0^B0\" /><barrel x=\"84^*870^jbar_orange^A0^B0\"^d60^*1700^u0.5^t0\"^d76^*1700^u0.5^t0\"^d90^*1700^u0.5^t0^330^*142^.30^,3^_55^*140^.12^,60^T0^165^*1399^A0^B0^C500^D500^q1^r1^F7^E-1^k0^l-1^465^*1430^igl^s1^M2^157^*1419^A0^B0^C500^D500^q1^r1^F7^E-1^k0^l-1^457^*1450^igl^s1^M2\"^c-27^*130^.5^,150^T4\"^e128^*109^.11^,200^K1^J4\"^e124^*108^.3^,190^K-1^J4\"^e139^*134^.3^,190^K-1^J4^7^G-1^m1^o30^m1^p4^m1^n6^>^7^G-1^m1^o30^m1^p0^m1^n5^>^3220^*116^.120^,760^T0^4149^*1190^igl^s1^M2^1186^*899^A0^B0^C500^D500^q1^r-1^F7^E-1^k0^l-1^4186^*930^irailgun2^s1^M2^1213^*899^A0^B0^C500^D500^q1^r-1^F7^E-1^k0^l-1^4213^*930^irailgun2^s1^M2^3160^*148^.20^,13^_220^*148^.20^,13^_190^*95^.3^,7^_207^*95^.3^,70^T0^6200^*900^jantigravity^U-1^O0^P0^5193^*105^.14^,150^A0^B-0.7^Y0^g0\"^d200^*910^u0.4^t0\"^e64^*96^.32^,120^K3^J1\"^e64^*111^.32^,110^K-1^J4^7^G-1^m1^o30^m1^p7^m1^n8^>\" /><barrel x=\"177^*1180^jbar_orange^A0^B0\" /><barrel x=\"172^*1180^jbar_orange^A0^B0^2-157^*235^.17^,26^(H^2-131^*235^.17^,26^(H^2-150^*218^.30^,13^(H^2-150^*241^.30^,13^(H^1-136^*2179^A0^B0^C600^D600^q0^r1^F1^E-1^k1^l-1\" /><inf x=\"-136^*2200^Zhero1_guns^;-1\"^e-143^*230^.15^,150^K-1^J4^330^*160^.17^,200^T0^1227^*1159^A0^B0^C500^D500^q1^r-1^F7^E-1^k0^l-1^4227^*1190^igl^s1^M2^1239^*1159^A0^B0^C500^D500^q1^r-1^F7^E-1^k0^l-1^4239^*1190^igl^s1^M2^1148^*1159^A0^B0^C500^D500^q1^r-1^F7^E-1^k0^l-1^5180^*115^.40^,100^A0^B-0.7^Y0^g0\"^c250^*150^.90^,50^_250^*170^.90^,400^T0\"^e230^*147^.110^,430^K4^J7^7^G1^m1^o7^m1^p1^m1^nc21a^>\"^e-21^*106^.22^,180^K5^J1\"^e-19^*121^.14^,100^K-1^J4^7^G-1^m1^o30^m1^p11^m1^n12^>^4-73^*1160^idefibrillator^s0^L5100^*300^.97^,1310^A-3^B0^Y100^g0^5-47^*300^.97^,1100^A3^B0^Y100^g0^4-136^*2200^idefecator^s-1^M0\"^e-90^*129^.10^,150^K6^J6^7^G-1^m1^o43^m1^pWith help of this device (slot 6), you can revive dead allies. Press TAB to switch between heroes.^m1^n0^>^6-115^*1100^jantigravity^U-1^O0^P0^6-105^*1100^jantigravity^U-1^O0^P0\"^e257^*137^.8^,250^K7^J6^7^G-1^m1^o43^m1^pYou can continue only with ally.^m1^n0^>\"^e240^*155^.20^,720^K6^J6^2260^*133^.5^,19^(I\" />";
+         this.CACHED_MAPS["c20a"] = "<q.^f-148^*1409^A0^B0^C100^D100^q0^r1^F1^E-1^k1^l-1\"^e127^*135^.11^,200^K2^J4\"^c40^*160^.220^,900^T0\"^c-240^*190^.280^,120^_-160^*140^.40^,10^_-100^*160^.20^,30^_-240^*110^.216^,70^_-240^*140^.100^,700^T0^+-240^*150^.140^,100^g0^+-120^*140^.20^,80^g0\" /><inf x=\"-148^*1450^Zhero1_guns^;0^5-240^*150^.88^,100^A3^B0^Y0^g0^3-100^*115^.30^,15^_-86^*160^.56^,20^_-40^*160^.20^,30^_-50^*115^.30^,350^T0\"^e-68^*123^.16^,140^K0^J1^7^G1^m1^o30^m1^p9^m1^n2^m2^o-1^m2^p0^m2^n2^m3^o0^m3^p0^m3^n3^m4^o40^m4^p1^m4^n0^$\"^e-139^*112^.12^,30^K-1^J4^6-133^*1110^jteleport^U-1^O0^P0\"^d-133^*1110^u0.4^t0^2-27^*131^.5^,170^x^y0^z0^h2^I\"^e-27^*146^.5^,170^K-1^J4^3-240^*190^.290^,40^_12^*136^.18^,3^_28^*116^.32^,6^_-24^*112^.24^,8^_26^*126^.14^,16^_-96^*90^.160^,50^_11^*99^.20^,15^_7^*95^.10^,8^_-30^*136^.15^,6^_96^*90^.140^,50^_-20^*85^.200^,45^_110^*116^.65^,6^_100^*170^.180^,30^_120^*125^.6^,15^_120^*143^.6^,14^_140^*93^.10^,8^_140^*112^.10^,13^_170^*116^.10^,35^_60^*100^.40^,50^T0^1-18^*1359^A0^B0^C500^D500^q1^r1^F7^E-1^k0^l-1^4-18^*1390^igl^s1^M2^1-12^*899^A0^B0^C350^D350^q1^r1^F8^E-1^k0^l-1^4-12^*930^irl^s-1^L118^*1359^A0^B0^C350^D350^q1^r-1^F8^E-1^k0^l-1^135^*1259^A0^B0^C500^D500^q1^r-1^F7^E-1^k0^l-1^145^*1159^A0^B0^C350^D350^q1^r-1^F8^E-1^k0^l-1^156^*1159^A0^B0^C350^D350^q1^r-1^F8^E-1^k0^l-1^435^*1290^irl^s1^M2^445^*1190^irl^s1^M2^418^*1390^irailgun^s1^M2^456^*1190^irailgun^s1^M2^167^*849^A0^B0^C350^D350^q1^r-1^F8^E-1^k0^l-1^191^*849^A0^B0^C350^D350^q1^r-1^F8^E-1^k0^l-1^179^*849^A0^B0^C350^D350^q1^r-1^F8^E-1^k0^l-1^467^*880^irailgun^s-1^L491^*880^irailgun^s-1^L479^*880^irl^s-1^L359^*118^.5^,8^_66^*103^.5^,80^T0^177^*999^A0^B0^C350^D350^q1^r-1^F8^E-1^k0^l-1^477^*1030^irailgun^s-1^L315^*116^.18^,30^T0^124^*1159^A0^B0^C350^D350^q1^r-1^F8^E-1^k0^l-1^121^*1159^A0^B0^C350^D350^q1^r-1^F8^E-1^k0^l-1^1160^*899^A0^B0^C500^D500^q1^r-1^F7^E-1^k0^l-1\" /><barrel x=\"168^*920^jbar_orange^A0^B0\" /><barrel x=\"165^*920^jbar_orange^A0^B0\" /><barrel x=\"19^*1010^jbar_orange^A0^B0\" /><barrel x=\"22^*1010^jbar_orange^A0^B0\" /><barrel x=\"41^*920^jbar_orange^A0^B0\" /><barrel x=\"45^*920^jbar_orange^A0^B0\" /><barrel x=\"-10^*1140^jbar_orange^A0^B0\" /><barrel x=\"-5^*1140^jbar_orange^A0^B0\" /><barrel x=\"-3^*1140^jbar_orange^A0^B0^420^*1190^irailgun2^s1^M2^3-1^*95^.3^,10^_-1^*112^.3^,12^_60^*97^.5^,3^_95^*97^.5^,30^T0^4160^*930^irailgun2^s1^M2^6133^*910^jteleport^U-1^O0^P0^6133^*1090^jteleport2^U-1^O0^P0^6133^*1170^jteleport^U-1^O0^P0^6133^*1390^jteleport2^U-1^O0^P0\"^d133^*1090^u0.4^t0\"^d133^*910^u0.4^t0\"^d133^*1390^u0.4^t0\"^d133^*1170^u0.4^t0^6-133^*1290^jteleport2^U-1^O0^P0\"^d-133^*1290^u0.4^t0^328^*160^.4^,370^T0\"^d3^*124^~d-15^*980^u0.4^t1\" /><barrel x=\"-18^*920^jbar_orange^A0^B0\" /><barrel x=\"-15^*920^jbar_orange^A0^B0\" /><barrel x=\"86^*870^jbar_orange^A0^B0\" /><barrel x=\"84^*870^jbar_orange^A0^B0\"^d60^*1700^u0.5^t0\"^d76^*1700^u0.5^t0\"^d90^*1700^u0.5^t0^330^*142^.30^,3^_55^*140^.12^,60^T0^165^*1399^A0^B0^C500^D500^q1^r1^F7^E-1^k0^l-1^465^*1430^igl^s1^M2^157^*1419^A0^B0^C500^D500^q1^r1^F7^E-1^k0^l-1^457^*1450^igl^s1^M2\"^c-27^*130^.5^,150^T4\"^e128^*109^.11^,200^K1^J4\"^e124^*108^.3^,190^K-1^J4\"^e139^*134^.3^,190^K-1^J4^7^G-1^m1^o30^m1^p4^m1^n6^>^7^G-1^m1^o30^m1^p0^m1^n5^>^3220^*116^.120^,760^T0^4149^*1190^igl^s1^M2^1186^*899^A0^B0^C500^D500^q1^r-1^F7^E-1^k0^l-1^4186^*930^irailgun2^s1^M2^1213^*899^A0^B0^C500^D500^q1^r-1^F7^E-1^k0^l-1^4213^*930^irailgun2^s1^M2^3160^*148^.20^,13^_220^*148^.20^,13^_190^*95^.3^,7^_207^*95^.3^,70^T0^6200^*900^jantigravity^U-1^O0^P0^5193^*105^.14^,150^A0^B-0.7^Y0^g0\"^d200^*910^u0.4^t0\"^e64^*96^.32^,120^K3^J1\"^e64^*111^.32^,110^K-1^J4^7^G-1^m1^o30^m1^p7^m1^n8^>\" /><barrel x=\"177^*1180^jbar_orange^A0^B0\" /><barrel x=\"172^*1180^jbar_orange^A0^B0^2-157^*235^.17^,26^(H^2-131^*235^.17^,26^(H^2-150^*218^.30^,13^(H^2-150^*241^.30^,13^(H^1-136^*2179^A0^B0^C600^D600^q0^r1^F1^E-1^k1^l-1\" /><inf x=\"-136^*2200^Zhero1_guns^;-1\"^e-143^*230^.15^,150^K-1^J4^330^*160^.17^,200^T0^1227^*1159^A0^B0^C500^D500^q1^r-1^F7^E-1^k0^l-1^4227^*1190^igl^s1^M2^1239^*1159^A0^B0^C500^D500^q1^r-1^F7^E-1^k0^l-1^4239^*1190^igl^s1^M2^1148^*1159^A0^B0^C500^D500^q1^r-1^F7^E-1^k0^l-1^5180^*115^.40^,100^A0^B-0.7^Y0^g0\"^c250^*150^.90^,50^_250^*170^.90^,400^T0\"^e230^*147^.110^,430^K4^J7^7^G1^m1^o7^m1^p1^m1^nc21a^>\"^e-21^*106^.22^,180^K5^J1\"^e-19^*121^.14^,100^K-1^J4^7^G-1^m1^o30^m1^p11^m1^n12^>^4-73^*1160^idefibrillator^s0^L5100^*300^.97^,1310^A-3^B0^Y100^g0^5-47^*300^.97^,1100^A3^B0^Y100^g0^4-136^*2200^idefibrillator^s-1^M0\"^e-90^*129^.10^,150^K6^J6^7^G-1^m1^o43^m1^pWith help of this device (slot 6), you can revive dead allies. Press TAB to switch between heroes.^m1^n0^>^6-115^*1100^jantigravity^U-1^O0^P0^6-105^*1100^jantigravity^U-1^O0^P0\"^e257^*137^.8^,250^K7^J6^7^G-1^m1^o43^m1^pYou can continue only with ally.^m1^n0^>\"^e240^*155^.20^,720^K6^J6^2260^*133^.5^,19^(I\" />";
          this.CACHED_MAPS["c21a"] = "<q.^f-53^*199^A0^B0^C100^D100^q0^r1^F1^E-1^k0^l-1\"^c-140^*130^.260^,160^_-200^*70^.145^,20^_-200^*130^.70^,130^_-55^*74^.90^,24^_-30^*60^.40^,15^_-50^*20^.80^,80^_-60^*80^.10^,40^_30^*80^.10^,40^_100^*20^.80^,80^_110^*130^.70^,130^_90^*70^.90^,20^_80^*60^.20^,10^_-110^*10^.50^,10^_40^*10^.50^,10^_60^*40^.20^,10^_-100^*40^.20^,100^T0\" /><inf x=\"-53^*220^Zhero1_guns^;0^1-38^*199^A0^B0^C700^D700^q0^r-1^F1^E-1^k0^l1\" /><inf x=\"-38^*220^Zhero1_guns^;-1^330^*70^.40^,6^_-100^*15^.30^,15^_50^*15^.30^,15^_-77^*20^.5^,20^_52^*20^.5^,20^_-55^*20^.95^,50^T0^9^G1^X0^W30^7^G1^m1^o33^m1^p1^m1^n1^>\" /><barrel x=\"-79^*170^jbar_orange^A0^B0\" /><barrel x=\"-82^*170^jbar_orange^A0^B0\" /><barrel x=\"59^*170^jbar_orange^A0^B0\" /><barrel x=\"62^*170^jbar_orange^A0^B0\" /><barrel x=\"-89^*420^jbar_orange^A0^B0\" /><barrel x=\"82^*350^jbar_orange^A0^B0\" /><barrel x=\"-68^*120^jbar_orange^A0^B0\" /><barrel x=\"48^*120^jbar_orange^A0^B0\" /><barrel x=\"-128^*220^jbar_orange^A0^B0\" /><barrel x=\"-125^*220^jbar_orange^A0^B0\" /><barrel x=\"108^*220^jbar_orange^A0^B0\" /><barrel x=\"105^*220^jbar_orange^A0^B0^2-28^*143^.7^,16^(H^2-12^*143^.7^,16^(H^2-26^*145^.18^,5^(H^1-16^*1299^A0^B0^C700^D700^q1^r-1^F1^E-1^k3^l-1\"^e7^*22^.6^,40^K-1^J4\"^e63^*43^.6^,40^K-1^J4^7^G1^m1^o25^m1^p1^m1^n0^m2^o0^m2^p3^m2^n2^)^a^G1^X2^W30^7^G1^m1^o28^m1^p2^m1^n0^m2^o28^m2^p2^m2^n1^m3^o28^m3^p2^m3^n0^m4^o28^m4^p2^m4^n1^$^+30^!0^.70^,100^g100^3-140^-20^.260^,40^_-110^*130^.145^,40^_-110^*33^.20^,3^_70^*33^.20^,3^_34^*43^.16^,3^_-70^*43^.16^,3^_74^*53^.16^,30^T0^610^*210^jteleport^U-1^O0^P0^666^*410^jteleport^U-1^O0^P0^3-125^*5^.80^,33^_30^*130^.90^,20^_70^*120^.57^,30^_-200^*20^.80^,800^T0\"^d-116^*42^~d-67^*25^~d52^*24^~d100^*43^~d60^*98^~d99^*800^u0.4^t1^4-16^*1320^iraygun^s1^M3^3-31^*26^.2^,8^_-1^*26^.2^,8^_94^*5^.10^,5^_47^*43^.4^,110^T0^270^*69^.20^,4^(I\"^e90^*69^.20^,40^K-1^J4\"^e-40^*93^.60^,210^K3^J6^7^G1^m1^o7^m1^p1^m1^nc22a^>\" />";
          this.CACHED_MAPS["c22a"] = "<q.^f20^*739^A0^B0^C100^D100^q0^r-1^F1^E-1^k0^l-1\"^c-169^*230^.122^,590^T0\"^c-140^*171^.260^,142^_-200^*70^.145^,20^_-200^*183^.70^,154^_-55^*74^.90^,24^_-60^*80^.10^,40^_30^*80^.10^,40^_110^*180^.110^,151^_90^*70^.90^,200^T0\" /><inf x=\"20^*760^Zhero1_guns^;0^330^*70^.40^,6^_-60^*130^.95^,40^_30^*130^.90^,20^_70^*120^.57^,300^T0\"^d60^*98^~d99^*800^u0.4^t1^270^*69^.20^,4^(I^3-60^*180^.95^,33^_-200^*230^.40^,600^T0^1-55^*1299^A0^B0^C350^D350^q1^r-1^F8^E-1^k0^l-1^4-55^*1320^irl^s-1^L1-117^*1459^A0^B15^C350^D350^q1^r1^F8^E-1^k0^l-1^1-43^*1299^A0^B0^C350^D350^q1^r-1^F8^E-1^k0^l-1^4-117^*1470^irl^s-1^L4-43^*1320^irl^s-1^L1-33^*1299^A0^B0^C350^D350^q1^r-1^F8^E-1^k0^l-1^4-33^*1320^iplasmagun^s-1^L1-86^*1699^A0^B0^C350^D350^q1^r-1^F8^E-1^k0^l-1^1-74^*1699^A0^B0^C350^D350^q1^r1^F8^E-1^k0^l-1^4-86^*1720^iplasmagun^s-1^L4-73^*1720^iplasmagun^s-1^L6-80^*700^jantigravity^U-1^O0^P0^5-90^*90^.20^,200^A0^B-0.8^Y0^g0\"^d-80^*710^u0.4^t0^5-120^*120^.20^,200^A0^B-0.8^Y0^g0^6-110^*1000^jantigravity^U-1^O0^P0\"^d-110^*1010^u0.4^t0^3-120^*100^.20^,5^_-90^*130^.20^,50^T0^5-90^*150^.20^,200^A0^B-0.8^Y0^g0^6-80^*1300^jantigravity^U-1^O0^P0\"^d-80^*1310^u0.4^t0^3-120^*160^.20^,50^T0^6-110^*1600^jantigravity^U-1^O0^P0\"^d-110^*1610^u0.4^t0^3-200^*257^.160^,37^_-93^*230^.6^,30^_-17^*150^.17^,24^_-64^*170^.8^,6^_-55^*230^.15^,20^_130^*190^.90^,200^T0\"^c-50^*210^.5^,300^T4\"^d-20^*2100^u0.6^t0\"^d-11^*2060^u0.6^t0\"^d132^*2100^u0.6^t0\"^d65^*2370^u0.6^t0^327^*161^.40^,8^_82^*161^.40^,36^_74^*147^.14^,23^_67^*140^.14^,17^_60^*135^.12^,110^T0^1-28^*1799^A0^B0^C350^D350^q1^r-1^F8^E-1^k0^l-1^1-17^*1799^A0^B0^C350^D350^q1^r-1^F8^E-1^k0^l-1^4-28^*1820^irailgun^s-1^L4-17^*1820^irailgun^s-1^L1-10^*1799^A0^B0^C350^D350^q1^r-1^F8^E-1^k0^l-1^4-10^*1820^irailgun^s-1^L189^*1609^A0^B0^C350^D350^q1^r-1^F8^E-1^k0^l-1^1100^*1609^A0^B0^C350^D350^q1^r-1^F8^E-1^k0^l-1^489^*1620^irailgun^s-1^L4101^*1620^irailgun^s-1^L127^*1299^A0^B0^C350^D350^q1^r1^F8^E-1^k0^l-1^139^*1299^A0^B0^C350^D350^q1^r1^F8^E-1^k0^l-1^427^*1320^irl^s-1^L440^*1330^irl^s-1^M0\" /><vehicle x=\"38^*1640^r1^jveh_crate^A0^B0\" hpp=\"100\" /><vehicle x=\"52^*1320^r1^jveh_crate^A0^B0\" hpp=\"100\" /><vehicle x=\"3^*1330^r1^jveh_crate^A0^B0\" hpp=\"100\" /><vehicle x=\"9^*1330^r1^jveh_crate^A0^B0\" hpp=\"100^44^*1340^jitem_grenade^s-1^L46^*1350^jitem_grenade^s-1^L46^*1320^jitem_grenade^s-1^L14^*1369^A0^B0^C350^D350^q1^r1^F8^E-1^k0^l-1^110^*1369^A0^B0^C350^D350^q1^r1^F8^E-1^k0^l-1^410^*1420^irailgun^s-1^L45^*1420^irailgun^s-1^M0\"^d49^*1520^u0.4^t1^3105^*170^.10^,15^_-144^*192^.18^,160^T0^2-50^*210^.5^,300^x^y0^z0^h5^I\"^e-50^*180^.5^,300^K-1^J4^7^G1^m1^o0^m1^p1^m1^n0^>\"^e-59^*206^.9^,260^K0^J6\" /><inf x=\"-8^*240^Zsky^;2\"^e137^*256^.83^,670^K1^J6^7^G1^m1^o7^m1^p1^m1^nc23a^>^355^*175^.27^,5^_73^*208^.11^,380^T0^5-90^*110^.20^,200^A0^B-0.6^Y0^g0^5-120^*140^.20^,200^A0^B-0.6^Y0^g0^5-90^*170^.20^,200^A0^B-0.6^Y0^g0^5-120^*180^.20^,200^A0^B-0.8^Y0^g0^5-120^*200^.20^,200^A0^B-0.6^Y0^g0\" />";
          this.CACHED_MAPS["c23a"] = "<q.^f-208^*99^A0^B0^C100^D100^q0^r1^F1^E-1^k0^l-1\"^c-181^*10^.131^,490^T0\" /><inf x=\"-208^*120^Zhero1_guns^;0\" /><inf x=\"-191^*150^Zsky^;2^3-300^*10^.130^,80^_-350^*40^.90^,110^_-60^*10^.90^,80^_-190^-30^.150^,40^_-150^*40^.10^,50^_-120^*40^.10^,20^_-90^*40^.10^,500^T0^5-170^*10^.10^,400^A0^B-0.6^Y0^g0^5-70^*10^.10^,400^A0^B-0.6^Y0^g0^3-150^-25^.20^,15^_-120^-20^.10^,20^_-100^-25^.20^,15^_-100^-5^.16^,5^_-146^-5^.16^,50^T0^1-30^*359^A0^B0^C350^D350^q1^r-1^F8^E-2^k0^l-1^1-2^*359^A0^B0^C350^D350^q1^r-1^F8^E-2^k0^l-1^1-92^-51^A0^B0^C350^D350^q1^r-1^F8^E-1^k0^l-1^1-137^-51^A0^B0^C350^D350^q1^r-1^F8^E-1^k0^l-1^1-72^-301^A0^B0^C350^D350^q1^r-1^F8^E-1^k0^l-1^1-95^-251^A0^B0^C350^D350^q1^r-1^F8^E-1^k0^l-1^1-138^-251^A0^B0^C350^D350^q1^r-1^F8^E-1^k0^l-1^4-138^-30^i^&^#^s-1^L4-91^-30^i^&^#^s-1^L4-95^-220^i^&^#^s-1^L4-71^-270^i^&^#^s-1^L4-138^-220^i^&^#^s-1^L4-138^-40^irl^s-1^L4-91^-40^irl^s-1^L4-95^-230^irl^s-1^L4-138^-230^irl^s-1^L4-71^-280^irl^s-1^L4-95^-210^irailgun2^s1^M2\" /><vehicle x=\"-236^*500^r1^jveh_capsule^A0^B30\" hpp=\"100\" /><vehicle x=\"-220^*500^r1^jveh_capsule^A0^B20\" hpp=\"100^1-236^*459^A0^B0^C350^D350^q1^r1^F8^E-2^k0^l-1^1-220^*459^A0^B0^C350^D350^q1^r1^F8^E-2^k0^l-1^4-220^*490^irailgun2^s1^M2^4-236^*490^irailgun2^s1^M2\" /><barrel x=\"-158^-280^jbar_orange^A0^B0\" /><barrel x=\"-153^-280^jbar_orange^A0^B0\" /><barrel x=\"-173^*120^jbar_orange^A0^B0\" /><barrel x=\"-250^*120^jbar_orange^A0^B0\" /><barrel x=\"-256^*120^jbar_orange^A0^B0\" /><vehicle x=\"-30^*400^r1^jveh_capsule^A0^B20\" hpp=\"100\" /><vehicle x=\"-2^*400^r1^jveh_capsule^A0^B20\" hpp=\"100^4-29^*390^irailgun2^s1^M2^4-1^*390^irailgun2^s1^M2^350^*10^.50^,80^_20^*36^.50^,10^_60^*49^.90^,119^_9^*16^.13^,120^T0^5-300^*131^.40^,910^A2^B0^Y100^g0\"^c20^*31^.53^,1010^T0\"^d10^*280^u1^t0^124^*99^A0^B0^C350^D350^q1^r-1^F8^E-2^k0^l-1^425^*110^iplasmagun^s1^M3^153^*99^A0^B0^C350^D350^q1^r-1^F8^E-2^k0^l-1^157^*99^A0^B0^C350^D350^q1^r-1^F8^E-2^k0^l-1^453^*110^iplasmagun^s1^M3^457^*110^iplasmagun^s1^M3\"^e30^-20^.20^,500^K0^J6^7^G1^m1^o7^m1^p1^m1^nc24a^>\"^c-150^*40^.70^,300^T0\"^d-140^*600^u1^t0\"^d-115^*600^u1^t0\"^d-90^*600^u1^t0\"^d-165^*600^u1^t0\"^d-65^*600^u1^t0\"^d-40^*600^u1^t0\"^d-190^*600^u1^t0^6-165^-300^jantigravity^U-1^O0^P0^6-65^-300^jantigravity^U-1^O0^P0\"^d-65^-290^u0.4^t0\"^d-165^-290^u0.4^t0^5-35^*47^.38^,160^A0^B0.1^Y0^g0^580^*158^.70^,680^A-2^B0^Y100^g0^380^*90^.70^,840^T0\" />";
@@ -42493,13 +42701,9 @@ package pb2_re34_fla
          this.myMPlayerInfoLoader = this.GetNewURLLoader();
          this.player_info_busy = false;
          this.exp_legens = {};
-         this.last_server_list_str = "Local|ca.pb2legacy.ovh|10015|0|";
+         this.last_server_list_str = "Local|ca.pb2.club|10015|0|";
          stage.addEventListener(KeyboardEvent.KEY_DOWN,this.k_down);
          stage.addEventListener(KeyboardEvent.KEY_UP,this.k_up);
-         if(this.mdialog.nickname.text != "")
-         {
-            this.nicknameproceed();
-         }
       }
       
       internal function frame4() : *
@@ -42638,13 +42842,8 @@ package pb2_re34_fla
                         }
                         if(m == 1)
                         {
-                           try
-                           {
-                              navigateToURL(new URLRequest("http://www.plazmaburst2.com/index.php?s=3"),"_blank");
-                           }
-                           catch(e:Error)
-                           {
-                           }
+                           UnloadMenuItems();
+                           gotoAndStop("custom");
                         }
                         if(m == 2)
                         {
@@ -42700,7 +42899,7 @@ package pb2_re34_fla
          this.m_hold = -1;
          this.menu_buttons2.addEventListener(MouseEvent.MOUSE_MOVE,this.mov);
          this.menu_buttons["btn" + 0].txt.text = "CAMPAIGN";
-         this.menu_buttons["btn" + 1].txt.text = "FAQ";
+         this.menu_buttons["btn" + 1].txt.text = "CUSTOM MAPS";
          this.menu_buttons["btn" + 2].txt.text = "SETTINGS & PERFORMANCE";
          this.menu_buttons["btn" + 3].txt.text = "MULTIPLAYER";
          this.menu_buttons["btn" + 4].txt.text = "CREDITS";
@@ -44222,7 +44421,6 @@ package pb2_re34_fla
          this.darkness.visible = false;
          this.darkness.alpha = 0;
          this.mupd.visible = false;
-         this.lang_win.visible = false;
          this.mupd.ttt.gotoAndStop(1);
          this.ResetVol();
          this.cont_back1.addEventListener(MouseEvent.CLICK,function():*
@@ -44235,32 +44433,6 @@ package pb2_re34_fla
             PlaySound_full(ss_info);
          });
          this.cont_back1.addEventListener(MouseEvent.MOUSE_DOWN,function():*
-         {
-            PlaySound_full(ss_info_off);
-         });
-         this.lang_help.addEventListener(MouseEvent.CLICK,function():*
-         {
-            PlaySound_full(ss_info_act);
-            lang_win.visible = true;
-         });
-         this.lang_help.addEventListener(MouseEvent.MOUSE_OVER,function():*
-         {
-            PlaySound_full(ss_info);
-         });
-         this.lang_help.addEventListener(MouseEvent.MOUSE_DOWN,function():*
-         {
-            PlaySound_full(ss_info_off);
-         });
-         this.lang_win.b_close2.addEventListener(MouseEvent.CLICK,function():*
-         {
-            PlaySound_full(ss_info_act);
-            lang_win.visible = false;
-         });
-         this.lang_win.b_close2.addEventListener(MouseEvent.MOUSE_OVER,function():*
-         {
-            PlaySound_full(ss_info);
-         });
-         this.lang_win.b_close2.addEventListener(MouseEvent.MOUSE_DOWN,function():*
          {
             PlaySound_full(ss_info_off);
          });
@@ -44280,7 +44452,6 @@ package pb2_re34_fla
          this.UpdateGravitatorVol();
          this.darkness.visible = false;
          this.darkness.alpha = 0;
-         this.csh_warning.visible = false;
          this.mupd.visible = false;
          this.mupd.ttt.gotoAndStop(1);
          this.ResetVol();
@@ -44338,301 +44509,9 @@ package pb2_re34_fla
          {
             PlaySound_full(ss_info_off);
          });
-         this.mw_1.gotoAndStop(1);
-         this.mw_2.gotoAndStop(1);
-         if(this.MOUSE_WHEEL)
-         {
-            this.mw_2.gotoAndStop(2);
-         }
-         else
-         {
-            this.mw_1.gotoAndStop(2);
-         }
-         this.mw_2.addEventListener(MouseEvent.CLICK,function():*
-         {
-            MOUSE_WHEEL = true;
-            mw_2.gotoAndStop(2);
-            mw_1.gotoAndStop(1);
-         });
-         this.mw_1.addEventListener(MouseEvent.CLICK,function():*
-         {
-            MOUSE_WHEEL = false;
-            mw_1.gotoAndStop(2);
-            mw_2.gotoAndStop(1);
-         });
-         this.os_1.gotoAndStop(1);
-         this.os_2.gotoAndStop(1);
-         if(this.OVERSCROLL)
-         {
-            this.os_2.gotoAndStop(2);
-         }
-         else
-         {
-            this.os_1.gotoAndStop(2);
-         }
-         this.os_2.addEventListener(MouseEvent.CLICK,function():*
-         {
-            OVERSCROLL = true;
-            os_2.gotoAndStop(2);
-            os_1.gotoAndStop(1);
-         });
-         this.os_1.addEventListener(MouseEvent.CLICK,function():*
-         {
-            OVERSCROLL = false;
-            os_1.gotoAndStop(2);
-            os_2.gotoAndStop(1);
-         });
-         this.rec_1.gotoAndStop(1);
-         this.rec_2.gotoAndStop(1);
-         if(this.RECONNECT_ON_LOST_CONNECTION)
-         {
-            this.rec_2.gotoAndStop(2);
-         }
-         else
-         {
-            this.rec_1.gotoAndStop(2);
-         }
-         this.rec_2.addEventListener(MouseEvent.CLICK,function():*
-         {
-            RECONNECT_ON_LOST_CONNECTION = true;
-            rec_2.gotoAndStop(2);
-            rec_1.gotoAndStop(1);
-         });
-         this.rec_1.addEventListener(MouseEvent.CLICK,function():*
-         {
-            RECONNECT_ON_LOST_CONNECTION = false;
-            rec_1.gotoAndStop(2);
-            rec_2.gotoAndStop(1);
-         });
-         this.beep_1.gotoAndStop(1);
-         this.beep_2.gotoAndStop(1);
-         if(this.BEEP_ON_DEATH)
-         {
-            this.beep_2.gotoAndStop(2);
-         }
-         else
-         {
-            this.beep_1.gotoAndStop(2);
-         }
-         this.beep_2.addEventListener(MouseEvent.CLICK,function():*
-         {
-            BEEP_ON_DEATH = true;
-            beep_2.gotoAndStop(2);
-            beep_1.gotoAndStop(1);
-         });
-         this.beep_1.addEventListener(MouseEvent.CLICK,function():*
-         {
-            BEEP_ON_DEATH = false;
-            beep_1.gotoAndStop(2);
-            beep_2.gotoAndStop(1);
-         });
-         this.hit_1.gotoAndStop(1);
-         this.hit_2.gotoAndStop(1);
-         if(this.HIT_SOUNDS)
-         {
-            this.hit_2.gotoAndStop(2);
-         }
-         else
-         {
-            this.hit_1.gotoAndStop(2);
-         }
-         this.hit_2.addEventListener(MouseEvent.CLICK,function():*
-         {
-            HIT_SOUNDS = true;
-            hit_2.gotoAndStop(2);
-            hit_1.gotoAndStop(1);
-         });
-         this.hit_1.addEventListener(MouseEvent.CLICK,function():*
-         {
-            HIT_SOUNDS = false;
-            hit_1.gotoAndStop(2);
-            hit_2.gotoAndStop(1);
-         });
-         this.screenfade_1.gotoAndStop(1);
-         this.screenfade_2.gotoAndStop(1);
-         if(this.SCREEN_FADE_EFFECTS)
-         {
-            this.screenfade_2.gotoAndStop(2);
-         }
-         else
-         {
-            this.screenfade_1.gotoAndStop(2);
-         }
-         this.screenfade_2.addEventListener(MouseEvent.CLICK,function():*
-         {
-            SCREEN_FADE_EFFECTS = true;
-            screenfade_2.gotoAndStop(2);
-            screenfade_1.gotoAndStop(1);
-         });
-         this.screenfade_1.addEventListener(MouseEvent.CLICK,function():*
-         {
-            SCREEN_FADE_EFFECTS = false;
-            screenfade_1.gotoAndStop(2);
-            screenfade_2.gotoAndStop(1);
-         });
-         this.q_1.gotoAndStop(1);
-         this.c_1.gotoAndStop(1);
-         this.q_2.gotoAndStop(1);
-         this.c_2.gotoAndStop(1);
-         if(this.SUPER_COMPUTER)
-         {
-            this.c_2.gotoAndStop(2);
-         }
-         else
-         {
-            this.c_1.gotoAndStop(2);
-         }
-         if(this.HQ)
-         {
-            this.q_2.gotoAndStop(2);
-         }
-         else
-         {
-            this.q_1.gotoAndStop(2);
-         }
-         this.c_2.addEventListener(MouseEvent.CLICK,function():*
-         {
-            SUPER_COMPUTER = true;
-            RAGDOLL_COLLIDE = true;
-            c_2.gotoAndStop(2);
-            c_1.gotoAndStop(1);
-         });
-         this.c_1.addEventListener(MouseEvent.CLICK,function():*
-         {
-            SUPER_COMPUTER = false;
-            RAGDOLL_COLLIDE = false;
-            c_1.gotoAndStop(2);
-            c_2.gotoAndStop(1);
-         });
-         this.q_2.addEventListener(MouseEvent.CLICK,function():*
-         {
-            HQ = true;
-            q_2.gotoAndStop(2);
-            q_1.gotoAndStop(1);
-         });
-         this.q_1.addEventListener(MouseEvent.CLICK,function():*
-         {
-            HQ = false;
-            q_1.gotoAndStop(2);
-            q_2.gotoAndStop(1);
-         });
-         this.tt_1.gotoAndStop(1);
-         this.tt_2.gotoAndStop(1);
-         if(TOOLTIPS)
-         {
-            this.tt_2.gotoAndStop(2);
-         }
-         else
-         {
-            this.tt_1.gotoAndStop(2);
-         }
-         this.tt_2.addEventListener(MouseEvent.CLICK,function():*
-         {
-            TOOLTIPS = true;
-            tt_2.gotoAndStop(2);
-            tt_1.gotoAndStop(1);
-         });
-         this.tt_1.addEventListener(MouseEvent.CLICK,function():*
-         {
-            TOOLTIPS = false;
-            tt_1.gotoAndStop(2);
-            tt_2.gotoAndStop(1);
-         });
-         this.hi_1.gotoAndStop(1);
-         this.hi_2.gotoAndStop(1);
-         if(HINTS)
-         {
-            this.hi_2.gotoAndStop(2);
-         }
-         else
-         {
-            this.hi_1.gotoAndStop(2);
-         }
-         this.hi_2.addEventListener(MouseEvent.CLICK,function():*
-         {
-            HINTS = true;
-            hi_2.gotoAndStop(2);
-            hi_1.gotoAndStop(1);
-         });
-         this.hi_1.addEventListener(MouseEvent.CLICK,function():*
-         {
-            HINTS = false;
-            hi_2.gotoAndStop(1);
-            hi_1.gotoAndStop(2);
-         });
-         this.n_1.gotoAndStop(1);
-         this.s_1.gotoAndStop(1);
-         this.cm_1.gotoAndStop(1);
-         this.n_2.gotoAndStop(1);
-         this.s_2.gotoAndStop(1);
-         this.cm_2.gotoAndStop(1);
-         this.cur_2.gotoAndStop(1);
-         this.cur_1.gotoAndStop(1);
-         this.vi_1.gotoAndStop(1);
-         this.vi_2.gotoAndStop(1);
-         this.ph_1.gotoAndStop(1);
-         this.ph_2.gotoAndStop(1);
-         this.csh_1.gotoAndStop(1);
-         this.csh_2.gotoAndStop(1);
          this.dch_2.gotoAndStop(1);
          this.dch_1.gotoAndStop(1);
          this.dch_0.gotoAndStop(1);
-         if(this.AUTO_PICK_NEW_WEPS)
-         {
-            this.n_2.gotoAndStop(2);
-         }
-         else
-         {
-            this.n_1.gotoAndStop(2);
-         }
-         if(this.SOFT_SCREEN)
-         {
-            this.cm_2.gotoAndStop(2);
-         }
-         else
-         {
-            this.cm_1.gotoAndStop(2);
-         }
-         if(this.SCREEN_EFFECTS)
-         {
-            this.s_2.gotoAndStop(2);
-         }
-         else
-         {
-            this.s_1.gotoAndStop(2);
-         }
-         if(this.VIOLENCE)
-         {
-            this.vi_2.gotoAndStop(2);
-         }
-         else
-         {
-            this.vi_1.gotoAndStop(2);
-         }
-         if(this.ALTCUR)
-         {
-            this.cur_2.gotoAndStop(2);
-         }
-         else
-         {
-            this.cur_1.gotoAndStop(2);
-         }
-         if(!this.LITE_PHYS)
-         {
-            this.ph_2.gotoAndStop(2);
-         }
-         else
-         {
-            this.ph_1.gotoAndStop(2);
-         }
-         if(this.CENSORESHIP)
-         {
-            this.csh_2.gotoAndStop(2);
-         }
-         else
-         {
-            this.csh_1.gotoAndStop(2);
-         }
          if(this.DISPLAY_CHAT == 2)
          {
             this.dch_2.gotoAndStop(2);
@@ -44645,52 +44524,6 @@ package pb2_re34_fla
          {
             this.dch_0.gotoAndStop(2);
          }
-         this.n_2.addEventListener(MouseEvent.CLICK,function():*
-         {
-            AUTO_PICK_NEW_WEPS = true;
-            n_2.gotoAndStop(2);
-            n_1.gotoAndStop(1);
-         });
-         this.n_1.addEventListener(MouseEvent.CLICK,function():*
-         {
-            AUTO_PICK_NEW_WEPS = false;
-            n_1.gotoAndStop(2);
-            n_2.gotoAndStop(1);
-         });
-         this.s_2.addEventListener(MouseEvent.CLICK,function():*
-         {
-            SCREEN_EFFECTS = true;
-            s_2.gotoAndStop(2);
-            s_1.gotoAndStop(1);
-         });
-         this.s_1.addEventListener(MouseEvent.CLICK,function():*
-         {
-            SCREEN_EFFECTS = false;
-            s_1.gotoAndStop(2);
-            s_2.gotoAndStop(1);
-         });
-         this.se_1.gotoAndStop(1);
-         this.se_2.gotoAndStop(1);
-         if(this.PSYCHOBLOOD_MODE == 1)
-         {
-            this.se_1.gotoAndStop(2);
-         }
-         else
-         {
-            this.se_2.gotoAndStop(2);
-         }
-         this.se_1.addEventListener(MouseEvent.CLICK,function():*
-         {
-            PSYCHOBLOOD_MODE = 1;
-            se_1.gotoAndStop(2);
-            se_2.gotoAndStop(1);
-         });
-         this.se_2.addEventListener(MouseEvent.CLICK,function():*
-         {
-            PSYCHOBLOOD_MODE = 2;
-            se_2.gotoAndStop(2);
-            se_1.gotoAndStop(1);
-         });
          this.exp_1.gotoAndStop(1);
          this.exp_2.gotoAndStop(1);
          this.exp_3.gotoAndStop(1);
@@ -44725,28 +44558,6 @@ package pb2_re34_fla
             exp_1.gotoAndStop(1);
             exp_2.gotoAndStop(1);
             exp_3.gotoAndStop(2);
-         });
-         this.mp_auto_con_1.gotoAndStop(1);
-         this.mp_auto_con_2.gotoAndStop(1);
-         if(this.MP_AUTO_LOGIN)
-         {
-            this.mp_auto_con_2.gotoAndStop(2);
-         }
-         else
-         {
-            this.mp_auto_con_1.gotoAndStop(2);
-         }
-         this.mp_auto_con_1.addEventListener(MouseEvent.CLICK,function():*
-         {
-            MP_AUTO_LOGIN = false;
-            mp_auto_con_1.gotoAndStop(2);
-            mp_auto_con_2.gotoAndStop(1);
-         });
-         this.mp_auto_con_2.addEventListener(MouseEvent.CLICK,function():*
-         {
-            MP_AUTO_LOGIN = true;
-            mp_auto_con_2.gotoAndStop(2);
-            mp_auto_con_1.gotoAndStop(1);
          });
          this.frr_1.gotoAndStop(1);
          this.frr_2.gotoAndStop(1);
@@ -44786,101 +44597,6 @@ package pb2_re34_fla
             frr_1.gotoAndStop(1);
             frr_2.gotoAndStop(1);
             UpdateFramerate();
-         });
-         this.cm_2.addEventListener(MouseEvent.CLICK,function():*
-         {
-            SOFT_SCREEN = true;
-            cm_2.gotoAndStop(2);
-            cm_1.gotoAndStop(1);
-         });
-         this.cm_1.addEventListener(MouseEvent.CLICK,function():*
-         {
-            SOFT_SCREEN = false;
-            cm_1.gotoAndStop(2);
-            cm_2.gotoAndStop(1);
-         });
-         this.vi_2.addEventListener(MouseEvent.CLICK,function():*
-         {
-            VIOLENCE = true;
-            vi_2.gotoAndStop(2);
-            vi_1.gotoAndStop(1);
-         });
-         this.vi_1.addEventListener(MouseEvent.CLICK,function():*
-         {
-            VIOLENCE = false;
-            vi_1.gotoAndStop(2);
-            vi_2.gotoAndStop(1);
-         });
-         this.ph_2.addEventListener(MouseEvent.CLICK,function():*
-         {
-            LITE_PHYS = false;
-            ph_2.gotoAndStop(2);
-            ph_1.gotoAndStop(1);
-         });
-         this.ph_1.addEventListener(MouseEvent.CLICK,function():*
-         {
-            LITE_PHYS = true;
-            ph_1.gotoAndStop(2);
-            ph_2.gotoAndStop(1);
-         });
-         this.cur_2.addEventListener(MouseEvent.CLICK,function():*
-         {
-            ALTCUR = true;
-            cur_2.gotoAndStop(2);
-            cur_1.gotoAndStop(1);
-         });
-         this.cur_1.addEventListener(MouseEvent.CLICK,function():*
-         {
-            ALTCUR = false;
-            cur_1.gotoAndStop(2);
-            cur_2.gotoAndStop(1);
-         });
-         this.csh_2.addEventListener(MouseEvent.CLICK,function():*
-         {
-            CENSORESHIP = true;
-            csh_2.gotoAndStop(2);
-            csh_1.gotoAndStop(1);
-         });
-         this.csh_1.addEventListener(MouseEvent.CLICK,function():*
-         {
-            csh_warning.visible = true;
-         });
-         this.csh_warning.b_close2.addEventListener(MouseEvent.CLICK,function():*
-         {
-            PlaySound_full(ss_info_act);
-            CENSORESHIP = false;
-            csh_1.gotoAndStop(2);
-            csh_2.gotoAndStop(1);
-            csh_warning.visible = false;
-         });
-         this.csh_warning.b_close2.addEventListener(MouseEvent.MOUSE_OVER,function():*
-         {
-            PlaySound_full(ss_info);
-         });
-         this.csh_warning.b_close2.addEventListener(MouseEvent.MOUSE_DOWN,function():*
-         {
-            PlaySound_full(ss_info_off);
-         });
-         this.csh_warning.b_close1.addEventListener(MouseEvent.CLICK,function():*
-         {
-            PlaySound_full(ss_info_act);
-            csh_warning.visible = false;
-         });
-         this.csh_warning.b_close1.addEventListener(MouseEvent.MOUSE_OVER,function():*
-         {
-            PlaySound_full(ss_info);
-         });
-         this.csh_warning.b_close1.addEventListener(MouseEvent.MOUSE_DOWN,function():*
-         {
-            PlaySound_full(ss_info_off);
-         });
-         this.lang_win.b_close2.addEventListener(MouseEvent.MOUSE_OVER,function():*
-         {
-            PlaySound_full(ss_info);
-         });
-         this.lang_win.b_close2.addEventListener(MouseEvent.MOUSE_DOWN,function():*
-         {
-            PlaySound_full(ss_info_off);
          });
          this.dch_2.addEventListener(MouseEvent.CLICK,function():*
          {
@@ -45035,76 +44751,478 @@ package pb2_re34_fla
             ui_mini.gotoAndStop(1);
             ui_full.gotoAndStop(2);
          });
-         this.fps_no.gotoAndStop(1);
-         this.fps_yes.gotoAndStop(1);
-         if(this.fps_counter)
+         if(this.SCREEN_EFFECTS)
          {
-            this.fps_yes.gotoAndStop(2);
+            this.s_1.gotoAndStop(2);
          }
          else
          {
-            this.fps_no.gotoAndStop(2);
+            this.s_1.gotoAndStop(1);
          }
-         this.fps_no.addEventListener(MouseEvent.CLICK,function():*
+         this.s_1.addEventListener(MouseEvent.CLICK,function(param1:MouseEvent):*
          {
-            fps_counter = 0;
-            fps_no.gotoAndStop(2);
-            fps_yes.gotoAndStop(1);
+            SCREEN_EFFECTS = !SCREEN_EFFECTS;
+            if(SCREEN_EFFECTS)
+            {
+               s_1.gotoAndStop(2);
+            }
+            else
+            {
+               s_1.gotoAndStop(1);
+            }
          });
-         this.fps_yes.addEventListener(MouseEvent.CLICK,function():*
+         if(this.HQ)
          {
-            fps_counter = 1;
-            fps_no.gotoAndStop(1);
-            fps_yes.gotoAndStop(2);
+            this.q_1.gotoAndStop(2);
+         }
+         else
+         {
+            this.q_1.gotoAndStop(1);
+         }
+         this.q_1.addEventListener(MouseEvent.CLICK,function(param1:MouseEvent):*
+         {
+            HQ = !HQ;
+            if(HQ)
+            {
+               q_1.gotoAndStop(2);
+            }
+            else
+            {
+               q_1.gotoAndStop(1);
+            }
          });
-         this.uibg_1.gotoAndStop(1);
-         this.uibg_2.gotoAndStop(1);
+         if(this.MQ)
+         {
+            this.mq_1.gotoAndStop(2);
+         }
+         else
+         {
+            this.mq_1.gotoAndStop(1);
+         }
+         this.mq_1.addEventListener(MouseEvent.CLICK,function(param1:MouseEvent):*
+         {
+            MQ = !MQ;
+            if(MQ)
+            {
+               mq_1.gotoAndStop(2);
+            }
+            else
+            {
+               mq_1.gotoAndStop(1);
+            }
+         });
+         if(this.SUPER_COMPUTER)
+         {
+            this.c_1.gotoAndStop(2);
+         }
+         else
+         {
+            this.c_1.gotoAndStop(1);
+         }
+         this.c_1.addEventListener(MouseEvent.CLICK,function(param1:MouseEvent):*
+         {
+            SUPER_COMPUTER = !SUPER_COMPUTER;
+            RAGDOLL_COLLIDE = SUPER_COMPUTER;
+            if(SUPER_COMPUTER)
+            {
+               c_1.gotoAndStop(2);
+            }
+            else
+            {
+               c_1.gotoAndStop(1);
+            }
+         });
+         if(this.SCREEN_FADE_EFFECTS)
+         {
+            this.screenfade_1.gotoAndStop(2);
+         }
+         else
+         {
+            this.screenfade_1.gotoAndStop(1);
+         }
+         this.screenfade_1.addEventListener(MouseEvent.CLICK,function(param1:MouseEvent):*
+         {
+            SCREEN_FADE_EFFECTS = !SCREEN_FADE_EFFECTS;
+            if(SCREEN_FADE_EFFECTS)
+            {
+               screenfade_1.gotoAndStop(2);
+            }
+            else
+            {
+               screenfade_1.gotoAndStop(1);
+            }
+         });
          if(this.ui_bg)
+         {
+            this.uibg_1.gotoAndStop(1);
+         }
+         else
          {
             this.uibg_1.gotoAndStop(2);
          }
+         this.uibg_1.addEventListener(MouseEvent.CLICK,function(param1:MouseEvent):*
+         {
+            ui_bg = !ui_bg;
+            if(ui_bg)
+            {
+               uibg_1.gotoAndStop(1);
+            }
+            else
+            {
+               uibg_1.gotoAndStop(2);
+            }
+         });
+         this.ph_1.gotoAndStop(1);
+         this.ph_2.gotoAndStop(1);
+         if(!this.LITE_PHYS)
+         {
+            this.ph_2.gotoAndStop(2);
+         }
          else
          {
-            this.uibg_2.gotoAndStop(2);
+            this.ph_1.gotoAndStop(2);
          }
-         this.uibg_1.addEventListener(MouseEvent.CLICK,function():*
+         this.ph_2.addEventListener(MouseEvent.CLICK,function():*
          {
-            ui_bg = true;
-            uibg_1.gotoAndStop(2);
-            uibg_2.gotoAndStop(1);
+            LITE_PHYS = false;
+            ph_2.gotoAndStop(2);
+            ph_1.gotoAndStop(1);
          });
-         this.uibg_2.addEventListener(MouseEvent.CLICK,function():*
+         this.ph_1.addEventListener(MouseEvent.CLICK,function():*
          {
-            ui_bg = false;
-            uibg_1.gotoAndStop(1);
-            uibg_2.gotoAndStop(2);
+            LITE_PHYS = true;
+            ph_1.gotoAndStop(2);
+            ph_2.gotoAndStop(1);
          });
-         this.lang_win.visible = false;
-         this.lang_help.addEventListener(MouseEvent.CLICK,function():*
+         if(this.PSYCHOBLOOD_MODE == 1)
          {
-            PlaySound_full(ss_info_act);
-            lang_win.visible = true;
+            this.se_1.gotoAndStop(1);
+         }
+         else if(this.PSYCHOBLOOD_MODE == 2)
+         {
+            this.se_1.gotoAndStop(2);
+         }
+         this.se_1.addEventListener(MouseEvent.CLICK,function(param1:MouseEvent):*
+         {
+            if(PSYCHOBLOOD_MODE == 1)
+            {
+               PSYCHOBLOOD_MODE = 2;
+            }
+            else if(PSYCHOBLOOD_MODE == 2)
+            {
+               PSYCHOBLOOD_MODE = 1;
+            }
+            if(PSYCHOBLOOD_MODE == 1)
+            {
+               se_1.gotoAndStop(1);
+            }
+            else if(PSYCHOBLOOD_MODE == 2)
+            {
+               se_1.gotoAndStop(2);
+            }
          });
-         this.lang_help.addEventListener(MouseEvent.MOUSE_OVER,function():*
+         if(this.fps_counter)
          {
-            PlaySound_full(ss_info);
+            this.fps_no.gotoAndStop(2);
+         }
+         else
+         {
+            this.fps_no.gotoAndStop(1);
+         }
+         this.fps_no.addEventListener(MouseEvent.CLICK,function(param1:MouseEvent):*
+         {
+            fps_counter = !fps_counter;
+            if(fps_counter)
+            {
+               fps_no.gotoAndStop(2);
+            }
+            else
+            {
+               fps_no.gotoAndStop(1);
+            }
          });
-         this.lang_help.addEventListener(MouseEvent.MOUSE_DOWN,function():*
+         if(this.AUTO_PICK_NEW_WEPS)
          {
-            PlaySound_full(ss_info_off);
+            this.n_1.gotoAndStop(2);
+         }
+         else
+         {
+            this.n_1.gotoAndStop(1);
+         }
+         this.n_1.addEventListener(MouseEvent.CLICK,function(param1:MouseEvent):*
+         {
+            AUTO_PICK_NEW_WEPS = !AUTO_PICK_NEW_WEPS;
+            if(AUTO_PICK_NEW_WEPS)
+            {
+               n_1.gotoAndStop(2);
+            }
+            else
+            {
+               n_1.gotoAndStop(1);
+            }
          });
-         this.lang_win.b_close2.addEventListener(MouseEvent.CLICK,function():*
+         if(this.ALTCUR)
          {
-            PlaySound_full(ss_info_act);
-            lang_win.visible = false;
+            this.cur_1.gotoAndStop(2);
+         }
+         else
+         {
+            this.cur_1.gotoAndStop(1);
+         }
+         this.cur_1.addEventListener(MouseEvent.CLICK,function(param1:MouseEvent):*
+         {
+            ALTCUR = !ALTCUR;
+            if(ALTCUR)
+            {
+               cur_1.gotoAndStop(2);
+               Mouse.hide();
+            }
+            else
+            {
+               cur_1.gotoAndStop(1);
+               Mouse.show();
+            }
          });
-         this.lang_win.b_close2.addEventListener(MouseEvent.MOUSE_OVER,function():*
+         if(TOOLTIPS)
          {
-            PlaySound_full(ss_info);
+            this.tt_1.gotoAndStop(2);
+         }
+         else
+         {
+            this.tt_1.gotoAndStop(1);
+         }
+         this.tt_1.addEventListener(MouseEvent.CLICK,function(param1:MouseEvent):*
+         {
+            TOOLTIPS = !TOOLTIPS;
+            if(TOOLTIPS)
+            {
+               tt_1.gotoAndStop(2);
+            }
+            else
+            {
+               tt_1.gotoAndStop(1);
+            }
          });
-         this.lang_win.b_close2.addEventListener(MouseEvent.MOUSE_DOWN,function():*
+         if(HINTS)
          {
-            PlaySound_full(ss_info_off);
+            this.hi_1.gotoAndStop(2);
+         }
+         else
+         {
+            this.hi_1.gotoAndStop(1);
+         }
+         this.hi_1.addEventListener(MouseEvent.CLICK,function(param1:MouseEvent):*
+         {
+            HINTS = !HINTS;
+            if(HINTS)
+            {
+               hi_1.gotoAndStop(2);
+            }
+            else
+            {
+               hi_1.gotoAndStop(1);
+            }
+         });
+         if(this.MOUSE_WHEEL)
+         {
+            this.mw_1.gotoAndStop(2);
+         }
+         else
+         {
+            this.mw_1.gotoAndStop(1);
+         }
+         this.mw_1.addEventListener(MouseEvent.CLICK,function(param1:MouseEvent):*
+         {
+            MOUSE_WHEEL = !MOUSE_WHEEL;
+            if(MOUSE_WHEEL)
+            {
+               mw_1.gotoAndStop(2);
+            }
+            else
+            {
+               mw_1.gotoAndStop(1);
+            }
+         });
+         if(this.OVERSCROLL)
+         {
+            this.os_1.gotoAndStop(1);
+         }
+         else
+         {
+            this.os_1.gotoAndStop(2);
+         }
+         this.os_1.addEventListener(MouseEvent.CLICK,function(param1:MouseEvent):*
+         {
+            OVERSCROLL = !OVERSCROLL;
+            if(OVERSCROLL)
+            {
+               os_1.gotoAndStop(1);
+            }
+            else
+            {
+               os_1.gotoAndStop(2);
+            }
+         });
+         if(this.RECONNECT_ON_LOST_CONNECTION)
+         {
+            this.rec_1.gotoAndStop(2);
+         }
+         else
+         {
+            this.rec_1.gotoAndStop(1);
+         }
+         this.rec_1.addEventListener(MouseEvent.CLICK,function(param1:MouseEvent):*
+         {
+            RECONNECT_ON_LOST_CONNECTION = !RECONNECT_ON_LOST_CONNECTION;
+            if(RECONNECT_ON_LOST_CONNECTION)
+            {
+               rec_1.gotoAndStop(2);
+            }
+            else
+            {
+               rec_1.gotoAndStop(1);
+            }
+         });
+         if(this.SOFT_SCREEN)
+         {
+            this.cm_1.gotoAndStop(1);
+         }
+         else
+         {
+            this.cm_1.gotoAndStop(2);
+         }
+         this.cm_1.addEventListener(MouseEvent.CLICK,function(param1:MouseEvent):*
+         {
+            SOFT_SCREEN = !SOFT_SCREEN;
+            if(SOFT_SCREEN)
+            {
+               cm_1.gotoAndStop(1);
+            }
+            else
+            {
+               cm_1.gotoAndStop(2);
+            }
+         });
+         if(this.VIOLENCE)
+         {
+            this.vi_1.gotoAndStop(2);
+         }
+         else
+         {
+            this.vi_1.gotoAndStop(1);
+         }
+         this.vi_1.addEventListener(MouseEvent.CLICK,function(param1:MouseEvent):*
+         {
+            VIOLENCE = !VIOLENCE;
+            if(VIOLENCE)
+            {
+               vi_1.gotoAndStop(2);
+            }
+            else
+            {
+               vi_1.gotoAndStop(1);
+            }
+         });
+         if(this.MP_AUTO_LOGIN)
+         {
+            this.mp_auto_con_1.gotoAndStop(2);
+         }
+         else
+         {
+            this.mp_auto_con_1.gotoAndStop(1);
+         }
+         this.mp_auto_con_1.addEventListener(MouseEvent.CLICK,function(param1:MouseEvent):*
+         {
+            MP_AUTO_LOGIN = !MP_AUTO_LOGIN;
+            if(MP_AUTO_LOGIN)
+            {
+               mp_auto_con_1.gotoAndStop(2);
+            }
+            else
+            {
+               mp_auto_con_1.gotoAndStop(1);
+            }
+         });
+         if(this.BEEP_ON_DEATH)
+         {
+            this.beep_1.gotoAndStop(2);
+         }
+         else
+         {
+            this.beep_1.gotoAndStop(1);
+         }
+         this.beep_1.addEventListener(MouseEvent.CLICK,function(param1:MouseEvent):*
+         {
+            BEEP_ON_DEATH = !BEEP_ON_DEATH;
+            if(BEEP_ON_DEATH)
+            {
+               beep_1.gotoAndStop(2);
+            }
+            else
+            {
+               beep_1.gotoAndStop(1);
+            }
+         });
+         if(this.HIT_SOUNDS)
+         {
+            this.hit_1.gotoAndStop(2);
+         }
+         else
+         {
+            this.hit_1.gotoAndStop(1);
+         }
+         this.hit_1.addEventListener(MouseEvent.CLICK,function(param1:MouseEvent):*
+         {
+            HIT_SOUNDS = !HIT_SOUNDS;
+            if(HIT_SOUNDS)
+            {
+               hit_1.gotoAndStop(2);
+            }
+            else
+            {
+               hit_1.gotoAndStop(1);
+            }
+         });
+         if(this.CENSORESHIP)
+         {
+            this.csh_1.gotoAndStop(2);
+         }
+         else
+         {
+            this.csh_1.gotoAndStop(1);
+         }
+         this.csh_1.addEventListener(MouseEvent.CLICK,function(param1:MouseEvent):*
+         {
+            CENSORESHIP = !CENSORESHIP;
+            if(CENSORESHIP)
+            {
+               csh_1.gotoAndStop(2);
+            }
+            else
+            {
+               csh_1.gotoAndStop(1);
+            }
+         });
+         if(this.kd_counter)
+         {
+            this.kd_no.gotoAndStop(2);
+         }
+         else
+         {
+            this.kd_no.gotoAndStop(1);
+         }
+         this.kd_no.addEventListener(MouseEvent.CLICK,function(param1:MouseEvent):*
+         {
+            kd_counter = !kd_counter;
+            if(kd_counter)
+            {
+               kd_no.gotoAndStop(2);
+            }
+            else
+            {
+               kd_no.gotoAndStop(1);
+            }
+            update_ui();
          });
       }
       
@@ -45155,7 +45273,9 @@ package pb2_re34_fla
          }
          this.darkness.visible = false;
          this.darkness.alpha = 0;
-         this.lang_win.visible = false;
+         this.ggg.black1v1.visible = false;
+         this.physics_win.visible = false;
+         this.code_win.visible = false;
          this.errmenu_mp.visible = false;
          this.errmenu_mp.txt.text = "Can\'t connect to the match (Map not found?).";
          this.joinmenu_mp.visible = false;
@@ -45432,46 +45552,53 @@ package pb2_re34_fla
          this.gm_max = 4;
          this.nnew.addEventListener(MouseEvent.CLICK,function():*
          {
-            PlaySound_full(ss_info_act);
-            MP_socket_send("rq=servers");
-            MP_spectator = false;
-            errmenu_mp.visible = false;
-            ggg.visible = true;
-            ggg.gtitle.text = "Game by " + MP_nick;
-            ggg.gjoin1.gotoAndStop(1);
-            ggg.gjoin2.gotoAndStop(2);
-            gm_ranked = "false";
-            ggg.gtype1.gotoAndStop(2);
-            ggg.gtype2.gotoAndStop(1);
-            ggg.gtype3.gotoAndStop(1);
-            gm_type = 1;
-            ggg.gmax2.gotoAndStop(1);
-            ggg.gmax3.gotoAndStop(1);
-            ggg.gmax4.gotoAndStop(1);
-            ggg.gmax5.gotoAndStop(1);
-            ggg.gmax6.gotoAndStop(1);
-            ggg.gmax8.gotoAndStop(2);
-            ggg.gmax16.gotoAndStop(1);
-            ggg.gmax24.gotoAndStop(1);
-            ggg.gmax32.gotoAndStop(1);
-            gm_max = 4;
-            ggg.gmap.text = "random approved in rotation";
-            ggg.gatt.text = "";
-            ggg.gfps.text = "1000";
-            ggg.gm_mods.text = "";
-            ggg.codeold.gotoAndStop(2);
-            ggg.codenew.gotoAndStop(1);
-            ggg.phyold.gotoAndStop(2);
-            ggg.phynew.gotoAndStop(1);
-            ggg.server0.gotoAndStop(2);
-            ggg.server1.gotoAndStop(1);
-            ggg.server2.gotoAndStop(1);
-            ggg.server3.gotoAndStop(1);
-            ggg.server4.gotoAndStop(1);
-            ggg.server5.gotoAndStop(1);
-            if(lobby_chat_enabled)
+            if(GUEST_ACCESS)
             {
-               disableLobbyChat();
+               ggg.visible = false;
+               errmenu_mp.visible = true;
+               errmenu_mp.txt.text = "Guests can\'t Create Matches.";
+            }
+            else
+            {
+               PlaySound_full(ss_info_act);
+               MP_socket_send("rq=servers");
+               MP_spectator = false;
+               errmenu_mp.visible = false;
+               ggg.visible = true;
+               ggg.gtitle.text = "Game by " + MP_nick;
+               ggg.gjoin1.gotoAndStop(1);
+               gm_ranked = "false";
+               ggg.gtype1.gotoAndStop(2);
+               ggg.gtype2.gotoAndStop(1);
+               ggg.gtype3.gotoAndStop(1);
+               ggg.gtype4.gotoAndStop(1);
+               gm_type = 1;
+               ggg.gmax2.gotoAndStop(1);
+               ggg.gmax3.gotoAndStop(1);
+               ggg.gmax4.gotoAndStop(1);
+               ggg.gmax5.gotoAndStop(1);
+               ggg.gmax6.gotoAndStop(1);
+               ggg.gmax8.gotoAndStop(2);
+               ggg.gmax16.gotoAndStop(1);
+               ggg.gmax24.gotoAndStop(1);
+               ggg.gmax32.gotoAndStop(1);
+               gm_max = 4;
+               ggg.gmap.text = "random approved in rotation";
+               ggg.gatt.text = "";
+               ggg.gfps.text = "1000";
+               ggg.gm_mods.text = "";
+               ggg.codeold.gotoAndStop(2);
+               ggg.phyold.gotoAndStop(2);
+               ggg.server0.gotoAndStop(2);
+               ggg.server1.gotoAndStop(1);
+               ggg.server2.gotoAndStop(1);
+               ggg.server3.gotoAndStop(1);
+               ggg.server4.gotoAndStop(1);
+               ggg.server5.gotoAndStop(1);
+               if(lobby_chat_enabled)
+               {
+                  disableLobbyChat();
+               }
             }
          });
          this.nnew.addEventListener(MouseEvent.MOUSE_OVER,function():*
@@ -45482,33 +45609,50 @@ package pb2_re34_fla
          {
             PlaySound_full(ss_info_off);
          });
-         this.ggg.gjoin1.addEventListener(MouseEvent.CLICK,function():*
+         this.ggg.gjoin1.addEventListener(MouseEvent.CLICK,function(param1:MouseEvent):*
          {
-            ggg.gjoin1.gotoAndStop(2);
-            ggg.gjoin2.gotoAndStop(1);
-         });
-         this.ggg.gjoin2.addEventListener(MouseEvent.CLICK,function():*
-         {
-            ggg.gjoin2.gotoAndStop(2);
-            ggg.gjoin1.gotoAndStop(1);
+            if(ggg.gjoin1.currentFrame == 1)
+            {
+               ggg.gjoin1.gotoAndStop(2);
+            }
+            else if(ggg.gjoin1.currentFrame == 2)
+            {
+               ggg.gjoin1.gotoAndStop(1);
+            }
          });
          this.ggg.gtype1.addEventListener(MouseEvent.CLICK,function():*
          {
             ggg.gtype1.gotoAndStop(2);
             ggg.gtype2.gotoAndStop(1);
             ggg.gtype3.gotoAndStop(1);
+            ggg.gtype4.gotoAndStop(1);
+            ggg.black1v1.visible = false;
          });
          this.ggg.gtype2.addEventListener(MouseEvent.CLICK,function():*
          {
-            ggg.gtype2.gotoAndStop(2);
             ggg.gtype1.gotoAndStop(1);
+            ggg.gtype2.gotoAndStop(2);
             ggg.gtype3.gotoAndStop(1);
+            ggg.gtype4.gotoAndStop(1);
+            ggg.black1v1.visible = false;
          });
          this.ggg.gtype3.addEventListener(MouseEvent.CLICK,function():*
          {
-            ggg.gtype2.gotoAndStop(1);
             ggg.gtype1.gotoAndStop(1);
+            ggg.gtype2.gotoAndStop(1);
             ggg.gtype3.gotoAndStop(2);
+            ggg.gtype4.gotoAndStop(1);
+            ggg.black1v1.visible = false;
+         });
+         this.ggg.gtype4.addEventListener(MouseEvent.CLICK,function():*
+         {
+            ggg.gtype1.gotoAndStop(1);
+            ggg.gtype2.gotoAndStop(1);
+            ggg.gtype3.gotoAndStop(1);
+            ggg.gtype4.gotoAndStop(2);
+            ggg.black1v1.visible = true;
+            maxplayers_reset();
+            ggg.gmax2.gotoAndStop(2);
          });
          this.ggg.gmax2.addEventListener(MouseEvent.CLICK,function():*
          {
@@ -45555,25 +45699,27 @@ package pb2_re34_fla
             maxplayers_reset();
             ggg.gmax32.gotoAndStop(2);
          });
-         this.ggg.codeold.addEventListener(MouseEvent.CLICK,function():*
+         this.ggg.codeold.addEventListener(MouseEvent.CLICK,function(param1:MouseEvent):*
          {
-            ggg.codeold.gotoAndStop(2);
-            ggg.codenew.gotoAndStop(1);
+            if(ggg.codeold.currentFrame == 1)
+            {
+               ggg.codeold.gotoAndStop(2);
+            }
+            else if(ggg.codeold.currentFrame == 2)
+            {
+               ggg.codeold.gotoAndStop(1);
+            }
          });
-         this.ggg.codenew.addEventListener(MouseEvent.CLICK,function():*
+         this.ggg.phyold.addEventListener(MouseEvent.CLICK,function(param1:MouseEvent):*
          {
-            ggg.codenew.gotoAndStop(2);
-            ggg.codeold.gotoAndStop(1);
-         });
-         this.ggg.phyold.addEventListener(MouseEvent.CLICK,function():*
-         {
-            ggg.phyold.gotoAndStop(2);
-            ggg.phynew.gotoAndStop(1);
-         });
-         this.ggg.phynew.addEventListener(MouseEvent.CLICK,function():*
-         {
-            ggg.phynew.gotoAndStop(2);
-            ggg.phyold.gotoAndStop(1);
+            if(ggg.phyold.currentFrame == 1)
+            {
+               ggg.phyold.gotoAndStop(2);
+            }
+            else if(ggg.phyold.currentFrame == 2)
+            {
+               ggg.phyold.gotoAndStop(1);
+            }
          });
          this.ggg.server0.addEventListener(MouseEvent.CLICK,function():*
          {
@@ -46048,29 +46194,55 @@ package pb2_re34_fla
                }
             },16);
          })();
-         this.ggg.lang_help.addEventListener(MouseEvent.CLICK,function():*
+         this.ggg.physics_help.addEventListener(MouseEvent.CLICK,function():*
          {
             PlaySound_full(ss_info_act);
-            lang_win.visible = true;
+            physics_win.visible = true;
          });
-         this.ggg.lang_help.addEventListener(MouseEvent.MOUSE_OVER,function():*
+         this.ggg.physics_help.addEventListener(MouseEvent.MOUSE_OVER,function():*
          {
             PlaySound_full(ss_info);
          });
-         this.ggg.lang_help.addEventListener(MouseEvent.MOUSE_DOWN,function():*
+         this.ggg.physics_help.addEventListener(MouseEvent.MOUSE_DOWN,function():*
          {
             PlaySound_full(ss_info_off);
          });
-         this.lang_win.b_close2.addEventListener(MouseEvent.CLICK,function():*
+         this.physics_win.b_close2.addEventListener(MouseEvent.CLICK,function():*
          {
             PlaySound_full(ss_info_act);
-            lang_win.visible = false;
+            physics_win.visible = false;
          });
-         this.lang_win.b_close2.addEventListener(MouseEvent.MOUSE_OVER,function():*
+         this.physics_win.b_close2.addEventListener(MouseEvent.MOUSE_OVER,function():*
          {
             PlaySound_full(ss_info);
          });
-         this.lang_win.b_close2.addEventListener(MouseEvent.MOUSE_DOWN,function():*
+         this.physics_win.b_close2.addEventListener(MouseEvent.MOUSE_DOWN,function():*
+         {
+            PlaySound_full(ss_info_off);
+         });
+         this.ggg.code_help.addEventListener(MouseEvent.CLICK,function():*
+         {
+            PlaySound_full(ss_info_act);
+            code_win.visible = true;
+         });
+         this.ggg.code_help.addEventListener(MouseEvent.MOUSE_OVER,function():*
+         {
+            PlaySound_full(ss_info);
+         });
+         this.ggg.code_help.addEventListener(MouseEvent.MOUSE_DOWN,function():*
+         {
+            PlaySound_full(ss_info_off);
+         });
+         this.code_win.b_close2.addEventListener(MouseEvent.CLICK,function():*
+         {
+            PlaySound_full(ss_info_act);
+            code_win.visible = false;
+         });
+         this.code_win.b_close2.addEventListener(MouseEvent.MOUSE_OVER,function():*
+         {
+            PlaySound_full(ss_info);
+         });
+         this.code_win.b_close2.addEventListener(MouseEvent.MOUSE_DOWN,function():*
          {
             PlaySound_full(ss_info_off);
          });
@@ -46280,7 +46452,6 @@ package pb2_re34_fla
          this.WATER_NAME = "Water";
          this.ACID_NAME = "Acid";
          this.hintf.visible = false;
-         this.conmenu_set.csh_warning.visible = false;
          this.hintf.alpha = true;
          this.CURRENT_HINT = "";
          this.THIS_HINT = "";
@@ -46496,7 +46667,10 @@ package pb2_re34_fla
             {
                PlaySound_full(ss_info_act);
                lobbywindow.visible = true;
-               enableLobbyChat();
+               if(!lobby_chat_enabled)
+               {
+                  enableLobbyChat();
+               }
             });
             this.gamemenu.b_lobbychat.addEventListener(MouseEvent.MOUSE_DOWN,function():*
             {
@@ -46566,9 +46740,17 @@ package pb2_re34_fla
          this.lags.visible = false;
          this.NoMouse(this.lags);
          this.NoMouse(this.pauze);
-         if(this.HQ)
+         if(this.MQ && this.HQ)
+         {
+            stage.quality = "HIGH";
+         }
+         else if(this.HQ && !this.MQ)
          {
             stage.quality = "MEDIUM";
+         }
+         else if(!this.HQ && this.MQ)
+         {
+            stage.quality = "HIGH";
          }
          else
          {
@@ -46692,50 +46874,6 @@ package pb2_re34_fla
          });
          this.conmenu.visible = false;
          this.conmenu_set.visible = false;
-         this.conmenu_set.mw_1.gotoAndStop(1);
-         this.conmenu_set.mw_2.gotoAndStop(1);
-         if(this.MOUSE_WHEEL)
-         {
-            this.conmenu_set.mw_2.gotoAndStop(2);
-         }
-         else
-         {
-            this.conmenu_set.mw_1.gotoAndStop(2);
-         }
-         this.conmenu_set.mw_2.addEventListener(MouseEvent.CLICK,function():*
-         {
-            MOUSE_WHEEL = true;
-            conmenu_set.mw_2.gotoAndStop(2);
-            conmenu_set.mw_1.gotoAndStop(1);
-         });
-         this.conmenu_set.mw_1.addEventListener(MouseEvent.CLICK,function():*
-         {
-            MOUSE_WHEEL = false;
-            conmenu_set.mw_1.gotoAndStop(2);
-            conmenu_set.mw_2.gotoAndStop(1);
-         });
-         this.conmenu_set.os_1.gotoAndStop(1);
-         this.conmenu_set.os_2.gotoAndStop(1);
-         if(this.OVERSCROLL)
-         {
-            this.conmenu_set.os_2.gotoAndStop(2);
-         }
-         else
-         {
-            this.conmenu_set.os_1.gotoAndStop(2);
-         }
-         this.conmenu_set.os_2.addEventListener(MouseEvent.CLICK,function():*
-         {
-            OVERSCROLL = true;
-            conmenu_set.os_2.gotoAndStop(2);
-            conmenu_set.os_1.gotoAndStop(1);
-         });
-         this.conmenu_set.os_1.addEventListener(MouseEvent.CLICK,function():*
-         {
-            OVERSCROLL = false;
-            conmenu_set.os_1.gotoAndStop(2);
-            conmenu_set.os_2.gotoAndStop(1);
-         });
          this.conmenu.b_close2.addEventListener(MouseEvent.MOUSE_OVER,function():*
          {
             PlaySound_full(ss_info);
@@ -46761,20 +46899,6 @@ package pb2_re34_fla
             conmenu_set.visible = false;
             SaveGame();
          });
-         this.conmenu_set.q_1.gotoAndStop(1);
-         this.conmenu_set.c_1.gotoAndStop(1);
-         this.conmenu_set.q_2.gotoAndStop(1);
-         this.conmenu_set.c_2.gotoAndStop(1);
-         this.conmenu_set.se_1.gotoAndStop(1);
-         this.conmenu_set.se_2.gotoAndStop(1);
-         if(this.PSYCHOBLOOD_MODE == 1)
-         {
-            this.conmenu_set.se_1.gotoAndStop(2);
-         }
-         else
-         {
-            this.conmenu_set.se_2.gotoAndStop(2);
-         }
          this.conmenu_set.exp_1.gotoAndStop(1);
          this.conmenu_set.exp_2.gotoAndStop(1);
          this.conmenu_set.exp_3.gotoAndStop(1);
@@ -46852,140 +46976,6 @@ package pb2_re34_fla
             conmenu_set.frr_2.gotoAndStop(1);
             UpdateFramerate();
          });
-         if(this.SUPER_COMPUTER)
-         {
-            this.conmenu_set.c_2.gotoAndStop(2);
-         }
-         else
-         {
-            this.conmenu_set.c_1.gotoAndStop(2);
-         }
-         if(this.HQ)
-         {
-            this.conmenu_set.q_2.gotoAndStop(2);
-         }
-         else
-         {
-            this.conmenu_set.q_1.gotoAndStop(2);
-         }
-         this.conmenu_set.c_2.addEventListener(MouseEvent.CLICK,function():*
-         {
-            SUPER_COMPUTER = true;
-            RAGDOLL_COLLIDE = true;
-            conmenu_set.c_2.gotoAndStop(2);
-            conmenu_set.c_1.gotoAndStop(1);
-         });
-         this.conmenu_set.c_1.addEventListener(MouseEvent.CLICK,function():*
-         {
-            SUPER_COMPUTER = false;
-            RAGDOLL_COLLIDE = false;
-            conmenu_set.c_1.gotoAndStop(2);
-            conmenu_set.c_2.gotoAndStop(1);
-         });
-         this.conmenu_set.tt_1.gotoAndStop(1);
-         this.conmenu_set.tt_2.gotoAndStop(1);
-         if(TOOLTIPS)
-         {
-            this.conmenu_set.tt_2.gotoAndStop(2);
-         }
-         else
-         {
-            this.conmenu_set.tt_1.gotoAndStop(2);
-         }
-         this.conmenu_set.tt_2.addEventListener(MouseEvent.CLICK,function():*
-         {
-            TOOLTIPS = true;
-            conmenu_set.tt_2.gotoAndStop(2);
-            conmenu_set.tt_1.gotoAndStop(1);
-         });
-         this.conmenu_set.tt_1.addEventListener(MouseEvent.CLICK,function():*
-         {
-            TOOLTIPS = false;
-            conmenu_set.tt_1.gotoAndStop(2);
-            conmenu_set.tt_2.gotoAndStop(1);
-         });
-         this.conmenu_set.hi_1.gotoAndStop(1);
-         this.conmenu_set.hi_2.gotoAndStop(1);
-         if(HINTS)
-         {
-            this.conmenu_set.hi_2.gotoAndStop(2);
-         }
-         else
-         {
-            this.conmenu_set.hi_1.gotoAndStop(2);
-         }
-         this.conmenu_set.hi_2.addEventListener(MouseEvent.CLICK,function():*
-         {
-            HINTS = true;
-            conmenu_set.hi_2.gotoAndStop(2);
-            conmenu_set.hi_1.gotoAndStop(1);
-         });
-         this.conmenu_set.hi_1.addEventListener(MouseEvent.CLICK,function():*
-         {
-            HINTS = false;
-            conmenu_set.hi_2.gotoAndStop(1);
-            conmenu_set.hi_1.gotoAndStop(2);
-         });
-         this.conmenu_set.n_1.gotoAndStop(1);
-         this.conmenu_set.s_1.gotoAndStop(1);
-         this.conmenu_set.cm_1.gotoAndStop(1);
-         this.conmenu_set.n_2.gotoAndStop(1);
-         this.conmenu_set.s_2.gotoAndStop(1);
-         this.conmenu_set.cm_2.gotoAndStop(1);
-         this.conmenu_set.cur_2.gotoAndStop(1);
-         this.conmenu_set.cur_1.gotoAndStop(1);
-         this.conmenu_set.vi_1.gotoAndStop(1);
-         this.conmenu_set.vi_2.gotoAndStop(1);
-         this.conmenu_set.ph_1.gotoAndStop(1);
-         this.conmenu_set.ph_2.gotoAndStop(1);
-         if(this.AUTO_PICK_NEW_WEPS)
-         {
-            this.conmenu_set.n_2.gotoAndStop(2);
-         }
-         else
-         {
-            this.conmenu_set.n_1.gotoAndStop(2);
-         }
-         if(this.SOFT_SCREEN)
-         {
-            this.conmenu_set.cm_2.gotoAndStop(2);
-         }
-         else
-         {
-            this.conmenu_set.cm_1.gotoAndStop(2);
-         }
-         if(this.SCREEN_EFFECTS)
-         {
-            this.conmenu_set.s_2.gotoAndStop(2);
-         }
-         else
-         {
-            this.conmenu_set.s_1.gotoAndStop(2);
-         }
-         if(this.VIOLENCE)
-         {
-            this.conmenu_set.vi_2.gotoAndStop(2);
-         }
-         else
-         {
-            this.conmenu_set.vi_1.gotoAndStop(2);
-         }
-         if(this.ALTCUR)
-         {
-            this.conmenu_set.cur_2.gotoAndStop(2);
-         }
-         else
-         {
-            this.conmenu_set.cur_1.gotoAndStop(2);
-         }
-         if(!this.LITE_PHYS)
-         {
-            this.conmenu_set.ph_2.gotoAndStop(2);
-         }
-         else
-         {
-            this.conmenu_set.ph_1.gotoAndStop(2);
-         }
          this.conmenu_set.ui_no.gotoAndStop(1);
          this.conmenu_set.ui_mini.gotoAndStop(1);
          this.conmenu_set.ui_full.gotoAndStop(1);
@@ -47001,194 +46991,9 @@ package pb2_re34_fla
          {
             this.conmenu_set.ui_no.gotoAndStop(2);
          }
-         this.conmenu_set.n_2.addEventListener(MouseEvent.CLICK,function():*
-         {
-            AUTO_PICK_NEW_WEPS = true;
-            conmenu_set.n_2.gotoAndStop(2);
-            conmenu_set.n_1.gotoAndStop(1);
-         });
-         this.conmenu_set.n_1.addEventListener(MouseEvent.CLICK,function():*
-         {
-            AUTO_PICK_NEW_WEPS = false;
-            conmenu_set.n_1.gotoAndStop(2);
-            conmenu_set.n_2.gotoAndStop(1);
-         });
-         this.conmenu_set.s_2.addEventListener(MouseEvent.CLICK,function():*
-         {
-            SCREEN_EFFECTS = true;
-            conmenu_set.s_2.gotoAndStop(2);
-            conmenu_set.s_1.gotoAndStop(1);
-         });
-         this.conmenu_set.s_1.addEventListener(MouseEvent.CLICK,function():*
-         {
-            SCREEN_EFFECTS = false;
-            conmenu_set.s_1.gotoAndStop(2);
-            conmenu_set.s_2.gotoAndStop(1);
-         });
-         this.conmenu_set.cm_2.addEventListener(MouseEvent.CLICK,function():*
-         {
-            SOFT_SCREEN = true;
-            conmenu_set.cm_2.gotoAndStop(2);
-            conmenu_set.cm_1.gotoAndStop(1);
-         });
-         this.conmenu_set.cm_1.addEventListener(MouseEvent.CLICK,function():*
-         {
-            SOFT_SCREEN = false;
-            conmenu_set.cm_1.gotoAndStop(2);
-            conmenu_set.cm_2.gotoAndStop(1);
-         });
-         this.conmenu_set.vi_2.addEventListener(MouseEvent.CLICK,function():*
-         {
-            VIOLENCE = true;
-            conmenu_set.vi_2.gotoAndStop(2);
-            conmenu_set.vi_1.gotoAndStop(1);
-         });
-         this.conmenu_set.vi_1.addEventListener(MouseEvent.CLICK,function():*
-         {
-            VIOLENCE = false;
-            conmenu_set.vi_1.gotoAndStop(2);
-            conmenu_set.vi_2.gotoAndStop(1);
-         });
-         this.conmenu_set.ph_2.addEventListener(MouseEvent.CLICK,function():*
-         {
-            LITE_PHYS = false;
-            conmenu_set.ph_2.gotoAndStop(2);
-            conmenu_set.ph_1.gotoAndStop(1);
-         });
-         this.conmenu_set.ph_1.addEventListener(MouseEvent.CLICK,function():*
-         {
-            LITE_PHYS = true;
-            conmenu_set.ph_1.gotoAndStop(2);
-            conmenu_set.ph_2.gotoAndStop(1);
-            i = 0;
-            while(i < atotal)
-            {
-               if(aio[i] != -1)
-               {
-                  lax[i] = ax[i];
-                  lay[i] = ay[i];
-               }
-               var _loc2_:int = int(i + 1);
-               i = _loc2_;
-            }
-         });
-         this.conmenu_set.cur_2.addEventListener(MouseEvent.CLICK,function():*
-         {
-            ALTCUR = true;
-            conmenu_set.cur_2.gotoAndStop(2);
-            conmenu_set.cur_1.gotoAndStop(1);
-         });
-         this.conmenu_set.cur_1.addEventListener(MouseEvent.CLICK,function():*
-         {
-            ALTCUR = false;
-            conmenu_set.cur_1.gotoAndStop(2);
-            conmenu_set.cur_2.gotoAndStop(1);
-         });
-         this.conmenu_set.rec_1.gotoAndStop(1);
-         this.conmenu_set.rec_2.gotoAndStop(1);
-         if(this.RECONNECT_ON_LOST_CONNECTION)
-         {
-            this.conmenu_set.rec_2.gotoAndStop(2);
-         }
-         else
-         {
-            this.conmenu_set.rec_1.gotoAndStop(2);
-         }
-         this.conmenu_set.rec_2.addEventListener(MouseEvent.CLICK,function():*
-         {
-            RECONNECT_ON_LOST_CONNECTION = true;
-            conmenu_set.rec_2.gotoAndStop(2);
-            conmenu_set.rec_1.gotoAndStop(1);
-         });
-         this.conmenu_set.rec_1.addEventListener(MouseEvent.CLICK,function():*
-         {
-            RECONNECT_ON_LOST_CONNECTION = false;
-            conmenu_set.rec_1.gotoAndStop(2);
-            conmenu_set.rec_2.gotoAndStop(1);
-         });
-         this.conmenu_set.beep_1.gotoAndStop(1);
-         this.conmenu_set.beep_2.gotoAndStop(1);
-         if(this.BEEP_ON_DEATH)
-         {
-            this.conmenu_set.beep_2.gotoAndStop(2);
-         }
-         else
-         {
-            this.conmenu_set.beep_1.gotoAndStop(2);
-         }
-         this.conmenu_set.beep_2.addEventListener(MouseEvent.CLICK,function():*
-         {
-            BEEP_ON_DEATH = true;
-            conmenu_set.beep_2.gotoAndStop(2);
-            conmenu_set.beep_1.gotoAndStop(1);
-         });
-         this.conmenu_set.beep_1.addEventListener(MouseEvent.CLICK,function():*
-         {
-            BEEP_ON_DEATH = false;
-            conmenu_set.beep_1.gotoAndStop(2);
-            conmenu_set.beep_2.gotoAndStop(1);
-         });
-         this.conmenu_set.hit_1.gotoAndStop(1);
-         this.conmenu_set.hit_2.gotoAndStop(1);
-         if(this.HIT_SOUNDS)
-         {
-            this.conmenu_set.hit_2.gotoAndStop(2);
-         }
-         else
-         {
-            this.conmenu_set.hit_1.gotoAndStop(2);
-         }
-         this.conmenu_set.hit_2.addEventListener(MouseEvent.CLICK,function():*
-         {
-            HIT_SOUNDS = true;
-            conmenu_set.hit_2.gotoAndStop(2);
-            conmenu_set.hit_1.gotoAndStop(1);
-         });
-         this.conmenu_set.hit_1.addEventListener(MouseEvent.CLICK,function():*
-         {
-            HIT_SOUNDS = false;
-            conmenu_set.hit_1.gotoAndStop(2);
-            conmenu_set.hit_2.gotoAndStop(1);
-         });
-         this.conmenu_set.screenfade_1.gotoAndStop(1);
-         this.conmenu_set.screenfade_2.gotoAndStop(1);
-         if(this.SCREEN_FADE_EFFECTS)
-         {
-            this.conmenu_set.screenfade_2.gotoAndStop(2);
-         }
-         else
-         {
-            this.conmenu_set.screenfade_1.gotoAndStop(2);
-         }
-         this.conmenu_set.screenfade_2.addEventListener(MouseEvent.CLICK,function():*
-         {
-            SCREEN_FADE_EFFECTS = true;
-            conmenu_set.screenfade_2.gotoAndStop(2);
-            conmenu_set.screenfade_1.gotoAndStop(1);
-            darkness.scaleX = 1;
-            darkness.scaleY = 1;
-         });
-         this.conmenu_set.screenfade_1.addEventListener(MouseEvent.CLICK,function():*
-         {
-            SCREEN_FADE_EFFECTS = false;
-            conmenu_set.screenfade_1.gotoAndStop(2);
-            conmenu_set.screenfade_2.gotoAndStop(1);
-            darkness.scaleX = 0;
-            darkness.scaleY = 0;
-         });
-         this.conmenu_set.csh_1.gotoAndStop(1);
-         this.conmenu_set.csh_2.gotoAndStop(1);
          this.conmenu_set.dch_2.gotoAndStop(1);
          this.conmenu_set.dch_1.gotoAndStop(1);
          this.conmenu_set.dch_0.gotoAndStop(1);
-         if(this.CENSORESHIP)
-         {
-            this.conmenu_set.csh_2.gotoAndStop(2);
-         }
-         else
-         {
-            this.conmenu_set.csh_1.gotoAndStop(2);
-         }
          if(this.DISPLAY_CHAT == 2)
          {
             this.conmenu_set.dch_2.gotoAndStop(2);
@@ -47201,45 +47006,6 @@ package pb2_re34_fla
          {
             this.conmenu_set.dch_0.gotoAndStop(2);
          }
-         this.conmenu_set.csh_2.addEventListener(MouseEvent.CLICK,function():*
-         {
-            CENSORESHIP = true;
-            conmenu_set.csh_2.gotoAndStop(2);
-            conmenu_set.csh_1.gotoAndStop(1);
-         });
-         this.conmenu_set.csh_1.addEventListener(MouseEvent.CLICK,function():*
-         {
-            conmenu_set.csh_warning.visible = true;
-         });
-         this.conmenu_set.csh_warning.b_close2.addEventListener(MouseEvent.CLICK,function():*
-         {
-            PlaySound_full(ss_info_act);
-            CENSORESHIP = false;
-            conmenu_set.csh_1.gotoAndStop(2);
-            conmenu_set.csh_2.gotoAndStop(1);
-            conmenu_set.csh_warning.visible = false;
-         });
-         this.conmenu_set.csh_warning.b_close2.addEventListener(MouseEvent.MOUSE_OVER,function():*
-         {
-            PlaySound_full(ss_info);
-         });
-         this.conmenu_set.csh_warning.b_close2.addEventListener(MouseEvent.MOUSE_DOWN,function():*
-         {
-            PlaySound_full(ss_info_off);
-         });
-         this.conmenu_set.csh_warning.b_close1.addEventListener(MouseEvent.CLICK,function():*
-         {
-            PlaySound_full(ss_info_act);
-            conmenu_set.csh_warning.visible = false;
-         });
-         this.conmenu_set.csh_warning.b_close1.addEventListener(MouseEvent.MOUSE_OVER,function():*
-         {
-            PlaySound_full(ss_info);
-         });
-         this.conmenu_set.csh_warning.b_close1.addEventListener(MouseEvent.MOUSE_DOWN,function():*
-         {
-            PlaySound_full(ss_info_off);
-         });
          this.conmenu_set.dch_2.addEventListener(MouseEvent.CLICK,function():*
          {
             DISPLAY_CHAT = 2;
@@ -47740,30 +47506,6 @@ package pb2_re34_fla
             conmenu_set.ui_full.gotoAndStop(2);
             update_ui();
          });
-         this.conmenu_set.fps_no.gotoAndStop(1);
-         this.conmenu_set.fps_yes.gotoAndStop(1);
-         if(this.fps_counter)
-         {
-            this.conmenu_set.fps_yes.gotoAndStop(2);
-         }
-         else
-         {
-            this.conmenu_set.fps_no.gotoAndStop(2);
-         }
-         this.conmenu_set.fps_no.addEventListener(MouseEvent.CLICK,function():*
-         {
-            fps_counter = 0;
-            conmenu_set.fps_no.gotoAndStop(2);
-            conmenu_set.fps_yes.gotoAndStop(1);
-            update_ui();
-         });
-         this.conmenu_set.fps_yes.addEventListener(MouseEvent.CLICK,function():*
-         {
-            fps_counter = 1;
-            conmenu_set.fps_no.gotoAndStop(1);
-            conmenu_set.fps_yes.gotoAndStop(2);
-            update_ui();
-         });
          if(this.FORCE_CUSTOM_MAP)
          {
             if(!this.MP_mode)
@@ -47776,6 +47518,440 @@ package pb2_re34_fla
             }
          }
          this.update_ui();
+         if(this.SCREEN_EFFECTS)
+         {
+            this.conmenu_set.s_1.gotoAndStop(2);
+         }
+         else
+         {
+            this.conmenu_set.s_1.gotoAndStop(1);
+         }
+         this.conmenu_set.s_1.addEventListener(MouseEvent.CLICK,function(param1:MouseEvent):*
+         {
+            SCREEN_EFFECTS = !SCREEN_EFFECTS;
+            if(SCREEN_EFFECTS)
+            {
+               conmenu_set.s_1.gotoAndStop(2);
+            }
+            else
+            {
+               conmenu_set.s_1.gotoAndStop(1);
+            }
+         });
+         if(this.SUPER_COMPUTER)
+         {
+            this.conmenu_set.c_1.gotoAndStop(2);
+         }
+         else
+         {
+            this.conmenu_set.c_1.gotoAndStop(1);
+         }
+         this.conmenu_set.c_1.addEventListener(MouseEvent.CLICK,function(param1:MouseEvent):*
+         {
+            SUPER_COMPUTER = !SUPER_COMPUTER;
+            RAGDOLL_COLLIDE = SUPER_COMPUTER;
+            if(SUPER_COMPUTER)
+            {
+               conmenu_set.c_1.gotoAndStop(2);
+            }
+            else
+            {
+               conmenu_set.c_1.gotoAndStop(1);
+            }
+         });
+         if(this.SCREEN_FADE_EFFECTS)
+         {
+            this.conmenu_set.screenfade_1.gotoAndStop(2);
+         }
+         else
+         {
+            this.conmenu_set.screenfade_1.gotoAndStop(1);
+         }
+         this.conmenu_set.screenfade_1.addEventListener(MouseEvent.CLICK,function(param1:MouseEvent):*
+         {
+            SCREEN_FADE_EFFECTS = !SCREEN_FADE_EFFECTS;
+            if(SCREEN_FADE_EFFECTS)
+            {
+               conmenu_set.screenfade_1.gotoAndStop(2);
+               darkness.scaleX = 1;
+               darkness.scaleY = 1;
+            }
+            else
+            {
+               conmenu_set.screenfade_1.gotoAndStop(1);
+               darkness.scaleX = 0;
+               darkness.scaleY = 0;
+            }
+         });
+         this.conmenu_set.ph_1.gotoAndStop(1);
+         this.conmenu_set.ph_2.gotoAndStop(1);
+         if(!this.LITE_PHYS)
+         {
+            this.conmenu_set.ph_2.gotoAndStop(2);
+         }
+         else
+         {
+            this.conmenu_set.ph_1.gotoAndStop(2);
+         }
+         this.conmenu_set.ph_2.addEventListener(MouseEvent.CLICK,function():*
+         {
+            LITE_PHYS = false;
+            conmenu_set.ph_2.gotoAndStop(2);
+            conmenu_set.ph_1.gotoAndStop(1);
+         });
+         this.conmenu_set.ph_1.addEventListener(MouseEvent.CLICK,function():*
+         {
+            LITE_PHYS = true;
+            conmenu_set.ph_1.gotoAndStop(2);
+            conmenu_set.ph_2.gotoAndStop(1);
+            i = 0;
+            while(i < atotal)
+            {
+               if(aio[i] != -1)
+               {
+                  lax[i] = ax[i];
+                  lay[i] = ay[i];
+               }
+               var _loc2_:int = int(i + 1);
+               i = _loc2_;
+            }
+         });
+         if(this.fps_counter)
+         {
+            this.conmenu_set.fps_no.gotoAndStop(2);
+         }
+         else
+         {
+            this.conmenu_set.fps_no.gotoAndStop(1);
+         }
+         this.conmenu_set.fps_no.addEventListener(MouseEvent.CLICK,function(param1:MouseEvent):*
+         {
+            fps_counter = !fps_counter;
+            if(fps_counter)
+            {
+               conmenu_set.fps_no.gotoAndStop(2);
+            }
+            else
+            {
+               conmenu_set.fps_no.gotoAndStop(1);
+            }
+            update_ui();
+         });
+         if(this.AUTO_PICK_NEW_WEPS)
+         {
+            this.conmenu_set.n_1.gotoAndStop(2);
+         }
+         else
+         {
+            this.conmenu_set.n_1.gotoAndStop(1);
+         }
+         this.conmenu_set.n_1.addEventListener(MouseEvent.CLICK,function(param1:MouseEvent):*
+         {
+            AUTO_PICK_NEW_WEPS = !AUTO_PICK_NEW_WEPS;
+            if(AUTO_PICK_NEW_WEPS)
+            {
+               conmenu_set.n_1.gotoAndStop(2);
+            }
+            else
+            {
+               conmenu_set.n_1.gotoAndStop(1);
+            }
+         });
+         if(this.ALTCUR)
+         {
+            this.conmenu_set.cur_1.gotoAndStop(2);
+         }
+         else
+         {
+            this.conmenu_set.cur_1.gotoAndStop(1);
+         }
+         this.conmenu_set.cur_1.addEventListener(MouseEvent.CLICK,function(param1:MouseEvent):*
+         {
+            ALTCUR = !ALTCUR;
+            if(ALTCUR)
+            {
+               conmenu_set.cur_1.gotoAndStop(2);
+               Mouse.hide();
+            }
+            else
+            {
+               conmenu_set.cur_1.gotoAndStop(1);
+               Mouse.show();
+            }
+         });
+         if(HINTS)
+         {
+            this.conmenu_set.hi_1.gotoAndStop(2);
+         }
+         else
+         {
+            this.conmenu_set.hi_1.gotoAndStop(1);
+         }
+         this.conmenu_set.hi_1.addEventListener(MouseEvent.CLICK,function(param1:MouseEvent):*
+         {
+            HINTS = !HINTS;
+            if(HINTS)
+            {
+               conmenu_set.hi_1.gotoAndStop(2);
+            }
+            else
+            {
+               conmenu_set.hi_1.gotoAndStop(1);
+            }
+         });
+         if(this.MOUSE_WHEEL)
+         {
+            this.conmenu_set.mw_1.gotoAndStop(2);
+         }
+         else
+         {
+            this.conmenu_set.mw_1.gotoAndStop(1);
+         }
+         this.conmenu_set.mw_1.addEventListener(MouseEvent.CLICK,function(param1:MouseEvent):*
+         {
+            MOUSE_WHEEL = !MOUSE_WHEEL;
+            if(MOUSE_WHEEL)
+            {
+               conmenu_set.mw_1.gotoAndStop(2);
+            }
+            else
+            {
+               conmenu_set.mw_1.gotoAndStop(1);
+            }
+         });
+         if(this.OVERSCROLL)
+         {
+            this.conmenu_set.os_1.gotoAndStop(1);
+         }
+         else
+         {
+            this.conmenu_set.os_1.gotoAndStop(2);
+         }
+         this.conmenu_set.os_1.addEventListener(MouseEvent.CLICK,function(param1:MouseEvent):*
+         {
+            OVERSCROLL = !OVERSCROLL;
+            if(OVERSCROLL)
+            {
+               conmenu_set.os_1.gotoAndStop(1);
+            }
+            else
+            {
+               conmenu_set.os_1.gotoAndStop(2);
+            }
+         });
+         if(this.RECONNECT_ON_LOST_CONNECTION)
+         {
+            this.conmenu_set.rec_1.gotoAndStop(2);
+         }
+         else
+         {
+            this.conmenu_set.rec_1.gotoAndStop(1);
+         }
+         this.conmenu_set.rec_1.addEventListener(MouseEvent.CLICK,function(param1:MouseEvent):*
+         {
+            RECONNECT_ON_LOST_CONNECTION = !RECONNECT_ON_LOST_CONNECTION;
+            if(RECONNECT_ON_LOST_CONNECTION)
+            {
+               conmenu_set.rec_1.gotoAndStop(2);
+            }
+            else
+            {
+               conmenu_set.rec_1.gotoAndStop(1);
+            }
+         });
+         if(this.SOFT_SCREEN)
+         {
+            this.conmenu_set.cm_1.gotoAndStop(1);
+         }
+         else
+         {
+            this.conmenu_set.cm_1.gotoAndStop(2);
+         }
+         this.conmenu_set.cm_1.addEventListener(MouseEvent.CLICK,function(param1:MouseEvent):*
+         {
+            SOFT_SCREEN = !SOFT_SCREEN;
+            if(SOFT_SCREEN)
+            {
+               conmenu_set.cm_1.gotoAndStop(1);
+            }
+            else
+            {
+               conmenu_set.cm_1.gotoAndStop(2);
+            }
+         });
+         if(this.VIOLENCE)
+         {
+            this.conmenu_set.vi_1.gotoAndStop(2);
+         }
+         else
+         {
+            this.conmenu_set.vi_1.gotoAndStop(1);
+         }
+         this.conmenu_set.vi_1.addEventListener(MouseEvent.CLICK,function(param1:MouseEvent):*
+         {
+            VIOLENCE = !VIOLENCE;
+            if(VIOLENCE)
+            {
+               conmenu_set.vi_1.gotoAndStop(2);
+            }
+            else
+            {
+               conmenu_set.vi_1.gotoAndStop(1);
+            }
+         });
+         if(this.BEEP_ON_DEATH)
+         {
+            this.conmenu_set.beep_1.gotoAndStop(2);
+         }
+         else
+         {
+            this.conmenu_set.beep_1.gotoAndStop(1);
+         }
+         this.conmenu_set.beep_1.addEventListener(MouseEvent.CLICK,function(param1:MouseEvent):*
+         {
+            BEEP_ON_DEATH = !BEEP_ON_DEATH;
+            if(BEEP_ON_DEATH)
+            {
+               conmenu_set.beep_1.gotoAndStop(2);
+            }
+            else
+            {
+               conmenu_set.beep_1.gotoAndStop(1);
+            }
+         });
+         if(this.HIT_SOUNDS)
+         {
+            this.conmenu_set.hit_1.gotoAndStop(2);
+         }
+         else
+         {
+            this.conmenu_set.hit_1.gotoAndStop(1);
+         }
+         this.conmenu_set.hit_1.addEventListener(MouseEvent.CLICK,function(param1:MouseEvent):*
+         {
+            HIT_SOUNDS = !HIT_SOUNDS;
+            if(HIT_SOUNDS)
+            {
+               conmenu_set.hit_1.gotoAndStop(2);
+            }
+            else
+            {
+               conmenu_set.hit_1.gotoAndStop(1);
+            }
+         });
+         if(this.CENSORESHIP)
+         {
+            this.conmenu_set.csh_1.gotoAndStop(2);
+         }
+         else
+         {
+            this.conmenu_set.csh_1.gotoAndStop(1);
+         }
+         this.conmenu_set.csh_1.addEventListener(MouseEvent.CLICK,function(param1:MouseEvent):*
+         {
+            CENSORESHIP = !CENSORESHIP;
+            if(CENSORESHIP)
+            {
+               conmenu_set.csh_1.gotoAndStop(2);
+            }
+            else
+            {
+               conmenu_set.csh_1.gotoAndStop(1);
+            }
+         });
+         if(TOOLTIPS)
+         {
+            this.conmenu_set.tt_1.gotoAndStop(2);
+         }
+         else
+         {
+            this.conmenu_set.tt_1.gotoAndStop(1);
+         }
+         this.conmenu_set.tt_1.addEventListener(MouseEvent.CLICK,function(param1:MouseEvent):*
+         {
+            TOOLTIPS = !TOOLTIPS;
+            if(TOOLTIPS)
+            {
+               conmenu_set.tt_1.gotoAndStop(2);
+            }
+            else
+            {
+               conmenu_set.tt_1.gotoAndStop(1);
+            }
+         });
+         if(this.kd_counter)
+         {
+            this.conmenu_set.kd_no.gotoAndStop(2);
+         }
+         else
+         {
+            this.conmenu_set.kd_no.gotoAndStop(1);
+         }
+         this.conmenu_set.kd_no.addEventListener(MouseEvent.CLICK,function(param1:MouseEvent):*
+         {
+            kd_counter = !kd_counter;
+            if(kd_counter)
+            {
+               conmenu_set.kd_no.gotoAndStop(2);
+            }
+            else
+            {
+               conmenu_set.kd_no.gotoAndStop(1);
+            }
+            update_ui();
+         });
+         if(this.HQ)
+         {
+            this.conmenu_set.q_1.gotoAndStop(2);
+         }
+         else
+         {
+            this.conmenu_set.q_1.gotoAndStop(1);
+         }
+         if(this.MQ)
+         {
+            this.conmenu_set.mq_1.gotoAndStop(2);
+         }
+         else
+         {
+            this.conmenu_set.mq_1.gotoAndStop(1);
+         }
+         if(this.MQ)
+         {
+            this.conmenu_set.mq_1.gotoAndStop(2);
+         }
+         else
+         {
+            this.conmenu_set.mq_1.gotoAndStop(1);
+         }
+         this.conmenu_set.mq_1.addEventListener(MouseEvent.CLICK,function(param1:MouseEvent):*
+         {
+            MQ = !MQ;
+            if(MQ)
+            {
+               conmenu_set.mq_1.gotoAndStop(2);
+            }
+            else
+            {
+               conmenu_set.mq_1.gotoAndStop(1);
+            }
+         });
+         if(this.PSYCHOBLOOD_MODE == 1)
+         {
+            this.conmenu_set.se_1.gotoAndStop(1);
+         }
+         else if(this.PSYCHOBLOOD_MODE == 2)
+         {
+            this.conmenu_set.se_1.gotoAndStop(2);
+         }
+         if(this.MP_type == 2 || this.MP_type == 3)
+         {
+            this.herolist.listteam.visible = true;
+         }
+         else
+         {
+            this.herolist.listteam.visible = false;
+         }
       }
       
       internal function frame19() : *

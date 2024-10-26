@@ -18,34 +18,34 @@
       <animateTransform additive="sum" attributeName="gradientTransform" dur="2s" from="90.0" repeatCount="indefinite" to="90.0" type="rotate"/>
       <animateTransform additive="sum" attributeName="gradientTransform" dur="2s" from="0.0034 0.0049" repeatCount="indefinite" to="0.0034 0.0049" type="scale"/>
       <animateTransform additive="sum" attributeName="gradientTransform" dur="2s" from="0.0" repeatCount="indefinite" to="0.0" type="skewX"/>
-      <stop offset="0.0" stop-color="#ff7c00" stop-opacity="0.0">
+      <stop offset="0.0" stop-color="#12ff00" stop-opacity="0.0">
         <animate attributeName="offset" dur="2.0s" repeatCount="indefinite" values="0.0;0.0"/>
-        <animate attributeName="stop-color" dur="2.0s" repeatCount="indefinite" values="#ff7c00;#ff7c00"/>
+        <animate attributeName="stop-color" dur="2.0s" repeatCount="indefinite" values="#12ff00;#12ff00"/>
         <animate attributeName="stop-opacity" dur="2.0s" repeatCount="indefinite" values="0.0;0.0"/>
       </stop>
-      <stop offset="0.40784313725490196" stop-color="#ff7c00" stop-opacity="0.2">
+      <stop offset="0.40784313725490196" stop-color="#12ff00" stop-opacity="0.2">
         <animate attributeName="offset" dur="2.0s" repeatCount="indefinite" values="0.40784313725490196;0.19215686274509805"/>
-        <animate attributeName="stop-color" dur="2.0s" repeatCount="indefinite" values="#ff7c00;#ff7c00"/>
+        <animate attributeName="stop-color" dur="2.0s" repeatCount="indefinite" values="#12ff00;#12ff00"/>
         <animate attributeName="stop-opacity" dur="2.0s" repeatCount="indefinite" values="0.2;0.0"/>
       </stop>
-      <stop offset="0.5333333333333333" stop-color="#fff45d">
+      <stop offset="0.5333333333333333" stop-color="#ffffff">
         <animate attributeName="offset" dur="2.0s" repeatCount="indefinite" values="0.5333333333333333;0.4627450980392157"/>
-        <animate attributeName="stop-color" dur="2.0s" repeatCount="indefinite" values="#fff45d;#ff7c00"/>
+        <animate attributeName="stop-color" dur="2.0s" repeatCount="indefinite" values="#ffffff;#12ff00"/>
         <animate attributeName="stop-opacity" dur="2.0s" repeatCount="indefinite" values="1.0;0.0"/>
       </stop>
-      <stop offset="0.5568627450980392" stop-color="#fff45d">
+      <stop offset="0.5568627450980392" stop-color="#ffffff">
         <animate attributeName="offset" dur="2.0s" repeatCount="indefinite" values="0.5568627450980392;0.5372549019607843"/>
-        <animate attributeName="stop-color" dur="2.0s" repeatCount="indefinite" values="#fff45d;#ff7c00"/>
+        <animate attributeName="stop-color" dur="2.0s" repeatCount="indefinite" values="#ffffff;#12ff00"/>
         <animate attributeName="stop-opacity" dur="2.0s" repeatCount="indefinite" values="1.0;0.0"/>
       </stop>
-      <stop offset="0.6901960784313725" stop-color="#ff7c00" stop-opacity="0.2">
+      <stop offset="0.6901960784313725" stop-color="#12ff00" stop-opacity="0.2">
         <animate attributeName="offset" dur="2.0s" repeatCount="indefinite" values="0.6901960784313725;0.8627450980392157"/>
-        <animate attributeName="stop-color" dur="2.0s" repeatCount="indefinite" values="#ff7c00;#ff7c00"/>
+        <animate attributeName="stop-color" dur="2.0s" repeatCount="indefinite" values="#12ff00;#12ff00"/>
         <animate attributeName="stop-opacity" dur="2.0s" repeatCount="indefinite" values="0.2;0.0"/>
       </stop>
-      <stop offset="1.0" stop-color="#ff7c00" stop-opacity="0.0">
+      <stop offset="1.0" stop-color="#12ff00" stop-opacity="0.0">
         <animate attributeName="offset" dur="2.0s" repeatCount="indefinite" values="1.0;1.0"/>
-        <animate attributeName="stop-color" dur="2.0s" repeatCount="indefinite" values="#ff7c00;#ff7c00"/>
+        <animate attributeName="stop-color" dur="2.0s" repeatCount="indefinite" values="#12ff00;#12ff00"/>
         <animate attributeName="stop-opacity" dur="2.0s" repeatCount="indefinite" values="0.0;0.0"/>
       </stop>
     </linearGradient>

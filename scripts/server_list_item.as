@@ -4,7 +4,7 @@ package
    import flash.display.SimpleButton;
    import flash.text.TextField;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol3237")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol3391")]
    public dynamic class server_list_item extends MovieClip
    {
       

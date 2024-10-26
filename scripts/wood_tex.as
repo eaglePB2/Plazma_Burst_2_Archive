@@ -2,7 +2,7 @@ package
 {
    import flash.display.BitmapData;
    
-   [Embed(source="/_assets/512_wood_tex.png")]
+   [Embed(source="/_assets/516_wood_tex.png")]
    public dynamic class wood_tex extends BitmapData
    {
       

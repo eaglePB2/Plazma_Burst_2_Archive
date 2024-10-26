@@ -26,7 +26,7 @@ package
    use namespace namespace8;
    use namespace namespace9;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol2615")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol2769")]
    public dynamic class eff_iskra extends MovieClip
    {
       

@@ -26,7 +26,7 @@ package
    use namespace namespace8;
    use namespace namespace9;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol2441")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol2595")]
    public dynamic class phsc_plasma_shotgun extends MovieClip
    {
       

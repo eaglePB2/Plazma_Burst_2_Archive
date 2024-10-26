@@ -2,7 +2,7 @@ package
 {
    import flash.media.Sound;
    
-   [Embed(source="/_assets/508_android2_hurt.mp3")]
+   [Embed(source="/_assets/512_android2_hurt.mp3")]
    public dynamic class android2_hurt extends Sound
    {
       

@@ -2,7 +2,7 @@ package
 {
    import flash.display.MovieClip;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol629")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol633")]
    public dynamic class texture_front0 extends MovieClip
    {
       

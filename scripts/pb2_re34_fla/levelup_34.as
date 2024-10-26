@@ -26,7 +26,7 @@ package pb2_re34_fla
    use namespace namespace8;
    use namespace namespace9;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol3304")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol3458")]
    public dynamic class levelup_34 extends MovieClip
    {
       

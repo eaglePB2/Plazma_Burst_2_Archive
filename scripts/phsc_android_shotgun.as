@@ -26,7 +26,7 @@ package
    use namespace namespace8;
    use namespace namespace9;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol2459")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol2613")]
    public dynamic class phsc_android_shotgun extends MovieClip
    {
       

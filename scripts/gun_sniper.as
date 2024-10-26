@@ -26,7 +26,7 @@ package
    use namespace namespace8;
    use namespace namespace9;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol684")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol688")]
    public dynamic class gun_sniper extends MovieClip
    {
       

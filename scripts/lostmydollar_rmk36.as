@@ -26,7 +26,7 @@ package
    use namespace namespace8;
    use namespace namespace9;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol2516")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol2670")]
    public dynamic class lostmydollar_rmk36 extends MovieClip
    {
       

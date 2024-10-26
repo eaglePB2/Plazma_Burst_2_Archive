@@ -1,1 +1,15 @@
-Are you sure you want to perform this operation?This means that inappropriate words will not be filtered in multiplayer
+TIME SPENT:
+--- RECORDSEPARATOR ---
+ENEMIES ELIMINATED:
+--- RECORDSEPARATOR ---
+HEADSHOTS MADE:
+--- RECORDSEPARATOR ---
+DAMAGE TAKEN:
+--- RECORDSEPARATOR ---
+DAMAGE MADE:
+--- RECORDSEPARATOR ---
+BULLETS SPENT:
+--- RECORDSEPARATOR ---
+OVERALL ACCURACY:
+--- RECORDSEPARATOR ---
+CREDITS REACHED:
