@@ -2180,6 +2180,10 @@ package pb2_re34_fla
       
       public var cinetic_target:int;
       
+      public var key_zoom_out:*;
+      
+      public var key_zoom_in:*;
+      
       public var timeshift:int;
       
       public var energy_max:Number;
@@ -16837,7 +16841,7 @@ package pb2_re34_fla
       {
          var _loc2_:Array = null;
          var _loc3_:* = undefined;
-         if(param1 == this.MP_myid)
+         if(param1 == this.MP_myid && !this.MP_spectator)
          {
             return;
          }
@@ -19487,12 +19491,6 @@ package pb2_re34_fla
                                     {
                                        if(this.mens[int(this.array3[0])])
                                        {
-                                          this.param["p" + int(this.array3[0]) + "cw"] = int(this.array3[3]);
-                                          this.RedrawPsi(int(this.array3[0]));
-                                          this.mens[int(this.array3[0])].act_fire = true;
-                                          this.param["p" + int(this.array3[0]) + "f"] = "true";
-                                          this.param["p" + int(this.array3[0]) + "ix"] = Number(this.array3[1]);
-                                          this.param["p" + int(this.array3[0]) + "iy"] = Number(this.array3[2]);
                                           this.mens[int(this.array3[0])].mp_must_shoot_once = getTimer();
                                        }
                                     }
@@ -21925,6 +21923,35 @@ package pb2_re34_fla
                   this.chat_win.chatmode.gotoAndStop(this.MP_chat_input_for);
                   this.chat_win.visible = true;
                }
+               if(this.MP_clan == "1" || this.MP_clan == "2")
+               {
+                  if(param1.keyCode == 189 && !this.key_zoom_out && this.game_scale >= 0.1)
+                  {
+                     this.game_scale -= 0.1;
+                     this.key_zoom_out = true;
+                  }
+                  if(param1.keyCode == 187 && !this.key_zoom_in && this.game_scale <= 9)
+                  {
+                     this.game_scale += 0.1;
+                     this.key_zoom_in = true;
+                  }
+                  if(param1.keyCode == 65 || param1.keyCode == 37)
+                  {
+                     this.key_left = true;
+                  }
+                  if(param1.keyCode == 68 || param1.keyCode == 39)
+                  {
+                     this.key_right = true;
+                  }
+                  if(param1.keyCode == 87 || param1.keyCode == 38 || param1.keyCode == 32)
+                  {
+                     this.key_up = true;
+                  }
+                  if(param1.keyCode == 83 || param1.keyCode == 40 || param1.keyCode == 17)
+                  {
+                     this.key_down = true;
+                  }
+               }
                this.VarChangePreventEnd();
                return;
             }
@@ -23108,6 +23135,14 @@ package pb2_re34_fla
             if(param1.keyCode == 86 || param1.keyCode == 8)
             {
                this.key_grab = false;
+            }
+            if(param1.keyCode == 189)
+            {
+               this.key_zoom_out = false;
+            }
+            if(param1.keyCode == 187)
+            {
+               this.key_zoom_in = false;
             }
          }
          this.VarChangePreventEnd();
@@ -25749,7 +25784,7 @@ package pb2_re34_fla
                                        this.v = this.ay[this.mcc.b_toe] - this.puls[_loc1_].y;
                                        this.mcc.tox += this.puls[_loc1_].spx;
                                        this.mcc.toy += this.puls[_loc1_].spy;
-                                       if(this.puls[_loc1_].master == this.MP_myid)
+                                       if(this.puls[_loc1_].master == this.MP_myid && !this.MP_spectator || this.MP_spectator && this.death_cam >= 0)
                                        {
                                           this.game.x += this.u;
                                           this.game.y += this.v;
@@ -27707,14 +27742,14 @@ package pb2_re34_fla
                            this.mc.tary = (this.mouse_y - this.game.y) / this.game_scale;
                            if(Boolean(is_firing) && this.MP_gamestate == 0)
                            {
-                              if(this.mc.curwea == -1 || Boolean(this.guns[this.mc.curwea].ready) && Boolean(this.mc.wep_pause <= 0))
+                              if(this.mc.act_fire == false)
                               {
-                                 if(this.mc.act_fire == false)
+                                 if(!this.MP_favor_the_shooter)
                                  {
-                                    this.MP_custom_events += ";ss|" + this.MP_myid + "#" + this.mc.tarx + "#" + this.mc.tary + "#" + this.mc.curwea;
+                                    this.MP_custom_events += ";ss|" + this.MP_myid + "#" + this.mc.tarx + "#" + this.mc.tary;
                                  }
-                                 this.mc.act_fire = true;
                               }
+                              this.mc.act_fire = true;
                            }
                            else
                            {
@@ -31773,7 +31808,7 @@ package pb2_re34_fla
                }
             }
             ++this.frames_display;
-            if(getTimer() - this.prev_frames >= 500)
+            if(getTimer() - this.prev_frames >= 700)
             {
                this.temp_fps = this.frames_display * 1000 / (getTimer() - this.prev_frames);
                this.gamefps.text = Math.round(this.temp_fps * 10) / 10;
@@ -36991,7 +37026,6 @@ package pb2_re34_fla
          _loc2_ = new ColorMatrixFilter(_loc1_.CalculateFinalFlatArray());
          _loc3_ = new Array();
          _loc3_.push(_loc2_);
-         this.earth.filters = _loc3_;
          this.menu_buttons.filters = _loc3_;
          this.errmenu.filters = _loc3_;
       }
@@ -39200,7 +39234,7 @@ package pb2_re34_fla
       internal function frame1() : *
       {
          this.GAME_VERSION = "1.23";
-         this.GAME_VERSION_SIMPLE = "1.42 S";
+         this.GAME_VERSION_SIMPLE = "1.43";
          try
          {
             fscommand("trapallkeys","true");
@@ -40647,6 +40681,8 @@ package pb2_re34_fla
          this.key_fall = false;
          this.key_ctrl = false;
          this.cinetic_target = -1;
+         this.key_zoom_out = false;
+         this.key_zoom_in = false;
          this.timeshift = 0;
          this.energy_max = 100;
          this.energy = 100;
