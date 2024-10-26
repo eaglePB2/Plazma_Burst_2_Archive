@@ -1,1 +1,1 @@
-Connecting..
+Export game state

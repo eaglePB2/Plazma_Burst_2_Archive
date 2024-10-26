@@ -26,7 +26,7 @@ package
    use namespace namespace8;
    use namespace namespace9;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol1875")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol1985")]
    public dynamic class ditzy_energy_rifle extends MovieClip
    {
       

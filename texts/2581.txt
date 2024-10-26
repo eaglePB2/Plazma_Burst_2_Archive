@@ -1,1 +1,1 @@
-SCREEN FADE EFFECT:
+%HERO_NAME%'s equipment

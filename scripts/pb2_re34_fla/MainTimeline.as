@@ -224,6 +224,8 @@ package pb2_re34_fla
       
       public var frr_3:MovieClip;
       
+      public var frr_4:MovieClip;
+      
       public var game:MovieClip;
       
       public var game_state_text:TextField;
@@ -285,6 +287,10 @@ package pb2_re34_fla
       public var joinmenu_mp:MovieClip;
       
       public var lags:MovieClip;
+      
+      public var lang_help:SimpleButton;
+      
+      public var lang_win:MovieClip;
       
       public var legs0_next:SimpleButton;
       
@@ -427,6 +433,10 @@ package pb2_re34_fla
       public var ph_2:MovieClip;
       
       public var pnumbers:TextField;
+      
+      public var proxy_btn:MovieClip;
+      
+      public var proxy_btn_txt:TextField;
       
       public var q_1:MovieClip;
       
@@ -682,6 +692,12 @@ package pb2_re34_fla
       
       public var MP_mainserver_port:int;
       
+      public var MP_proxyserver_ip:String;
+      
+      public var MP_proxyserver_port:int;
+      
+      public var isProxySelected:Boolean;
+      
       public var lobby_chat_intervalId:uint;
       
       public var lobby_chat_list_intervalId:uint;
@@ -705,6 +721,14 @@ package pb2_re34_fla
       public var in_car:Boolean;
       
       public var fps_counter:Boolean;
+      
+      public var proxyTimeout:Boolean;
+      
+      public var action_draw:Object;
+      
+      public var current_draw:Sprite;
+      
+      public var waters:Array;
       
       public var override_login_password:Boolean;
       
@@ -1679,6 +1703,28 @@ package pb2_re34_fla
       public var s_wea_roxxar_rifle:wea_roxxar_rifle;
       
       public var s_wea_moonhawk_smg2:wea_moonhawk_smg2;
+      
+      public var s_orakin_death1:orakin_death1;
+      
+      public var s_orakin_death2:orakin_death2;
+      
+      public var s_orakin_hurt:orakin_hurt;
+      
+      public var s_orakin_welcome:orakin_welcome;
+      
+      public var s_arrin_death1:arrin_death1;
+      
+      public var s_arrin_hurt1:arrin_hurt1;
+      
+      public var s_arrin_hurt2:arrin_hurt2;
+      
+      public var s_arrin_dying:arrin_dying;
+      
+      public var s_arrin_welcome1:arrin_welcome1;
+      
+      public var s_arrin_welcome2:arrin_welcome2;
+      
+      public var s_arrin_welcome3:arrin_welcome3;
       
       public var s_fail_shot:fail_shot;
       
@@ -3536,6 +3582,110 @@ package pb2_re34_fla
          }
       }
       
+      public function refreshCensorshipIngame() : void
+      {
+         if(this.CENSORESHIP)
+         {
+            this.conmenu_set.csh_1.gotoAndStop(1);
+            this.conmenu_set.csh_2.gotoAndStop(2);
+         }
+         else
+         {
+            this.conmenu_set.csh_1.gotoAndStop(2);
+            this.conmenu_set.csh_2.gotoAndStop(1);
+         }
+      }
+      
+      public function refreshServer() : void
+      {
+         if(this.isProxySelected)
+         {
+            this.MP_SERVER_IP = this.MP_proxyserver_ip;
+            this.MP_SERVER_PORT = this.MP_proxyserver_port;
+         }
+         else
+         {
+            this.MP_SERVER_IP = this.MP_mainserver_ip;
+            this.MP_SERVER_PORT = this.MP_mainserver_port;
+         }
+      }
+      
+      public function TraceLinePlayer(param1:Number, param2:Number, param3:Number, param4:Number) : Boolean
+      {
+         var _loc5_:Number = NaN;
+         this.tracer_i4 = 0;
+         while(this.tracer_i4 < this.playerstotal)
+         {
+            if(this.mens[this.tracer_i4].visible)
+            {
+               this.a_rectangleMinX = Number(this.mens[this.tracer_i4].x) - 30;
+               this.a_rectangleMinY = Number(this.mens[this.tracer_i4].y) - 102;
+               this.a_rectangleMaxX = Number(this.mens[this.tracer_i4].x) + 30;
+               this.a_rectangleMaxY = Number(this.mens[this.tracer_i4].y) + 50 - this.sitmax * Number(this.mens[this.tracer_i4].sit);
+               if(!(param1 < this.a_rectangleMinX && param3 < this.a_rectangleMinX))
+               {
+                  if(!(param1 > this.a_rectangleMaxX && param3 > this.a_rectangleMaxX))
+                  {
+                     if(!(param2 < this.a_rectangleMinY && param4 < this.a_rectangleMinY))
+                     {
+                        if(!(param2 > this.a_rectangleMaxY && param4 > this.a_rectangleMaxY))
+                        {
+                           if(param1 > param3)
+                           {
+                              this.minX = param3;
+                              this.maxX = param1;
+                           }
+                           else
+                           {
+                              this.minX = param1;
+                              this.maxX = param3;
+                           }
+                           if(this.maxX > this.a_rectangleMaxX)
+                           {
+                              this.maxX = this.a_rectangleMaxX;
+                           }
+                           if(this.minX < this.a_rectangleMinX)
+                           {
+                              this.minX = this.a_rectangleMinX;
+                           }
+                           this.minY = param2;
+                           this.maxY = param4;
+                           this.dx = param3 - param1;
+                           if(this.Math_abs(this.dx) > 1e-7)
+                           {
+                              _loc5_ = (param4 - param2) / this.dx;
+                              this.b = param2 - Number(_loc5_) * param1;
+                              this.minY = Number(_loc5_) * this.minX + this.b;
+                              this.maxY = Number(_loc5_) * this.maxX + this.b;
+                           }
+                           if(this.minY > this.maxY)
+                           {
+                              this.tmp2 = this.maxY;
+                              this.maxY = this.minY;
+                              this.minY = this.tmp2;
+                           }
+                           if(this.maxY > this.a_rectangleMaxY)
+                           {
+                              this.maxY = this.a_rectangleMaxY;
+                           }
+                           if(this.minY < this.a_rectangleMinY)
+                           {
+                              this.minY = this.a_rectangleMinY;
+                           }
+                           if(this.minX <= this.maxX && this.minY <= this.maxY)
+                           {
+                              return false;
+                           }
+                        }
+                     }
+                  }
+               }
+            }
+            ++this.tracer_i4;
+         }
+         return true;
+      }
+      
       public function maskChatInput(param1:String) : String
       {
          var _loc2_:String = null;
@@ -3656,8 +3806,8 @@ package pb2_re34_fla
       {
          if(!this.MP_socket.connected)
          {
-            Security.loadPolicyFile("xmlsocket://" + this.MP_mainserver_ip + ":" + this.MP_mainserver_port);
-            this.MP_socket.connect(this.MP_mainserver_ip,this.MP_mainserver_port);
+            Security.loadPolicyFile("xmlsocket://" + this.MP_SERVER_IP + ":" + this.MP_SERVER_PORT);
+            this.MP_socket.connect(this.MP_SERVER_IP,this.MP_SERVER_PORT);
          }
       }
       
@@ -3698,6 +3848,9 @@ package pb2_re34_fla
          var _loc2_:Array = this.myLoader.data.split("|");
          this.MP_mainserver_ip = _loc2_[0];
          this.MP_mainserver_port = parseInt(_loc2_[1]);
+         this.MP_proxyserver_ip = _loc2_[2];
+         this.MP_proxyserver_port = parseInt(_loc2_[3]);
+         this.refreshServer();
          this.ConnectToMpServer();
       }
       
@@ -4811,7 +4964,7 @@ package pb2_re34_fla
       
       public function UpdateFramerate() : void
       {
-         stage.frameRate = this.FRAMERATE == 1 ? 20 : (this.FRAMERATE == 2 ? 30 : 60);
+         stage.frameRate = this.FRAMERATE == 1 ? 20 : (this.FRAMERATE == 2 ? 30 : (this.FRAMERATE == 4 ? 999 : 60));
       }
       
       public function AskForCache(param1:MovieClip) : void
@@ -4837,7 +4990,7 @@ package pb2_re34_fla
          return _loc2_;
       }
       
-      public function Censored(param1:String, param2:Boolean = false) : String
+      public function Censored(param1:String, param2:Boolean = false, param3:Boolean = false) : String
       {
          if(this.CENSORESHIP || param2)
          {
@@ -4926,12 +5079,18 @@ package pb2_re34_fla
          {
             this.disableLobbyChat();
          }
-         this.MP_socket.close();
          if(currentLabel == "loginform")
          {
-            ERROR = "Connection lost during connection";
-            this.errtxt.text = "CONNECTION LOST DURING CONNECTION";
-            this.msgtxt.text = "";
+            if(this.proxyTimeout)
+            {
+               this.msgtxt.text = "RECONNECTING TO " + this.proxy_btn_txt.text;
+            }
+            else
+            {
+               ERROR = "Connection lost during connection";
+               this.errtxt.text = "CONNECTION LOST DURING CONNECTION";
+               this.msgtxt.text = "";
+            }
          }
          if(currentLabel == "channel")
          {
@@ -4978,7 +5137,7 @@ package pb2_re34_fla
       
       public function MP_s_ioErrorHandler(param1:IOErrorEvent) : void
       {
-         if(currentLabel == "loginform")
+         if(currentLabel == "loginform" && !this.proxyTimeout)
          {
             this.errtxt.text = "CONNECTION ERROR";
             this.msgtxt.text = "";
@@ -4995,8 +5154,7 @@ package pb2_re34_fla
             {
                clearInterval(this.connectTimeIntervalId);
             }
-            this.errmenu_mp.visible = true;
-            this.errmenu_mp.txt.text = "Region seems to be unavailable.\nTry again or choose different one?\nIf this problem persists, contact administrator.";
+            this.errmenu_mp.visible = false;
          }
       }
       
@@ -6120,7 +6278,7 @@ package pb2_re34_fla
             this.my_so.data["screen_effects"] = true;
             this.my_so.data["violence"] = true;
             this.my_so.data["altcur"] = true;
-            this.my_so.data["censoreship"] = false;
+            this.my_so.data["censoreship"] = true;
             this.my_so.data["display_chat"] = 2;
             this.my_so.data["fx_vol"] = 0.5;
             this.my_so.data["music_vol"] = 0.5;
@@ -6199,7 +6357,7 @@ package pb2_re34_fla
          this.SCREEN_EFFECTS = Boolean(this.my_so.data["screen_effects"]);
          this.VIOLENCE = Boolean(this.my_so.data["violence"]);
          this.ALTCUR = Boolean(this.my_so.data["altcur"]);
-         this.CENSORESHIP = Boolean(this.my_so.data["censoreship"]);
+         this.CENSORESHIP = true;
          if(this.my_so.data["display_chat"] == undefined)
          {
             this.DISPLAY_CHAT = 2;
@@ -6345,6 +6503,14 @@ package pb2_re34_fla
          else
          {
             this.fps_counter = int(this.my_so.data["fps_counter"]);
+         }
+         if(this.my_so.data["proxy_selected"] == undefined)
+         {
+            this.isProxySelected = false;
+         }
+         else
+         {
+            this.isProxySelected = Boolean(this.my_so.data["proxy_selected"]);
          }
       }
       
@@ -6515,6 +6681,7 @@ package pb2_re34_fla
          this.my_so.data["title_qp_mp"] = this.title_qp_mp;
          this.my_so.data["ui_type"] = this.ui_type;
          this.my_so.data["fps_counter"] = this.fps_counter;
+         this.my_so.data["proxy_selected"] = this.isProxySelected;
          try
          {
             this.my_so.flush();
@@ -6530,8 +6697,7 @@ package pb2_re34_fla
       {
          if(!this.FORCE_CUSTOM_MAP)
          {
-            this.ChatNewMsg("<font color=\"#a16d4b\">WARNING: Use of cheats disables Achievements. You can clear all saved data at:</font>");
-            this.ChatNewMsg("<font color=\"#a16d4b\">                    Main menu &gt; Settings &amp; Performance &gt; Export game state &gt; Clear all saved data.</font>");
+            this.ChatNewMsg("<font color=\"#a16d4b\">WARNING: Achievements Unavailable Since Cheats Commands Used</font>");
          }
       }
       
@@ -10120,6 +10286,65 @@ package pb2_re34_fla
             this.RedrawPsi(param1.idd);
             param1.nick = "Pinkine";
          }
+         else if(param1.char == 163)
+         {
+            param1.armored = 1;
+            param1.voice = this.voices.marine;
+            this.RedrawPsi(param1.idd);
+            param1.nick = "Lite Battlesuit Oryx";
+         }
+         else if(param1.char == 164)
+         {
+            param1.armored = 1;
+            param1.voice = this.voices.marine;
+            this.RedrawPsi(param1.idd);
+            param1.nick = "Blue Heavy Hero";
+         }
+         else if(param1.char == 165)
+         {
+            param1.armored = 1;
+            param1.voice = this.voices.marine;
+            this.RedrawPsi(param1.idd);
+            param1.nick = "Red Heavy Hero";
+         }
+         else if(param1.char == 166)
+         {
+            param1.armored = 1;
+            param1.voice = this.voices.orakin;
+            this.RedrawPsi(param1.idd);
+            param1.nick = "Orakin";
+            param1.blood_red = 73 / 255;
+            param1.blood_green = 209 / 255;
+            param1.blood_blue = 153 / 255;
+         }
+         else if(param1.char == 167)
+         {
+            param1.armored = 1;
+            param1.voice = this.voices.hexagon;
+            this.RedrawPsi(param1.idd);
+            param1.nick = "Husk";
+         }
+         else if(param1.char == 168)
+         {
+            param1.armored = 1;
+            param1.voice = this.voices.marine;
+            this.RedrawPsi(param1.idd);
+            param1.nick = "Hex";
+         }
+         else if(param1.char == 169)
+         {
+            param1.armored = 1;
+            param1.voice = this.voices.arrin;
+            this.RedrawPsi(param1.idd);
+            param1.nick = "Arrin";
+         }
+         else if(param1.char == 170)
+         {
+            param1.armored = 1;
+            param1.voice = this.voices.usurpation;
+            this.RedrawPsi(param1.idd);
+            param1.nick = "Heavy Usurpation Soldier";
+         }
          else
          {
             param1.armored = 0;
@@ -10468,6 +10693,8 @@ package pb2_re34_fla
          var _versionInfo:Number = NaN;
          this.tnds = 10;
          loadmap_stage = "0";
+         this.action_draw = {};
+         this.current_draw = new Sprite();
          this.mxnds1 = 0;
          this.mxnds2 = 0;
          this.mxnds3 = 0;
@@ -10789,6 +11016,7 @@ package pb2_re34_fla
                   this.waw[this.watertotal] = new Number(b["#w"]);
                   this.wah[this.watertotal] = new Number(b["#h"]);
                   this.wadamage[this.watertotal] = new Number(b["#damage"]);
+                  this.PushSynonym(b["#uid"],this.watertotal);
                   this.wa_friction[this.watertotal] = b["#friction"] != "0" && b["#friction"] != "false";
                   if(!this.FORCE_CUSTOM_MAP && !this.MP_mode)
                   {
@@ -12206,6 +12434,7 @@ package pb2_re34_fla
                if(this.wa_friction[i])
                {
                   this.temp = this.graphics_3d_front.addChildAt(new water(),this.graphics_3d_front.numChildren);
+                  this.waters[i] = this.temp;
                   this.NoMouse(this.temp);
                   this.temp.x = this.wax[i];
                   this.temp.y = this.way[i];
@@ -13472,11 +13701,10 @@ package pb2_re34_fla
       {
          /*
           * Decompilation error
-          * Code may be obfuscated
-          * Tip: You can try enabling "Deobfuscate code" option in Settings
-          * Error type: ExecutionException (java.lang.StackOverflowError)
+          * Timeout (1 minute) was reached
+          * Instruction count: 32011
           */
-         throw new flash.errors.IllegalOperationError("Not decompiled due to error");
+         throw new flash.errors.IllegalOperationError("Not decompiled due to timeout");
       }
       
       public function SpawnLevelLogicErrorIfNeeded(param1:Error, param2:String) : void
@@ -16975,6 +17203,7 @@ package pb2_re34_fla
          var lmapch:Boolean = false;
          var mdl:Array = null;
          var old_nick:* = undefined;
+         var skipCensor:Boolean = false;
          var allow_see_chat:Boolean = false;
          var nick:* = undefined;
          var victim:int = 0;
@@ -18410,7 +18639,15 @@ package pb2_re34_fla
                                              {
                                                 this.str = this.str.replace("[rsl]","\\");
                                              }
-                                             this.str = this.Censored(this.str);
+                                             skipCensor = false;
+                                             if(this.array2[this.i].length >= 4)
+                                             {
+                                                skipCensor = this.array2[this.i][3] == "0";
+                                             }
+                                             if(!skipCensor)
+                                             {
+                                                this.str = this.Censored(this.str);
+                                             }
                                              allow_see_chat = this.MP_let_alive_players_hear_dead || this.MP_spectator || this.mcc.dead == this.mens[this.MP_myid].dead || Boolean(this.mens[this.MP_myid].dead);
                                              if(allow_see_chat)
                                              {
@@ -18463,7 +18700,7 @@ package pb2_re34_fla
                                     this.ChatNewMsg(this.array2[this.i][1]);
                                     if(this.on_user_connected_trigger != -1)
                                     {
-                                       if(this.array2[this.i][1].indexOf(" connected</font>") != -1 || this.array2[this.i][1].indexOf(" is spectating</font>") != -1)
+                                       if(this.array2[this.i][1].indexOf(" Connected</font>") != -1 || this.array2[this.i][1].indexOf(" is spectating</font>") != -1)
                                        {
                                           this.EXEC_TRIGGER(this.on_user_connected_trigger,true);
                                        }
@@ -19739,6 +19976,17 @@ package pb2_re34_fla
                                        this.MP_assigning_special = Number(this.array3[1]);
                                        this.MP_myspecials[this.MP_assigning_special].stat = 2;
                                        this.MP_myspecials[this.MP_assigning_special].id_in_full_list = Number(this.array3[2]);
+                                    }
+                                 }
+                              }
+                              else if(this.array2[this.i][0] == "ac")
+                              {
+                                 if(this.array2[this.i][1] != "")
+                                 {
+                                    if(Number(this.array2[this.i][1]) == this.MP_myid)
+                                    {
+                                       this.CENSORESHIP = false;
+                                       this.refreshCensorshipIngame();
                                     }
                                  }
                               }
@@ -21823,32 +22071,6 @@ package pb2_re34_fla
                      this.chat_win.gamechat_input.text = "";
                      if(this.gamechat_input_text.length > 0)
                      {
-                        this.MP_last_message_patience -= (getTimer() - this.MP_last_message) / 550;
-                        if(this.MP_last_message_patience < 0)
-                        {
-                           this.MP_last_message_patience = 0;
-                        }
-                        this.MP_last_message_patience += 20000 / Math.max(300,getTimer() - this.MP_last_message);
-                        this.MP_last_message = getTimer();
-                        if(this.MP_pass == "")
-                        {
-                           if(this.MP_last_message_patience > 110)
-                           {
-                              if(Boolean(this.mens[this.MP_myid].dead) || Boolean(this.mens[this.MP_myid].lastshotby == -1) || getTimer() - this.mens[this.MP_myid].whenlastshot > 7000)
-                              {
-                                 this.DialogSay("Disconnected. You didn\'t stopped it, so we are sorry","#FF0000");
-                                 this.MP_force_disconnect = true;
-                              }
-                           }
-                           else if(this.MP_last_message_patience > 90)
-                           {
-                              this.DialogSay("Please don\'t send messages so quickly. You will be disconnected if you will continue","#FFFF00");
-                           }
-                           else if(this.MP_last_message_patience > 80)
-                           {
-                              this.DialogSay("Please don\'t send messages so quickly. It is not allowed","#FFFF00");
-                           }
-                        }
                         while(this.gamechat_input_text != this.gamechat_input_text.replace("=","[eq]"))
                         {
                            this.gamechat_input_text = this.gamechat_input_text.replace("=","[eq]");
@@ -21916,23 +22138,30 @@ package pb2_re34_fla
                }
                else if(param1.keyCode == 13)
                {
-                  this.MP_chat_input = true;
-                  this.MP_chat_input_for = "all";
-                  this.chat_win.gamechat_input.text = "";
-                  this.gamechat_input_text = "";
-                  this.chat_win.chatmode.gotoAndStop(this.MP_chat_input_for);
-                  this.chat_win.visible = true;
+                  if(this.MP_login_name == "" || this.MP_login_name == ".guest")
+                  {
+                     this.DialogSay("Guests do not support chat function","#FF0000");
+                  }
+                  else
+                  {
+                     this.MP_chat_input = true;
+                     this.MP_chat_input_for = "all";
+                     this.chat_win.gamechat_input.text = "";
+                     this.gamechat_input_text = "";
+                     this.chat_win.chatmode.gotoAndStop(this.MP_chat_input_for);
+                     this.chat_win.visible = true;
+                  }
                }
                if(this.MP_clan == "1" || this.MP_clan == "2")
                {
                   if(param1.keyCode == 189 && !this.key_zoom_out && this.game_scale >= 0.1)
                   {
-                     this.game_scale -= 0.1;
+                     this.game_scale -= 0.05;
                      this.key_zoom_out = true;
                   }
                   if(param1.keyCode == 187 && !this.key_zoom_in && this.game_scale <= 9)
                   {
-                     this.game_scale += 0.1;
+                     this.game_scale += 0.05;
                      this.key_zoom_in = true;
                   }
                   if(param1.keyCode == 65 || param1.keyCode == 37)
@@ -21955,7 +22184,7 @@ package pb2_re34_fla
                this.VarChangePreventEnd();
                return;
             }
-            if(param1.keyCode == 13 || this.MP_mode && param1.keyCode == 84 && !this.MP_chat_input)
+            if(param1.keyCode == 13 || this.MP_mode && param1.keyCode == 77 && !this.MP_chat_input)
             {
                if(this.MP_chat_input && param1.keyCode == 13)
                {
@@ -22319,6 +22548,24 @@ package pb2_re34_fla
                               this.game_scale = 0.25;
                               this.ok = false;
                            }
+                           if(this.gamechat_input_text == "fps 90")
+                           {
+                              stage.frameRate = 90;
+                              this.DialogSay("Lin : Current FPS :  90 , Note: Flash Player may not support","#00FF00");
+                              this.ok = false;
+                           }
+                           if(this.gamechat_input_text == "fps 144")
+                           {
+                              stage.frameRate = 144;
+                              this.DialogSay("Lin : Current FPS :  144 , Note: Flash Player may not support","#00FF00");
+                              this.ok = false;
+                           }
+                           if(this.gamechat_input_text == "fps 240")
+                           {
+                              stage.frameRate = 240;
+                              this.DialogSay("Lin : Current FPS :  240 , Note: Flash Player may not support","#00FF00");
+                              this.ok = false;
+                           }
                            if(this.gamechat_input_text == "give all")
                            {
                               _loc2_ = 0;
@@ -22349,7 +22596,6 @@ package pb2_re34_fla
                            }
                            if(this.IM_A_CHEATER)
                            {
-                              this.ShowNoAch();
                               this.SaveGame();
                            }
                            this.UserSays(this.MP_myid,this.gamechat_input_text);
@@ -22398,6 +22644,42 @@ package pb2_re34_fla
                         this.mens[this.MP_myid].hp_head = 0;
                         this.Hurt(this.MP_myid);
                         this.mens[this.MP_myid].hea = 0;
+                        this.ok = false;
+                     }
+                     if(this.gamechat_input_text == "-fps 40")
+                     {
+                        stage.frameRate = 40;
+                        this.DialogSay("You set FPS Limit to 40","#00FF00");
+                        this.ok = false;
+                     }
+                     if(this.gamechat_input_text == "-fps 45")
+                     {
+                        stage.frameRate = 45;
+                        this.DialogSay("You set FPS Limit to 45","#00FF00");
+                        this.ok = false;
+                     }
+                     if(this.gamechat_input_text == "-fps 50")
+                     {
+                        stage.frameRate = 50;
+                        this.DialogSay("You set FPS Limit to 50","#00FF00");
+                        this.ok = false;
+                     }
+                     if(this.gamechat_input_text == "-fps 90")
+                     {
+                        stage.frameRate = 90;
+                        this.DialogSay("Lin : Current FPS :  90 , Note: Flash Player may not support","#00FF00");
+                        this.ok = false;
+                     }
+                     if(this.gamechat_input_text == "-fps 144")
+                     {
+                        stage.frameRate = 144;
+                        this.DialogSay("Lin : Current FPS :  144 , Note: Flash Player may not support","#00FF00");
+                        this.ok = false;
+                     }
+                     if(this.gamechat_input_text == "-fps 240")
+                     {
+                        stage.frameRate = 240;
+                        this.DialogSay("Lin : Current FPS :  240 , Note: Flash Player may not support","#00FF00");
                         this.ok = false;
                      }
                      if(this.gamechat_input_text.substr(0,5) == "-ping")
@@ -22522,7 +22804,7 @@ package pb2_re34_fla
                            this.MP_last_message = getTimer();
                            if(this.MP_pass == "")
                            {
-                              if(this.MP_last_message_patience > 110)
+                              if(this.MP_last_message_patience > 125)
                               {
                                  if(Boolean(this.mens[this.MP_myid].dead) || Boolean(this.mens[this.MP_myid].lastshotby == -1) || getTimer() - this.mens[this.MP_myid].whenlastshot > 7000)
                                  {
@@ -22530,11 +22812,11 @@ package pb2_re34_fla
                                     this.MP_force_disconnect = true;
                                  }
                               }
-                              else if(this.MP_last_message_patience > 90)
+                              else if(this.MP_last_message_patience > 105)
                               {
                                  this.DialogSay("Please don\'t send messages so quickly. You will be disconnected if you will continue","#FFFF00");
                               }
-                              else if(this.MP_last_message_patience > 80)
+                              else if(this.MP_last_message_patience > 95)
                               {
                                  this.DialogSay("Please don\'t send messages so quickly. It is not allowed","#FFFF00");
                               }
@@ -22594,7 +22876,7 @@ package pb2_re34_fla
                else if(this.LEVELS_PASSED >= this.LEVELS_TOTAL || this.MP_mode || this.FORCE_CUSTOM_MAP)
                {
                   this.MP_chat_input = true;
-                  if(this.MP_mode && param1.keyCode == 84)
+                  if(this.MP_mode && param1.keyCode == 77)
                   {
                      this.MP_chat_input_for = "team";
                   }
@@ -25784,7 +26066,7 @@ package pb2_re34_fla
                                        this.v = this.ay[this.mcc.b_toe] - this.puls[_loc1_].y;
                                        this.mcc.tox += this.puls[_loc1_].spx;
                                        this.mcc.toy += this.puls[_loc1_].spy;
-                                       if(this.puls[_loc1_].master == this.MP_myid && !this.MP_spectator || this.MP_spectator && this.death_cam >= 0)
+                                       if(this.puls[_loc1_].master == this.MP_myid && !this.MP_spectator || this.MP_spectator && this.death_cam >= 0 && this.puls[_loc1_].master == this.MP_myid)
                                        {
                                           this.game.x += this.u;
                                           this.game.y += this.v;
@@ -31808,7 +32090,7 @@ package pb2_re34_fla
                }
             }
             ++this.frames_display;
-            if(getTimer() - this.prev_frames >= 700)
+            if(getTimer() - this.prev_frames >= 650)
             {
                this.temp_fps = this.frames_display * 1000 / (getTimer() - this.prev_frames);
                this.gamefps.text = Math.round(this.temp_fps * 10) / 10;
@@ -36893,7 +37175,7 @@ package pb2_re34_fla
          {
             throw new Error("Hello there! We really should not let modified versions of our game " + "to connect to PB2 servers since it can lead to more server traffic " + "spendings than our ads can cover (and multiplayer of PB2 is traffic-" + "hungry!). Hope you understand this. There is no real protection " + "against connection to all PB2 servers, they are just too cruel " + "when it comes to \"suspicious activity\" bans. We are fine with PB2 " + "modifications in most cases (as long as they will not " + "damage us and game popularity in any way) - feel free to get in " + "touch with Eric Gurt regarding anything like this.");
          }
-         if(this.loaderInfo.url.split("%5F").join("_").indexOf("pb2_re34.swf") != -1 || this.loaderInfo.url.split("%5F").join("_").indexOf("pb2_re34_alt.swf") != -1 || this.loaderInfo.url.split("%5F").join("_").indexOf("pb2-re34-alt.swf") != -1 || this.loaderInfo.url.split("%5F").join("_").indexOf("pb2_re34_alt_secret1.swf") != -1)
+         if(this.loaderInfo.url.split("%5F").join("_").indexOf("pb2_re34.swf") != -1 || this.loaderInfo.url.split("%5F").join("_").indexOf("pb2_re34_alt.swf") != -1 || this.loaderInfo.url.split("%5F").join("_").indexOf("pb2-re34-alt.swf") != -1 || this.loaderInfo.url.split("%5F").join("_").indexOf("pb2_re34_alt_1") != -1)
          {
             this.allow_mp_connect = true;
             gotoAndStop("loginform");
@@ -37768,6 +38050,22 @@ package pb2_re34_fla
          }
       }
       
+      public function MP_SwitchServer() : void
+      {
+         try
+         {
+            this.MP_socket.close();
+         }
+         catch(e:*)
+         {
+         }
+         this.msgtxt.text = "RECONNECTING TO " + this.proxy_btn_txt.text;
+         setTimeout(function():*
+         {
+            ConnectToServer(0);
+         },500);
+      }
+      
       public function proceed() : void
       {
          this.lobby_chat_log = "";
@@ -37850,8 +38148,6 @@ package pb2_re34_fla
       {
          this.errtxt.text = "";
          this.server_cur = param1;
-         this.MP_SERVER_IP = this.MP_mainserver_ip;
-         this.MP_SERVER_PORT = this.MP_mainserver_port;
          this.LAST_SERVER_UID = this.servers_uid[this.server_cur];
          this.last_loaded_sever_uid = this.LAST_SERVER_UID;
          if(!this.MP_socket.connected)
@@ -37872,8 +38168,6 @@ package pb2_re34_fla
             }
             this.errtxt.text = "";
             this.server_cur = param1;
-            this.MP_SERVER_IP = this.MP_mainserver_ip;
-            this.MP_SERVER_PORT = this.MP_mainserver_port;
             this.LAST_SERVER_UID = this.servers_uid[this.server_cur];
             this.last_loaded_sever_uid = this.LAST_SERVER_UID;
             Security.loadPolicyFile("xmlsocket://" + this.MP_SERVER_IP + ":" + this.MP_SERVER_PORT);
@@ -39234,7 +39528,7 @@ package pb2_re34_fla
       internal function frame1() : *
       {
          this.GAME_VERSION = "1.23";
-         this.GAME_VERSION_SIMPLE = "1.43";
+         this.GAME_VERSION_SIMPLE = "1.44";
          try
          {
             fscommand("trapallkeys","true");
@@ -39345,7 +39639,7 @@ package pb2_re34_fla
          this.myMenu.hideBuiltInItems();
          this.contextMenu = this.myMenu;
          this.theDate = new Date();
-         stage.frameRate = 30;
+         stage.frameRate = 60;
          stage.quality = "HIGH";
          this.intro_vers.text = this.intro_vers.text.split("%version%").join(this.GAME_VERSION_SIMPLE);
          this.spec_debug = false;
@@ -39464,6 +39758,9 @@ package pb2_re34_fla
          this.online_players = "";
          this.MP_mainserver_ip = "localhost";
          this.MP_mainserver_port = 10015;
+         this.MP_proxyserver_ip = "localhost";
+         this.MP_proxyserver_port = 10015;
+         this.isProxySelected = false;
          this.lobby_chat_enabled = false;
          this.lobby_chat_log = "";
          this.lobby_chat_last_sent = 0;
@@ -39496,6 +39793,8 @@ package pb2_re34_fla
          this.prev_frames = 0;
          this.in_car = false;
          this.fps_counter = true;
+         this.proxyTimeout = false;
+         this.waters = new Array();
          this.override_login_password = this.loaderInfo.parameters.l == undefined;
          this.def_login = this.loaderInfo.parameters.l;
          this.def_password = this.loaderInfo.parameters.p;
@@ -39740,7 +40039,7 @@ package pb2_re34_fla
          this.SCREEN_EFFECTS = true;
          this.VIOLENCE = true;
          this.ALTCUR = true;
-         this.CENSORESHIP = false;
+         this.CENSORESHIP = true;
          this.DISPLAY_CHAT = 2;
          this.FX_VOLUME = 0.5;
          this.MUSIC_VOLUME = 0.5;
@@ -40214,6 +40513,17 @@ package pb2_re34_fla
          this.s_beam5_rechargeB = new beam5_rechargeB();
          this.s_wea_roxxar_rifle = new wea_roxxar_rifle();
          this.s_wea_moonhawk_smg2 = new wea_moonhawk_smg2();
+         this.s_orakin_death1 = new orakin_death1();
+         this.s_orakin_death2 = new orakin_death2();
+         this.s_orakin_hurt = new orakin_hurt();
+         this.s_orakin_welcome = new orakin_welcome();
+         this.s_arrin_death1 = new arrin_death1();
+         this.s_arrin_hurt1 = new arrin_hurt1();
+         this.s_arrin_hurt2 = new arrin_hurt2();
+         this.s_arrin_dying = new arrin_dying();
+         this.s_arrin_welcome1 = new arrin_welcome1();
+         this.s_arrin_welcome2 = new arrin_welcome2();
+         this.s_arrin_welcome3 = new arrin_welcome3();
          this.s_wea_moonhawk_smg2.custom_volume = 1;
          this.s_wea_roxxar_rifle.custom_volume = 4;
          this.s_beam1.custom_volume = 2;
@@ -40539,6 +40849,20 @@ package pb2_re34_fla
                "enemy_spotted":[this.s_hexagon_welcome1,this.s_hexagon_welcome2,this.s_hexagon_welcome3],
                "hurt":[this.s_hexagon_pain1,this.s_hexagon_pain2,this.s_hexagon_pain3,this.s_hexagon_pain4],
                "dying":[]
+            },
+            "orakin":{
+               "death":[this.s_orakin_death1,this.s_orakin_death2],
+               "enemy_down":[],
+               "enemy_spotted":[this.s_orakin_welcome],
+               "hurt":[this.s_orakin_hurt],
+               "dying":[]
+            },
+            "arrin":{
+               "death":[this.s_arrin_death1],
+               "enemy_down":[],
+               "enemy_spotted":[this.s_arrin_welcome1,this.s_arrin_welcome2,this.s_arrin_welcome3],
+               "hurt":[this.s_arrin_hurt1,this.s_arrin_hurt2],
+               "dying":[this.s_arrin_dying]
             },
             "civilian_male":{
                "death":this.LibSoundStringArray(2.2 * 0.75,["civilian_male_death1","civilian_male_death2"]),
@@ -41492,6 +41816,7 @@ package pb2_re34_fla
             }
          });
          this.UpdateMenuHue();
+         this.refreshServer();
          this.fetch_lobby_server();
       }
       
@@ -42470,8 +42795,11 @@ package pb2_re34_fla
          }
          this.darkness.visible = false;
          this.darkness.alpha = 0;
+         this.proxy_btn.visible = false;
+         this.proxy_btn_txt.visible = false;
          this.mupd.visible = false;
          this.mupd.ttt.gotoAndStop(1);
+         this.proxy_btn_txt.mouseEnabled = false;
          this.coverup_active = false;
          if(this.MP_AUTO_LOGIN)
          {
@@ -42493,8 +42821,6 @@ package pb2_re34_fla
                      MP_socket.close();
                      setTimeout(function():*
                      {
-                        MP_SERVER_IP = MP_mainserver_ip;
-                        MP_SERVER_PORT = MP_mainserver_port;
                         msgtxt.text = "Connecting..";
                         Security.loadPolicyFile("xmlsocket://" + MP_SERVER_IP + ":" + MP_SERVER_PORT);
                         MP_socket.connect(MP_SERVER_IP,MP_SERVER_PORT);
@@ -42707,6 +43033,61 @@ package pb2_re34_fla
          {
             PlaySound_full(ss_info_off);
          });
+         this.proxy_btn.addEventListener(MouseEvent.MOUSE_OVER,function():*
+         {
+            proxy_btn.gotoAndStop(2);
+            PlaySound_full(ss_info);
+         });
+         this.proxy_btn.addEventListener(MouseEvent.MOUSE_OUT,function():*
+         {
+            if(isProxySelected)
+            {
+               proxy_btn.gotoAndStop(3);
+            }
+            else
+            {
+               proxy_btn.gotoAndStop(1);
+            }
+            PlaySound_full(ss_info);
+         });
+         this.proxy_btn.addEventListener(MouseEvent.CLICK,function():*
+         {
+            PlaySound_full(ss_info_act);
+            if(isProxySelected)
+            {
+               isProxySelected = false;
+               proxy_btn_txt.text = "California";
+               proxy_btn.gotoAndStop(1);
+            }
+            else
+            {
+               isProxySelected = true;
+               proxy_btn_txt.text = "HongKong";
+               proxy_btn.gotoAndStop(3);
+            }
+            proxyTimeout = true;
+            proxy_btn.enabled = false;
+            proxy_btn.mouseEnabled = false;
+            setTimeout(function():*
+            {
+               proxyTimeout = false;
+               proxy_btn.enabled = true;
+               proxy_btn.mouseEnabled = true;
+            },1000);
+            refreshServer();
+            SaveGame();
+            MP_SwitchServer();
+         });
+         if(this.isProxySelected)
+         {
+            this.proxy_btn_txt.text = "HongKong";
+            this.proxy_btn.gotoAndStop(3);
+         }
+         else
+         {
+            this.proxy_btn_txt.text = "California";
+            this.proxy_btn.gotoAndStop(1);
+         }
          this.last_loaded_sever_uid = -9999;
          this.servers_name = new Array();
          this.servers_ip = new Array();
@@ -42774,6 +43155,7 @@ package pb2_re34_fla
          this.darkness.visible = false;
          this.darkness.alpha = 0;
          this.mupd.visible = false;
+         this.lang_win.visible = false;
          this.mupd.ttt.gotoAndStop(1);
          this.ResetVol();
          this.cont_back1.addEventListener(MouseEvent.CLICK,function():*
@@ -42786,6 +43168,32 @@ package pb2_re34_fla
             PlaySound_full(ss_info);
          });
          this.cont_back1.addEventListener(MouseEvent.MOUSE_DOWN,function():*
+         {
+            PlaySound_full(ss_info_off);
+         });
+         this.lang_help.addEventListener(MouseEvent.CLICK,function():*
+         {
+            PlaySound_full(ss_info_act);
+            lang_win.visible = true;
+         });
+         this.lang_help.addEventListener(MouseEvent.MOUSE_OVER,function():*
+         {
+            PlaySound_full(ss_info);
+         });
+         this.lang_help.addEventListener(MouseEvent.MOUSE_DOWN,function():*
+         {
+            PlaySound_full(ss_info_off);
+         });
+         this.lang_win.b_close2.addEventListener(MouseEvent.CLICK,function():*
+         {
+            PlaySound_full(ss_info_act);
+            lang_win.visible = false;
+         });
+         this.lang_win.b_close2.addEventListener(MouseEvent.MOUSE_OVER,function():*
+         {
+            PlaySound_full(ss_info);
+         });
+         this.lang_win.b_close2.addEventListener(MouseEvent.MOUSE_DOWN,function():*
          {
             PlaySound_full(ss_info_off);
          });
@@ -43259,6 +43667,7 @@ package pb2_re34_fla
          this.frr_1.gotoAndStop(1);
          this.frr_2.gotoAndStop(1);
          this.frr_3.gotoAndStop(1);
+         this.frr_4.gotoAndStop(1);
          if(this.FRAMERATE == 1)
          {
             this.frr_1.gotoAndStop(2);
@@ -43271,12 +43680,17 @@ package pb2_re34_fla
          {
             this.frr_3.gotoAndStop(2);
          }
+         if(this.FRAMERATE == 4)
+         {
+            this.frr_4.gotoAndStop(2);
+         }
          this.frr_1.addEventListener(MouseEvent.CLICK,function():*
          {
             FRAMERATE = 1;
             frr_1.gotoAndStop(2);
             frr_2.gotoAndStop(1);
             frr_3.gotoAndStop(1);
+            frr_4.gotoAndStop(1);
             UpdateFramerate();
          });
          this.frr_2.addEventListener(MouseEvent.CLICK,function():*
@@ -43285,6 +43699,7 @@ package pb2_re34_fla
             frr_2.gotoAndStop(2);
             frr_1.gotoAndStop(1);
             frr_3.gotoAndStop(1);
+            frr_4.gotoAndStop(1);
             UpdateFramerate();
          });
          this.frr_3.addEventListener(MouseEvent.CLICK,function():*
@@ -43293,6 +43708,7 @@ package pb2_re34_fla
             frr_3.gotoAndStop(2);
             frr_1.gotoAndStop(1);
             frr_2.gotoAndStop(1);
+            frr_4.gotoAndStop(1);
             UpdateFramerate();
          });
          this.cm_2.addEventListener(MouseEvent.CLICK,function():*
@@ -43348,12 +43764,6 @@ package pb2_re34_fla
             CENSORESHIP = true;
             csh_2.gotoAndStop(2);
             csh_1.gotoAndStop(1);
-         });
-         this.csh_1.addEventListener(MouseEvent.CLICK,function():*
-         {
-            CENSORESHIP = false;
-            csh_1.gotoAndStop(2);
-            csh_2.gotoAndStop(1);
          });
          this.dch_2.addEventListener(MouseEvent.CLICK,function():*
          {
@@ -43529,6 +43939,33 @@ package pb2_re34_fla
             fps_counter = 1;
             fps_no.gotoAndStop(1);
             fps_yes.gotoAndStop(2);
+         });
+         this.lang_win.visible = false;
+         this.lang_help.addEventListener(MouseEvent.CLICK,function():*
+         {
+            PlaySound_full(ss_info_act);
+            lang_win.visible = true;
+         });
+         this.lang_help.addEventListener(MouseEvent.MOUSE_OVER,function():*
+         {
+            PlaySound_full(ss_info);
+         });
+         this.lang_help.addEventListener(MouseEvent.MOUSE_DOWN,function():*
+         {
+            PlaySound_full(ss_info_off);
+         });
+         this.lang_win.b_close2.addEventListener(MouseEvent.CLICK,function():*
+         {
+            PlaySound_full(ss_info_act);
+            lang_win.visible = false;
+         });
+         this.lang_win.b_close2.addEventListener(MouseEvent.MOUSE_OVER,function():*
+         {
+            PlaySound_full(ss_info);
+         });
+         this.lang_win.b_close2.addEventListener(MouseEvent.MOUSE_DOWN,function():*
+         {
+            PlaySound_full(ss_info_off);
          });
       }
       
@@ -44440,6 +44877,33 @@ package pb2_re34_fla
                }
             },16);
          })();
+         this.lang_win.visible = false;
+         this.ggg.lang_help.addEventListener(MouseEvent.CLICK,function():*
+         {
+            PlaySound_full(ss_info_act);
+            lang_win.visible = true;
+         });
+         this.ggg.lang_help.addEventListener(MouseEvent.MOUSE_OVER,function():*
+         {
+            PlaySound_full(ss_info);
+         });
+         this.ggg.lang_help.addEventListener(MouseEvent.MOUSE_DOWN,function():*
+         {
+            PlaySound_full(ss_info_off);
+         });
+         this.lang_win.b_close2.addEventListener(MouseEvent.CLICK,function():*
+         {
+            PlaySound_full(ss_info_act);
+            lang_win.visible = false;
+         });
+         this.lang_win.b_close2.addEventListener(MouseEvent.MOUSE_OVER,function():*
+         {
+            PlaySound_full(ss_info);
+         });
+         this.lang_win.b_close2.addEventListener(MouseEvent.MOUSE_DOWN,function():*
+         {
+            PlaySound_full(ss_info_off);
+         });
          this.rech_started = false;
          this.rech_0();
       }
@@ -44738,6 +45202,7 @@ package pb2_re34_fla
          this.lamps_y = new Array();
          this.lamps_power = new Array();
          this.lamps_power2 = new Array();
+         this.waters = new Array();
          addChild(this.debug_screen);
          this.CASUAL_MODE = false;
          this.STRICT_MODE = false;
@@ -45164,6 +45629,7 @@ package pb2_re34_fla
          this.conmenu_set.frr_2.gotoAndStop(1);
          this.conmenu_set.frr_3.gotoAndStop(1);
          this.conmenu_set.frr_3.gotoAndStop(1);
+         this.conmenu_set.frr_4.gotoAndStop(1);
          if(this.FRAMERATE == 1)
          {
             this.conmenu_set.frr_1.gotoAndStop(2);
@@ -45176,12 +45642,17 @@ package pb2_re34_fla
          {
             this.conmenu_set.frr_3.gotoAndStop(2);
          }
+         else if(this.FRAMERATE == 4)
+         {
+            this.conmenu_set.frr_4.gotoAndStop(2);
+         }
          this.conmenu_set.frr_1.addEventListener(MouseEvent.CLICK,function():*
          {
             FRAMERATE = 1;
             conmenu_set.frr_1.gotoAndStop(2);
             conmenu_set.frr_2.gotoAndStop(1);
             conmenu_set.frr_3.gotoAndStop(1);
+            conmenu_set.frr_4.gotoAndStop(1);
             UpdateFramerate();
          });
          this.conmenu_set.frr_2.addEventListener(MouseEvent.CLICK,function():*
@@ -45190,6 +45661,7 @@ package pb2_re34_fla
             conmenu_set.frr_2.gotoAndStop(2);
             conmenu_set.frr_1.gotoAndStop(1);
             conmenu_set.frr_3.gotoAndStop(1);
+            conmenu_set.frr_4.gotoAndStop(1);
             UpdateFramerate();
          });
          this.conmenu_set.frr_3.addEventListener(MouseEvent.CLICK,function():*
@@ -45198,6 +45670,7 @@ package pb2_re34_fla
             conmenu_set.frr_3.gotoAndStop(2);
             conmenu_set.frr_1.gotoAndStop(1);
             conmenu_set.frr_2.gotoAndStop(1);
+            conmenu_set.frr_4.gotoAndStop(1);
             UpdateFramerate();
          });
          if(this.SUPER_COMPUTER)
@@ -45529,14 +46002,7 @@ package pb2_re34_fla
          this.conmenu_set.dch_2.gotoAndStop(1);
          this.conmenu_set.dch_1.gotoAndStop(1);
          this.conmenu_set.dch_0.gotoAndStop(1);
-         if(this.CENSORESHIP)
-         {
-            this.conmenu_set.csh_2.gotoAndStop(2);
-         }
-         else
-         {
-            this.conmenu_set.csh_1.gotoAndStop(2);
-         }
+         this.refreshCensorshipIngame();
          if(this.DISPLAY_CHAT == 2)
          {
             this.conmenu_set.dch_2.gotoAndStop(2);
@@ -45554,12 +46020,6 @@ package pb2_re34_fla
             CENSORESHIP = true;
             conmenu_set.csh_2.gotoAndStop(2);
             conmenu_set.csh_1.gotoAndStop(1);
-         });
-         this.conmenu_set.csh_1.addEventListener(MouseEvent.CLICK,function():*
-         {
-            CENSORESHIP = false;
-            conmenu_set.csh_1.gotoAndStop(2);
-            conmenu_set.csh_2.gotoAndStop(1);
          });
          this.conmenu_set.dch_2.addEventListener(MouseEvent.CLICK,function():*
          {

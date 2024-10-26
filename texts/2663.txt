@@ -1,1 +1,1 @@
-PASSWORD:
+ZH_CN 中文:

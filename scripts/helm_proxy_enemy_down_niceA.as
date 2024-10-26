@@ -2,7 +2,7 @@ package
 {
    import flash.media.Sound;
    
-   [Embed(source="/_assets/292_helm_proxy_enemy_down_niceA.mp3")]
+   [Embed(source="/_assets/296_helm_proxy_enemy_down_niceA.mp3")]
    public dynamic class helm_proxy_enemy_down_niceA extends Sound
    {
       

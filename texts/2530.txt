@@ -1,11 +1,1 @@
-ENTER
---- RECORDSEPARATOR ---
-T
---- RECORDSEPARATOR ---
-TAB
---- RECORDSEPARATOR ---
-Z
---- RECORDSEPARATOR ---
-C
---- RECORDSEPARATOR ---
-G
+Have You checked latest version of Flash Player ? :/Because this message never appears if everything goes right...
