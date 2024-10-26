@@ -1,1 +1,3 @@
-SINGLEPLAYER
+Language/
+--- RECORDSEPARATOR ---
+语言

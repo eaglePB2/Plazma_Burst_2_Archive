@@ -26,7 +26,7 @@ package
    use namespace namespace8;
    use namespace namespace9;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol2815")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol2805")]
    public dynamic class thetoppestkek_shotgun_nxs25 extends MovieClip
    {
       

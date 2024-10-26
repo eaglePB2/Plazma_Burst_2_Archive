@@ -1,3 +1,1 @@
-ESC
---- RECORDSEPARATOR ---
-SPACE
+ZH_CN 中文:

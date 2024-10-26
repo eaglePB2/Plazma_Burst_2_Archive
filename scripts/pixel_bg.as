@@ -2,7 +2,7 @@ package
 {
    import flash.display.BitmapData;
    
-   [Embed(source="/_assets/590_pixel_bg.png")]
+   [Embed(source="/_assets/579_pixel_bg.png")]
    public dynamic class pixel_bg extends BitmapData
    {
       

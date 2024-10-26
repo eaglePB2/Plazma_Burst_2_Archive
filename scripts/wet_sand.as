@@ -2,7 +2,7 @@ package
 {
    import flash.display.BitmapData;
    
-   [Embed(source="/_assets/531_wet_sand.png")]
+   [Embed(source="/_assets/520_wet_sand.png")]
    public dynamic class wet_sand extends BitmapData
    {
       

@@ -26,7 +26,7 @@ package
    use namespace namespace8;
    use namespace namespace9;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol785")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol774")]
    public dynamic class rail_target extends MovieClip
    {
       

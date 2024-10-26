@@ -1,1 +1,3 @@
-Simple Search
+Approved Maps
+--- RECORDSEPARATOR ---
+(ranked matches)

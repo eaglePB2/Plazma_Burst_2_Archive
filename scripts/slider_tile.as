@@ -2,7 +2,7 @@ package
 {
    import flash.display.BitmapData;
    
-   [Embed(source="/_assets/542_slider_tile.jpg")]
+   [Embed(source="/_assets/531_slider_tile.jpg")]
    public dynamic class slider_tile extends BitmapData
    {
       

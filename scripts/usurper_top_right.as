@@ -2,7 +2,7 @@ package
 {
    import flash.display.BitmapData;
    
-   [Embed(source="/_assets/533_usurper_top_right.png")]
+   [Embed(source="/_assets/522_usurper_top_right.png")]
    public dynamic class usurper_top_right extends BitmapData
    {
       

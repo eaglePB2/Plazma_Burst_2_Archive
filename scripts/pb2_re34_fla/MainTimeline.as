@@ -1354,10 +1354,6 @@ package pb2_re34_fla
       
       public var tooltip_updated:Boolean;
       
-      public var TOOLTIPS:Boolean;
-      
-      public var HINTS:Boolean;
-      
       public var gamechat_input_text:String;
       
       public var MP_playerstotal:int;
@@ -1889,28 +1885,6 @@ package pb2_re34_fla
       public var s_elurra_edown1:elurra_edown1;
       
       public var s_elurra_edown2:elurra_edown2;
-      
-      public var s_oldproxy_death1:oldproxy_death1;
-      
-      public var s_oldproxy_hurt1:oldproxy_hurt1;
-      
-      public var s_oldproxy_hurt2:oldproxy_hurt2;
-      
-      public var s_oldproxy_hurt3:oldproxy_hurt3;
-      
-      public var s_oldproxy_welcome1:oldproxy_welcome1;
-      
-      public var s_oldproxy_welcome2:oldproxy_welcome2;
-      
-      public var s_oldproxy_welcome3:oldproxy_welcome3;
-      
-      public var s_oldproxy_edown1:oldproxy_edown1;
-      
-      public var s_oldproxy_edown2:oldproxy_edown2;
-      
-      public var s_oldproxy_edown3:oldproxy_edown3;
-      
-      public var s_oldproxy_dying1:oldproxy_dying1;
       
       public var s_fail_shot:fail_shot;
       
@@ -5206,7 +5180,7 @@ package pb2_re34_fla
       
       public function UpdateFramerate() : void
       {
-         stage.frameRate = this.FRAMERATE == 1 ? 20 : (this.FRAMERATE == 2 ? 30 : 120);
+         stage.frameRate = this.FRAMERATE == 1 ? 20 : (this.FRAMERATE == 2 ? 30 : 60);
       }
       
       public function AskForCache(param1:MovieClip) : void
@@ -6718,8 +6692,8 @@ package pb2_re34_fla
          this.EASY_MODE = Boolean(this.my_so.data["easy_mode"]);
          this.LOW_HPS = Boolean(this.my_so.data["LOW_HPS"]);
          this.PRO_BOTS = Boolean(this.my_so.data["pro_bots"]);
-         this.HINTS = Boolean(this.my_so.data["hints"]);
-         this.TOOLTIPS = Boolean(this.my_so.data["tooltips"]);
+         HINTS = Boolean(this.my_so.data["hints"]);
+         TOOLTIPS = Boolean(this.my_so.data["tooltips"]);
          if(this.my_so.data["mouse_wheel"] == undefined)
          {
             this.MOUSE_WHEEL = true;
@@ -6996,8 +6970,8 @@ package pb2_re34_fla
          this.my_so.data["easy_mode"] = this.EASY_MODE;
          this.my_so.data["LOW_HPS"] = this.LOW_HPS;
          this.my_so.data["pro_bots"] = this.PRO_BOTS;
-         this.my_so.data["hints"] = this.HINTS;
-         this.my_so.data["tooltips"] = this.TOOLTIPS;
+         this.my_so.data["hints"] = HINTS;
+         this.my_so.data["tooltips"] = TOOLTIPS;
          this.my_so.data["MP_default_set"] = this.MP_default_set;
          this.my_so.data["menu_hue"] = this.menu_hue;
          this.my_so.data["map_qp_sp"] = this.map_qp_sp;
@@ -10183,11 +10157,6 @@ package pb2_re34_fla
             {
                param1.nick = "Zephyr";
             }
-            else if(param1.char == 72)
-            {
-               param1.nick = "White Proxy";
-               param1.voice = this.voices.oldproxy;
-            }
             else if(param1.char == 132)
             {
                param1.nick = "Crossfire Headhunter";
@@ -11480,7 +11449,7 @@ package pb2_re34_fla
          this.chat_bubble = [-1,-1];
          this.ambient_sounds = true;
          this.fall_impact_height = 1;
-         this.fall_impact_stability = 1;
+         this.fall_impact_stability = false;
          this.kinetic_through_walls = false;
          this.kinetic_range = 750;
          this.reflect_distance = 30;
@@ -12121,7 +12090,7 @@ package pb2_re34_fla
                   {
                      this.mc = this.game.addChildAt(new veh_hh(),this.game.numChildren);
                      n = 6;
-                     if(!this.HINTS)
+                     if(!HINTS)
                      {
                         origin.visible = false;
                      }
@@ -14560,7 +14529,7 @@ package pb2_re34_fla
          /*
           * Decompilation error
           * Timeout (1 minute) was reached
-          * Instruction count: 26357
+          * Instruction count: 26407
           */
          throw new flash.errors.IllegalOperationError("Not decompiled due to timeout");
       }
@@ -14982,7 +14951,7 @@ package pb2_re34_fla
             param1.hea = 70;
             param1.hmax = 70;
             param1.attached = -1;
-            if(!this.HINTS)
+            if(!HINTS)
             {
                param1.origin.visible = false;
             }
@@ -15459,7 +15428,7 @@ package pb2_re34_fla
                            if(this.mens[param1].dead)
                            {
                               this.LAST_ERROR = "YOUR TEAMMATE DIED.";
-                              if(this.HINTS)
+                              if(HINTS)
                               {
                                  this.SetHint("Your teammate died.");
                               }
@@ -15467,7 +15436,7 @@ package pb2_re34_fla
                            else
                            {
                               this.LAST_ERROR = "YOUR TEAMMATE IS CRITICALLY INJURED.";
-                              if(this.HINTS)
+                              if(HINTS)
                               {
                                  this.SetHint("Your teammate is critically injured.");
                               }
@@ -30183,7 +30152,7 @@ package pb2_re34_fla
                                  {
                                     this.LEVEL_END_FORCE = "failed";
                                     this.LAST_ERROR = "YOUR TEAM IS DEAD.";
-                                    if(this.HINTS)
+                                    if(HINTS)
                                     {
                                        this.SetHint("Your team is dead.");
                                     }
@@ -30209,7 +30178,7 @@ package pb2_re34_fla
                                  if(this.mens[this.MP_myid].lastshotby == this.MP_myid || this.mens[this.MP_myid].lastshotby == -1)
                                  {
                                     this.LAST_ERROR = "BAD LUCK, YOU DIED.";
-                                    if(this.HINTS)
+                                    if(HINTS)
                                     {
                                        this.SetHint("Try not to kill yourself.");
                                     }
@@ -30217,7 +30186,7 @@ package pb2_re34_fla
                                  else
                                  {
                                     this.LAST_ERROR = "YOU ARE DEAD.";
-                                    if(this.HINTS)
+                                    if(HINTS)
                                     {
                                        this.SetHint("You are dead.");
                                     }
@@ -35972,7 +35941,7 @@ package pb2_re34_fla
                   }
                   this.myCursor.ch1.scaleX = this.myCursor.ch2.scaleX = this.myCursor.ch3.scaleX = this.myCursor.ch4.scaleX = this.myCursor.ch3.scaleY = this.myCursor.ch4.scaleY = this.xx * this.xx + 0.5;
                }
-               if(this.TOOLTIPS && !this.ANONYMOUS_MODE)
+               if(Boolean(TOOLTIPS) && !this.ANONYMOUS_MODE)
                {
                   if(this.Math_abs(this.lastcurx - this.myCursor.x - this.game.x) + this.Math_abs(this.lastcury - this.myCursor.y - this.game.y) < 10)
                   {
@@ -37978,22 +37947,22 @@ package pb2_re34_fla
             if(currentLabel == "gaming")
             {
                html = myMPlayerInfoLoader.data;
-               if(html_in.indexOf("<w />") != -1)
+               if(html.indexOf("<w />") != -1)
                {
-                  html_formatted = html_in.split("<w />").join("");
+                  html = html.split("<w />").join("");
                   if(exp_legens[mc.login_name] == undefined)
                   {
                      exp_legens[mc.login_name] = true;
                      ExpTask(EXP_TYPE_LEGEND,mc.login_name);
                   }
                }
-               mc.gui.txt2.htmlText = html_formatted;
+               mc.gui.txt2.htmlText = html;
                mc.gui.txt2.visible = true;
                mc.gui.txt2.alpha = 0.5;
                mc.info = {
                   "A":mc.login_name,
                   "B":SHOW_EXP_BAR,
-                  "html":html_in
+                  "html":myMPlayerInfoLoader.data
                };
             }
          };
@@ -41286,9 +41255,9 @@ package pb2_re34_fla
                      myCursor.visible = true;
                   }
                }
-               else if(TOOLTIPS && tooltip_updated)
+               else if(Boolean(TOOLTIPS) && tooltip_updated)
                {
-                  if(currentLabel != "gaming" || currentLabel == "gaming" && (gamemenu.visible && !system_non_stop && !mens[MP_myid].dead))
+                  if(currentLabel != "gaming" || currentLabel == "gaming" && (gamemenu.visible && !mens[MP_myid].dead))
                   {
                      myCursor.visible = false;
                      myCursor.gotoAndPlay(1);
@@ -41330,8 +41299,6 @@ package pb2_re34_fla
          this.MP_round = 0;
          this.MP_gamestate = 0;
          this.tooltip_updated = false;
-         this.TOOLTIPS = true;
-         this.HINTS = true;
          this.gamechat_input_text = "";
          this.MP_playerstotal = 0;
          this.PLAYER_WIDTH = 10;
@@ -41587,17 +41554,6 @@ package pb2_re34_fla
          this.s_elurra_welcome3 = new elurra_welcome3();
          this.s_elurra_edown1 = new elurra_edown1();
          this.s_elurra_edown2 = new elurra_edown2();
-         this.s_oldproxy_death1 = new oldproxy_death1();
-         this.s_oldproxy_hurt1 = new oldproxy_hurt1();
-         this.s_oldproxy_hurt2 = new oldproxy_hurt2();
-         this.s_oldproxy_hurt3 = new oldproxy_hurt3();
-         this.s_oldproxy_welcome1 = new oldproxy_welcome1();
-         this.s_oldproxy_welcome2 = new oldproxy_welcome2();
-         this.s_oldproxy_welcome3 = new oldproxy_welcome3();
-         this.s_oldproxy_edown1 = new oldproxy_edown1();
-         this.s_oldproxy_edown2 = new oldproxy_edown2();
-         this.s_oldproxy_edown3 = new oldproxy_edown3();
-         this.s_oldproxy_dying1 = new oldproxy_dying1();
          this.s_wea_moonhawk_smg2.custom_volume = 1;
          this.s_wea_roxxar_rifle.custom_volume = 4;
          this.s_beam1.custom_volume = 2;
@@ -41944,13 +41900,6 @@ package pb2_re34_fla
                "enemy_spotted":[this.s_Grosk_welcome1,this.s_Grosk_welcome2,this.s_Grosk_welcome3],
                "hurt":[this.s_Grosk_hurt1,this.s_Grosk_hurt2,this.s_Grosk_hurt3],
                "dying":[this.s_Grosk_dying1,this.s_Grosk_dying2]
-            },
-            "oldproxy":{
-               "death":[this.s_oldproxy_death1],
-               "hurt":[this.s_oldproxy_hurt1,this.s_oldproxy_hurt2,this.s_oldproxy_hurt3],
-               "enemy_down":[this.s_oldproxy_edown1,this.s_oldproxy_edown2,this.s_oldproxy_edown3],
-               "enemy_spotted":[this.s_oldproxy_welcome1,this.s_oldproxy_welcome2,this.s_oldproxy_welcome3],
-               "dying":[this.s_oldproxy_dying1]
             },
             "elurra":{
                "death":[this.s_elurra_death1],
@@ -44596,7 +44545,7 @@ package pb2_re34_fla
          });
          this.tt_1.gotoAndStop(1);
          this.tt_2.gotoAndStop(1);
-         if(this.TOOLTIPS)
+         if(TOOLTIPS)
          {
             this.tt_2.gotoAndStop(2);
          }
@@ -44618,7 +44567,7 @@ package pb2_re34_fla
          });
          this.hi_1.gotoAndStop(1);
          this.hi_2.gotoAndStop(1);
-         if(this.HINTS)
+         if(HINTS)
          {
             this.hi_2.gotoAndStop(2);
          }
@@ -46962,7 +46911,7 @@ package pb2_re34_fla
          });
          this.conmenu_set.tt_1.gotoAndStop(1);
          this.conmenu_set.tt_2.gotoAndStop(1);
-         if(this.TOOLTIPS)
+         if(TOOLTIPS)
          {
             this.conmenu_set.tt_2.gotoAndStop(2);
          }
@@ -46984,7 +46933,7 @@ package pb2_re34_fla
          });
          this.conmenu_set.hi_1.gotoAndStop(1);
          this.conmenu_set.hi_2.gotoAndStop(1);
-         if(this.HINTS)
+         if(HINTS)
          {
             this.conmenu_set.hi_2.gotoAndStop(2);
          }
@@ -47489,7 +47438,7 @@ package pb2_re34_fla
          this.vol.volume = this.FX_VOLUME;
          this.vol2.volume = this.MUSIC_VOLUME;
          this.SHAKEAMMOUT = 0;
-         if(!this.TOOLTIPS)
+         if(!TOOLTIPS)
          {
             this.myCursor.txt.htmlText = "";
          }

@@ -2,7 +2,7 @@ package
 {
    import flash.display.BitmapData;
    
-   [Embed(source="/_assets/585_pixel_open_door.png")]
+   [Embed(source="/_assets/574_pixel_open_door.png")]
    public dynamic class pixel_open_door extends BitmapData
    {
       
