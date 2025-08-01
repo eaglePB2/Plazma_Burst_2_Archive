@@ -14,7 +14,7 @@
       <stop offset="0.0" stop-color="#8e3a0e"/>
       <stop offset="1.0" stop-color="#dbb531"/>
     </linearGradient>
-    <radialGradient cx="0" cy="0" gradientTransform="matrix(0.0159, 0.0073, -0.008, 0.0174, -0.45, 0.25)" gradientUnits="userSpaceOnUse" id="gradient1" r="819.2" spreadMethod="pad">
+    <radialGradient cx="0" cy="0" gradientTransform="matrix(0.0159, 0.0073, -0.008, 0.0173, -0.4, 0.2)" gradientUnits="userSpaceOnUse" id="gradient1" r="819.2" spreadMethod="pad">
       <stop offset="0.0" stop-color="#676b72"/>
       <stop offset="1.0" stop-color="#dbdce1"/>
     </radialGradient>

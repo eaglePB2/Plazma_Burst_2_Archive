@@ -234,6 +234,8 @@ package pb2_re34_fla
       
       public var gamemenu:MovieClip;
       
+      public var gameversion:TextField;
+      
       public var ggg:MovieClip;
       
       public var ggpp:MovieClip;
@@ -267,6 +269,8 @@ package pb2_re34_fla
       public var hit_1:MovieClip;
       
       public var hp_box:MovieClip;
+      
+      public var ifupdated:TextField;
       
       public var intro_base:MovieClip;
       
@@ -500,6 +504,8 @@ package pb2_re34_fla
       
       public var uibg_1:MovieClip;
       
+      public var updateinfo:TextField;
+      
       public var v_1:MovieClip;
       
       public var v_1x:MovieClip;
@@ -514,9 +520,13 @@ package pb2_re34_fla
       
       public var whitness:MovieClip;
       
+      public var winupdateinfo:MovieClip;
+      
       public var GAME_VERSION:String;
       
       public var GAME_VERSION_SIMPLE:String;
+      
+      public var trapAllKeysEnabled:Boolean;
       
       public var proper_scale_mode:String;
       
@@ -556,11 +566,11 @@ package pb2_re34_fla
       
       public var MP_alt_server:String;
       
+      public var MP_exp_server:String;
+      
       public var MP_mrate_server:String;
       
       public var MP_screenshot_server:String;
-      
-      public var MP_exp_server:String;
       
       public var MP_public_stat_server:String;
       
@@ -668,6 +678,10 @@ package pb2_re34_fla
       
       public var online_players:String;
       
+      public var MP_gamever:String;
+      
+      public var MP_mainserver_name:String;
+      
       public var MP_mainserver_ip:String;
       
       public var MP_mainserver_port:int;
@@ -712,6 +726,26 @@ package pb2_re34_fla
       
       public var kinetic_range:int;
       
+      public var custompage:Boolean;
+      
+      public var lastCursorX:Number;
+      
+      public var lastCursorY:Number;
+      
+      public var cursorSmoothFactor:Number;
+      
+      public var isGameScaleSet:Boolean;
+      
+      public var forced_cursor:*;
+      
+      public var cursor_selected:*;
+      
+      public var cursor_static:*;
+      
+      public var chatHistory:Array;
+      
+      public var currentHistoryIndex:int;
+      
       public var SP_OWN_EXP:Boolean;
       
       public var action_draw:Object;
@@ -735,6 +769,12 @@ package pb2_re34_fla
       public var ambient_sounds:Boolean;
       
       public var chat_bubble:*;
+      
+      public var Experiment_Perf:*;
+      
+      public var graphics_texture_front0:Sprite;
+      
+      public var graphics_texture_front0_toggled:*;
       
       public var override_login_password:Boolean;
       
@@ -3167,6 +3207,30 @@ package pb2_re34_fla
          }
       }
       
+      public function setTrapAllKeys(param1:Boolean) : void
+      {
+         this.trapAllKeysEnabled = param1;
+         this.updateTrapAllKeys();
+      }
+      
+      public function updateTrapAllKeys() : void
+      {
+         try
+         {
+            if(this.trapAllKeysEnabled)
+            {
+               fscommand("trapallkeys","true");
+            }
+            else
+            {
+               fscommand("trapallkeys","false");
+            }
+         }
+         catch(e:Error)
+         {
+         }
+      }
+      
       public function GetNewURLLoader() : *
       {
          var r:* = undefined;
@@ -3734,6 +3798,12 @@ package pb2_re34_fla
          }
       }
       
+      public function resetChatHistory() : void
+      {
+         this.chatHistory = [];
+         this.currentHistoryIndex = -1;
+      }
+      
       public function updateTxt2(param1:MovieClip) : void
       {
          var _loc2_:Array = null;
@@ -4139,15 +4209,17 @@ package pb2_re34_fla
          this.myLoader.removeEventListener(IOErrorEvent.IO_ERROR,this.lobby_server_failed);
          var _loc2_:Array = this.myLoader.data.split("|");
          this.proxyServers = [];
-         this.MP_mainserver_ip = _loc2_[0];
-         this.MP_mainserver_port = parseInt(_loc2_[1]);
+         this.MP_gamever = _loc2_[0];
+         this.MP_mainserver_name = _loc2_[1];
+         this.MP_mainserver_ip = _loc2_[2];
+         this.MP_mainserver_port = parseInt(_loc2_[3]);
          var _loc3_:Object = {
-            "name":"Main",
+            "name":this.MP_mainserver_name,
             "ip":this.MP_mainserver_ip,
             "port":this.MP_mainserver_port
          };
          this.proxyServers.push(_loc3_);
-         var _loc4_:int = 2;
+         var _loc4_:int = 4;
          while(_loc4_ < _loc2_.length)
          {
             if(_loc4_ + 2 < _loc2_.length)
@@ -4905,9 +4977,9 @@ package pb2_re34_fla
                SpawnLevelLogicErrorIfNeeded(e,"CustomImageApprovalStatus");
             }
          };
-         if(this.custom_images.length > 400)
+         if(this.custom_images.length > 4000)
          {
-            throw new Error("No more than 200 custom images are allowed per level.");
+            throw new Error("No more than 2000 custom images are allowed per level.");
          }
          img = {};
          ++this.images_expected;
@@ -5448,7 +5520,7 @@ package pb2_re34_fla
                setTimeout(function():*
                {
                   proceed();
-               },20);
+               },1000);
             }
          }
          setTimeout(function():*
@@ -5464,7 +5536,7 @@ package pb2_re34_fla
          setTimeout(function():*
          {
             proceed_join();
-         },20);
+         },1000);
       }
       
       public function MP_s_ioErrorHandler(param1:IOErrorEvent) : void
@@ -5863,6 +5935,10 @@ package pb2_re34_fla
                            {
                               this.temp.gotoAndStop(2);
                            }
+                           if(b["#emptymatch"] == "yes")
+                           {
+                              this.temp.gotoAndStop(7);
+                           }
                            if(b["#i"] == "yes")
                            {
                               this.temp.gotoAndStop(3);
@@ -6179,7 +6255,7 @@ package pb2_re34_fla
                         this.IntervalCounter = 0;
                         this.IntervalStopCount = this.serversList.length;
                         this.ping();
-                        this.intervalId = setInterval(this.ping,100);
+                        this.intervalId = setInterval(this.ping,1000);
                      }
                   }
                }
@@ -6220,7 +6296,7 @@ package pb2_re34_fla
                                  MP_game_socket_send("l=.guest&p=.guest&v=" + GAME_VERSION + "&h=" + mh + "&rq=login");
                               }
                            }
-                        },100);
+                        },1000);
                      }
                      else if(this.joinmenu_mp)
                      {
@@ -6691,9 +6767,9 @@ package pb2_re34_fla
             this.my_so.data["ui_bg"] = false;
             this.my_so.data["censoreship"] = true;
             this.my_so.data["display_chat"] = 2;
-            this.my_so.data["fx_vol"] = 0.5;
-            this.my_so.data["music_vol"] = 0.5;
-            this.my_so.data["CUSTOM_MUSIC_VOLUME"] = 0.5;
+            this.my_so.data["fx_vol"] = 0.0833;
+            this.my_so.data["music_vol"] = 0.0833;
+            this.my_so.data["CUSTOM_MUSIC_VOLUME"] = 0.0833;
             this.my_so.data["hq"] = true;
             this.my_so.data["easy_mode"] = false;
             this.my_so.data["pro_bots"] = false;
@@ -6941,6 +7017,30 @@ package pb2_re34_fla
          {
             this.MQ = int(this.my_so.data["mq"]);
          }
+         if(this.my_so.data["forced_cursor"] == undefined)
+         {
+            this.forced_cursor = false;
+         }
+         else
+         {
+            this.forced_cursor = Boolean(this.my_so.data["forced_cursor"]);
+         }
+         if(this.my_so.data["cursor_selected"] == undefined)
+         {
+            this.cursor_selected = 0;
+         }
+         else
+         {
+            this.cursor_selected = int(this.my_so.data["cursor_selected"]);
+         }
+         if(this.my_so.data["cursor_static"] == undefined)
+         {
+            this.cursor_static = false;
+         }
+         else
+         {
+            this.cursor_static = Boolean(this.my_so.data["cursor_static"]);
+         }
       }
       
       public function nicknameproceed() : void
@@ -7114,6 +7214,9 @@ package pb2_re34_fla
          this.my_so.data["kd_counter"] = this.kd_counter;
          this.my_so.data["proxy_selected"] = this.proxySelection;
          this.my_so.data["ui_bg"] = this.ui_bg;
+         this.my_so.data["forced_cursor"] = this.forced_cursor;
+         this.my_so.data["cursor_selected"] = this.cursor_selected;
+         this.my_so.data["cursor_static"] = this.cursor_static;
          try
          {
             this.my_so.flush();
@@ -7680,16 +7783,15 @@ package pb2_re34_fla
          return this.cwp;
       }
       
-      public function HealGunApplied(param1:int, param2:MovieClip, param3:Number = 1, param4:Boolean = false, param5:String = "gun_defibrillator") : void
+      public function HealGunApplied(param1:int, param2:MovieClip, param3:*, param4:Boolean = false, param5:String = "gun_defibrillator") : void
       {
-         var _loc6_:MovieClip = null;
-         if(param3 < 0)
+         if(param4 < 0)
          {
-            param3 = 0;
+            param4 = Boolean(0);
          }
-         if(isNaN(param3))
+         if(isNaN(param4))
          {
-            param3 = 1;
+            param4 = Boolean(1);
          }
          if(this.MP_mode)
          {
@@ -7710,13 +7812,13 @@ package pb2_re34_fla
                }
             }
          }
-         if(!this.MP_mode || param1 == this.MP_myid || !this.mens[param1].isplayer || this.MP_favor_the_shooter)
+         if(!this.MP_mode || param1 == this.MP_myid || !this.mens[param1].isplayer)
          {
             if(this.mens[param1].team == param2.team)
             {
-               if(Boolean(this.mens[param1].hea <= 0) || Boolean(this.mens[param1].dying && this.mens[param1].hea > 0) || param4)
+               if(this.mens[param1].hea <= 0 || Boolean(this.mens[param1].dying) && Boolean(this.mens[param1].hea > 0))
                {
-                  if(!this.mens[param1].dead || !this.MP_app || param1 != this.MP_myid || this.mens[param1].defih < 7 || Math.random() * (this.mens[param1].defih - 7) < 0.1)
+                  if(!this.mens[param1].dead || !this.MP_app || this.mens[param1].defih < 7 || Math.random() * (this.mens[param1].defih - 7) < 0.1)
                   {
                      if(this.mens[param1].dead)
                      {
@@ -7734,11 +7836,11 @@ package pb2_re34_fla
                            {
                               if(this.mens[param1].hea < 5)
                               {
-                                 this.mens[param1].hea = 10 * Math.max(1,param3);
+                                 this.mens[param1].hea = 10;
                               }
                               else
                               {
-                                 this.mens[param1].hea = Math.min(this.mens[param1].hea + 15 * param3,this.mens[param1].hmax / (param4 ? 1 : 2));
+                                 this.mens[param1].hea = Math.min(this.mens[param1].hea + 15,this.mens[param1].hmax / 2);
                               }
                               if(this.mens[param1].hea > 0)
                               {
@@ -7751,11 +7853,11 @@ package pb2_re34_fla
                            {
                               if(this.mens[param1].hea < 5)
                               {
-                                 this.mens[param1].hea = 10 * Math.max(1,param3);
+                                 this.mens[param1].hea = 10;
                               }
                               else
                               {
-                                 this.mens[param1].hea = Math.min(this.mens[param1].hea + 15 * param3,this.mens[param1].hmax / (param4 ? 1 : 2));
+                                 this.mens[param1].hea = Math.min(this.mens[param1].hea + 15,this.mens[param1].hmax / 2);
                               }
                               if(this.mens[param1].hea > 0)
                               {
@@ -7766,23 +7868,21 @@ package pb2_re34_fla
                            }
                            else
                            {
-                              _loc6_ = this.mens[param1];
-                              if(_loc6_.dead)
+                              this.mc2 = this.mens[param1];
+                              if(this.mc2.dead)
                               {
-                                 _loc6_.stability = 0.01;
-                                 _loc6_.sit = 1;
-                                 _loc6_.tox = this.atox[_loc6_.b_toe];
-                                 _loc6_.toy = this.atoy[_loc6_.b_toe];
-                                 _loc6_.x = this.ax[_loc6_.b_toe];
-                                 _loc6_.y = this.ay[_loc6_.b_toe];
+                                 this.mc2.stability = 0.01;
+                                 this.mc2.sit = 1;
+                                 this.mc2.tox = this.atox[this.mc2.b_toe];
+                                 this.mc2.toy = this.atoy[this.mc2.b_toe];
                               }
                               if(this.mens[param1].hea < 5)
                               {
-                                 this.mens[param1].hea = 10 * Math.max(1,param3);
+                                 this.mens[param1].hea = 10;
                               }
                               else
                               {
-                                 this.mens[param1].hea = Math.max(Math.min(this.mens[param1].hea + 15 * param3,this.mens[param1].hmax / (param4 ? 1 : 2)),this.mens[param1].hea);
+                                 this.mens[param1].hea = Math.max(Math.min(this.mens[param1].hea + 15,this.mens[param1].hmax / 2),this.mens[param1].hea);
                               }
                               if(this.mens[param1].hea > 0)
                               {
@@ -7821,7 +7921,7 @@ package pb2_re34_fla
             }
             else if(!this.mens[param1].dead)
             {
-               this.mens[param1].hea -= 30 * param3;
+               this.mens[param1].hea -= 30;
                this.Hurt(param1);
                if(this.mens[param1].hea < 200)
                {
@@ -11248,6 +11348,16 @@ package pb2_re34_fla
             param1.blood_green = 0 / 255;
             param1.blood_blue = 0 / 255;
          }
+         else if(param1.char == 217)
+         {
+            param1.armored = 0;
+            param1.voice = this.voices.phantom;
+            this.RedrawPsi(param1.idd);
+            param1.nick = "Misfit";
+            param1.blood_red = 255 / 255;
+            param1.blood_green = 255 / 255;
+            param1.blood_blue = 255 / 255;
+         }
          else
          {
             param1.armored = 0;
@@ -11596,6 +11706,10 @@ package pb2_re34_fla
          var _versionInfo:Number = NaN;
          this.tnds = 10;
          loadmap_stage = "0";
+         if(this.graphics_texture_front0_toggled)
+         {
+            this.graphics_texture_front0 = new Sprite();
+         }
          this.chat_bubble = [-1,-1];
          this.ambient_sounds = true;
          this.fall_impact_height = 1;
@@ -11606,6 +11720,7 @@ package pb2_re34_fla
          this.global_collision = true;
          this.limb_breaking_allowed = true;
          this.action_draw = {};
+         this.Experiment_Perf = false;
          this.current_draw = new Sprite();
          this.mxnds1 = 0;
          this.mxnds2 = 0;
@@ -12520,7 +12635,7 @@ package pb2_re34_fla
                   new_model = b["#model"];
                   new_command = int(b["#command"]);
                   new_upg = int(b["#upg"]);
-                  if(this.MP_app)
+                  if(this.MP_giveguns)
                   {
                      GAMEPLAY_MODIFICATIONS_parts = this.GAMEPLAY_MODIFICATIONS.split(",");
                      mods = 0;
@@ -12620,6 +12735,10 @@ package pb2_re34_fla
                {
                   loadmap_stage = 4003;
                   loadmap_stage += ";mrk=" + b["#mark"];
+                  if(b["#mark"] == "Experiment_Perf")
+                  {
+                     this.Experiment_Perf = true;
+                  }
                   if(b["#mark"] == "watercolor")
                   {
                      watercolor1 = String(b["#forteam"]);
@@ -12910,7 +13029,20 @@ package pb2_re34_fla
                         }
                         else if(this.MP_type == 3)
                         {
-                           if(this.MP_myid % 2 == 0)
+                           if(this.MP_giveguns)
+                           {
+                              if(this.MP_myid % 2 == 0)
+                              {
+                                 this.mc.team = 13;
+                                 this.mc.char = this.skin_model[3];
+                              }
+                              else
+                              {
+                                 this.mc.team = 12;
+                                 this.mc.char = this.skin_model[3] + 1;
+                              }
+                           }
+                           else if(this.MP_myid % 2 == 0)
                            {
                               this.mc.team = 13;
                               this.mc.char = this.skin_model[3];
@@ -12924,6 +13056,22 @@ package pb2_re34_fla
                            }
                            this.mc.hea = this.mens[0].hea;
                            this.mc.hmax = this.mens[0].hmax;
+                        }
+                        else if(this.MP_giveguns)
+                        {
+                           if(Number(b["#char"]) == -1)
+                           {
+                              this.mc.char = this.skin_model[2];
+                              this.mc.charset_by_user = true;
+                           }
+                           else if(Number(b["#char"]) == 73)
+                           {
+                              this.mc.char = this.skin_model[3];
+                           }
+                           else if(Number(b["#char"]) == 74)
+                           {
+                              this.mc.char = this.skin_model[3] + 1;
+                           }
                         }
                         else if(Number(b["#char"]) == -1)
                         {
@@ -13484,15 +13632,32 @@ package pb2_re34_fla
                }
                i++;
             }
+            if(this.graphics_texture_front0_toggled)
+            {
+               this.graphics_3d.addChildAt(this.graphics_texture_front0,this.graphics_3d.numChildren);
+            }
             i = 0;
             while(i < this.boxestotal)
             {
-               this.temp = this.graphics_3d.addChildAt(new texture_front0(),this.graphics_3d.numChildren);
-               this.NoMouse(this.temp);
-               this.temp.x = this.boxx[i];
-               this.temp.scaleX = this.boxw[i] / 100;
-               this.temp.scaleY = this.boxh[i] / 100;
-               this.temp.y = this.boxy[i];
+               if(!this.graphics_texture_front0_toggled)
+               {
+                  this.temp = this.graphics_3d.addChildAt(new texture_front0(),this.graphics_3d.numChildren);
+                  this.NoMouse(this.temp);
+                  this.temp.x = this.boxx[i];
+                  this.temp.scaleX = this.boxw[i] / 100;
+                  this.temp.scaleY = this.boxh[i] / 100;
+                  this.temp.y = this.boxy[i];
+               }
+               else
+               {
+                  this.graphics_texture_front0.graphics.beginFill(uint("0x000000"));
+                  this.graphics_texture_front0.graphics.moveTo(this.boxx[i],this.boxy[i]);
+                  this.graphics_texture_front0.graphics.lineTo(this.boxx[i] + this.boxw[i],this.boxy[i]);
+                  this.graphics_texture_front0.graphics.lineTo(this.boxx[i] + this.boxw[i],this.boxy[i] + this.boxh[i]);
+                  this.graphics_texture_front0.graphics.lineTo(this.boxx[i],this.boxy[i] + this.boxh[i]);
+                  this.graphics_texture_front0.graphics.lineTo(this.boxx[i],this.boxy[i]);
+                  this.graphics_texture_front0.graphics.endFill();
+               }
                i++;
             }
             loadmap_stage = 10;
@@ -14679,7 +14844,7 @@ package pb2_re34_fla
          /*
           * Decompilation error
           * Timeout (1 minute) was reached
-          * Instruction count: 26445
+          * Instruction count: 31207
           */
          throw new flash.errors.IllegalOperationError("Not decompiled due to timeout");
       }
@@ -16223,7 +16388,7 @@ package pb2_re34_fla
          {
             param5 = 1;
          }
-         param5 *= param5 * 0.5;
+         param5 = param5 * (param5 * 0.5);
          param5 = param5 * (param4.idd == this.MP_myid ? this.GSPEED2 : this.GSPEED);
          if(param5 > 1)
          {
@@ -18080,7 +18245,7 @@ package pb2_re34_fla
          {
             if(Boolean(_loc3_ && _loc3_.hea <= 0) && Boolean(this.MP_type == 2) && this.MP_allow_leaderboard_details)
             {
-               this.hero[param1].f1.text = _loc2_["p" + param1 + "nk"].split("[i]").join("|").split("[e]").join("&").split("[eq]").join("=").split("&lt;").join("<").split("&gt;").join(">").split("&quot;").join("\"") + " [ dead ]";
+               this.hero[param1].f1.text = "[ dead ] " + _loc2_["p" + param1 + "nk"].split("[i]").join("|").split("[e]").join("&").split("[eq]").join("=").split("&lt;").join("<").split("&gt;").join(">").split("&quot;").join("\"");
             }
             else
             {
@@ -21470,6 +21635,8 @@ package pb2_re34_fla
          }
          if(param1.info == undefined)
          {
+            param1.custom_tag = "";
+            param1.info_text = "";
             param1.gui.txt2.visible = false;
          }
          else
@@ -22893,11 +23060,17 @@ package pb2_re34_fla
       {
          var _loc2_:int = 0;
          var _loc3_:String = null;
-         var _loc4_:String = null;
-         var _loc5_:int = 0;
+         var _loc4_:* = undefined;
+         var _loc5_:* = undefined;
          var _loc6_:* = undefined;
-         var _loc7_:Number = NaN;
-         var _loc8_:Number = NaN;
+         var _loc7_:* = undefined;
+         var _loc8_:String = null;
+         var _loc9_:int = 0;
+         var _loc10_:String = null;
+         var _loc11_:int = 0;
+         var _loc12_:* = undefined;
+         var _loc13_:Number = NaN;
+         var _loc14_:Number = NaN;
          this.VarChangePreventStart();
          if(this.last_key_code != param1.keyCode)
          {
@@ -22960,6 +23133,7 @@ package pb2_re34_fla
                      this.stoped_by_focus = false;
                   }
                   this.gamemenu.visible = true;
+                  this.setTrapAllKeys(false);
                   this.myCursor.alpha = 1;
                }
                else if(this.conmenu_set.visible)
@@ -22981,6 +23155,7 @@ package pb2_re34_fla
                      }
                   }
                   this.gamemenu.visible = false;
+                  this.setTrapAllKeys(true);
                   this.lobbywindow.visible = false;
                   if(this.lobby_chat_enabled)
                   {
@@ -23061,7 +23236,17 @@ package pb2_re34_fla
                   if(param1.keyCode == 13)
                   {
                      this.MP_chat_input = false;
+                     this.gamechat_input_text = this.chat_win.gamechat_input.text;
                      this.chat_win.gamechat_input.text = "";
+                     _loc3_ = this.gamechat_input_text.replace(/^\s+|\s+$/g,"");
+                     if(_loc3_.length > 0)
+                     {
+                        if(this.chatHistory.length == 0 || this.chatHistory[this.chatHistory.length - 1] != _loc3_)
+                        {
+                           this.chatHistory.push(_loc3_);
+                        }
+                        this.currentHistoryIndex = this.chatHistory.length;
+                     }
                      if(this.gamechat_input_text.length > 0)
                      {
                         while(this.gamechat_input_text != this.gamechat_input_text.replace("=","[eq]"))
@@ -23113,19 +23298,32 @@ package pb2_re34_fla
                         }
                      }
                      this.chat_win.visible = false;
+                     this.setTrapAllKeys(true);
                   }
-                  if(param1.keyCode == 8)
+                  else if(param1.keyCode == Keyboard.UP && this.chat_win.visible == true)
                   {
-                     this.gamechat_input_text = this.gamechat_input_text.slice(0,this.gamechat_input_text.length - 1);
-                     this.chat_win.gamechat_input.htmlText = "<b>" + this.gamechat_input_text + "</b>";
-                  }
-                  else
-                  {
-                     _loc3_ = String.fromCharCode(param1.charCode);
-                     if(this.allowedText.indexOf(_loc3_) != -1)
+                     if(this.currentHistoryIndex > 0)
                      {
-                        this.gamechat_input_text += _loc3_;
-                        this.chat_win.gamechat_input.htmlText = "<b>" + this.gamechat_input_text.split("<").join("&lt;").split(">").join("&gt;") + "</b>";
+                        --this.currentHistoryIndex;
+                        this.chat_win.gamechat_input.text = this.chatHistory[this.currentHistoryIndex];
+                        this.chat_win.gamechat_input.setSelection(this.chat_win.gamechat_input.text.length,this.chat_win.gamechat_input.text.length);
+                     }
+                  }
+                  else if(param1.keyCode == Keyboard.DOWN && this.chat_win.visible == true)
+                  {
+                     if(this.currentHistoryIndex < this.chatHistory.length - 1)
+                     {
+                        ++this.currentHistoryIndex;
+                        this.chat_win.gamechat_input.text = this.chatHistory[this.currentHistoryIndex];
+                        this.chat_win.gamechat_input.setSelection(this.chat_win.gamechat_input.text.length,this.chat_win.gamechat_input.text.length);
+                     }
+                     else if(this.currentHistoryIndex == this.chatHistory.length - 1)
+                     {
+                        ++this.currentHistoryIndex;
+                        this.chat_win.gamechat_input.text = "";
+                     }
+                     else if(this.chat_win.gamechat_input.text == "")
+                     {
                      }
                   }
                }
@@ -23143,6 +23341,8 @@ package pb2_re34_fla
                      this.gamechat_input_text = "";
                      this.chat_win.chatmode.gotoAndStop(this.MP_chat_input_for);
                      this.chat_win.visible = true;
+                     this.setTrapAllKeys(false);
+                     stage.focus = this.chat_win.gamechat_input;
                   }
                }
                if(this.MP_clan == "1" || this.MP_clan == "2")
@@ -23179,14 +23379,24 @@ package pb2_re34_fla
                if(this.MP_chat_input && param1.keyCode == 13)
                {
                   this.MP_chat_input = false;
+                  this.gamechat_input_text = this.chat_win.gamechat_input.text;
                   this.chat_win.gamechat_input.text = "";
-                  if(!this.MP_mode || this.gamechat_input_text == "bot 1" || this.gamechat_input_text == "bot 0")
+                  _loc3_ = this.gamechat_input_text.replace(/^\s+|\s+$/g,"");
+                  if(_loc3_.length > 0)
+                  {
+                     if(this.chatHistory.length == 0 || this.chatHistory[this.chatHistory.length - 1] != _loc3_)
+                     {
+                        this.chatHistory.push(_loc3_);
+                     }
+                     this.currentHistoryIndex = this.chatHistory.length;
+                  }
+                  if(!this.MP_mode || this.gamechat_input_text == "bot 1" || this.gamechat_input_text == "bot 0" || this.gamechat_input_text.indexOf("-fps ") == 0 || this.gamechat_input_text.indexOf("-cursor.size ") == 0 || this.gamechat_input_text == "-show.frags 0" || this.gamechat_input_text == "-show.frags 1" || this.gamechat_input_text.indexOf("-cursor.style ") == 0 || this.gamechat_input_text == "-cursor.reset" || this.gamechat_input_text == "-cursor.static 1" || this.gamechat_input_text == "-cursor.static 0")
                   {
                      if(this.gamechat_input_text.length > 0)
                      {
                         if(this.FORCE_CUSTOM_MAP)
                         {
-                           this.ChatNewMsg("<font color=\"#78DBE2\">" + this.mens[this.MP_myid].nick + "</font><font color=\"#FFFFFF\">: " + this.gamechat_input_text + "</font>");
+                           this.ChatNewMsg("<font color=\"#78DBE2\">" + this.mens[this.MP_myid].nick + "</font><font color=\"#FFFFFF\"> :  " + this.gamechat_input_text + "</font>");
                            this.PlaySound_full(this.s_chat);
                            this.UserSays(this.MP_myid,this.gamechat_input_text);
                         }
@@ -23207,6 +23417,118 @@ package pb2_re34_fla
                                  this.mens[this.MP_myid].dying = false;
                               }
                               this.Hurt_nopain(this.MP_myid);
+                              this.ok = false;
+                           }
+                           if(this.gamechat_input_text == "-show.frags 0")
+                           {
+                              this.SHOW_FRAG_MESSAGES = false;
+                              this.DialogSay("Frag messages have been disabled.","#00FF00");
+                              this.ok = false;
+                           }
+                           if(this.gamechat_input_text == "-show.frags 1")
+                           {
+                              this.SHOW_FRAG_MESSAGES = true;
+                              this.DialogSay("Frag messages have been enabled.","#00FF00");
+                              this.ok = false;
+                           }
+                           if(this.gamechat_input_text.indexOf("-cursor.size ") == 0)
+                           {
+                              _loc4_ = this.gamechat_input_text.substr(13);
+                              if(_loc4_.indexOf(".") == -1)
+                              {
+                                 _loc5_ = int(parseInt(_loc4_));
+                                 if(_loc5_ >= 1 && _loc5_ <= 100)
+                                 {
+                                    this.myCursor.scaleX = _loc5_ / 50;
+                                    this.myCursor.scaleY = _loc5_ / 50;
+                                    this.DialogSay("Game : You set Cursor Scale to " + _loc5_ / 50 + "x","#00FF00");
+                                    this.ok = false;
+                                 }
+                                 else
+                                 {
+                                    this.DialogSay("Game Error: Invalid FPS value - The range is between 20-60","#FF0000");
+                                    this.ok = false;
+                                 }
+                              }
+                              else
+                              {
+                                 this.DialogSay("Game Error: Invalid Cursor Scale value - Decimal points are not allowed","#FF0000");
+                                 this.ok = false;
+                              }
+                           }
+                           if(this.gamechat_input_text.indexOf("-cursor.style ") == 0)
+                           {
+                              _loc6_ = this.gamechat_input_text.substr(14);
+                              if(_loc6_.indexOf(".") == -1)
+                              {
+                                 _loc7_ = int(parseInt(_loc6_));
+                                 if(_loc7_ >= 1 && _loc7_ <= 3)
+                                 {
+                                    this.forced_cursor = true;
+                                    this.cursor_selected = _loc7_ - 1;
+                                    this.DialogSay("Game : You\'ve set the cursor style to " + _loc7_,"#00FF00");
+                                    this.ok = false;
+                                 }
+                                 else
+                                 {
+                                    this.DialogSay("Game Error: Invalid Cursor model - The range is 1,2,3.","#FF0000");
+                                    this.ok = false;
+                                 }
+                              }
+                              else
+                              {
+                                 this.ok = false;
+                              }
+                           }
+                           if(this.gamechat_input_text == "-cursor.reset")
+                           {
+                              this.forced_cursor = false;
+                              this.myCursor.scaleX = 1;
+                              this.myCursor.scaleY = 1;
+                              this.cursor_static = false;
+                              this.DialogSay("Game : You\'ve reset the cursor successfully.","#00FF00");
+                              this.ok = false;
+                           }
+                           if(this.gamechat_input_text == "-cursor.static 1")
+                           {
+                              this.cursor_static = true;
+                              this.DialogSay("Game : You\'ve set the cursor to static.","#00FF00");
+                              this.ok = false;
+                           }
+                           if(this.gamechat_input_text == "-cursor.static 0")
+                           {
+                              this.cursor_static = false;
+                              this.DialogSay("Game : You\'ve set the cursor to dynamic.","#00FF00");
+                              this.ok = false;
+                           }
+                           if(this.gamechat_input_text.indexOf("-fps ") == 0)
+                           {
+                              _loc8_ = this.gamechat_input_text.substr(5);
+                              if(_loc8_.indexOf(".") == -1)
+                              {
+                                 _loc9_ = int(parseInt(_loc8_));
+                                 if(_loc9_ >= 20 && _loc9_ <= 60)
+                                 {
+                                    stage.frameRate = _loc9_;
+                                    this.DialogSay("Game : You set FPS Limit to " + _loc9_,"#00FF00");
+                                    this.ok = false;
+                                 }
+                                 else
+                                 {
+                                    this.DialogSay("Game Error: Invalid FPS value - The range is between 20-60","#FF0000");
+                                    this.ok = false;
+                                 }
+                              }
+                              else
+                              {
+                                 this.DialogSay("Game Error: Invalid FPS value - Decimal points are not allowed","#FF0000");
+                                 this.ok = false;
+                              }
+                           }
+                           if(this.gamechat_input_text == "-debugfps")
+                           {
+                              stage.frameRate = 120;
+                              this.DialogSay("Lin : Current FPS : 120 , Note: Flash Player may not support","#00FF00");
                               this.ok = false;
                            }
                            if(this.gamechat_input_text == "gm")
@@ -23266,8 +23588,8 @@ package pb2_re34_fla
                            }
                            if(this.gamechat_input_text.indexOf("give ") == 0)
                            {
-                              _loc4_ = this.gamechat_input_text.substr(5);
-                              this.mc = this.MakeGunByClass(_loc4_,{
+                              _loc10_ = this.gamechat_input_text.substr(5);
+                              this.mc = this.MakeGunByClass(_loc10_,{
                                  "x":this.mens[this.MP_myid].x,
                                  "y":this.mens[this.MP_myid].y,
                                  "upg":3,
@@ -23283,10 +23605,10 @@ package pb2_re34_fla
                               {
                                  if(_loc2_ != this.MP_myid)
                                  {
-                                    _loc5_ = int(this.gamechat_input_text.substr(13));
+                                    _loc11_ = int(this.gamechat_input_text.substr(13));
                                     this.mc = this.mens[_loc2_];
                                     this.mc.palette[0] = this.mc.palette[1] = this.mc.palette[2] = this.mc.palette[3] = "-";
-                                    this.mc.char = _loc5_;
+                                    this.mc.char = _loc11_;
                                     this.mc.mdl_head = this.mc.char;
                                     this.mc.mdl_leg1_upper = this.mc.char;
                                     this.mc.mdl_leg1_middle = this.mc.char;
@@ -23310,10 +23632,10 @@ package pb2_re34_fla
                            else if(this.gamechat_input_text.indexOf("skin ") == 0)
                            {
                               _loc2_ = this.MP_myid;
-                              _loc5_ = int(this.gamechat_input_text.substr(5));
+                              _loc11_ = int(this.gamechat_input_text.substr(5));
                               this.mc = this.mens[_loc2_];
                               this.mc.palette[0] = this.mc.palette[1] = this.mc.palette[2] = this.mc.palette[3] = "-";
-                              this.mc.char = _loc5_;
+                              this.mc.char = _loc11_;
                               this.mc.mdl_head = this.mc.char;
                               this.mc.mdl_leg1_upper = this.mc.char;
                               this.mc.mdl_leg1_middle = this.mc.char;
@@ -23615,6 +23937,18 @@ package pb2_re34_fla
                         this.Hurt(this.MP_myid);
                         this.mens[this.MP_myid].hea = 0;
                      }
+                     if(this.gamechat_input_text == "p1")
+                     {
+                        this.graphics_texture_front0_toggled = true;
+                        this.DialogSay("You enabled experimental performance option. Rejoin to see changes.","#FFFF00");
+                        this.ok = false;
+                     }
+                     if(this.gamechat_input_text == "p0")
+                     {
+                        this.graphics_texture_front0_toggled = false;
+                        this.DialogSay("You disabled experimental performance option. Rejoin to see changes.","#FFFF00");
+                        this.ok = false;
+                     }
                   }
                   else
                   {
@@ -23626,33 +23960,15 @@ package pb2_re34_fla
                         this.mens[this.MP_myid].hea = 0;
                         this.ok = false;
                      }
-                     if(this.gamechat_input_text == "-fps 40")
-                     {
-                        stage.frameRate = 40;
-                        this.DialogSay("You set FPS Limit to 40","#00FF00");
-                        this.ok = false;
-                     }
-                     if(this.gamechat_input_text == "-fps 45")
-                     {
-                        stage.frameRate = 45;
-                        this.DialogSay("You set FPS Limit to 45","#00FF00");
-                        this.ok = false;
-                     }
-                     if(this.gamechat_input_text == "-fps 50")
-                     {
-                        stage.frameRate = 50;
-                        this.DialogSay("You set FPS Limit to 50","#00FF00");
-                        this.ok = false;
-                     }
                      if(this.gamechat_input_text.substr(0,5) == "-ping")
                      {
                         if(getTimer() - this.LAST_VOTE > 60000)
                         {
-                           _loc6_ = Number(this.gamechat_input_text.substr(6,this.gamechat_input_text.length));
-                           if(Boolean(isNaN(_loc6_)) || !isNaN(_loc6_) && (_loc6_ < 10 || _loc6_ > 1000))
+                           _loc12_ = Number(this.gamechat_input_text.substr(6,this.gamechat_input_text.length));
+                           if(Boolean(isNaN(_loc12_)) || !isNaN(_loc12_) && (_loc12_ < 10 || _loc12_ > 1000))
                            {
                               this.DialogSay("\'\'" + this.gamechat_input_text.substr(6,this.gamechat_input_text.length) + "\'\' is not a correct ping value.","#FFFF00");
-                              if(!isNaN(_loc6_) && (_loc6_ < 10 || _loc6_ > 1000))
+                              if(!isNaN(_loc12_) && (_loc12_ < 10 || _loc12_ > 1000))
                               {
                                  this.LAST_VOTE = getTimer();
                               }
@@ -23680,7 +23996,15 @@ package pb2_re34_fla
                            if(Boolean(this.mc.dead) || Boolean(this.mc.lastshotby == -1) || this.mc.lastshotby == this.MP_myid)
                            {
                               this.mc.team = 13;
-                              this.mc.palette[0] = this.mc.palette[1] = this.mc.palette[2] = this.mc.palette[3] = "B";
+                              if(this.MP_giveguns)
+                              {
+                                 this.mc.char = this.skin_model[3];
+                              }
+                              else
+                              {
+                                 this.mc.char = this.skin_model[3];
+                                 this.mc.palette[0] = this.mc.palette[1] = this.mc.palette[2] = this.mc.palette[3] = "B";
+                              }
                               this.spawn = false;
                               this.mc.hea = 0;
                               this.mc.mdl_head = this.mc.char;
@@ -23721,7 +24045,15 @@ package pb2_re34_fla
                            if(Boolean(this.mc.dead) || Boolean(this.mc.lastshotby == -1) || this.mc.lastshotby == this.MP_myid)
                            {
                               this.mc.team = 12;
-                              this.mc.palette[0] = this.mc.palette[1] = this.mc.palette[2] = this.mc.palette[3] = "R";
+                              if(this.MP_giveguns)
+                              {
+                                 this.mc.char = this.skin_model[3] + 1;
+                              }
+                              else
+                              {
+                                 this.mc.char = this.skin_model[3];
+                                 this.mc.palette[0] = this.mc.palette[1] = this.mc.palette[2] = this.mc.palette[3] = "R";
+                              }
                               this.spawn = false;
                               this.mc.hea = 0;
                               this.mc.mdl_head = this.mc.char;
@@ -23834,6 +24166,7 @@ package pb2_re34_fla
                      }
                   }
                   this.chat_win.visible = false;
+                  this.setTrapAllKeys(true);
                }
                else if(this.LEVELS_PASSED >= this.LEVELS_TOTAL || this.MP_mode || this.FORCE_CUSTOM_MAP)
                {
@@ -23850,30 +24183,41 @@ package pb2_re34_fla
                   this.gamechat_input_text = "";
                   this.chat_win.chatmode.gotoAndStop(this.MP_chat_input_for);
                   this.chat_win.visible = true;
+                  this.setTrapAllKeys(false);
+                  stage.focus = this.chat_win.gamechat_input;
                }
                else
                {
                   this.ChatNewMsg("E: Access denied; complete all campaign levels first");
                }
             }
-            else if(this.MP_chat_input)
+            else if(param1.keyCode == Keyboard.UP && this.chat_win.visible == true)
             {
-               if(param1.keyCode == 8)
+               if(this.currentHistoryIndex > 0)
                {
-                  this.gamechat_input_text = this.gamechat_input_text.slice(0,this.gamechat_input_text.length - 1);
-                  this.chat_win.gamechat_input.htmlText = "<b>" + this.gamechat_input_text + "</b>";
-               }
-               else
-               {
-                  _loc3_ = String.fromCharCode(param1.charCode);
-                  if(this.allowedText.indexOf(_loc3_) != -1)
-                  {
-                     this.gamechat_input_text += _loc3_;
-                     this.chat_win.gamechat_input.htmlText = "<b>" + this.gamechat_input_text.split("<").join("&lt;").split(">").join("&gt;") + "</b>";
-                  }
+                  --this.currentHistoryIndex;
+                  this.chat_win.gamechat_input.text = this.chatHistory[this.currentHistoryIndex];
+                  this.chat_win.gamechat_input.setSelection(this.chat_win.gamechat_input.text.length,this.chat_win.gamechat_input.text.length);
                }
             }
-            else
+            else if(param1.keyCode == Keyboard.DOWN && this.chat_win.visible == true)
+            {
+               if(this.currentHistoryIndex < this.chatHistory.length - 1)
+               {
+                  ++this.currentHistoryIndex;
+                  this.chat_win.gamechat_input.text = this.chatHistory[this.currentHistoryIndex];
+                  this.chat_win.gamechat_input.setSelection(this.chat_win.gamechat_input.text.length,this.chat_win.gamechat_input.text.length);
+               }
+               else if(this.currentHistoryIndex == this.chatHistory.length - 1)
+               {
+                  ++this.currentHistoryIndex;
+                  this.chat_win.gamechat_input.text = "";
+               }
+               else if(this.chat_win.gamechat_input.text == "")
+               {
+               }
+            }
+            else if(!this.MP_chat_input)
             {
                if(param1.keyCode == 65 || param1.keyCode == 37)
                {
@@ -24131,7 +24475,7 @@ package pb2_re34_fla
                      {
                         this.key_kinetic = true;
                         this.cinetic_target = -1;
-                        _loc7_ = -1;
+                        _loc13_ = -1;
                         _loc2_ = 0;
                         while(_loc2_ < this.atotal)
                         {
@@ -24143,8 +24487,8 @@ package pb2_re34_fla
                                  {
                                     if(this.arad[_loc2_] > 0)
                                     {
-                                       _loc8_ = this.Dist2D(this.ax[_loc2_],this.ay[_loc2_],this.mens[this.MP_myid].tarx,this.mens[this.MP_myid].tary);
-                                       if(_loc8_ < this.arad[_loc2_] + 40)
+                                       _loc14_ = this.Dist2D(this.ax[_loc2_],this.ay[_loc2_],this.mens[this.MP_myid].tarx,this.mens[this.MP_myid].tary);
+                                       if(_loc14_ < this.arad[_loc2_] + 40)
                                        {
                                           this.ok = true;
                                           if(this.aactive[_loc2_] != 1000)
@@ -24165,10 +24509,10 @@ package pb2_re34_fla
                                           }
                                           if(this.ok)
                                           {
-                                             if(_loc8_ < _loc7_ || _loc7_ == -1)
+                                             if(_loc14_ < _loc13_ || _loc13_ == -1)
                                              {
                                                 this.cinetic_target = _loc2_;
-                                                _loc7_ = _loc8_;
+                                                _loc13_ = _loc14_;
                                              }
                                           }
                                        }
@@ -24317,7 +24661,7 @@ package pb2_re34_fla
                   {
                      this.game_scale += 0.03;
                   }
-                  else if(this.game_scale >= 0.1)
+                  else if(this.game_scale >= 0.05)
                   {
                      this.game_scale -= 0.03;
                   }
@@ -24448,6 +24792,11 @@ package pb2_re34_fla
                         this.stoped_by_focus = false;
                      }
                      this.gamemenu.visible = true;
+                     if(this.myCursor.visible)
+                     {
+                        Mouse.show();
+                     }
+                     this.setTrapAllKeys(false);
                      this.myCursor.alpha = 1;
                   }
                }
@@ -26256,7 +26605,7 @@ package pb2_re34_fla
                                                 {
                                                    if(this.puls[_loc1_].y <= this.mc2.y + 100)
                                                    {
-                                                      if(this.CheckHit(_loc1_,this.mc2.b_p1) || this.CheckHit(_loc1_,this.mc2.b_p2) || this.CheckCross(this.puls[_loc1_].lx,this.puls[_loc1_].ly,this.puls[_loc1_].nx,this.puls[_loc1_].ny,this.ax[this.mc2.b_p1],this.ay[this.mc2.b_p1],this.ax[this.mc2.b_p2],this.ay[this.mc2.b_p2],_loc1_))
+                                                      if(!this.MP_giveguns && (this.CheckHit(_loc1_,this.mc2.b_p1) || this.CheckHit(_loc1_,this.mc2.b_p2) || this.CheckCross(this.puls[_loc1_].lx,this.puls[_loc1_].ly,this.puls[_loc1_].nx,this.puls[_loc1_].ny,this.ax[this.mc2.b_p1],this.ay[this.mc2.b_p1],this.ax[this.mc2.b_p2],this.ay[this.mc2.b_p2],_loc1_)))
                                                       {
                                                          this.puls[_loc1_].lastin = -_loc4_ - 100;
                                                          if(this.puls[_loc1_].power < 1)
@@ -28602,14 +28951,7 @@ package pb2_re34_fla
       
       public function PlayerLogic() : void
       {
-         var rotate:*;
          var i:int = 0;
-         var target_dx:Number = NaN;
-         var target_dy:Number = NaN;
-         var target_di:Number = NaN;
-         var cx:Number = NaN;
-         var cy:Number = NaN;
-         var radians:Number = NaN;
          var last_act_fire:Boolean = false;
          var betterdist:Number = NaN;
          var betteri:int = 0;
@@ -28629,6 +28971,8 @@ package pb2_re34_fla
          var dx:Number = NaN;
          var dy:Number = NaN;
          var di:Number = NaN;
+         var bodyParts:Array = null;
+         var part:Object = null;
          i = 0;
          while(i < this.playerstotal)
          {
@@ -28733,148 +29077,101 @@ package pb2_re34_fla
                   }
                   if(this.MP_gamestate != 1 || !this.mc.dead)
                   {
-                     if(this.mc.isplayer)
+                     if(!this.mc.dead || !this.mc.brk_body && !this.mc.brk_head)
                      {
-                        if(this.mc.mp_controlled)
+                        if(this.mc.isplayer)
                         {
-                           if(!this.mc.brk_body)
+                           if(this.mc.mp_controlled)
                            {
-                              target_dx = this.mens[i].mp_x2 - this.mens[i].mp_x;
-                              target_dy = this.mens[i].mp_y2 - this.mens[i].mp_y;
-                              target_di = target_dx * target_dx + target_dy * target_dy;
-                              if(target_di > 1)
+                              this.u = this.mens[i].mp_x - this.ax[this.mens[i].b_toe];
+                              this.v = this.mens[i].mp_y - this.ay[this.mens[i].b_toe];
+                              this.u2 = this.mens[i].mp_x2 - this.ax[this.mens[i].b_body];
+                              this.v2 = this.mens[i].mp_y2 - this.ay[this.mens[i].b_body];
+                              this.u += this.mens[i].mp_tox * this.mc.mp_time;
+                              this.v += this.mens[i].mp_toy * this.mc.mp_time;
+                              this.u2 += this.mens[i].mp_tox2 * this.mc.mp_time;
+                              this.v2 += this.mens[i].mp_toy2 * this.mc.mp_time;
+                              this.xx2 = Math.cos(this.mc.mp_time) * 0.5 + 0.5;
+                              this.mc.mp_time += this.GSPEED * 0.2;
+                              if(this.mc.mp_time > Math.PI)
                               {
-                                 target_di = Math.sqrt(target_di);
-                                 cx = (this.ax[this.mens[i].b_body] + this.ax[this.mens[i].b_toe]) / 2;
-                                 cy = (this.ay[this.mens[i].b_body] + this.ay[this.mens[i].b_toe]) / 2;
-                                 radians = Math.atan2(this.ax[this.mens[i].b_body] - this.ax[this.mens[i].b_toe],this.ay[this.mens[i].b_body] - this.ay[this.mens[i].b_toe]) - Math.atan2(target_dx,target_dy);
-                                 while(radians > Math.PI)
+                                 this.mc.mp_controlled = false;
+                              }
+                              this.xx = this.VectorDist2D(this.u,this.v);
+                              if(Boolean(isNaN(this.u)) || Boolean(isNaN(this.v)) || this.u == undefined || this.v == undefined)
+                              {
+                              }
+                              if(this.xx < 200)
+                              {
+                                 this.xx2 = this.xx2 / 200 * this.xx;
+                                 if(this.xx > 5)
                                  {
-                                    radians -= Math.PI * 2;
-                                 }
-                                 while(radians < -Math.PI)
-                                 {
-                                    radians += Math.PI * 2;
-                                 }
-                                 if(Math.abs(radians) > Math.PI * 0.25)
-                                 {
-                                    rotate = function(param1:*):void
-                                    {
-                                       var _loc2_:* = undefined;
-                                       var _loc3_:* = undefined;
-                                       var _loc4_:* = undefined;
-                                       var _loc5_:* = undefined;
-                                       _loc2_ = Math.cos(-radians);
-                                       _loc3_ = Math.sin(-radians);
-                                       _loc4_ = _loc2_ * (ax[param1] - cx) + _loc3_ * (ay[param1] - cy) + cx;
-                                       _loc5_ = _loc2_ * (ay[param1] - cy) - _loc3_ * (ax[param1] - cx) + cy;
-                                       atox[param1] += (_loc4_ - ax[param1]) * 0.5;
-                                       atoy[param1] += (_loc5_ - ay[param1]) * 0.5;
-                                       ax[param1] = _loc4_;
-                                       ay[param1] = _loc5_;
-                                    };
-                                    radians *= 0.1 * this.GSPEED;
-                                    rotate(this.mens[i].b_toe);
-                                    rotate(this.mens[i].b_leg1);
-                                    rotate(this.mens[i].b_leg2);
-                                    rotate(this.mens[i].b_body);
-                                    rotate(this.mens[i].b_head_start);
-                                    rotate(this.mens[i].b_head_end);
-                                    rotate(this.mens[i].b_arm1);
-                                    rotate(this.mens[i].b_arm2);
-                                    cx = Number(this.ax[this.mens[i].b_body]);
-                                    cy = Number(this.ay[this.mens[i].b_body]);
-                                    radians *= -1;
-                                    rotate(this.mens[i].b_arm1);
-                                    rotate(this.mens[i].b_arm2);
+                                    this.TurnMPBone(this.mens[i].b_toe,this.mens[i].mp_tox,this.mens[i].mp_toy,this.u,this.v);
+                                    this.TurnMPBone(this.mens[i].b_leg1,this.mens[i].mp_tox,this.mens[i].mp_toy,this.u,this.v);
+                                    this.TurnMPBone(this.mens[i].b_leg2,this.mens[i].mp_tox,this.mens[i].mp_toy,this.u,this.v);
+                                    this.TurnMPBone(this.mens[i].b_body,this.mens[i].mp_tox2,this.mens[i].mp_toy2,this.u2,this.v2);
+                                    this.TurnMPBone(this.mens[i].b_head_start,this.mens[i].mp_tox2,this.mens[i].mp_toy2,this.u2,this.v2);
+                                    this.TurnMPBone(this.mens[i].b_head_end,this.mens[i].mp_tox2,this.mens[i].mp_toy2,this.u2,this.v2);
+                                    this.TurnMPBone(this.mens[i].b_arm1,this.mens[i].mp_tox2,this.mens[i].mp_toy2,this.u2,this.v2);
+                                    this.TurnMPBone(this.mens[i].b_arm2,this.mens[i].mp_tox2,this.mens[i].mp_toy2,this.u2,this.v2);
                                  }
                               }
-                           }
-                           this.u = this.mens[i].mp_x - this.ax[this.mens[i].b_toe];
-                           this.v = this.mens[i].mp_y - this.ay[this.mens[i].b_toe];
-                           this.u2 = this.mens[i].mp_x2 - this.ax[this.mens[i].b_body];
-                           this.v2 = this.mens[i].mp_y2 - this.ay[this.mens[i].b_body];
-                           this.u += this.mens[i].mp_tox * this.mc.mp_time;
-                           this.v += this.mens[i].mp_toy * this.mc.mp_time;
-                           this.u2 += this.mens[i].mp_tox2 * this.mc.mp_time;
-                           this.v2 += this.mens[i].mp_toy2 * this.mc.mp_time;
-                           this.xx2 = Math.cos(this.mc.mp_time) * 0.5 + 0.5;
-                           this.mc.mp_time += this.GSPEED * 0.2;
-                           if(this.mc.mp_time > Math.PI)
-                           {
-                              this.mc.mp_controlled = false;
-                           }
-                           this.xx = this.VectorDist2D(this.u,this.v);
-                           if(this.xx < 200)
-                           {
-                              this.xx2 = this.xx2 / 200 * this.xx;
-                              if(this.xx > 5)
+                              else
                               {
-                                 this.TurnMPBone(this.mens[i].b_toe,this.mens[i].mp_tox,this.mens[i].mp_toy,this.u,this.v);
-                                 this.TurnMPBone(this.mens[i].b_leg1,this.mens[i].mp_tox,this.mens[i].mp_toy,this.u,this.v);
-                                 this.TurnMPBone(this.mens[i].b_leg2,this.mens[i].mp_tox,this.mens[i].mp_toy,this.u,this.v);
-                                 this.TurnMPBone(this.mens[i].b_body,this.mens[i].mp_tox2,this.mens[i].mp_toy2,this.u2,this.v2);
-                                 this.TurnMPBone(this.mens[i].b_head_start,this.mens[i].mp_tox2,this.mens[i].mp_toy2,this.u2,this.v2);
-                                 this.TurnMPBone(this.mens[i].b_head_end,this.mens[i].mp_tox2,this.mens[i].mp_toy2,this.u2,this.v2);
-                                 this.TurnMPBone(this.mens[i].b_arm1,this.mens[i].mp_tox2,this.mens[i].mp_toy2,this.u2,this.v2);
-                                 this.TurnMPBone(this.mens[i].b_arm2,this.mens[i].mp_tox2,this.mens[i].mp_toy2,this.u2,this.v2);
-                              }
-                           }
-                           else
-                           {
-                              this.ax[this.mens[i].b_toe] += this.u;
-                              this.ay[this.mens[i].b_toe] += this.v;
-                              this.ax[this.mens[i].b_body] += this.u;
-                              this.ay[this.mens[i].b_body] += this.v;
-                              this.ax[this.mens[i].b_head_start] += this.u;
-                              this.ay[this.mens[i].b_head_start] += this.v;
-                              this.ax[this.mens[i].b_head_end] += this.u;
-                              this.ay[this.mens[i].b_head_end] += this.v;
-                              this.ax[this.mens[i].b_arm1] += this.u;
-                              this.ay[this.mens[i].b_arm1] += this.v;
-                              this.ax[this.mens[i].b_arm2] += this.u;
-                              this.ay[this.mens[i].b_arm2] += this.v;
-                              this.ax[this.mens[i].b_leg1] += this.u;
-                              this.ay[this.mens[i].b_leg1] += this.v;
-                              this.ax[this.mens[i].b_leg2] += this.u;
-                              this.ay[this.mens[i].b_leg2] += this.v;
-                              if(this.mc.b_brk1 != this.mc.b_body)
-                              {
-                                 this.ax[this.mens[i].b_brk1] += this.u;
-                                 this.ay[this.mens[i].b_brk1] += this.v;
-                              }
-                              if(this.mc.b_brk2 != this.mc.b_body)
-                              {
-                                 this.ax[this.mens[i].b_brk2] += this.u;
-                                 this.ay[this.mens[i].b_brk2] += this.v;
-                              }
-                              if(this.GET_LITE_PHYS())
-                              {
-                                 this.lax[this.mens[i].b_toe] += this.u;
-                                 this.lay[this.mens[i].b_toe] += this.v;
-                                 this.lax[this.mens[i].b_body] += this.u;
-                                 this.lay[this.mens[i].b_body] += this.v;
-                                 this.lax[this.mens[i].b_head_start] += this.u;
-                                 this.lay[this.mens[i].b_head_start] += this.v;
-                                 this.lax[this.mens[i].b_head_end] += this.u;
-                                 this.lay[this.mens[i].b_head_end] += this.v;
-                                 this.lax[this.mens[i].b_arm1] += this.u;
-                                 this.lay[this.mens[i].b_arm1] += this.v;
-                                 this.lax[this.mens[i].b_arm2] += this.u;
-                                 this.lay[this.mens[i].b_arm2] += this.v;
-                                 this.lax[this.mens[i].b_leg1] += this.u;
-                                 this.lay[this.mens[i].b_leg1] += this.v;
-                                 this.lax[this.mens[i].b_leg2] += this.u;
-                                 this.lay[this.mens[i].b_leg2] += this.v;
+                                 this.ax[this.mens[i].b_toe] += this.u;
+                                 this.ay[this.mens[i].b_toe] += this.v;
+                                 this.ax[this.mens[i].b_body] += this.u;
+                                 this.ay[this.mens[i].b_body] += this.v;
+                                 this.ax[this.mens[i].b_head_start] += this.u;
+                                 this.ay[this.mens[i].b_head_start] += this.v;
+                                 this.ax[this.mens[i].b_head_end] += this.u;
+                                 this.ay[this.mens[i].b_head_end] += this.v;
+                                 this.ax[this.mens[i].b_arm1] += this.u;
+                                 this.ay[this.mens[i].b_arm1] += this.v;
+                                 this.ax[this.mens[i].b_arm2] += this.u;
+                                 this.ay[this.mens[i].b_arm2] += this.v;
+                                 this.ax[this.mens[i].b_leg1] += this.u;
+                                 this.ay[this.mens[i].b_leg1] += this.v;
+                                 this.ax[this.mens[i].b_leg2] += this.u;
+                                 this.ay[this.mens[i].b_leg2] += this.v;
                                  if(this.mc.b_brk1 != this.mc.b_body)
                                  {
-                                    this.lax[this.mens[i].b_brk1] += this.u;
-                                    this.lay[this.mens[i].b_brk1] += this.v;
+                                    this.ax[this.mens[i].b_brk1] += this.u;
+                                    this.ay[this.mens[i].b_brk1] += this.v;
                                  }
                                  if(this.mc.b_brk2 != this.mc.b_body)
                                  {
-                                    this.lax[this.mens[i].b_brk2] += this.u;
-                                    this.lay[this.mens[i].b_brk2] += this.v;
+                                    this.ax[this.mens[i].b_brk2] += this.u;
+                                    this.ay[this.mens[i].b_brk2] += this.v;
+                                 }
+                                 if(this.GET_LITE_PHYS())
+                                 {
+                                    this.lax[this.mens[i].b_toe] += this.u;
+                                    this.lay[this.mens[i].b_toe] += this.v;
+                                    this.lax[this.mens[i].b_body] += this.u;
+                                    this.lay[this.mens[i].b_body] += this.v;
+                                    this.lax[this.mens[i].b_head_start] += this.u;
+                                    this.lay[this.mens[i].b_head_start] += this.v;
+                                    this.lax[this.mens[i].b_head_end] += this.u;
+                                    this.lay[this.mens[i].b_head_end] += this.v;
+                                    this.lax[this.mens[i].b_arm1] += this.u;
+                                    this.lay[this.mens[i].b_arm1] += this.v;
+                                    this.lax[this.mens[i].b_arm2] += this.u;
+                                    this.lay[this.mens[i].b_arm2] += this.v;
+                                    this.lax[this.mens[i].b_leg1] += this.u;
+                                    this.lay[this.mens[i].b_leg1] += this.v;
+                                    this.lax[this.mens[i].b_leg2] += this.u;
+                                    this.lay[this.mens[i].b_leg2] += this.v;
+                                    if(this.mc.b_brk1 != this.mc.b_body)
+                                    {
+                                       this.lax[this.mens[i].b_brk1] += this.u;
+                                       this.lay[this.mens[i].b_brk1] += this.v;
+                                    }
+                                    if(this.mc.b_brk2 != this.mc.b_body)
+                                    {
+                                       this.lax[this.mens[i].b_brk2] += this.u;
+                                       this.lay[this.mens[i].b_brk2] += this.v;
+                                    }
                                  }
                               }
                            }
@@ -29440,7 +29737,7 @@ package pb2_re34_fla
                                        }
                                        if((Boolean(this.mc.curwea != -1 && this.guns[this.mc.curwea].ready || this.mc.arm1.lower.psi.visible)) && (Boolean(!this.mc.dying || !this.EASY_MODE && Math.random() > 0.85 || this.mc.incar != -1)) && (this.mc.stability >= -0.1 || !this.EASY_MODE))
                                        {
-                                          cx = this.mc.rand3 * 200;
+                                          this.cx = this.mc.rand3 * 200;
                                           if(!this.ok && ((this.TraceLine(this.mc.tarx,this.mc.tary,this.ax[this.mc.b_arm1],this.ay[this.mc.b_arm1]) || this.mens[this.mc.hunt].alpha <= 0.1) && this.TraceAllyLine(i,this.mc.tarx,this.mc.tary,this.ax[this.mc.b_arm1],this.ay[this.mc.b_arm1])))
                                           {
                                              this.mc.last_contact = 0;
@@ -29467,11 +29764,11 @@ package pb2_re34_fla
                                              }
                                              else
                                              {
-                                                if(this.xx > 570 / this.game_scale + cx && this.EASY_MODE || this.xx > 1400 / this.game_scale)
+                                                if(this.xx > 570 / this.game_scale + this.cx && this.EASY_MODE || this.xx > 1400 / this.game_scale)
                                                 {
                                                    this.mc.act_fire = false;
                                                 }
-                                                else if(this.i3 != 2 && this.Dist2D(this.mc.tarx,this.mc.tary,this.rx,this.ry) < 50 + cx * 0.1 || this.i3 == 2 && this.Dist2D(this.mc.tarx,this.mc.tary,this.rx,this.ry) < 30 || this.xx > 600 / this.game_scale && this.Dist2D(this.mc.tarx,this.mc.tary,this.rx,this.ry) < 100 + cx || this.mens[this.mc.hunt].alpha <= 0.1)
+                                                else if(this.i3 != 2 && this.Dist2D(this.mc.tarx,this.mc.tary,this.rx,this.ry) < 50 + this.cx * 0.1 || this.i3 == 2 && this.Dist2D(this.mc.tarx,this.mc.tary,this.rx,this.ry) < 30 || this.xx > 600 / this.game_scale && this.Dist2D(this.mc.tarx,this.mc.tary,this.rx,this.ry) < 100 + this.cx || this.mens[this.mc.hunt].alpha <= 0.1)
                                                 {
                                                    if(i == this.MP_myid && this.MP_mode)
                                                    {
@@ -29496,7 +29793,7 @@ package pb2_re34_fla
                                                 }
                                                 if(this.mc.hea > this.mc.hmax * 0.5)
                                                 {
-                                                   if(this.Dist2D(this.mc.tarx,this.mc.tary,this.ax[this.mc.b_arm1],this.ay[this.mc.b_arm1]) > 250 + cx)
+                                                   if(this.Dist2D(this.mc.tarx,this.mc.tary,this.ax[this.mc.b_arm1],this.ay[this.mc.b_arm1]) > 250 + this.cx)
                                                    {
                                                       if(this.ax[this.mc.b_arm1] > this.mc.tarx)
                                                       {
@@ -29508,7 +29805,7 @@ package pb2_re34_fla
                                                       }
                                                    }
                                                 }
-                                                else if(this.Dist2D(this.mc.tarx,this.mc.tary,this.ax[this.mc.b_arm1],this.ay[this.mc.b_arm1]) < 350 + cx)
+                                                else if(this.Dist2D(this.mc.tarx,this.mc.tary,this.ax[this.mc.b_arm1],this.ay[this.mc.b_arm1]) < 350 + this.cx)
                                                 {
                                                    if(this.ax[this.mc.b_arm1] < this.mc.tarx)
                                                    {
@@ -29527,11 +29824,11 @@ package pb2_re34_fla
                                           }
                                           else if(this.mc.hea > this.mc.hmax * 0.2 && this.mc.team != this.mens[this.MP_myid].team || this.mc.hea > this.mc.hmax * 0.5)
                                           {
-                                             if(this.TraceLine(this.mc.tarx,this.mc.tary,this.ax[this.mc.b_arm1] - (100 + this.mc.rand * 100) - cx,this.ay[this.mc.b_arm1]) && this.TraceAllyLine(i,this.mc.tarx,this.mc.tary,this.ax[this.mc.b_arm1],this.ay[this.mc.b_arm1]))
+                                             if(this.TraceLine(this.mc.tarx,this.mc.tary,this.ax[this.mc.b_arm1] - (100 + this.mc.rand * 100) - this.cx,this.ay[this.mc.b_arm1]) && this.TraceAllyLine(i,this.mc.tarx,this.mc.tary,this.ax[this.mc.b_arm1],this.ay[this.mc.b_arm1]))
                                              {
                                                 this.mc.act_movex = -1;
                                              }
-                                             else if(this.TraceLine(this.mc.tarx,this.mc.tary,this.ax[this.mc.b_arm1] + (100 + this.mc.rand * 100) + cx,this.ay[this.mc.b_arm1]) && this.TraceAllyLine(i,this.mc.tarx,this.mc.tary,this.ax[this.mc.b_arm1] + 50 + cx,this.ay[this.mc.b_arm1]))
+                                             else if(this.TraceLine(this.mc.tarx,this.mc.tary,this.ax[this.mc.b_arm1] + (100 + this.mc.rand * 100) + this.cx,this.ay[this.mc.b_arm1]) && this.TraceAllyLine(i,this.mc.tarx,this.mc.tary,this.ax[this.mc.b_arm1] + 50 + this.cx,this.ay[this.mc.b_arm1]))
                                              {
                                                 this.mc.act_movex = 1;
                                              }
@@ -29568,7 +29865,7 @@ package pb2_re34_fla
                                                    this.mc.act_movey = -1;
                                                 }
                                              }
-                                             else if(cx > 80)
+                                             else if(this.cx > 80)
                                              {
                                                 if(this.mc.tarx > this.mc.x)
                                                 {
@@ -30545,11 +30842,11 @@ package pb2_re34_fla
                         {
                            if(this.MP_mode)
                            {
-                              this.mc.sword_spam_strength = Math.min(1,this.mc.sword_spam_strength + this.thispulspeed / 5);
+                              this.mc.sword_spam_strength = Math.min(1,this.mc.sword_spam_strength + this.thispulspeed / 3);
                            }
                            else
                            {
-                              this.mc.sword_spam_strength = Math.min(1,this.mc.sword_spam_strength + this.thispulspeed / 2);
+                              this.mc.sword_spam_strength = 1;
                            }
                         }
                         if(this.mc.mp_must_shoot_once != undefined && this.mc.mp_must_shoot_once > getTimer() - 500)
@@ -30596,6 +30893,17 @@ package pb2_re34_fla
                                        else
                                        {
                                           this.xx = this.u + this.mc.ang + Math.PI;
+                                       }
+                                       if(i != this.MP_myid && !this.MP_favor_the_shooter)
+                                       {
+                                          if(this.mc.stability < 0.2)
+                                          {
+                                             this.xx = this.u - Math.PI / 2 - this.mc2.rotation / 180 * Math.PI;
+                                          }
+                                          else
+                                          {
+                                             this.xx = this.u + this.mc.ang + Math.PI;
+                                          }
                                        }
                                        init_shot_rot = this.xx;
                                        this.mc.mp_must_shoot_once = undefined;
@@ -31133,11 +31441,11 @@ package pb2_re34_fla
                            {
                               if(this.mc.y < this.pushh[this.i2] + 240)
                               {
-                                 cx = Math.min(this.ax[this.mc.b_leg1],Math.min(this.ax[this.mc.b_leg2],Math.min(this.ax[this.mc.b_head_end],Math.min(this.ax[this.mc.b_body],Math.min(this.ax[this.mc.b_toe]))))) - 10;
+                                 this.cx = Math.min(this.ax[this.mc.b_leg1],Math.min(this.ax[this.mc.b_leg2],Math.min(this.ax[this.mc.b_head_end],Math.min(this.ax[this.mc.b_body],Math.min(this.ax[this.mc.b_toe]))))) - 10;
                                  this.xx = Math.max(this.ax[this.mc.b_leg1],Math.max(this.ax[this.mc.b_leg2],Math.max(this.ax[this.mc.b_head_end],Math.min(this.ax[this.mc.b_body],Math.max(this.ax[this.mc.b_toe]))))) + 10;
-                                 cy = Math.min(this.ay[this.mc.b_leg1],Math.min(this.ay[this.mc.b_leg2],Math.min(this.ay[this.mc.b_head_end],Math.min(this.ay[this.mc.b_body],Math.min(this.ay[this.mc.b_toe]))))) - 10;
+                                 this.cy = Math.min(this.ay[this.mc.b_leg1],Math.min(this.ay[this.mc.b_leg2],Math.min(this.ay[this.mc.b_head_end],Math.min(this.ay[this.mc.b_body],Math.min(this.ay[this.mc.b_toe]))))) - 10;
                                  this.yy = Math.max(this.ay[this.mc.b_leg1],Math.max(this.ay[this.mc.b_leg2],Math.max(this.ay[this.mc.b_head_end],Math.min(this.ay[this.mc.b_body],Math.max(this.ay[this.mc.b_toe]))))) + 10;
-                                 if(!(this.xx < this.pushx[this.i2] || cx > this.pushw[this.i2] || (this.yy < this.pushy[this.i2] || cy > this.pushh[this.i2])))
+                                 if(!(this.xx < this.pushx[this.i2] || this.cx > this.pushw[this.i2] || (this.yy < this.pushy[this.i2] || this.cy > this.pushh[this.i2])))
                                  {
                                     this.mc.tox += this.pushtox[this.i2] * this.thispulspeed;
                                     this.mc.toy += this.pushtoy[this.i2] * this.thispulspeed;
@@ -31226,13 +31534,13 @@ package pb2_re34_fla
                            this.ok3 = true;
                            for each(this.i2 in this.GetNearBoxBSP_at(this.mc.x,this.mc.y - 40))
                            {
-                              cx = this.boxx[this.i2] - this.PLAYER_WIDTH * this.mc.scale;
+                              this.cx = this.boxx[this.i2] - this.PLAYER_WIDTH * this.mc.scale;
                               this.xx = this.boxx[this.i2] + this.boxw[this.i2] + this.PLAYER_WIDTH * this.mc.scale;
-                              cy = this.boxy[this.i2] + this.mc.sit * this.sitmax * this.mc.scale;
+                              this.cy = this.boxy[this.i2] + this.mc.sit * this.sitmax * this.mc.scale;
                               this.yy = this.boxy[this.i2] + this.boxh[this.i2] + 82 * this.mc.scale;
                               this.xx2 = this.boxw[this.i2];
                               this.yy2 = this.boxh[this.i2];
-                              this.Collision(this.mc,this.mc.idd,cx,this.xx,cy,this.yy,this.xx2,this.yy2,this.ok3,this.x4,this.y4);
+                              this.Collision(this.mc,this.mc.idd,this.cx,this.xx,this.cy,this.yy,this.xx2,this.yy2,this.ok3,this.x4,this.y4);
                            }
                            this.ok2 = false;
                            this.i2 = 0;
@@ -31240,13 +31548,13 @@ package pb2_re34_fla
                            {
                               this.x4 = this.doors[this.i2].tox;
                               this.y4 = this.doors[this.i2].toy;
-                              cx = this.doors[this.i2].x - this.PLAYER_WIDTH * this.mc.scale;
+                              this.cx = this.doors[this.i2].x - this.PLAYER_WIDTH * this.mc.scale;
                               this.xx = this.doors[this.i2].x + this.doors[this.i2].w + this.PLAYER_WIDTH * this.mc.scale;
-                              cy = this.doors[this.i2].y + this.mc.sit * this.sitmax * this.mc.scale;
+                              this.cy = this.doors[this.i2].y + this.mc.sit * this.sitmax * this.mc.scale;
                               this.yy = this.doors[this.i2].y + this.doors[this.i2].h + 82 * this.mc.scale;
                               this.xx2 = this.doors[this.i2].w;
                               this.yy2 = this.doors[this.i2].h;
-                              this.Collision(this.mc,this.mc.idd,cx,this.xx,cy,this.yy,this.xx2,this.yy2,this.ok3,this.x4,this.y4);
+                              this.Collision(this.mc,this.mc.idd,this.cx,this.xx,this.cy,this.yy,this.xx2,this.yy2,this.ok3,this.x4,this.y4);
                               ++this.i2;
                            }
                            if(this.retux == 1 && this.rx == 1 || this.retuy == 1 && this.ry == 1)
@@ -31272,14 +31580,14 @@ package pb2_re34_fla
                               {
                                  this.x4 = (this.atox[this.mc2.b_left_top] + this.atox[this.mc2.b_right_bottom]) / 2;
                                  this.y4 = (this.atoy[this.mc2.b_left_top] + this.atoy[this.mc2.b_right_bottom]) / 2;
-                                 cx = this.mc2.x - 7 - this.PLAYER_WIDTH * this.mc.scale - this.Math_abs(this.x4) / 2;
+                                 this.cx = this.mc2.x - 7 - this.PLAYER_WIDTH * this.mc.scale - this.Math_abs(this.x4) / 2;
                                  this.xx = this.mc2.x + 7 + this.PLAYER_WIDTH * this.mc.scale + this.Math_abs(this.x4) / 2;
-                                 cy = this.mc2.y - 15 + this.mc.sit * this.sitmax * this.mc.scale - this.Math_abs(this.y4) / 2;
+                                 this.cy = this.mc2.y - 15 + this.mc.sit * this.sitmax * this.mc.scale - this.Math_abs(this.y4) / 2;
                                  this.yy = this.mc2.y + 15 + 82 * this.mc.scale + this.Math_abs(this.y4) / 2;
                                  this.xx2 = 20;
                                  this.yy2 = 30;
                                  this.ok3 = true;
-                                 this.Collision(this.mc,this.mc.idd,cx,this.xx,cy,this.yy,this.xx2,this.yy2,this.ok3,this.x4,this.y4);
+                                 this.Collision(this.mc,this.mc.idd,this.cx,this.xx,this.cy,this.yy,this.xx2,this.yy2,this.ok3,this.x4,this.y4);
                               }
                               else
                               {
@@ -31290,21 +31598,21 @@ package pb2_re34_fla
                                  this.y4 = (this.atoy[this.mc2.b_left_top] + this.atoy[this.mc2.b_right1]) / 2;
                                  if(Math.abs(this.x4) + Math.abs(this.y4) > 3)
                                  {
-                                    cx = (this.ax[this.mc2.b_left_top] + this.ax[this.mc2.b_right1]) / 2 - 10 - this.Math_abs(this.x4) / 2;
+                                    this.cx = (this.ax[this.mc2.b_left_top] + this.ax[this.mc2.b_right1]) / 2 - 10 - this.Math_abs(this.x4) / 2;
                                     this.xx = (this.ax[this.mc2.b_left_top] + this.ax[this.mc2.b_right1]) / 2 + 10 + this.Math_abs(this.x4) / 2;
-                                    cy = (this.ay[this.mc2.b_left_top] + this.ay[this.mc2.b_right1]) / 2 - 10 + this.mc.sit * this.sitmax * this.mc.scale - this.Math_abs(this.y4) / 2;
+                                    this.cy = (this.ay[this.mc2.b_left_top] + this.ay[this.mc2.b_right1]) / 2 - 10 + this.mc.sit * this.sitmax * this.mc.scale - this.Math_abs(this.y4) / 2;
                                     this.yy = (this.ay[this.mc2.b_left_top] + this.ay[this.mc2.b_right1]) / 2 + 10 + 82 * this.mc.scale - this.Math_abs(this.y4) / 2;
-                                    this.Collision(this.mc,this.mc.idd,cx,this.xx,cy,this.yy,this.xx2,this.yy2,this.ok3,this.x4,this.y4);
+                                    this.Collision(this.mc,this.mc.idd,this.cx,this.xx,this.cy,this.yy,this.xx2,this.yy2,this.ok3,this.x4,this.y4);
                                  }
                                  this.x4 = (this.atox[this.mc2.b_left_bottom] + this.atox[this.mc2.b_right2]) / 2;
                                  this.y4 = (this.atoy[this.mc2.b_left_bottom] + this.atoy[this.mc2.b_right2]) / 2;
                                  if(Math.abs(this.x4) + Math.abs(this.y4) > 3)
                                  {
-                                    cx = (this.ax[this.mc2.b_left_bottom] + this.ax[this.mc2.b_right2]) / 2 - 10 - this.Math_abs(this.x4) / 2;
+                                    this.cx = (this.ax[this.mc2.b_left_bottom] + this.ax[this.mc2.b_right2]) / 2 - 10 - this.Math_abs(this.x4) / 2;
                                     this.xx = (this.ax[this.mc2.b_left_bottom] + this.ax[this.mc2.b_right2]) / 2 + 10 + this.Math_abs(this.x4) / 2;
-                                    cy = (this.ay[this.mc2.b_left_bottom] + this.ay[this.mc2.b_right2]) / 2 - 10 + this.mc.sit * this.sitmax * this.mc.scale - this.Math_abs(this.y4) / 2;
+                                    this.cy = (this.ay[this.mc2.b_left_bottom] + this.ay[this.mc2.b_right2]) / 2 - 10 + this.mc.sit * this.sitmax * this.mc.scale - this.Math_abs(this.y4) / 2;
                                     this.yy = (this.ay[this.mc2.b_left_bottom] + this.ay[this.mc2.b_right2]) / 2 + 10 + 82 * this.mc.scale + this.Math_abs(this.y4) / 2;
-                                    this.Collision(this.mc,this.mc.idd,cx,this.xx,cy,this.yy,this.xx2,this.yy2,this.ok3,this.x4,this.y4);
+                                    this.Collision(this.mc,this.mc.idd,this.cx,this.xx,this.cy,this.yy,this.xx2,this.yy2,this.ok3,this.x4,this.y4);
                                  }
                               }
                               ++this.i2;
@@ -31332,13 +31640,13 @@ package pb2_re34_fla
                                           }
                                           this.x4 = this.atox[this.i2];
                                           this.y4 = this.atoy[this.i2];
-                                          cx = this.ax[this.i2] - this.arad[this.i2] - this.PLAYER_WIDTH * this.mc.scale - this.Math_abs(this.x4);
+                                          this.cx = this.ax[this.i2] - this.arad[this.i2] - this.PLAYER_WIDTH * this.mc.scale - this.Math_abs(this.x4);
                                           this.xx = this.ax[this.i2] + this.arad[this.i2] + this.PLAYER_WIDTH * this.mc.scale + this.Math_abs(this.x4);
-                                          cy = this.ay[this.i2] - this.arad[this.i2] + this.mc.sit * this.sitmax * this.mc.scale - this.Math_abs(this.y4);
+                                          this.cy = this.ay[this.i2] - this.arad[this.i2] + this.mc.sit * this.sitmax * this.mc.scale - this.Math_abs(this.y4);
                                           this.yy = this.ay[this.i2] + this.arad[this.i2] + 82 * this.mc.scale + this.Math_abs(this.y4);
                                           this.xx2 = this.arad[this.i2] * 2;
                                           this.yy2 = this.arad[this.i2] * 2;
-                                          this.Collision(this.mc,this.mc.idd,cx,this.xx,cy,this.yy,this.xx2,this.yy2,this.ok3,this.x4,this.y4);
+                                          this.Collision(this.mc,this.mc.idd,this.cx,this.xx,this.cy,this.yy,this.xx2,this.yy2,this.ok3,this.x4,this.y4);
                                           ++this.i4;
                                        }
                                     }
@@ -31347,13 +31655,13 @@ package pb2_re34_fla
                                        this.i2 = this.vehicles[this.i3].b_c;
                                        this.x4 = this.atox[this.i2];
                                        this.y4 = this.atoy[this.i2];
-                                       cx = this.ax[this.i2] - this.arad[this.i2] - this.PLAYER_WIDTH * this.mc.scale - this.Math_abs(this.x4);
+                                       this.cx = this.ax[this.i2] - this.arad[this.i2] - this.PLAYER_WIDTH * this.mc.scale - this.Math_abs(this.x4);
                                        this.xx = this.ax[this.i2] + this.arad[this.i2] + this.PLAYER_WIDTH * this.mc.scale + this.Math_abs(this.x4);
-                                       cy = this.ay[this.i2] - this.arad[this.i2] + this.mc.sit * this.sitmax * this.mc.scale - this.Math_abs(this.y4);
+                                       this.cy = this.ay[this.i2] - this.arad[this.i2] + this.mc.sit * this.sitmax * this.mc.scale - this.Math_abs(this.y4);
                                        this.yy = this.ay[this.i2] + this.arad[this.i2] + 82 * this.mc.scale + this.Math_abs(this.y4);
                                        this.xx2 = this.arad[this.i2] * 2;
                                        this.yy2 = this.arad[this.i2] * 2;
-                                       this.Collision(this.mc,this.mc.idd,cx,this.xx,cy,this.yy,this.xx2,this.yy2,this.ok3,this.x4,this.y4);
+                                       this.Collision(this.mc,this.mc.idd,this.cx,this.xx,this.cy,this.yy,this.xx2,this.yy2,this.ok3,this.x4,this.y4);
                                     }
                                     if(this.vehicles[this.i3].typ == 0)
                                     {
@@ -31390,13 +31698,13 @@ package pb2_re34_fla
                                           }
                                           this.x4 = this.atox[this.i2];
                                           this.y4 = this.atoy[this.i2];
-                                          cx = this.ax[this.i2] - this.arad[this.i2] - this.PLAYER_WIDTH * this.mc.scale - this.Math_abs(this.x4);
+                                          this.cx = this.ax[this.i2] - this.arad[this.i2] - this.PLAYER_WIDTH * this.mc.scale - this.Math_abs(this.x4);
                                           this.xx = this.ax[this.i2] + this.arad[this.i2] + this.PLAYER_WIDTH * this.mc.scale + this.Math_abs(this.x4);
-                                          cy = this.ay[this.i2] - this.arad[this.i2] + this.mc.sit * this.sitmax * this.mc.scale - this.Math_abs(this.y4);
+                                          this.cy = this.ay[this.i2] - this.arad[this.i2] + this.mc.sit * this.sitmax * this.mc.scale - this.Math_abs(this.y4);
                                           this.yy = this.ay[this.i2] + this.arad[this.i2] + 82 * this.mc.scale + this.Math_abs(this.y4);
                                           this.xx2 = this.arad[this.i2] * 2;
                                           this.yy2 = this.arad[this.i2] * 2;
-                                          this.Collision(this.mc,this.mc.idd,cx,this.xx,cy,this.yy,this.xx2,this.yy2,this.ok3,this.x4,this.y4);
+                                          this.Collision(this.mc,this.mc.idd,this.cx,this.xx,this.cy,this.yy,this.xx2,this.yy2,this.ok3,this.x4,this.y4);
                                           ++this.i4;
                                        }
                                     }
@@ -31435,13 +31743,13 @@ package pb2_re34_fla
                                           }
                                           this.x4 = this.atox[this.i2];
                                           this.y4 = this.atoy[this.i2];
-                                          cx = this.ax[this.i2] - this.arad[this.i2] - this.PLAYER_WIDTH * this.mc.scale - this.Math_abs(this.x4) / 2;
+                                          this.cx = this.ax[this.i2] - this.arad[this.i2] - this.PLAYER_WIDTH * this.mc.scale - this.Math_abs(this.x4) / 2;
                                           this.xx = this.ax[this.i2] + this.arad[this.i2] + this.PLAYER_WIDTH * this.mc.scale + this.Math_abs(this.x4) / 2;
-                                          cy = this.ay[this.i2] - this.arad[this.i2] + this.mc.sit * this.sitmax * this.mc.scale - this.Math_abs(this.y4) / 2;
+                                          this.cy = this.ay[this.i2] - this.arad[this.i2] + this.mc.sit * this.sitmax * this.mc.scale - this.Math_abs(this.y4) / 2;
                                           this.yy = this.ay[this.i2] + this.arad[this.i2] + 82 * this.mc.scale + this.Math_abs(this.y4) / 2;
                                           this.xx2 = this.arad[this.i2] * 2;
                                           this.yy2 = this.arad[this.i2] * 2;
-                                          this.Collision(this.mc,this.mc.idd,cx,this.xx,cy,this.yy,this.xx2,this.yy2,this.ok3,this.x4,this.y4);
+                                          this.Collision(this.mc,this.mc.idd,this.cx,this.xx,this.cy,this.yy,this.xx2,this.yy2,this.ok3,this.x4,this.y4);
                                           ++this.i4;
                                        }
                                     }
@@ -31596,14 +31904,14 @@ package pb2_re34_fla
                                                    {
                                                       if(this.mc.y - 82 * this.mc.scale < this.mc2.y - this.mc2.sit * this.sitmax * this.mc2.scale)
                                                       {
-                                                         cx = this.Math_abs(this.mc2.x - this.mc.x) * 2.5;
-                                                         cy = this.Math_abs(this.mc2.y - this.mc.y);
+                                                         this.cx = this.Math_abs(this.mc2.x - this.mc.x) * 2.5;
+                                                         this.cy = this.Math_abs(this.mc2.y - this.mc.y);
                                                          if(this.mc.y < this.mc2.y - 82 * this.mc2.scale + this.mc.sit * this.sitmax * this.mc.scale + 32)
                                                          {
-                                                            cx = 0;
-                                                            cy = 1;
+                                                            this.cx = 0;
+                                                            this.cy = 1;
                                                          }
-                                                         if(cx > cy)
+                                                         if(this.cx > this.cy)
                                                          {
                                                             this.u = (this.mc.x + this.mc2.x) / 2;
                                                             this.v = (this.mc.tox * this.mc.mobility + this.mc2.tox * this.mc2.mobility) / (this.mc.mobility + this.mc2.mobility);
@@ -32171,26 +32479,26 @@ package pb2_re34_fla
                                           {
                                              this.u = 1;
                                           }
-                                          cx = this.ax[this.mc.b_arm2] + Math.sin(this.mc.ang) * this.u;
-                                          cy = this.ay[this.mc.b_arm2] + Math.cos(this.mc.ang) * this.u;
-                                          cx = (cx - this.ax[this.cinetic_target]) / this.u * 4;
-                                          cy = (cy - this.ay[this.cinetic_target]) / this.u * 4;
-                                          this.u = this.Dist2D(cx,cy,0,0);
+                                          this.cx = this.ax[this.mc.b_arm2] + Math.sin(this.mc.ang) * this.u;
+                                          this.cy = this.ay[this.mc.b_arm2] + Math.cos(this.mc.ang) * this.u;
+                                          this.cx = (this.cx - this.ax[this.cinetic_target]) / this.u * 4;
+                                          this.cy = (this.cy - this.ay[this.cinetic_target]) / this.u * 4;
+                                          this.u = this.Dist2D(this.cx,this.cy,0,0);
                                           if(this.u < 1)
                                           {
                                              this.u = 1;
                                           }
-                                          cx = cx / this.u * 100 * Math.min(this.u / 30,1);
-                                          cy = cy / this.u * 100 * Math.min(this.u / 30,1);
-                                          this.atox[this.cinetic_target] += cx * this.thispulspeed;
-                                          this.atoy[this.cinetic_target] += cy * this.thispulspeed;
+                                          this.cx = this.cx / this.u * 100 * Math.min(this.u / 30,1);
+                                          this.cy = this.cy / this.u * 100 * Math.min(this.u / 30,1);
+                                          this.atox[this.cinetic_target] += this.cx * this.thispulspeed;
+                                          this.atoy[this.cinetic_target] += this.cy * this.thispulspeed;
                                           if(this.aactive[this.cinetic_target] != 1000)
                                           {
-                                             this.atox[this.mc.b_body] -= cx * this.thispulspeed;
-                                             this.atoy[this.mc.b_body] -= cy * this.thispulspeed;
-                                             this.mc.tox -= cx * this.thispulspeed / 6;
-                                             this.mc.toy -= cy * this.thispulspeed / 6;
-                                             if(!this.mc.stand || cy > 0)
+                                             this.atox[this.mc.b_body] -= this.cx * this.thispulspeed;
+                                             this.atoy[this.mc.b_body] -= this.cy * this.thispulspeed;
+                                             this.mc.tox -= this.cx * this.thispulspeed / 6;
+                                             this.mc.toy -= this.cy * this.thispulspeed / 6;
+                                             if(!this.mc.stand || this.cy > 0)
                                              {
                                                 if(this.mc.stability > -0.1)
                                                 {
@@ -32199,15 +32507,15 @@ package pb2_re34_fla
                                              }
                                              if(this.aof[this.cinetic_target] >= 0 && this.aof[this.cinetic_target] < 100 && this.mens[this.aof[this.cinetic_target]].incar == -1)
                                              {
-                                                if(!this.mens[this.aof[this.cinetic_target]].stand || cy < 0)
+                                                if(!this.mens[this.aof[this.cinetic_target]].stand || this.cy < 0)
                                                 {
                                                    if(this.mens[this.aof[this.cinetic_target]].stability > -0.1)
                                                    {
                                                       this.mens[this.aof[this.cinetic_target]].stability = Math.max(-0.1,this.mens[this.aof[this.cinetic_target]].stability - this.Dist2D(this.atox[this.mc.b_body],this.atoy[this.mc.b_body],this.atox[this.cinetic_target],this.atoy[this.cinetic_target]) * this.thispulspeed * 0.025);
                                                    }
                                                 }
-                                                this.mens[this.aof[this.cinetic_target]].tox += cx * this.thispulspeed / 6;
-                                                this.mens[this.aof[this.cinetic_target]].toy += cy * this.thispulspeed / 6;
+                                                this.mens[this.aof[this.cinetic_target]].tox += this.cx * this.thispulspeed / 6;
+                                                this.mens[this.aof[this.cinetic_target]].toy += this.cy * this.thispulspeed / 6;
                                                 if(this.mens[this.aof[this.cinetic_target]].team != this.mens[this.MP_myid].team)
                                                 {
                                                    if(this.mens[this.aof[this.cinetic_target]].hunt != this.MP_myid)
@@ -32790,6 +33098,14 @@ package pb2_re34_fla
                   this.aactive[i] = false;
                   if(this.mens[i].visible)
                   {
+                     if(this.Experiment_Perf)
+                     {
+                        bodyParts = [this.mens[i].head,this.mens[i].body,this.mens[i].arm1.upper,this.mens[i].arm1.lower,this.mens[i].arm2.upper,this.mens[i].arm2.lower,this.mens[i].toe,this.mens[i].leg1.upper,this.mens[i].leg1.lower,this.mens[i].leg1.middle,this.mens[i].leg2.upper,this.mens[i].leg2.lower,this.mens[i].leg2.middle];
+                        for each(part in bodyParts)
+                        {
+                           part.stop();
+                        }
+                     }
                      this.mens[i].visible = false;
                      this.mens[i].notseen = true;
                   }
@@ -33132,9 +33448,13 @@ package pb2_re34_fla
          var look_y:Number = NaN;
          var old_x:Number = NaN;
          var old_y:Number = NaN;
+         var cursor_offset_x:Number = NaN;
+         var cursor_offset_y:Number = NaN;
+         var targetCursorX:Number = NaN;
+         var targetCursorY:Number = NaN;
+         var i:int = 0;
          var discretion_x:Number = NaN;
          var discretion_y:Number = NaN;
-         var i:int = 0;
          var local_speed_x:Number = NaN;
          var local_speed_y:Number = NaN;
          var dx:Number = NaN;
@@ -33322,6 +33642,11 @@ package pb2_re34_fla
                      old_y = this.game.y;
                      if(this.MP_spectator)
                      {
+                        if(!this.isGameScaleSet)
+                        {
+                           this.game_scale = 0.5;
+                           this.isGameScaleSet = true;
+                        }
                         if(this.MP_myid != this.death_cam)
                         {
                            this.MP_myid = this.death_cam;
@@ -33331,28 +33656,36 @@ package pb2_re34_fla
                               this.UpdateTeamColor(this.mens[i]);
                               i++;
                            }
+                           this.lastCursorX = this.hscreenX + (this.mens[this.death_cam].tarx - this.ax[this.mens[this.death_cam].b_toe]) * this.game_scale;
+                           this.lastCursorY = this.hscreenY + (this.mens[this.death_cam].tary - this.ay[this.mens[this.death_cam].b_toe]) * this.game_scale;
                         }
-                        this.game_scale = 0.65;
-                        this.ok = false;
-                        look_x = this.min_max(0,this.mouse_x,this.screenX);
-                        look_y = this.min_max(0,this.mouse_y,this.screenY);
+                        this.game.x = Math.round(-this.ax[this.mens[this.death_cam].b_toe] * this.game_scale + this.hscreenX);
+                        this.game.y = Math.round(-this.ay[this.mens[this.death_cam].b_toe] * this.game_scale + this.hscreenY);
+                        cursor_offset_x = this.mens[this.death_cam].tarx - this.ax[this.mens[this.death_cam].b_toe];
+                        cursor_offset_y = this.mens[this.death_cam].tary - this.ay[this.mens[this.death_cam].b_toe];
+                        targetCursorX = this.hscreenX + cursor_offset_x * this.game_scale;
+                        targetCursorY = this.hscreenY + cursor_offset_y * this.game_scale;
+                        this.lastCursorX += (targetCursorX - this.lastCursorX) * this.cursorSmoothFactor;
+                        this.lastCursorY += (targetCursorY - this.lastCursorY) * this.cursorSmoothFactor;
+                        this.myCursor.x = this.lastCursorX;
+                        this.myCursor.y = this.lastCursorY;
                      }
                      else
                      {
                         look_x = this.min_max(0,this.mouse_x,this.screenX);
                         look_y = this.min_max(0,this.mouse_y,this.screenY);
-                     }
-                     discretion_x = 1;
-                     discretion_y = 1;
-                     if(this.SOFT_SCREEN)
-                     {
-                        this.game.x = Math.round(discretion_x * ((-this.ax[this.mens[this.death_cam].b_toe] * this.game_scale + this.hscreenX - look_x + this.hscreenX + this.game.x * 10 / this.GSPEED2) / (1 + 10 / this.GSPEED2))) / discretion_x;
-                        this.game.y = Math.round(discretion_y * ((-this.ay[this.mens[this.death_cam].b_toe] * this.game_scale + this.hscreenY - look_y + this.hscreenY + this.game.y * 10 / this.GSPEED2) / (1 + 10 / this.GSPEED2) + Math.sin(getTimer() * 0.05) * this.SHAKEAMMOUT * this.game_scale)) / discretion_y;
-                     }
-                     else
-                     {
-                        this.game.x = Math.round(discretion_x * ((-this.ax[this.mens[this.death_cam].b_toe] * this.game_scale + this.hscreenX - look_x + this.hscreenX + this.game.x) / 2)) / discretion_x;
-                        this.game.y = Math.round(discretion_y * ((-this.ay[this.mens[this.death_cam].b_toe] * this.game_scale + this.hscreenY - look_y + this.hscreenY + this.game.y) / 2 + Math.sin(getTimer() * 0.05) * this.SHAKEAMMOUT * this.game_scale)) / discretion_y;
+                        discretion_x = 1;
+                        discretion_y = 1;
+                        if(this.SOFT_SCREEN)
+                        {
+                           this.game.x = Math.round(discretion_x * ((-this.ax[this.mens[this.death_cam].b_toe] * this.game_scale + this.hscreenX - look_x + this.hscreenX + this.game.x * 10 / this.GSPEED2) / (1 + 10 / this.GSPEED2))) / discretion_x;
+                           this.game.y = Math.round(discretion_y * ((-this.ay[this.mens[this.death_cam].b_toe] * this.game_scale + this.hscreenY - look_y + this.hscreenY + this.game.y * 10 / this.GSPEED2) / (1 + 10 / this.GSPEED2) + Math.sin(getTimer() * 0.05) * this.SHAKEAMMOUT * this.game_scale)) / discretion_y;
+                        }
+                        else
+                        {
+                           this.game.x = Math.round(discretion_x * ((-this.ax[this.mens[this.death_cam].b_toe] * this.game_scale + this.hscreenX - look_x + this.hscreenX + this.game.x) / 2)) / discretion_x;
+                           this.game.y = Math.round(discretion_y * ((-this.ay[this.mens[this.death_cam].b_toe] * this.game_scale + this.hscreenY - look_y + this.hscreenY + this.game.y) / 2 + Math.sin(getTimer() * 0.05) * this.SHAKEAMMOUT * this.game_scale)) / discretion_y;
+                        }
                      }
                   }
                   else
@@ -33373,9 +33706,20 @@ package pb2_re34_fla
                      {
                         this.game.y -= 15;
                      }
+                     if(this.death_cam == -1)
+                     {
+                        this.myCursor.x = this.mouse_x;
+                        this.myCursor.y = this.mouse_y;
+                        this.lastCursorX = this.mouse_x;
+                        this.lastCursorY = this.mouse_y;
+                     }
                   }
                   if(this.darkness.alpha >= 0.25 || this.MP_spectator || this.death_cam == -1 || this.death_cam != this.MP_myid)
                   {
+                     if((this.key_left || this.key_right || this.key_up || this.key_down) && this.death_cam != -1)
+                     {
+                        this.death_cam = -1;
+                     }
                      if(is_firing)
                      {
                         is_firing = false;
@@ -33489,8 +33833,31 @@ package pb2_re34_fla
                   this.graphics_3d_front.scaleX = this.graphics_3d.scaleX = this.game_scale;
                   this.graphics_3d_front.scaleY = this.graphics_3d.scaleY = this.game_scale;
                   this.lgame_scale = this.game_scale;
-                  this.game.x = Math.round(-this.ax[this.mens[this.MP_myid].b_toe] * this.game_scale + this.hscreenX - this.mouse_x + this.hscreenX);
-                  this.game.y = Math.round(-this.ay[this.mens[this.MP_myid].b_toe] * this.game_scale + this.hscreenY - this.mouse_y + this.hscreenY);
+                  if(this.death_cam == -1)
+                  {
+                     this.myCursor.x = this.mouse_x;
+                     this.myCursor.y = this.mouse_y;
+                     this.lastCursorX = this.mouse_x;
+                     this.lastCursorY = this.mouse_y;
+                  }
+                  else if(this.MP_spectator && this.death_cam >= 0 && this.death_cam < this.playerstotal)
+                  {
+                     this.game.x = Math.round(-this.ax[this.mens[this.death_cam].b_toe] * this.game_scale + this.hscreenX);
+                     this.game.y = Math.round(-this.ay[this.mens[this.death_cam].b_toe] * this.game_scale + this.hscreenY);
+                     cursor_offset_x = this.mens[this.death_cam].tarx - this.ax[this.mens[this.death_cam].b_toe];
+                     cursor_offset_y = this.mens[this.death_cam].tary - this.ay[this.mens[this.death_cam].b_toe];
+                     targetCursorX = this.hscreenX + cursor_offset_x * this.game_scale;
+                     targetCursorY = this.hscreenY + cursor_offset_y * this.game_scale;
+                     this.lastCursorX += (targetCursorX - this.lastCursorX) * this.cursorSmoothFactor;
+                     this.lastCursorY += (targetCursorY - this.lastCursorY) * this.cursorSmoothFactor;
+                     this.myCursor.x = this.lastCursorX;
+                     this.myCursor.y = this.lastCursorY;
+                  }
+                  else
+                  {
+                     this.game.x = Math.round(-this.ax[this.mens[this.MP_myid].b_toe] * this.game_scale + this.hscreenX - this.mouse_x + this.hscreenX);
+                     this.game.y = Math.round(-this.ay[this.mens[this.MP_myid].b_toe] * this.game_scale + this.hscreenY - this.mouse_y + this.hscreenY);
+                  }
                }
                this.graphics_3d_front.x = this.graphics_3d.x = this.game.x;
                this.graphics_3d_front.y = this.graphics_3d.y = this.game.y;
@@ -36069,7 +36436,25 @@ package pb2_re34_fla
             {
                if(this.ALTCUR)
                {
-                  if(this.mens[this.MP_myid].curwea != -1)
+                  if(this.forced_cursor)
+                  {
+                     if(this.cursor_selected == 0)
+                     {
+                        this.myCursor.ch1.visible = this.myCursor.ch2.visible = true;
+                        this.myCursor.ch3.visible = this.myCursor.ch4.visible = false;
+                     }
+                     if(this.cursor_selected == 1)
+                     {
+                        this.myCursor.ch1.visible = this.myCursor.ch2.visible = this.myCursor.ch4.visible = false;
+                        this.myCursor.ch3.visible = true;
+                     }
+                     if(this.cursor_selected == 2)
+                     {
+                        this.myCursor.ch1.visible = this.myCursor.ch2.visible = this.myCursor.ch3.visible = false;
+                        this.myCursor.ch4.visible = true;
+                     }
+                  }
+                  else if(this.mens[this.MP_myid].curwea != -1)
                   {
                      this.mc2 = this.guns[this.mens[this.MP_myid].curwea];
                      if(this.mc2.stat_averange_min != this.mc2.stat_averange_max)
@@ -36097,19 +36482,27 @@ package pb2_re34_fla
                      this.myCursor.ch1.visible = this.myCursor.ch2.visible = this.myCursor.ch3.visible = false;
                      this.myCursor.ch4.visible = true;
                   }
-                  if(this.xx > 0)
+                  if(!this.cursor_static)
                   {
-                     this.myCursor.ch1.alpha = this.myCursor.ch2.alpha = this.myCursor.ch3.alpha = this.myCursor.ch4.alpha = 0.5 / (this.xx + 1);
+                     if(this.xx > 0)
+                     {
+                        this.myCursor.ch1.alpha = this.myCursor.ch2.alpha = this.myCursor.ch3.alpha = this.myCursor.ch4.alpha = 0.5 / (this.xx + 1);
+                     }
+                     else
+                     {
+                        this.myCursor.ch1.alpha = this.myCursor.ch2.alpha = this.myCursor.ch3.alpha = this.myCursor.ch4.alpha = 1;
+                     }
+                     if(this.xx > 1)
+                     {
+                        this.xx = 1;
+                     }
+                     this.myCursor.ch1.scaleX = this.myCursor.ch2.scaleX = this.myCursor.ch3.scaleX = this.myCursor.ch4.scaleX = this.myCursor.ch3.scaleY = this.myCursor.ch4.scaleY = this.xx * this.xx + 0.5;
                   }
                   else
                   {
                      this.myCursor.ch1.alpha = this.myCursor.ch2.alpha = this.myCursor.ch3.alpha = this.myCursor.ch4.alpha = 1;
+                     this.myCursor.ch1.scaleX = this.myCursor.ch2.scaleX = this.myCursor.ch3.scaleX = this.myCursor.ch4.scaleX = this.myCursor.ch3.scaleY = this.myCursor.ch4.scaleY = 0.5;
                   }
-                  if(this.xx > 1)
-                  {
-                     this.xx = 1;
-                  }
-                  this.myCursor.ch1.scaleX = this.myCursor.ch2.scaleX = this.myCursor.ch3.scaleX = this.myCursor.ch4.scaleX = this.myCursor.ch3.scaleY = this.myCursor.ch4.scaleY = this.xx * this.xx + 0.5;
                }
                if(Boolean(TOOLTIPS) && !this.ANONYMOUS_MODE)
                {
@@ -37498,9 +37891,9 @@ package pb2_re34_fla
          {
             this.str = "<font color=\'" + param2 + "\'>" + param1 + "</font>";
          }
+         this.ChatNewMsg(this.str);
          if(this.NONMUTE)
          {
-            this.ChatNewMsg(this.str);
             this.PlaySound_full(this.s_chat);
          }
       }
@@ -37864,7 +38257,7 @@ package pb2_re34_fla
          var myVariables:* = undefined;
          var exp_task_failed:* = undefined;
          var exp_task_done:* = undefined;
-         if(this.exp_busy)
+         if(this.exp_busy || this.proxySelection > 0)
          {
             return;
          }
@@ -38088,6 +38481,7 @@ package pb2_re34_fla
          var myVariables:URLVariables = null;
          var exp_task_failed:* = undefined;
          var exp_task_done:* = undefined;
+         var lowercaseLoginName:String = null;
          var html:String = null;
          var mc:* = param1;
          exp_task_failed = function(param1:IOErrorEvent):void
@@ -38143,7 +38537,7 @@ package pb2_re34_fla
             myMPlayerInfoLoader.removeEventListener(Event.COMPLETE,exp_task_done);
             myMPlayerInfoLoader.removeEventListener(IOErrorEvent.IO_ERROR,exp_task_failed);
          };
-         if(!this.MP_mode || this.player_info_busy || !mc.isplayer || !mc.visible || !mc.gui.visible || this.GUEST_ACCESS)
+         if(!this.MP_mode || this.player_info_busy || !mc.isplayer || !mc.visible || !mc.gui.visible || this.GUEST_ACCESS || this.proxySelection > 0)
          {
             return;
          }
@@ -38153,7 +38547,8 @@ package pb2_re34_fla
          }
          if(this.SHOW_EXP_BAR == 1 || this.SHOW_EXP_BAR == 2)
          {
-            this.MP_custom_events += ";cutag|" + this.MP_myid + "#" + mc.idd + "#" + mc.login_name;
+            lowercaseLoginName = mc.login_name.toLowerCase();
+            this.MP_custom_events += ";cutag|" + this.MP_myid + "#" + mc.idd + "#" + lowercaseLoginName;
          }
          if(mc === this.mens[this.MP_myid] && !this.MP_spectator && this.SP_OWN_EXP)
          {
@@ -39055,6 +39450,19 @@ package pb2_re34_fla
          this.credits_stop_frames = 30;
       }
       
+      public function UPDonMouseWheel(param1:MouseEvent) : void
+      {
+         this.winupdateinfo.title.scrollV -= param1.delta;
+         if(this.winupdateinfo.title.scrollV < 1)
+         {
+            this.winupdateinfo.title.scrollV = 1;
+         }
+         else if(this.winupdateinfo.title.scrollV > this.winupdateinfo.title.maxScrollV)
+         {
+            this.winupdateinfo.title.scrollV = this.winupdateinfo.title.maxScrollV;
+         }
+      }
+      
       public function MP_ReconnectToServer(param1:Boolean = false) : void
       {
          var prevent_auto_proceed:Boolean = param1;
@@ -39069,7 +39477,7 @@ package pb2_re34_fla
                {
                   auto_proceed = false;
                }
-            },100);
+            },1000);
          }
       }
       
@@ -39126,7 +39534,7 @@ package pb2_re34_fla
                if(!this.GUEST_ACCESS)
                {
                   this.MP_login_name = this.flogin.text;
-                  if(!this.login_warned && this.servers_ip[this.server_cur] != "194.28.175.6" && this.servers_ip[this.server_cur] != "127.0.0.1" && this.servers_ip[this.server_cur] != "vvvv.plazmaburst2.com" && this.servers_ip[this.server_cur] != "130.162.224.173" && this.fpassword.text.length != 32 && this.fpassword.text.length != 60)
+                  if(!this.login_warned && this.MP_SERVER_IP == this.MP_mainserver_ip && this.MP_SERVER_PORT == this.MP_mainserver_port)
                   {
                      this.login_warned = true;
                      this.errtxt.text = "FOR SAFETY, PLEASE VISIT \'\'Edit Profile\'\' PAGE AND USE \'\'PASSWORD FOR STANDALONE MULTIPLAYER ACCESS\'\'\nINSTEAD OF YOUR REAL PASSWORD WHEN CONNECTING TO SERVERS HOSTED BY COMMUNITY";
@@ -40614,17 +41022,12 @@ package pb2_re34_fla
       internal function frame1() : *
       {
          this.GAME_VERSION = "1.23";
-         this.GAME_VERSION_SIMPLE = "1.49";
-         try
-         {
-            fscommand("trapallkeys","true");
-         }
-         catch(e:*)
-         {
-         }
+         this.GAME_VERSION_SIMPLE = "1.53";
+         this.trapAllKeysEnabled = false;
+         this.setTrapAllKeys(true);
          SoundMixer.soundTransform = new SoundTransform(0,0);
          stop();
-         this.proper_scale_mode = StageScaleMode.EXACT_FIT;
+         this.proper_scale_mode = StageScaleMode.SHOW_ALL;
          this.proper_stage_align = "";
          stage.scaleMode = this.proper_scale_mode;
          stage.align = this.proper_stage_align;
@@ -40641,9 +41044,9 @@ package pb2_re34_fla
          this.myReportLoader = this.GetNewURLLoader();
          this.MP_server = "https://www.plazmaburst2.com/pb2/server.php";
          this.MP_alt_server = "https://ca.pb2legacy.ovh/server.php";
+         this.MP_exp_server = "https://www.plazmaburst2.com/exp.php";
          this.MP_mrate_server = "https://www.plazmaburst2.com/mrate.php";
          this.MP_screenshot_server = "https://www.plazmaburst2.com/mscreenshot.php";
-         this.MP_exp_server = "https://www.plazmaburst2.com/exp.php";
          this.MP_public_stat_server = "https://www.plazmaburst2.com/public_stat.php";
          try
          {
@@ -40830,6 +41233,7 @@ package pb2_re34_fla
       internal function frame2() : *
       {
          stop();
+         this.setTrapAllKeys(false);
          this.mh = "";
          this.serversList = new Array();
          this.map_quickpick.visible = false;
@@ -40844,6 +41248,8 @@ package pb2_re34_fla
          this.game_socket_passed = false;
          this.connectTime = 0;
          this.online_players = "";
+         this.MP_gamever = "await";
+         this.MP_mainserver_name = "Loading...";
          this.MP_mainserver_ip = "localhost";
          this.MP_mainserver_port = 10015;
          this.proxySelection = 0;
@@ -40884,11 +41290,23 @@ package pb2_re34_fla
          this.ui_bg = true;
          this.proxyTimeout = false;
          this.proxyServers = new Array();
+         this.custompage = false;
+         this.lastCursorX = 0;
+         this.lastCursorY = 0;
+         this.cursorSmoothFactor = 0.4;
+         this.isGameScaleSet = false;
+         this.forced_cursor = false;
+         this.cursor_selected = 0;
+         this.cursor_static = false;
+         this.chatHistory = [];
+         this.currentHistoryIndex = -1;
          this.SP_OWN_EXP = false;
          this.waters = new Array();
          this.bgs = new Array();
          this.FIX_GUN_DESYNCHRONIZATION = false;
          this.chat_bubble = new Array();
+         this.Experiment_Perf = false;
+         this.graphics_texture_front0_toggled = true;
          this.override_login_password = this.loaderInfo.parameters.l == undefined;
          this.def_login = this.loaderInfo.parameters.l;
          this.def_password = this.loaderInfo.parameters.p;
@@ -41056,7 +41474,6 @@ package pb2_re34_fla
          this.MP_socket.addEventListener(IOErrorEvent.IO_ERROR,this.MP_s_ioErrorHandler);
          this.MP_socket.addEventListener(SecurityErrorEvent.SECURITY_ERROR,this.MP_s_securityErrorHandler);
          this.MP_socket.addEventListener(ProgressEvent.SOCKET_DATA,this.MP_s_socketDataHandler);
-         this.MP_game_socket.timeout = 10;
          this.MP_game_socket.addEventListener(Event.CONNECT,this.MP_game_connectHandler);
          this.MP_game_socket.addEventListener(IOErrorEvent.IO_ERROR,this.MP_game_ioErrorHandler);
          this.MP_game_socket.addEventListener(SecurityErrorEvent.SECURITY_ERROR,this.MP_game_securityErrorHandler);
@@ -41135,9 +41552,9 @@ package pb2_re34_fla
          this.ALTCUR = true;
          this.CENSORESHIP = false;
          this.DISPLAY_CHAT = 2;
-         this.FX_VOLUME = 0.5;
-         this.MUSIC_VOLUME = 0.5;
-         this.CUSTOM_MUSIC_VOLUME = 0.5;
+         this.FX_VOLUME = 0.0833;
+         this.MUSIC_VOLUME = 0.0833;
+         this.CUSTOM_MUSIC_VOLUME = 0.0833;
          this.CUR_MUSIC_VOLUME = 0;
          this.MUSIC_COLDDOWN = 100;
          this.HQ = true;
@@ -41415,6 +41832,7 @@ package pb2_re34_fla
                   {
                      myCursor.visible = false;
                      myCursor.gotoAndPlay(1);
+                     Mouse.show();
                   }
                   else
                   {
@@ -41440,6 +41858,21 @@ package pb2_re34_fla
                   {
                      myCursor.visible = false;
                   }
+               }
+            }
+            else if(!momove)
+            {
+               if(ALTCUR)
+               {
+                  if(!myCursor.visible)
+                  {
+                     myCursor.visible = true;
+                     Mouse.hide();
+                  }
+               }
+               else if(!Mouse.visible)
+               {
+                  Mouse.show();
                }
             }
          });
@@ -42717,6 +43150,7 @@ package pb2_re34_fla
       internal function frame4() : *
       {
          stop();
+         this.setTrapAllKeys(true);
          stage.scaleMode = this.proper_scale_mode;
          stage.align = this.proper_stage_align;
          this.darkness.visible = true;
@@ -42851,6 +43285,7 @@ package pb2_re34_fla
                         if(m == 1)
                         {
                            UnloadMenuItems();
+                           custompage = true;
                            gotoAndStop("custom");
                         }
                         if(m == 2)
@@ -43088,6 +43523,7 @@ package pb2_re34_fla
          this.darkness.alpha = 0;
          this.mupd.visible = false;
          this.mupd.ttt.gotoAndStop(1);
+         this.setTrapAllKeys(true);
          stage.scaleMode = this.proper_scale_mode;
          stage.align = this.proper_stage_align;
          this.ResetVol();
@@ -43282,6 +43718,7 @@ package pb2_re34_fla
          this.darkness.alpha = 0;
          this.mupd.visible = false;
          this.mupd.ttt.gotoAndStop(1);
+         this.setTrapAllKeys(true);
          stage.scaleMode = this.proper_scale_mode;
          stage.align = this.proper_stage_align;
          this.ResetVol();
@@ -43729,6 +44166,7 @@ package pb2_re34_fla
             PlaySound_full(ss_info_act);
             SaveGame();
             stage.removeEventListener(KeyboardEvent.KEY_DOWN,k_down_space2);
+            custompage = false;
             gotoAndStop("custom");
          });
          this.cust_m.addEventListener(MouseEvent.MOUSE_OVER,function():*
@@ -43817,6 +44255,7 @@ package pb2_re34_fla
       {
          this.darkness.visible = false;
          this.darkness.alpha = 0;
+         this.setTrapAllKeys(true);
          this.mupd.visible = false;
          this.mupd.ttt.gotoAndStop(1);
          this.ResetVol();
@@ -43909,6 +44348,7 @@ package pb2_re34_fla
       {
          this.darkness.visible = false;
          this.darkness.alpha = 0;
+         this.setTrapAllKeys(true);
          this.mupd.visible = false;
          this.mupd.ttt.gotoAndStop(1);
          this.ResetVol();
@@ -43971,6 +44411,7 @@ package pb2_re34_fla
       {
          this.darkness.visible = false;
          this.darkness.alpha = 0;
+         this.setTrapAllKeys(true);
          this.mupd.visible = false;
          this.mupd.ttt.gotoAndStop(1);
          stage.scaleMode = this.proper_scale_mode;
@@ -44054,6 +44495,7 @@ package pb2_re34_fla
       {
          this.mupd.visible = false;
          this.mupd.ttt.gotoAndStop(1);
+         this.setTrapAllKeys(true);
          this.nologin_cancel.addEventListener(MouseEvent.CLICK,function():*
          {
             PlaySound_full(ss_info_act);
@@ -44103,8 +44545,48 @@ package pb2_re34_fla
             gotoAndStop("nologinform");
             throw new Error();
          }
+         this.setTrapAllKeys(false);
+         this.gameversion.text = "Game Version:" + this.GAME_VERSION_SIMPLE;
          this.darkness.visible = false;
          this.darkness.alpha = 0;
+         this.ifupdated.visible = false;
+         if(this.GAME_VERSION_SIMPLE == this.MP_gamever || this.MP_gamever == "await")
+         {
+            this.ifupdated.visible = false;
+         }
+         else
+         {
+            this.ifupdated.visible = true;
+         }
+         this.winupdateinfo.visible = false;
+         this.winupdateinfo.title.htmlText = "<font color=\'#00FFFF\' size=\'16\'><b>This Version Released on 2025 / 03 / 24</b></font>\n" + "\n" + "<font color=\'#7CFC00\'>Game version: Plazma Burst 2 1.53</font>\n" + "\n" + "<font color=\'#00BFFF\'><b>Update Log:</b></font>\n" + "\n" + "<font color=\'#FFD700\'>I. Game & Multiplayer</font>  \n" + "<font color=\'#ADFF2F\'><i>Commands</i></font>  \n" + "<font color=\'#FFFFFF\'>1. Match Owner/Moderator/Event Staff</font>  \n" + "   <font color=\'#AAAAAA\'>1.1</font> <font color=\'#FFA500\'>-admin.restart</font>: restart the current round  \n" + "<font color=\'#FFFFFF\'>2. Event Staff/Moderator</font>  \n" + "   <font color=\'#AAAAAA\'>2.1</font> <font color=\'#FFA500\'>-admin.pause</font>: Pause the current round <font color=\'#888888\'>(duration: 10 minutes)</font>  \n" + "   <font color=\'#AAAAAA\'>2.2</font> <font color=\'#FFA500\'>-admin.resume</font>: Resume the current round <font color=\'#888888\'>(new round starts after 10 seconds)</font>  \n" + "   <font color=\'#AAAAAA\'>2.3</font> <font color=\'#FFA500\'>-admin.sc</font>: Display team IDs and scores in the current room  \n" + "   <font color=\'#AAAAAA\'>2.4</font> <font color=\'#FFA500\'>-admin.set [team ID] [score]</font>: Modify the score of the specified team  \n" + "\n" + "<font color=\'#FFD700\'>II. Spectator Mode Improvements</font>  \n" + "<font color=\'#ADFF2F\'><i>Enhanced Features</i></font>  \n" + "<font color=\'#AAAAAA\'>1.</font> Server commands are now supported in Spectator mode  \n" + "<font color=\'#AAAAAA\'>2.</font> Added cursor tracking for the observed player with optimized smoothing  \n" + "<font color=\'#AAAAAA\'>3.</font> Pressing directional keys activates free-view mode  \n" + "<font color=\'#AAAAAA\'>4.</font> Observed player is locked to the center of the screen  \n" + "<font color=\'#AAAAAA\'>5.</font> Fixed Zoom scaling bugs in advanced Spectator mode <font color=\'#888888\'>(Event Staff/Mod permission)</font>  \n" + "<font color=\'#AAAAAA\'>6.</font> Default spectator view is set to 50% Zoom, dynamically adjusted based on in-game field of view  \n" + "\n" + "<font color=\'#FFD700\'>III. Gameplay Optimization</font>  \n" + "<font color=\'#AAAAAA\'>1.</font> Improved synchronization issues  \n" + "<font color=\'#AAAAAA\'>2.</font> Enhanced skeletal positioning system  \n" + "\n" + "<font color=\'#FFD700\'>IV. Dedicated Tournament Server: Plazma League</font>  \n" + "<font color=\'#ADFF2F\'><i>Server Features</i></font>  \n" + "<font color=\'#AAAAAA\'>1.</font> Designed for tournaments, events, and advanced players, offering faster connection speeds and stability  \n" + "<font color=\'#AAAAAA\'>2.</font> No verification through the official website required  \n" + "<font color=\'#AAAAAA\'>3.</font> Server skins are synchronized with the official website account skins  \n" + "\n" + "<font color=\'#ADFF2F\'><i>Access Control</i></font>  \n" + "<font color=\'#AAAAAA\'>1.</font> Supports login with any account, but registered accounts require a password  \n" + "<font color=\'#AAAAAA\'>2.</font> Only registered players can access the following features:  \n" + "   <font color=\'#FFA500\'>2.1</font> Create matches  \n" + "   <font color=\'#FFA500\'>2.2</font> Join the matches  \n" + "   <font color=\'#FFA500\'>2.3</font> Use Lobbychat  \n" + "<font color=\'#AAAAAA\'>3.</font> Regular players are limited to Spectator mode  \n" + "\n" + "<font color=\'#FF6347\'>Note: Detailed registration requirements will be announced in a follow-up notice.</font>\n" + "\n\n\n" + "<font color=\'#00FFFF\'><b>Update information from previous versions:</b></font> \n\n" + "<font color=\'#FFFF00\'>1.52.2 Update info:</font>\n" + "<font color=\'#AAAAAA\'>1.</font> You can quickly view the messages you\'ve sent by using the up and down arrows in the chat input box. The history of messages sent by you will be automatically refreshed each time you join a match.\n" + "<font color=\'#AAAAAA\'>2.</font> The maximum decoration limit of the map has been changed to 2000.\n" + "<font color=\'#AAAAAA\'>3.</font> The [dead] death tag has been moved to the front of the username.\n" + "<font color=\'#AAAAAA\'>4.</font> Fixed tag display errors. \n\n\n\n" + "<font color=\'#FFFF00\'>1.52.1 Update info:</font>\n" + "<font color=\'#7CFC00\'>Game & Multiplayer</font>\n" + "- The in-game text input box/chat box now supports keyboard shortcuts for copy, paste, select all, etc. <font color=\'#888888\'>- Updated in 2025.02.23</font> \n\n\n\n" + "<font color=\'#FFFF00\'>1.52 Update info:</font>\n" + "<font color=\'#7CFC00\'>Interface:</font>\n" + "- Added update info in game\n\n" + "<font color=\'#7CFC00\'>Game & Multiplayer</font>\n" + "- Fixed the display issue with decorative text.\n" + "- Fixed the issue where PB2 map triggers would not work in the absence of a sound card driver.\n" + "- Added the command <font color=\'#FFA500\'>-fps</font>, example <font color=\'#FFA500\'>-fps 37</font> <font color=\'#888888\'>(Please note, the number should be within the range of 20-60)</font>.\n" + "\n" + "<font color=\'#FFD700\'>Triggers | Contributor Update : PB Dman</font>\n" + "\n" + "<font color=\'#ADFF2F\'><i>Trigger Commands</i></font>\n" + "<font color=\'#FFFFFF\'>Change the number of hit points of Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>to variable</font> <font color=\'#FFA500\'>\'B\'</font> <font color=\'#888888\'>percents</font>\n" + "<font color=\'#FFFFFF\'>Kill all Characters at Region</font> <font color=\'#FFA500\'>\'B\'</font> <font color=\'#FFFFFF\'>which are not allied to Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font>\n" + "<font color=\'#FFFFFF\'>Set current hit points of Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>to value of variable</font> <font color=\'#FFA500\'>\'B\'</font> <font color=\'#888888\'>(not set points of each limb)</font>\n" + "<font color=\'#FFFFFF\'>Clone Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>and spawn it in the centre of Region</font> <font color=\'#FFA500\'>\'B\'</font>\n" + "<font color=\'#FFFFFF\'>Clone Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>and spawn it in random place of Region</font> <font color=\'#FFA500\'>\'B\'</font>\n" + "<font color=\'#FFFFFF\'>Force all enemies of Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>who located in region</font> <font color=\'#FFA500\'>\'B\'</font> <font color=\'#FFFFFF\'>hunt for Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font>\n" + "<font color=\'#FFFFFF\'>Set</font> <font color=\'#FFA500\'>\'AI Behavior\'</font> <font color=\'#FFFFFF\'>parameter of computer-controlled Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>to value</font> <font color=\'#FFA500\'>\'B\'</font>\n" + "<font color=\'#FFFFFF\'>Change Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>nickname to variable</font> <font color=\'#FFA500\'>\'B\'</font>\n" + "<font color=\'#FFFFFF\'>Force Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>to drop all weapons,</font> <font color=\'#888888\'>string</font>\n" + "<font color=\'#FFFFFF\'>Multiply Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>speed by variable</font> <font color=\'#FFA500\'>\'B\'</font>\n" + "<font color=\'#FFFFFF\'>Change Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>mobility factor to variable</font> <font color=\'#FFA500\'>\'B\'</font>\n" + "<font color=\'#FFFFFF\'>Change Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>armor type to value</font> <font color=\'#FFA500\'>\'B\'</font>\n" + "<font color=\'#FFFFFF\'>Change blood color of Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>to HEX color</font> <font color=\'#FFA500\'>\'B\'</font>\n" + "<font color=\'#FFFFFF\'>Force Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>to look at random point in Region</font> <font color=\'#FFA500\'>\'B\'</font>\n" + "<font color=\'#FFFFFF\'>Force Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>to hunt Character slot-value variable</font> <font color=\'#FFA500\'>\'B\'</font>\n" + "<font color=\'#FFFFFF\'>Damage Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>head hitpoints by variable</font> <font color=\'#FFA500\'>\'B\'</font>\n" + "<font color=\'#FFFFFF\'>Damage Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>arms hitpoints by variable</font> <font color=\'#FFA500\'>\'B\'</font>\n" + "<font color=\'#FFFFFF\'>Damage Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>body hitpoints by variable</font> <font color=\'#FFA500\'>\'B\'</font>\n" + "<font color=\'#FFFFFF\'>Damage Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>legs hitpoints by variable</font> <font color=\'#FFA500\'>\'B\'</font>\n" + "<font color=\'#FFFFFF\'>Save inventory info of Character slot-value variable</font> <font color=\'#FFA500\'>\'B\'</font> <font color=\'#FFFFFF\'>to variable</font> <font color=\'#FFA500\'>\'A\'</font>\n" + "<font color=\'#FFFFFF\'>Spawn all weapons stored in variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>at position of Character slot-value variable</font> <font color=\'#FFA500\'>\'B\'</font>\n" + "<font color=\'#FFFFFF\'>Set Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>scale to variable</font> <font color=\'#FFA500\'>\'B\'</font>\n" + "<font color=\'#FFFFFF\'>Heal Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>by variable</font> <font color=\'#FFA500\'>\'B\'</font>\n" + "<font color=\'#FFFFFF\'>Set intensity of entity pushing force for Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>to variable</font> <font color=\'#FFA500\'>\'B\'</font> <font color=\'#888888\'>(default 0)</font>\n" + "<font color=\'#FFFFFF\'>Set radius of entity pushing force for Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>to variable</font> <font color=\'#FFA500\'>\'B\'</font>\n" + "<font color=\'#FFFFFF\'>Set Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>voice preset to</font> <font color=\'#FFA500\'>\'B\'</font><font color=\'#FFFFFF\'>,</font> <font color=\'#888888\'>string</font>\n" + "<font color=\'#FFFFFF\'>Apply damage-over-time-effect to Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>with power</font> <font color=\'#FFA500\'>\'B\'</font> <font color=\'#FFFFFF\'>and duration</font> <font color=\'#FFA500\'>\'B\'</font> <font color=\'#888888\'>(separated by commas)</font>\n" + "<font color=\'#FFFFFF\'>Remove all effects from Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font><font color=\'#FFFFFF\'>,</font> <font color=\'#888888\'>string</font>\n" + "<font color=\'#FFA500\'>0;</font> <font color=\'#FFFFFF\'>Spawn damage particles of Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>at the center of Region</font> <font color=\'#FFA500\'>\'B\'</font>\n" + "<font color=\'#FFFFFF\'>Set jump multiplier for Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>to variable</font> <font color=\'#FFA500\'>\'B\'</font>\n" + "<font color=\'#FFFFFF\'>Set Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>active weapon to Gun</font> <font color=\'#FFA500\'>\'B\'</font>\n" + "<font color=\'#FFFFFF\'>Make Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>drop weapon at current slot,</font> <font color=\'#888888\'>string</font>\n" + "<font color=\'#FFFFFF\'>Set variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>to 1 if Character slot-value variable</font> <font color=\'#FFA500\'>\'B\'</font> <font color=\'#FFFFFF\'>is dying</font>\n" + "<font color=\'#FFFFFF\'>Make Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>unhittable,</font> <font color=\'#888888\'>string</font>\n" + "<font color=\'#FFFFFF\'>Make Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>hittable,</font> <font color=\'#888888\'>string</font>\n" + "<font color=\'#FFFFFF\'>Disallow weapon drop for Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font><font color=\'#FFFFFF\'>,</font> <font color=\'#888888\'>string</font>\n" + "<font color=\'#FFFFFF\'>Allow weapon drop for Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font><font color=\'#FFFFFF\'>,</font> <font color=\'#888888\'>string</font>\n" + "<font color=\'#FFFFFF\'>Set disabling of Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>psi swords to parameter</font> <font color=\'#FFA500\'>\'B\'</font>\n" + "<font color=\'#FFFFFF\'>Show text bubble above Character slot-value variable</font> <font color=\'#FFA500\'>\'B\'</font> <font color=\'#FFFFFF\'>with text</font> <font color=\'#FFA500\'>\'A\'</font>\n" + "<font color=\'#FFFFFF\'>Set Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>active weapon to slot</font> <font color=\'#FFA500\'>\'B\'</font>\n" + "<font color=\'#FFFFFF\'>Set variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>to active weapon of Character slot-value variable</font> <font color=\'#FFA500\'>\'B\'</font>\n" + "<font color=\'#FFFFFF\'>Make Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>drop Gun</font> <font color=\'#FFA500\'>\'B\'</font>\n" + "<font color=\'#FFFFFF\'>Change Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>sword life to variable</font> <font color=\'#FFA500\'>\'B\'</font>\n" + "<font color=\'#FFFFFF\'>Set variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>to active gun model of Character slot-value variable</font> <font color=\'#FFA500\'>\'B\'</font>\n" + "<font color=\'#FFFFFF\'>Move Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>to random place in Region</font> <font color=\'#FFA500\'>\'B\'</font>\n" + "<font color=\'#FFFFFF\'>Teleport Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>to Region</font> <font color=\'#FFA500\'>\'B\'</font> <font color=\'#FFFFFF\'>and invert speed by X axis</font> <font color=\'#888888\'>(used to avoid loop teleportation)</font>\n" + "<font color=\'#FFFFFF\'>Teleport Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>to Region</font> <font color=\'#FFA500\'>\'B\'</font>\n" + "<font color=\'#FFFFFF\'>Silently teleport Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>to Region</font> <font color=\'#FFA500\'>\'B\'</font>\n";
+         this.winupdateinfo.title.addEventListener(MouseEvent.MOUSE_WHEEL,this.UPDonMouseWheel);
+         this.updateinfo.addEventListener(MouseEvent.CLICK,function():*
+         {
+            PlaySound_full(ss_info_act);
+            winupdateinfo.visible = true;
+         });
+         this.updateinfo.addEventListener(MouseEvent.MOUSE_OVER,function():*
+         {
+            PlaySound_full(ss_info);
+         });
+         this.updateinfo.addEventListener(MouseEvent.MOUSE_DOWN,function():*
+         {
+            PlaySound_full(ss_info_off);
+         });
+         this.winupdateinfo.b_close2.addEventListener(MouseEvent.CLICK,function():*
+         {
+            PlaySound_full(ss_info_act);
+            winupdateinfo.visible = false;
+         });
+         this.winupdateinfo.b_close2.addEventListener(MouseEvent.MOUSE_OVER,function():*
+         {
+            PlaySound_full(ss_info);
+         });
+         this.winupdateinfo.b_close2.addEventListener(MouseEvent.MOUSE_DOWN,function():*
+         {
+            PlaySound_full(ss_info_off);
+         });
          this.mupd.visible = false;
          this.mupd.ttt.gotoAndStop(1);
          this.listVisible = false;
@@ -44141,7 +44623,6 @@ package pb2_re34_fla
                      MP_socket.close();
                      setTimeout(function():*
                      {
-                        msgtxt.text = "Connecting..";
                         Security.loadPolicyFile("xmlsocket://" + MP_SERVER_IP + ":" + MP_SERVER_PORT);
                         MP_socket.connect(MP_SERVER_IP,MP_SERVER_PORT);
                         auto_proceed = true;
@@ -44428,6 +44909,7 @@ package pb2_re34_fla
          this.UpdateGravitatorVol();
          this.darkness.visible = false;
          this.darkness.alpha = 0;
+         this.setTrapAllKeys(true);
          this.mupd.visible = false;
          this.mupd.ttt.gotoAndStop(1);
          this.ResetVol();
@@ -44460,6 +44942,7 @@ package pb2_re34_fla
          this.UpdateGravitatorVol();
          this.darkness.visible = false;
          this.darkness.alpha = 0;
+         this.setTrapAllKeys(true);
          this.mupd.visible = false;
          this.mupd.ttt.gotoAndStop(1);
          this.ResetVol();
@@ -44627,13 +45110,13 @@ package pb2_re34_fla
             dch_2.gotoAndStop(1);
             dch_1.gotoAndStop(1);
          });
-         this.v_1.vv.x = (this.FX_VOLUME - 1) * 104;
-         this.m_1.vv.x = (this.MUSIC_VOLUME - 1) * 104;
-         this.m2_1.vv.x = (this.CUSTOM_MUSIC_VOLUME - 1) * 104;
+         this.v_1.vv.x = (this.FX_VOLUME * 6 - 1) * 104;
+         this.m_1.vv.x = (this.MUSIC_VOLUME * 6 - 1) * 104;
+         this.m2_1.vv.x = (this.CUSTOM_MUSIC_VOLUME * 6 - 1) * 104;
          this.v_1.addEventListener(MouseEvent.MOUSE_DOWN,function():*
          {
             v_1.vv.x = mouseX - (v_1.x - 36.3) - 104;
-            FX_VOLUME = Math.round(Math.max(Math.min((mouseX - (v_1.x - 36.3)) / 104,1),0) * 100) / 100;
+            FX_VOLUME = Math.round(Math.max(Math.min((mouseX - (v_1.x - 36.3)) / 104,1),0) * 100) / 100 / 6;
             vol = new SoundTransform(FX_VOLUME);
             PlaySound_full(s_test_sound);
             if(FX_VOLUME > 0)
@@ -44648,7 +45131,7 @@ package pb2_re34_fla
          this.m_1.addEventListener(MouseEvent.MOUSE_DOWN,function():*
          {
             m_1.vv.x = mouseX - (m_1.x - 36.3) - 104;
-            MUSIC_VOLUME = Math.round(Math.max(Math.min((mouseX - (m_1.x - 36.3)) / 104,1),0) * 100) / 100;
+            MUSIC_VOLUME = Math.round(Math.max(Math.min((mouseX - (m_1.x - 36.3)) / 104,1),0) * 100) / 100 / 6;
             vol2 = new SoundTransform(MUSIC_VOLUME);
             UpdateGravitatorVol();
             if(MUSIC_VOLUME > 0)
@@ -44663,7 +45146,7 @@ package pb2_re34_fla
          this.m2_1.addEventListener(MouseEvent.MOUSE_DOWN,function():*
          {
             m2_1.vv.x = mouseX - (m2_1.x - 36.3) - 104;
-            CUSTOM_MUSIC_VOLUME = Math.round(Math.max(Math.min((mouseX - (m2_1.x - 36.3)) / 104,1),0) * 100) / 100;
+            CUSTOM_MUSIC_VOLUME = Math.round(Math.max(Math.min((mouseX - (m2_1.x - 36.3)) / 104,1),0) * 100) / 100 / 6;
             vol2Custom = new SoundTransform(CUSTOM_MUSIC_VOLUME);
             UpdateGravitatorVol();
             if(CUSTOM_MUSIC_VOLUME > 0)
@@ -45053,22 +45536,22 @@ package pb2_re34_fla
          });
          if(this.OVERSCROLL)
          {
-            this.os_1.gotoAndStop(1);
+            this.os_1.gotoAndStop(2);
          }
          else
          {
-            this.os_1.gotoAndStop(2);
+            this.os_1.gotoAndStop(1);
          }
          this.os_1.addEventListener(MouseEvent.CLICK,function(param1:MouseEvent):*
          {
             OVERSCROLL = !OVERSCROLL;
             if(OVERSCROLL)
             {
-               os_1.gotoAndStop(1);
+               os_1.gotoAndStop(2);
             }
             else
             {
-               os_1.gotoAndStop(2);
+               os_1.gotoAndStop(1);
             }
          });
          if(this.RECONNECT_ON_LOST_CONNECTION)
@@ -45238,6 +45721,7 @@ package pb2_re34_fla
       {
          this.darkness.visible = false;
          this.darkness.alpha = 0;
+         this.setTrapAllKeys(true);
          this.mupd.visible = false;
          this.mupd.ttt.gotoAndStop(1);
          this.ResetVol();
@@ -45279,6 +45763,7 @@ package pb2_re34_fla
          {
             gotoAndStop("main");
          }
+         this.setTrapAllKeys(false);
          this.darkness.visible = false;
          this.darkness.alpha = 0;
          this.ggg.black1v1.visible = false;
@@ -46270,6 +46755,7 @@ package pb2_re34_fla
       {
          this.darkness.visible = false;
          this.darkness.alpha = 0;
+         this.setTrapAllKeys(true);
          this.mupd.visible = false;
          this.mupd.ttt.gotoAndStop(1);
          this.ResetVol();
@@ -46383,8 +46869,10 @@ package pb2_re34_fla
       
       internal function frame17() : *
       {
+         this.resetChatHistory();
          stage.scaleMode = this.proper_scale_mode;
          stage.align = this.proper_stage_align;
+         this.setTrapAllKeys(true);
          this.darkness.visible = false;
          this.darkness.alpha = 0;
          this.mupd.visible = false;
@@ -46401,6 +46889,7 @@ package pb2_re34_fla
       
       internal function frame18() : *
       {
+         this.setTrapAllKeys(true);
          try
          {
             this.kedumb();
@@ -46417,6 +46906,13 @@ package pb2_re34_fla
          {
          }
          this.lobbywindow.chatinput_glow.gotoAndStop(1);
+         this.lobbywindow.chatmessages.htmlText = this.lobby_chat_log;
+         if(this.lobbywindow.chatmessages.numLines > 13)
+         {
+            this.lobbywindow.chatmessages.scrollV = this.lobbywindow.chatmessages.numLines;
+         }
+         this.lobbywindow.chatinput.multiline = false;
+         this.lobbywindow.onlinelist.htmlText = "";
          this.vc_fresh = true;
          this.KINETIC_MODULE_ENABLED = !this.MP_mode;
          this.MP_let_alive_players_hear_dead = true;
@@ -46445,6 +46941,10 @@ package pb2_re34_fla
          this.BOOST_HIGH_PHYSICS = this.MP_mode && this.MP_giveguns ? 2.8 : 1;
          this.BOOST_LOW_PHYSICS = 1;
          this.FIX_GUN_DESYNCHRONIZATION = false;
+         if(this.MP_giveguns)
+         {
+            this.FIX_GUN_DESYNCHRONIZATION = true;
+         }
          this.custom_songs = new Vector.<Object>();
          this.custom_images = new Vector.<Object>();
          this.temp_keep_dmg_belows = new Vector.<Object>();
@@ -46475,13 +46975,6 @@ package pb2_re34_fla
          this.mupd.ttt.gotoAndStop(1);
          this.new_active.visible = false;
          this.new_active.gotoAndStop(1);
-         this.lobbywindow.chatmessages.htmlText = this.lobby_chat_log;
-         if(this.lobbywindow.chatmessages.numLines > 13)
-         {
-            this.lobbywindow.chatmessages.scrollV = this.lobbywindow.chatmessages.numLines;
-         }
-         this.lobbywindow.chatinput.multiline = false;
-         this.lobbywindow.onlinelist.htmlText = "";
          this.PLAZMA_GAME = true;
          this.NOBASE = false;
          this.MP_startbarrels = new Array();
@@ -46758,7 +47251,7 @@ package pb2_re34_fla
          }
          else if(!this.HQ && this.MQ)
          {
-            stage.quality = "HIGH";
+            stage.quality = "MEDIUM";
          }
          else
          {
@@ -46825,6 +47318,12 @@ package pb2_re34_fla
                darkness.alpha = 1;
                LEVEL_END_FORCE = "exit";
                gamemenu.visible = false;
+               if(myCursor.visible)
+               {
+                  Mouse.hide();
+               }
+               setTrapAllKeys(true);
+               isGameScaleSet = false;
             }
             else
             {
@@ -46842,6 +47341,7 @@ package pb2_re34_fla
                   gotoAndStop("menu");
                }
             }
+            resetChatHistory();
             VarChangePreventEnd();
          });
          this.gamemenu.b_exit.addEventListener(MouseEvent.MOUSE_OVER,function():*
@@ -46879,6 +47379,11 @@ package pb2_re34_fla
                }
             }
             gamemenu.visible = false;
+            if(myCursor.visible)
+            {
+               Mouse.hide();
+            }
+            setTrapAllKeys(true);
          });
          this.conmenu.visible = false;
          this.conmenu_set.visible = false;
@@ -47035,13 +47540,13 @@ package pb2_re34_fla
             conmenu_set.dch_2.gotoAndStop(1);
             conmenu_set.dch_1.gotoAndStop(1);
          });
-         this.conmenu_set.v_1.vv.x = (this.FX_VOLUME - 1) * 104;
-         this.conmenu_set.m_1.vv.x = (this.MUSIC_VOLUME - 1) * 104;
-         this.conmenu_set.m2_1.vv.x = (this.CUSTOM_MUSIC_VOLUME - 1) * 104;
+         this.conmenu_set.v_1.vv.x = (this.FX_VOLUME * 6 - 1) * 104;
+         this.conmenu_set.m_1.vv.x = (this.MUSIC_VOLUME * 6 - 1) * 104;
+         this.conmenu_set.m2_1.vv.x = (this.CUSTOM_MUSIC_VOLUME * 6 - 1) * 104;
          this.conmenu_set.v_1.addEventListener(MouseEvent.MOUSE_DOWN,function():*
          {
             conmenu_set.v_1.vv.x = mouseX - (conmenu_set.v_1.x - 36.3) - 104;
-            FX_VOLUME = Math.round(Math.max(Math.min((mouseX - (conmenu_set.v_1.x - 36.3)) / 104,1),0) * 100) / 100;
+            FX_VOLUME = Math.round(Math.max(Math.min((mouseX - (conmenu_set.v_1.x - 36.3)) / 104,1),0) * 100) / 100 / 6;
             vol = new SoundTransform(FX_VOLUME);
             PlaySound_full(s_test_sound);
             if(FX_VOLUME > 0)
@@ -47056,7 +47561,7 @@ package pb2_re34_fla
          this.conmenu_set.m_1.addEventListener(MouseEvent.MOUSE_DOWN,function():*
          {
             conmenu_set.m_1.vv.x = mouseX - (conmenu_set.m_1.x - 36.3) - 104;
-            MUSIC_VOLUME = Math.round(Math.max(Math.min((mouseX - (conmenu_set.m_1.x - 36.3)) / 104,1),0) * 100) / 100;
+            MUSIC_VOLUME = Math.round(Math.max(Math.min((mouseX - (conmenu_set.m_1.x - 36.3)) / 104,1),0) * 100) / 100 / 6;
             vol2 = new SoundTransform(MUSIC_VOLUME);
             UpdateGravitatorVol();
             if(MUSIC_VOLUME > 0)
@@ -47072,7 +47577,7 @@ package pb2_re34_fla
          this.conmenu_set.m2_1.addEventListener(MouseEvent.MOUSE_DOWN,function():*
          {
             conmenu_set.m2_1.vv.x = mouseX - (conmenu_set.m2_1.x - 36.3) - 104;
-            CUSTOM_MUSIC_VOLUME = Math.round(Math.max(Math.min((mouseX - (conmenu_set.m2_1.x - 36.3)) / 104,1),0) * 100) / 100;
+            CUSTOM_MUSIC_VOLUME = Math.round(Math.max(Math.min((mouseX - (conmenu_set.m2_1.x - 36.3)) / 104,1),0) * 100) / 100 / 6;
             vol2Custom = new SoundTransform(CUSTOM_MUSIC_VOLUME);
             UpdateGravitatorVol();
             if(CUSTOM_MUSIC_VOLUME > 0)
@@ -47180,6 +47685,11 @@ package pb2_re34_fla
                LEVEL_END_FORCE = "restart";
             }
             gamemenu.visible = false;
+            if(myCursor.visible)
+            {
+               Mouse.hide();
+            }
+            setTrapAllKeys(true);
             VarChangePreventEnd();
          });
          this.vol.volume = this.FX_VOLUME;
@@ -47729,22 +48239,22 @@ package pb2_re34_fla
          });
          if(this.OVERSCROLL)
          {
-            this.conmenu_set.os_1.gotoAndStop(1);
+            this.conmenu_set.os_1.gotoAndStop(2);
          }
          else
          {
-            this.conmenu_set.os_1.gotoAndStop(2);
+            this.conmenu_set.os_1.gotoAndStop(1);
          }
          this.conmenu_set.os_1.addEventListener(MouseEvent.CLICK,function(param1:MouseEvent):*
          {
             OVERSCROLL = !OVERSCROLL;
             if(OVERSCROLL)
             {
-               conmenu_set.os_1.gotoAndStop(1);
+               conmenu_set.os_1.gotoAndStop(2);
             }
             else
             {
-               conmenu_set.os_1.gotoAndStop(2);
+               conmenu_set.os_1.gotoAndStop(1);
             }
          });
          if(this.RECONNECT_ON_LOST_CONNECTION)
@@ -47970,6 +48480,7 @@ package pb2_re34_fla
       internal function frame20() : *
       {
          stop();
+         this.setTrapAllKeys(true);
          this.darkness.visible = false;
          this.darkness.alpha = 0;
          this.ResetVol();
@@ -48194,6 +48705,7 @@ package pb2_re34_fla
       internal function frame21() : *
       {
          stop();
+         this.setTrapAllKeys(false);
          this.darkness.visible = false;
          this.darkness.alpha = 0;
          this.ResetVol();
@@ -48246,7 +48758,14 @@ package pb2_re34_fla
          this.cmap_canc.addEventListener(MouseEvent.CLICK,function():*
          {
             PlaySound_full(ss_info_act);
-            gotoAndStop("campaign");
+            if(!custompage)
+            {
+               gotoAndStop("campaign");
+            }
+            else
+            {
+               gotoAndStop("menu");
+            }
          });
          this.cmap_canc.addEventListener(MouseEvent.MOUSE_OVER,function():*
          {
@@ -48279,6 +48798,7 @@ package pb2_re34_fla
          this.ResetVol();
          this.UpdateGravitatorVol();
          stage.quality = "HIGH";
+         this.setTrapAllKeys(true);
          this.FUN_TIME_SPEND = 0;
          this.i4 = 0;
          this.achive_obj = new Array();
@@ -48413,6 +48933,7 @@ package pb2_re34_fla
          this.darkness.alpha = 0;
          this.ResetVol();
          stage.quality = "HIGH";
+         this.setTrapAllKeys(true);
          if(this.ALTCUR)
          {
             Mouse.hide();
@@ -48448,6 +48969,7 @@ package pb2_re34_fla
       
       internal function frame24() : *
       {
+         this.setTrapAllKeys(false);
          this.test = this.ProduceSaveString(false);
          if(this.test != this.decode_game_state(this.encode_game_state(this.test)))
          {

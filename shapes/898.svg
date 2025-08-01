@@ -18,7 +18,7 @@
     <path d="M-2.2 5.1 L-1.05 5.35" ffdec:has-small-stroke="true" ffdec:original-stroke-width="0.95" fill="none" stroke="#2a312a" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.0"/>
   </g>
   <defs>
-    <radialGradient cx="0" cy="0" gradientTransform="matrix(0.0067, 0.0018, -0.0019, 0.0069, -0.95, 1.75)" gradientUnits="userSpaceOnUse" id="gradient0" r="819.2" spreadMethod="pad">
+    <radialGradient cx="0" cy="0" gradientTransform="matrix(0.0067, 0.0018, -0.0019, 0.0069, -0.9, 1.7)" gradientUnits="userSpaceOnUse" id="gradient0" r="819.2" spreadMethod="pad">
       <stop offset="0.0" stop-color="#485148"/>
       <stop offset="1.0" stop-color="#3c423c"/>
     </radialGradient>

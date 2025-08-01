@@ -1,1 +1,1 @@
-YES
+%HERO_NAME%'s equipment

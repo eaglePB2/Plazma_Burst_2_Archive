@@ -9,7 +9,7 @@
     <path d="M-5.15 6.3 L-3.25 9.2 Q-2.75 10.05 -0.95 10.7 L-0.55 10.75" fill="none" stroke="#1b1616" stroke-linecap="round" stroke-linejoin="miter-clip" stroke-miterlimit="15.12109375" stroke-opacity="0.38039216" stroke-width="1.0"/>
   </g>
   <defs>
-    <radialGradient cx="0" cy="0" gradientTransform="matrix(0.0065, 3.0E-4, -7.0E-4, 0.0157, -2.4, 6.0)" gradientUnits="userSpaceOnUse" id="gradient0" r="819.2" spreadMethod="pad">
+    <radialGradient cx="0" cy="0" gradientTransform="matrix(0.0065, 3.0E-4, -7.0E-4, 0.0157, -2.35, 6.0)" gradientUnits="userSpaceOnUse" id="gradient0" r="819.2" spreadMethod="pad">
       <stop offset="0.0" stop-color="#261e1e"/>
       <stop offset="1.0" stop-color="#444242"/>
     </radialGradient>

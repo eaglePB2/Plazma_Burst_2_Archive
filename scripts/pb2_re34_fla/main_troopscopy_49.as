@@ -26,7 +26,7 @@ package pb2_re34_fla
    use namespace namespace8;
    use namespace namespace9;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol3493")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol3539")]
    public dynamic class main_troopscopy_49 extends MovieClip
    {
       

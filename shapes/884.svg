@@ -23,7 +23,7 @@
     <path d="M-5.05 6.55 L-3.95 7.0" fill="none" stroke="#0f0f0f" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.0"/>
     <path d="M-5.85 8.35 L-4.75 8.8" fill="none" stroke="#0f0f0f" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.0"/>
     <path d="M2.7 -3.1 L1.95 -2.45 2.5 -0.6 3.15 0.0 3.3 1.65 2.45 2.1 2.55 3.85 1.6 4.85" fill="none" stroke="#252525" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.0"/>
-    <path d="M-0.65 -2.3 L-0.3 -2.0 M-1.55 -2.6 L-0.25 -2.6" fill="none" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.0"/>
+    <path d="M-1.55 -2.6 L-0.25 -2.6 M-0.65 -2.3 L-0.3 -2.0" fill="none" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.0"/>
     <path d="M1.45 5.1 L-4.15 2.45" fill="none" stroke="#0f0f0f" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.0"/>
   </g>
   <defs>
@@ -32,7 +32,7 @@
       <stop offset="0.4588235294117647" stop-color="#d8d8d8"/>
       <stop offset="1.0" stop-color="#363636"/>
     </linearGradient>
-    <radialGradient cx="0" cy="0" gradientTransform="matrix(9.0E-4, 0.0047, -0.0067, 0.0013, -0.25, -3.2)" gradientUnits="userSpaceOnUse" id="gradient1" r="819.2" spreadMethod="pad">
+    <radialGradient cx="0" cy="0" gradientTransform="matrix(9.0E-4, 0.0046, -0.0067, 0.0012, -0.25, -3.15)" gradientUnits="userSpaceOnUse" id="gradient1" r="819.2" spreadMethod="pad">
       <stop offset="0.0" stop-color="#8e8e8e"/>
       <stop offset="1.0" stop-color="#666666"/>
     </radialGradient>
