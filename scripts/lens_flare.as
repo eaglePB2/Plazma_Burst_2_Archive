@@ -2,7 +2,7 @@ package
 {
    import flash.display.MovieClip;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol2752")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol2754")]
    public dynamic class lens_flare extends MovieClip
    {
       

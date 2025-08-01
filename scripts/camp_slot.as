@@ -3,7 +3,7 @@ package
    import flash.display.MovieClip;
    import flash.text.TextField;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol3456")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol3479")]
    public dynamic class camp_slot extends MovieClip
    {
       

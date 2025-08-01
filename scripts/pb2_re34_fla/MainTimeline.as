@@ -52,6 +52,10 @@ package pb2_re34_fla
       
       public var adBox:MovieClip;
       
+      public var antiafk:TextField;
+      
+      public var antispam:TextField;
+      
       public var ap_1:MovieClip;
       
       public var ap_2:MovieClip;
@@ -484,6 +488,10 @@ package pb2_re34_fla
       
       public var title_quickpick:MovieClip;
       
+      public var tm_1:MovieClip;
+      
+      public var tm_2:MovieClip;
+      
       public var tooltip_dif:TextField;
       
       public var tooltip_dif2:TextField;
@@ -742,6 +750,12 @@ package pb2_re34_fla
       
       public var cursor_static:*;
       
+      public var cursor_size_type:*;
+      
+      public var chat_size_type:*;
+      
+      public var spec_free_cam:*;
+      
       public var chatHistory:Array;
       
       public var currentHistoryIndex:int;
@@ -939,6 +953,8 @@ package pb2_re34_fla
       public var WATER_NAME:String;
       
       public var ACID_NAME:String;
+      
+      public var NEW_TIME_WARP:Boolean;
       
       public var c_str:String;
       
@@ -3077,6 +3093,18 @@ package pb2_re34_fla
       public var MP_slot_try:int;
       
       public var got_map_data:Boolean;
+      
+      public var antiafk_timer:int;
+      
+      public var antiafk_interval:uint;
+      
+      public var antiafk_active:Boolean;
+      
+      public var antispam_timer:int;
+      
+      public var antispam_interval:uint;
+      
+      public var antispam_active:Boolean;
       
       public var myTimer_loading:Timer;
       
@@ -7033,6 +7061,30 @@ package pb2_re34_fla
          {
             this.cursor_selected = int(this.my_so.data["cursor_selected"]);
          }
+         if(this.my_so.data["cursor_size_type"] == undefined)
+         {
+            this.cursor_size_type = 0;
+         }
+         else
+         {
+            this.cursor_size_type = int(this.my_so.data["cursor_size_type"]);
+         }
+         if(this.my_so.data["chat_size_type"] == undefined)
+         {
+            this.chat_size_type = 0;
+         }
+         else
+         {
+            this.chat_size_type = int(this.my_so.data["chat_size_type"]);
+         }
+         if(this.my_so.data["NEW_TIME_WARP"] == undefined)
+         {
+            this.NEW_TIME_WARP = 0;
+         }
+         else
+         {
+            this.NEW_TIME_WARP = int(this.my_so.data["NEW_TIME_WARP"]);
+         }
          if(this.my_so.data["cursor_static"] == undefined)
          {
             this.cursor_static = false;
@@ -7217,6 +7269,9 @@ package pb2_re34_fla
          this.my_so.data["forced_cursor"] = this.forced_cursor;
          this.my_so.data["cursor_selected"] = this.cursor_selected;
          this.my_so.data["cursor_static"] = this.cursor_static;
+         this.my_so.data["cursor_size_type"] = this.cursor_size_type;
+         this.my_so.data["chat_size_type"] = this.chat_size_type;
+         this.my_so.data["NEW_TIME_WARP"] = this.NEW_TIME_WARP;
          try
          {
             this.my_so.flush();
@@ -8015,8 +8070,16 @@ package pb2_re34_fla
          this.WSPEED = (this.fps_delta / (1000 / 30) + this.WSPEED * 3) / 4;
          if(this.timeshift > 0 && this.ALLOW_TIMESHIFT)
          {
-            this.GSPEED *= 0.25;
-            this.GSPEED2 *= 0.5;
+            if(this.NEW_TIME_WARP)
+            {
+               this.GSPEED *= 0.5;
+               this.GSPEED2 *= 1;
+            }
+            else
+            {
+               this.GSPEED *= 0.25;
+               this.GSPEED2 *= 0.5;
+            }
          }
          if(this.MP_mode || this.SP_unlimit_framerate)
          {
@@ -11357,6 +11420,16 @@ package pb2_re34_fla
             param1.blood_red = 255 / 255;
             param1.blood_green = 255 / 255;
             param1.blood_blue = 255 / 255;
+         }
+         else if(param1.char == 218)
+         {
+            param1.armored = 0;
+            param1.voice = this.voices.ghost;
+            this.RedrawPsi(param1.idd);
+            param1.nick = "Kaibil";
+            param1.blood_red = 0 / 255;
+            param1.blood_green = 0 / 255;
+            param1.blood_blue = 0 / 255;
          }
          else
          {
@@ -15464,7 +15537,7 @@ package pb2_re34_fla
       
       public function Hurt_nopain(param1:Number) : void
       {
-         if(this.VIOLENCE || this.CASUAL_MODE || this.MP_mode)
+         if(this.VIOLENCE || this.CASUAL_MODE || this.MP_mode || !this.MP_mode)
          {
             if(this.mens[param1].hp_legs <= 0)
             {
@@ -21358,18 +21431,9 @@ package pb2_re34_fla
                               {
                                  this.MP_custom_events += ";gshot|" + param2 + "#" + this.r2(param1.x + 20 * (this.u > 0 ? 1 : -1)) + "#" + this.r2(param1.y - Math.random() * 80) + "#" + this.r2(-3 + Math.random() * 6) + "#" + this.r2(-3 + Math.random() * 6) + "#" + 5 + "#" + -1 + "#2" + "#" + 0;
                               }
-                              if(this.MP_mode && (this.MP_type == 1 || this.MP_type == 3 || this.MP_type == 4))
-                              {
-                                 param1.hea -= this.Math_pow2(param1.tox - param10) * 0.1 * this.GLOBAL_FALL_DAMAGE_MULT;
-                                 param1.hp_body -= this.Math_pow2(param1.tox - param10) * 0.05 * this.GLOBAL_FALL_DAMAGE_MULT * this.GLOBAL_FALL_DAMAGE_MULT_LIMBS;
-                                 param1.hp_legs -= this.Math_pow2(param1.tox - param10) * 0.05 * this.GLOBAL_FALL_DAMAGE_MULT * this.GLOBAL_FALL_DAMAGE_MULT_LIMBS;
-                              }
-                              else
-                              {
-                                 param1.hea -= this.Math_pow2(param1.tox - param10) * 0.2 * this.GLOBAL_FALL_DAMAGE_MULT;
-                                 param1.hp_body -= this.Math_pow2(param1.tox - param10) * 0.1 * this.GLOBAL_FALL_DAMAGE_MULT * this.GLOBAL_FALL_DAMAGE_MULT_LIMBS;
-                                 param1.hp_legs -= this.Math_pow2(param1.tox - param10) * 0.1 * this.GLOBAL_FALL_DAMAGE_MULT * this.GLOBAL_FALL_DAMAGE_MULT_LIMBS;
-                              }
+                              param1.hea -= this.Math_pow2(param1.tox - param10) * 0.1 * this.GLOBAL_FALL_DAMAGE_MULT;
+                              param1.hp_body -= this.Math_pow2(param1.tox - param10) * 0.05 * this.GLOBAL_FALL_DAMAGE_MULT * this.GLOBAL_FALL_DAMAGE_MULT_LIMBS;
+                              param1.hp_legs -= this.Math_pow2(param1.tox - param10) * 0.05 * this.GLOBAL_FALL_DAMAGE_MULT * this.GLOBAL_FALL_DAMAGE_MULT_LIMBS;
                               param1.lastshot = "body";
                               param1.lastshotbygun = "wall";
                               if(param2 == this.MP_myid)
@@ -21489,26 +21553,13 @@ package pb2_re34_fla
                               }
                               if(this.v > 0)
                               {
-                                 if(this.MP_mode && (this.MP_type == 1 || this.MP_type == 3 || this.MP_type == 4))
-                                 {
-                                    param1.hp_legs -= this.Math_pow2(param1.toy - param11) * 0.05 * this.GLOBAL_FALL_DAMAGE_MULT * this.GLOBAL_FALL_DAMAGE_MULT_LIMBS;
-                                    param1.hea -= this.Math_pow2(param1.toy - param11) * 0.1 * this.GLOBAL_FALL_DAMAGE_MULT;
-                                 }
-                                 else
-                                 {
-                                    param1.hp_legs -= this.Math_pow2(param1.toy - param11) * 0.1 * this.GLOBAL_FALL_DAMAGE_MULT * this.GLOBAL_FALL_DAMAGE_MULT_LIMBS;
-                                    param1.hea -= this.Math_pow2(param1.toy - param11) * 0.2 * this.GLOBAL_FALL_DAMAGE_MULT;
-                                 }
-                              }
-                              else if(this.MP_mode && (this.MP_type == 1 || this.MP_type == 3 || this.MP_type == 4))
-                              {
-                                 param1.hp_head -= this.Math_pow2(param1.toy - param11) * 0.05 * this.GLOBAL_FALL_DAMAGE_MULT * this.GLOBAL_FALL_DAMAGE_MULT_LIMBS;
+                                 param1.hp_legs -= this.Math_pow2(param1.toy - param11) * 0.05 * this.GLOBAL_FALL_DAMAGE_MULT * this.GLOBAL_FALL_DAMAGE_MULT_LIMBS;
                                  param1.hea -= this.Math_pow2(param1.toy - param11) * 0.1 * this.GLOBAL_FALL_DAMAGE_MULT;
                               }
                               else
                               {
-                                 param1.hp_head -= this.Math_pow2(param1.toy - param11) * 0.1 * this.GLOBAL_FALL_DAMAGE_MULT * this.GLOBAL_FALL_DAMAGE_MULT_LIMBS;
-                                 param1.hea -= this.Math_pow2(param1.toy - param11) * 0.2 * this.GLOBAL_FALL_DAMAGE_MULT;
+                                 param1.hp_head -= this.Math_pow2(param1.toy - param11) * 0.05 * this.GLOBAL_FALL_DAMAGE_MULT * this.GLOBAL_FALL_DAMAGE_MULT_LIMBS;
+                                 param1.hea -= this.Math_pow2(param1.toy - param11) * 0.1 * this.GLOBAL_FALL_DAMAGE_MULT;
                               }
                               param1.lastshot = "body";
                               param1.lastshotbygun = "wall";
@@ -22166,14 +22217,7 @@ package pb2_re34_fla
                      this.PlaySound(this.s_body_fall,this.ax[param1],this.ay[param1]);
                      if(!this.MP_mode || this.MP_myid == this.aof[param1] && !this.MP_spectator || !this.mens[this.aof[param1]].isplayer)
                      {
-                        if(this.MP_mode && (this.MP_type == 1 || this.MP_type == 3 || this.MP_type == 4))
-                        {
-                           this.mens[this.aof[param1]].hea -= this.yy * this.yy * 0.05 * this.GLOBAL_FALL_DAMAGE_MULT;
-                        }
-                        else
-                        {
-                           this.mens[this.aof[param1]].hea -= this.yy * this.yy * 0.1 * this.GLOBAL_FALL_DAMAGE_MULT;
-                        }
+                        this.mens[this.aof[param1]].hea -= this.yy * this.yy * 0.05 * this.GLOBAL_FALL_DAMAGE_MULT;
                         if(param1 == this.mens[this.aof[param1]].b_leg1 || param1 == this.mens[this.aof[param1]].b_leg2)
                         {
                            this.mens[this.aof[param1]].hp_legs -= this.yy * this.yy * 0.05 * this.GLOBAL_FALL_DAMAGE_MULT * this.GLOBAL_FALL_DAMAGE_MULT_LIMBS;
@@ -22185,14 +22229,7 @@ package pb2_re34_fla
                         else if(param1 == this.mens[this.aof[param1]].b_head_end || param1 == this.mens[this.aof[param1]].b_head_start)
                         {
                            this.mens[this.aof[param1]].hp_head -= this.yy * this.yy * 0.05 * this.GLOBAL_FALL_DAMAGE_MULT * this.GLOBAL_FALL_DAMAGE_MULT_LIMBS;
-                           if(this.MP_mode && (this.MP_type == 1 || this.MP_type == 3 || this.MP_type == 4))
-                           {
-                              this.mens[this.aof[param1]].hea -= this.yy * this.yy * 0.1 * this.GLOBAL_FALL_DAMAGE_MULT;
-                           }
-                           else
-                           {
-                              this.mens[this.aof[param1]].hea -= this.yy * this.yy * 0.2 * this.GLOBAL_FALL_DAMAGE_MULT;
-                           }
+                           this.mens[this.aof[param1]].hea -= this.yy * this.yy * 0.1 * this.GLOBAL_FALL_DAMAGE_MULT;
                         }
                         else if(param1 == this.mens[this.aof[param1]].b_arm1 || param1 == this.mens[this.aof[param1]].b_arm2)
                         {
@@ -22880,16 +22917,9 @@ package pb2_re34_fla
                            }
                            this.xx = this.Dist2D(this.ax[this.chP[this.i2]],this.ay[this.chP[this.i2]],this.ax[this.chC[this.i2]],this.ay[this.chC[this.i2]]);
                            this.yy = this.Math_abs(this.xx - this.chdef[this.i2]) * this.chdamp[this.i2] * 0.5;
-                           if(this.MP_mode)
+                           if(this.thispulspeed > 1)
                            {
-                              if(this.thispulspeed > 1)
-                              {
-                                 this.yy /= this.thispulspeed * this.thispulspeed;
-                              }
-                           }
-                           else if(this.thispulspeed > 1)
-                           {
-                              this.yy /= this.thispulspeed;
+                              this.yy /= this.thispulspeed * this.thispulspeed;
                            }
                            if(this.xx < 1)
                            {
@@ -23058,32 +23088,35 @@ package pb2_re34_fla
       
       public function k_down(param1:KeyboardEvent) : void
       {
-         var _loc2_:int = 0;
-         var _loc3_:String = null;
-         var _loc4_:* = undefined;
-         var _loc5_:* = undefined;
-         var _loc6_:* = undefined;
-         var _loc7_:* = undefined;
-         var _loc8_:String = null;
-         var _loc9_:int = 0;
-         var _loc10_:String = null;
-         var _loc11_:int = 0;
-         var _loc12_:* = undefined;
-         var _loc13_:Number = NaN;
-         var _loc14_:Number = NaN;
+         var i:int = 0;
+         var trimmedInputText:String = null;
+         var commandProcessed:Boolean = false;
+         var cursorSizeInput:* = undefined;
+         var cursorSizeValue:* = undefined;
+         var styleInput:* = undefined;
+         var styleValue:* = undefined;
+         var fpsText:String = null;
+         var fps:int = 0;
+         var model:String = null;
+         var mdl:int = 0;
+         var zoomValue:Number = NaN;
+         var newnum:* = undefined;
+         var best_di:Number = NaN;
+         var di:Number = NaN;
+         var event:KeyboardEvent = param1;
          this.VarChangePreventStart();
-         if(this.last_key_code != param1.keyCode)
+         if(this.last_key_code != event.keyCode)
          {
-            this.last_key_code = param1.keyCode;
+            this.last_key_code = event.keyCode;
             this.keys_are_being_pressed = true;
          }
-         if(param1.keyCode == Keyboard.CONTROL)
+         if(event.keyCode == Keyboard.CONTROL)
          {
             this.key_ctrl = true;
          }
          if(currentLabel == "intro")
          {
-            if(param1.keyCode == 27)
+            if(event.keyCode == 27)
             {
                intr.removeChild(vidobj);
                nc.close();
@@ -23093,33 +23126,33 @@ package pb2_re34_fla
          }
          if(currentLabel == "loginform")
          {
-            if(param1.keyCode == 13 || param1.keyCode == 32 && stage.focus != this.flogin && stage.focus != this.fpassword)
+            if(event.keyCode == 13 || event.keyCode == 32 && stage.focus != this.flogin && stage.focus != this.fpassword)
             {
                this.proceed();
             }
          }
          if(currentLabel == "gaming")
          {
-            if(param1.keyCode == 112)
+            if(event.keyCode == 112)
             {
                this.TakeScreenShot(0,0.75);
             }
             else if(!this.MP_mode)
             {
-               if(param1.keyCode == 113)
+               if(event.keyCode == 113)
                {
                   this.TakeScreenShot(0,0.5);
                }
-               else if(param1.keyCode == 114)
+               else if(event.keyCode == 114)
                {
                   this.TakeScreenShot(0,0.25);
                }
-               else if(param1.keyCode == 115)
+               else if(event.keyCode == 115)
                {
                   this.TakeScreenShot(0,0.1);
                }
             }
-            if(param1.keyCode == 27)
+            if(event.keyCode == 27)
             {
                if(!this.gamemenu.visible)
                {
@@ -23163,7 +23196,7 @@ package pb2_re34_fla
                   }
                }
             }
-            if(this.lobbywindow.visible && param1.keyCode == Keyboard.ENTER)
+            if(this.lobbywindow.visible && event.keyCode == Keyboard.ENTER)
             {
                this.sendLobbyMessage();
             }
@@ -23171,21 +23204,21 @@ package pb2_re34_fla
             {
                return;
             }
-            if(this.trigger_to_key_binds_down[param1.keyCode] != undefined)
+            if(this.trigger_to_key_binds_down[event.keyCode] != undefined)
             {
-               this.EXEC_TRIGGER(this.trigger_to_key_binds_down[param1.keyCode]);
+               this.EXEC_TRIGGER(this.trigger_to_key_binds_down[event.keyCode]);
             }
-            if(param1.keyCode == 9 || param1.keyCode == 35)
+            if(event.keyCode == 9 || event.keyCode == 35)
             {
                if(this.MP_mode)
                {
                   if(!this.herolist.visible)
                   {
-                     _loc2_ = 0;
-                     while(_loc2_ < this.MP_playerstotal)
+                     i = 0;
+                     while(i < this.MP_playerstotal)
                      {
-                        this.UpdateHeroList(_loc2_);
-                        _loc2_++;
+                        this.UpdateHeroList(i);
+                        i++;
                      }
                      this.herolist.visible = true;
                   }
@@ -23193,9 +23226,9 @@ package pb2_re34_fla
                else if(this.CASUAL_MODE)
                {
                   this.ok = true;
-                  _loc2_ = this.MP_myid;
-                  this.i4 = _loc2_ + 1;
-                  while(this.i4 != _loc2_ && this.ok)
+                  i = this.MP_myid;
+                  this.i4 = i + 1;
+                  while(this.i4 != i && this.ok)
                   {
                      if(this.i4 >= this.playerstotal)
                      {
@@ -23218,7 +23251,7 @@ package pb2_re34_fla
                                     this.new_active.gotoAndPlay(1);
                                     this.PlaySound_full(this.s_team_switch);
                                     this.mens[this.i4].isplayer = true;
-                                    this.mens[_loc2_].isplayer = false;
+                                    this.mens[i].isplayer = false;
                                     this.UpdateWeps();
                                  }
                               }
@@ -23233,74 +23266,78 @@ package pb2_re34_fla
             {
                if(this.MP_chat_input)
                {
-                  if(param1.keyCode == 13)
+                  if(event.keyCode == 13)
                   {
                      this.MP_chat_input = false;
                      this.gamechat_input_text = this.chat_win.gamechat_input.text;
                      this.chat_win.gamechat_input.text = "";
-                     _loc3_ = this.gamechat_input_text.replace(/^\s+|\s+$/g,"");
-                     if(_loc3_.length > 0)
+                     trimmedInputText = this.gamechat_input_text.replace(/^\s+|\s+$/g,"");
+                     if(trimmedInputText.length > 0)
                      {
-                        if(this.chatHistory.length == 0 || this.chatHistory[this.chatHistory.length - 1] != _loc3_)
+                        if(this.chatHistory.length == 0 || this.chatHistory[this.chatHistory.length - 1] != trimmedInputText)
                         {
-                           this.chatHistory.push(_loc3_);
+                           this.chatHistory.push(trimmedInputText);
                         }
                         this.currentHistoryIndex = this.chatHistory.length;
                      }
                      if(this.gamechat_input_text.length > 0)
                      {
-                        while(this.gamechat_input_text != this.gamechat_input_text.replace("=","[eq]"))
+                        commandProcessed = false;
+                        if(!commandProcessed)
                         {
-                           this.gamechat_input_text = this.gamechat_input_text.replace("=","[eq]");
-                        }
-                        while(this.gamechat_input_text != this.gamechat_input_text.replace("|","[i]"))
-                        {
-                           this.gamechat_input_text = this.gamechat_input_text.replace("|","[i]");
-                        }
-                        while(this.gamechat_input_text != this.gamechat_input_text.replace(";","[dc]"))
-                        {
-                           this.gamechat_input_text = this.gamechat_input_text.replace(";","[dc]");
-                        }
-                        while(this.gamechat_input_text != this.gamechat_input_text.replace("<","[lt]"))
-                        {
-                           this.gamechat_input_text = this.gamechat_input_text.replace("<","[lt]");
-                        }
-                        while(this.gamechat_input_text != this.gamechat_input_text.replace(">","[gt]"))
-                        {
-                           this.gamechat_input_text = this.gamechat_input_text.replace(">","[gt]");
-                        }
-                        while(this.gamechat_input_text != this.gamechat_input_text.replace("\"","[2q]"))
-                        {
-                           this.gamechat_input_text = this.gamechat_input_text.replace("\"","[2q]");
-                        }
-                        while(this.gamechat_input_text != this.gamechat_input_text.replace("/","[sl]"))
-                        {
-                           this.gamechat_input_text = this.gamechat_input_text.replace("/","[sl]");
-                        }
-                        while(this.gamechat_input_text != this.gamechat_input_text.replace("\\","[rsl]"))
-                        {
-                           this.gamechat_input_text = this.gamechat_input_text.replace("\\","[rsl]");
-                        }
-                        if(this.MP_chat_input_for == "all")
-                        {
-                           this.MP_custom_events += ";chat|" + this.gamechat_input_text;
-                        }
-                        else if(this.MP_chat_input_for == "team")
-                        {
-                           this.MP_custom_events += ";tchat|" + this.gamechat_input_text;
-                        }
-                        if(this.DISPLAY_CHAT < 1)
-                        {
-                           if(this.MP_mode)
+                           while(this.gamechat_input_text != this.gamechat_input_text.replace("=","[eq]"))
                            {
-                              this.DialogSay("Note: You\'ve said something, but you have \'\'DISPLAY CHAT\'\' set to \'\'NO\'\' in your Graphics & Gameplay settings.","#FFFF00");
+                              this.gamechat_input_text = this.gamechat_input_text.replace("=","[eq]");
+                           }
+                           while(this.gamechat_input_text != this.gamechat_input_text.replace("|","[i]"))
+                           {
+                              this.gamechat_input_text = this.gamechat_input_text.replace("|","[i]");
+                           }
+                           while(this.gamechat_input_text != this.gamechat_input_text.replace(";","[dc]"))
+                           {
+                              this.gamechat_input_text = this.gamechat_input_text.replace(";","[dc]");
+                           }
+                           while(this.gamechat_input_text != this.gamechat_input_text.replace("<","[lt]"))
+                           {
+                              this.gamechat_input_text = this.gamechat_input_text.replace("<","[lt]");
+                           }
+                           while(this.gamechat_input_text != this.gamechat_input_text.replace(">","[gt]"))
+                           {
+                              this.gamechat_input_text = this.gamechat_input_text.replace(">","[gt]");
+                           }
+                           while(this.gamechat_input_text != this.gamechat_input_text.replace("\"","[2q]"))
+                           {
+                              this.gamechat_input_text = this.gamechat_input_text.replace("\"","[2q]");
+                           }
+                           while(this.gamechat_input_text != this.gamechat_input_text.replace("/","[sl]"))
+                           {
+                              this.gamechat_input_text = this.gamechat_input_text.replace("/","[sl]");
+                           }
+                           while(this.gamechat_input_text != this.gamechat_input_text.replace("\\","[rsl]"))
+                           {
+                              this.gamechat_input_text = this.gamechat_input_text.replace("\\","[rsl]");
+                           }
+                           if(this.MP_chat_input_for == "all")
+                           {
+                              this.MP_custom_events += ";chat|" + this.gamechat_input_text;
+                           }
+                           else if(this.MP_chat_input_for == "team")
+                           {
+                              this.MP_custom_events += ";tchat|" + this.gamechat_input_text;
+                           }
+                           if(this.DISPLAY_CHAT < 1)
+                           {
+                              if(this.MP_mode)
+                              {
+                                 this.DialogSay("Note: You\'ve said something, but you have \'\'DISPLAY CHAT\'\' set to \'\'NO\'\' in your Graphics & Gameplay settings.","#FFFF00");
+                              }
                            }
                         }
                      }
                      this.chat_win.visible = false;
                      this.setTrapAllKeys(true);
                   }
-                  else if(param1.keyCode == Keyboard.UP && this.chat_win.visible == true)
+                  else if(event.keyCode == Keyboard.UP && this.chat_win.visible == true)
                   {
                      if(this.currentHistoryIndex > 0)
                      {
@@ -23309,7 +23346,7 @@ package pb2_re34_fla
                         this.chat_win.gamechat_input.setSelection(this.chat_win.gamechat_input.text.length,this.chat_win.gamechat_input.text.length);
                      }
                   }
-                  else if(param1.keyCode == Keyboard.DOWN && this.chat_win.visible == true)
+                  else if(event.keyCode == Keyboard.DOWN && this.chat_win.visible == true)
                   {
                      if(this.currentHistoryIndex < this.chatHistory.length - 1)
                      {
@@ -23327,7 +23364,7 @@ package pb2_re34_fla
                      }
                   }
                }
-               else if(param1.keyCode == 13)
+               else if(event.keyCode == 13)
                {
                   if(this.MP_login_name == "" || this.MP_login_name == ".guest")
                   {
@@ -23349,7 +23386,7 @@ package pb2_re34_fla
                {
                   if(this.MP_chat_input == false)
                   {
-                     switch(param1.keyCode)
+                     switch(event.keyCode)
                      {
                         case 37:
                         case 65:
@@ -23374,19 +23411,19 @@ package pb2_re34_fla
                this.VarChangePreventEnd();
                return;
             }
-            if(param1.keyCode == 13 || this.MP_mode && param1.keyCode == 77 && !this.MP_chat_input)
+            if(event.keyCode == 13 || this.MP_mode && event.keyCode == 77 && !this.MP_chat_input)
             {
-               if(this.MP_chat_input && param1.keyCode == 13)
+               if(this.MP_chat_input && event.keyCode == 13)
                {
                   this.MP_chat_input = false;
                   this.gamechat_input_text = this.chat_win.gamechat_input.text;
                   this.chat_win.gamechat_input.text = "";
-                  _loc3_ = this.gamechat_input_text.replace(/^\s+|\s+$/g,"");
-                  if(_loc3_.length > 0)
+                  trimmedInputText = this.gamechat_input_text.replace(/^\s+|\s+$/g,"");
+                  if(trimmedInputText.length > 0)
                   {
-                     if(this.chatHistory.length == 0 || this.chatHistory[this.chatHistory.length - 1] != _loc3_)
+                     if(this.chatHistory.length == 0 || this.chatHistory[this.chatHistory.length - 1] != trimmedInputText)
                      {
-                        this.chatHistory.push(_loc3_);
+                        this.chatHistory.push(trimmedInputText);
                      }
                      this.currentHistoryIndex = this.chatHistory.length;
                   }
@@ -23408,6 +23445,8 @@ package pb2_re34_fla
                            {
                               this.mens[this.MP_myid].hmax *= 100000;
                               this.mens[this.MP_myid].hea = this.mens[this.MP_myid].hmax;
+                              this.energy_max *= 100000;
+                              this.energy = this.energy_max;
                               if(this.mens[this.MP_myid].dead)
                               {
                                  this.mens[this.MP_myid].dead = false;
@@ -23417,6 +23456,19 @@ package pb2_re34_fla
                                  this.mens[this.MP_myid].dying = false;
                               }
                               this.Hurt_nopain(this.MP_myid);
+                              this.ok = false;
+                           }
+                           if(this.gamechat_input_text == "timewarp")
+                           {
+                              this.NEW_TIME_WARP = !this.NEW_TIME_WARP;
+                              if(this.NEW_TIME_WARP)
+                              {
+                                 this.DialogSay("GAME : Time Warp Scale 2x","#00FF00");
+                              }
+                              else
+                              {
+                                 this.DialogSay("Game : Time Warp Scale 1x","#00FF00");
+                              }
                               this.ok = false;
                            }
                            if(this.gamechat_input_text == "-show.frags 0")
@@ -23433,15 +23485,15 @@ package pb2_re34_fla
                            }
                            if(this.gamechat_input_text.indexOf("-cursor.size ") == 0)
                            {
-                              _loc4_ = this.gamechat_input_text.substr(13);
-                              if(_loc4_.indexOf(".") == -1)
+                              cursorSizeInput = this.gamechat_input_text.substr(13);
+                              if(cursorSizeInput.indexOf(".") == -1)
                               {
-                                 _loc5_ = int(parseInt(_loc4_));
-                                 if(_loc5_ >= 1 && _loc5_ <= 100)
+                                 cursorSizeValue = int(parseInt(cursorSizeInput));
+                                 if(cursorSizeValue >= 1 && cursorSizeValue <= 100)
                                  {
-                                    this.myCursor.scaleX = _loc5_ / 50;
-                                    this.myCursor.scaleY = _loc5_ / 50;
-                                    this.DialogSay("Game : You set Cursor Scale to " + _loc5_ / 50 + "x","#00FF00");
+                                    this.myCursor.scaleX = cursorSizeValue / 50;
+                                    this.myCursor.scaleY = cursorSizeValue / 50;
+                                    this.DialogSay("Game : You set Cursor Scale to " + cursorSizeValue / 50 + "x","#00FF00");
                                     this.ok = false;
                                  }
                                  else
@@ -23458,15 +23510,15 @@ package pb2_re34_fla
                            }
                            if(this.gamechat_input_text.indexOf("-cursor.style ") == 0)
                            {
-                              _loc6_ = this.gamechat_input_text.substr(14);
-                              if(_loc6_.indexOf(".") == -1)
+                              styleInput = this.gamechat_input_text.substr(14);
+                              if(styleInput.indexOf(".") == -1)
                               {
-                                 _loc7_ = int(parseInt(_loc6_));
-                                 if(_loc7_ >= 1 && _loc7_ <= 3)
+                                 styleValue = int(parseInt(styleInput));
+                                 if(styleValue >= 1 && styleValue <= 3)
                                  {
                                     this.forced_cursor = true;
-                                    this.cursor_selected = _loc7_ - 1;
-                                    this.DialogSay("Game : You\'ve set the cursor style to " + _loc7_,"#00FF00");
+                                    this.cursor_selected = styleValue;
+                                    this.DialogSay("Game : You\'ve set the cursor style to " + styleValue,"#00FF00");
                                     this.ok = false;
                                  }
                                  else
@@ -23503,14 +23555,14 @@ package pb2_re34_fla
                            }
                            if(this.gamechat_input_text.indexOf("-fps ") == 0)
                            {
-                              _loc8_ = this.gamechat_input_text.substr(5);
-                              if(_loc8_.indexOf(".") == -1)
+                              fpsText = this.gamechat_input_text.substr(5);
+                              if(fpsText.indexOf(".") == -1)
                               {
-                                 _loc9_ = int(parseInt(_loc8_));
-                                 if(_loc9_ >= 20 && _loc9_ <= 60)
+                                 fps = int(parseInt(fpsText));
+                                 if(fps >= 20 && fps <= 60)
                                  {
-                                    stage.frameRate = _loc9_;
-                                    this.DialogSay("Game : You set FPS Limit to " + _loc9_,"#00FF00");
+                                    stage.frameRate = fps;
+                                    this.DialogSay("Game : You set FPS Limit to " + fps,"#00FF00");
                                     this.ok = false;
                                  }
                                  else
@@ -23556,40 +23608,40 @@ package pb2_re34_fla
                            }
                            if(this.gamechat_input_text == "grow enemies")
                            {
-                              _loc2_ = 0;
-                              while(_loc2_ < this.playerstotal)
+                              i = 0;
+                              while(i < this.playerstotal)
                               {
-                                 if(_loc2_ != this.MP_myid)
+                                 if(i != this.MP_myid)
                                  {
-                                    this.SetPlayerScale(this.mens[_loc2_],this.mens[_loc2_].scale * 1.25);
-                                    this.mens[_loc2_].hmax *= 1.25 * 1.25;
-                                    this.mens[_loc2_].hea *= 1.25 * 1.25;
+                                    this.SetPlayerScale(this.mens[i],this.mens[i].scale * 1.25);
+                                    this.mens[i].hmax *= 1.25 * 1.25;
+                                    this.mens[i].hea *= 1.25 * 1.25;
                                  }
-                                 _loc2_++;
+                                 i++;
                               }
                               this.IM_A_CHEATER = true;
                               this.ok = false;
                            }
                            if(this.gamechat_input_text == "shrink enemies")
                            {
-                              _loc2_ = 0;
-                              while(_loc2_ < this.playerstotal)
+                              i = 0;
+                              while(i < this.playerstotal)
                               {
-                                 if(_loc2_ != this.MP_myid)
+                                 if(i != this.MP_myid)
                                  {
-                                    this.SetPlayerScale(this.mens[_loc2_],this.mens[_loc2_].scale / 1.25);
-                                    this.mens[_loc2_].hmax /= 1.25 * 1.25;
-                                    this.mens[_loc2_].hea /= 1.25 * 1.25;
+                                    this.SetPlayerScale(this.mens[i],this.mens[i].scale / 1.25);
+                                    this.mens[i].hmax /= 1.25 * 1.25;
+                                    this.mens[i].hea /= 1.25 * 1.25;
                                  }
-                                 _loc2_++;
+                                 i++;
                               }
                               this.IM_A_CHEATER = true;
                               this.ok = false;
                            }
                            if(this.gamechat_input_text.indexOf("give ") == 0)
                            {
-                              _loc10_ = this.gamechat_input_text.substr(5);
-                              this.mc = this.MakeGunByClass(_loc10_,{
+                              model = this.gamechat_input_text.substr(5);
+                              this.mc = this.MakeGunByClass(model,{
                                  "x":this.mens[this.MP_myid].x,
                                  "y":this.mens[this.MP_myid].y,
                                  "upg":3,
@@ -23600,15 +23652,15 @@ package pb2_re34_fla
                            }
                            if(this.gamechat_input_text.indexOf("skin enemies ") == 0)
                            {
-                              _loc2_ = 0;
-                              while(_loc2_ < this.playerstotal)
+                              i = 0;
+                              while(i < this.playerstotal)
                               {
-                                 if(_loc2_ != this.MP_myid)
+                                 if(i != this.MP_myid)
                                  {
-                                    _loc11_ = int(this.gamechat_input_text.substr(13));
-                                    this.mc = this.mens[_loc2_];
+                                    mdl = int(this.gamechat_input_text.substr(13));
+                                    this.mc = this.mens[i];
                                     this.mc.palette[0] = this.mc.palette[1] = this.mc.palette[2] = this.mc.palette[3] = "-";
-                                    this.mc.char = _loc11_;
+                                    this.mc.char = mdl;
                                     this.mc.mdl_head = this.mc.char;
                                     this.mc.mdl_leg1_upper = this.mc.char;
                                     this.mc.mdl_leg1_middle = this.mc.char;
@@ -23626,16 +23678,16 @@ package pb2_re34_fla
                                     this.UpdateCharProps(this.mc);
                                     this.SpawnPlayerImmediately(this.mc);
                                  }
-                                 _loc2_++;
+                                 i++;
                               }
                            }
                            else if(this.gamechat_input_text.indexOf("skin ") == 0)
                            {
-                              _loc2_ = this.MP_myid;
-                              _loc11_ = int(this.gamechat_input_text.substr(5));
-                              this.mc = this.mens[_loc2_];
+                              i = this.MP_myid;
+                              mdl = int(this.gamechat_input_text.substr(5));
+                              this.mc = this.mens[i];
                               this.mc.palette[0] = this.mc.palette[1] = this.mc.palette[2] = this.mc.palette[3] = "-";
-                              this.mc.char = _loc11_;
+                              this.mc.char = mdl;
                               this.mc.mdl_head = this.mc.char;
                               this.mc.mdl_leg1_upper = this.mc.char;
                               this.mc.mdl_leg1_middle = this.mc.char;
@@ -23716,6 +23768,8 @@ package pb2_re34_fla
                            {
                               this.mens[this.MP_myid].hea /= 100000;
                               this.mens[this.MP_myid].hmax /= 100000;
+                              this.energy_max /= 100000;
+                              this.energy = this.energy_max;
                               this.Hurt_nopain(this.MP_myid);
                               this.ok = false;
                            }
@@ -23734,44 +23788,44 @@ package pb2_re34_fla
                            }
                            if(this.gamechat_input_text == "friends")
                            {
-                              _loc2_ = 0;
-                              while(_loc2_ < this.playerstotal)
+                              i = 0;
+                              while(i < this.playerstotal)
                               {
-                                 if(this.mens[_loc2_].io)
+                                 if(this.mens[i].io)
                                  {
-                                    this.mens[_loc2_].team = 0;
+                                    this.mens[i].team = 0;
                                  }
-                                 _loc2_++;
+                                 i++;
                               }
                               this.ok = false;
                            }
                            if(this.gamechat_input_text == "dm")
                            {
-                              _loc2_ = 0;
-                              while(_loc2_ < this.playerstotal)
+                              i = 0;
+                              while(i < this.playerstotal)
                               {
-                                 if(this.mens[_loc2_].io)
+                                 if(this.mens[i].io)
                                  {
-                                    this.mens[_loc2_].team = _loc2_;
+                                    this.mens[i].team = i;
                                  }
-                                 _loc2_++;
+                                 i++;
                               }
                               this.ok = false;
                            }
                            if(this.gamechat_input_text == "kill enemies")
                            {
-                              _loc2_ = 0;
-                              while(_loc2_ < this.playerstotal)
+                              i = 0;
+                              while(i < this.playerstotal)
                               {
-                                 if(this.mens[_loc2_].io)
+                                 if(this.mens[i].io)
                                  {
-                                    if(this.mens[_loc2_].team != this.mens[this.MP_myid].team)
+                                    if(this.mens[i].team != this.mens[this.MP_myid].team)
                                     {
-                                       this.mens[_loc2_].hea = 0;
-                                       this.Hurt_nopain(_loc2_);
+                                       this.mens[i].hea = 0;
+                                       this.Hurt_nopain(i);
                                     }
                                  }
-                                 _loc2_++;
+                                 i++;
                               }
                               this.ok = false;
                            }
@@ -23840,38 +23894,32 @@ package pb2_re34_fla
                               this.ok = false;
                               this.SP_unlimit_framerate = true;
                            }
-                           if(this.gamechat_input_text == "zoom 100")
+                           if(this.gamechat_input_text.indexOf("zoom ") == 0)
                            {
-                              this.game_scale = 1;
-                              this.ok = false;
-                           }
-                           if(this.gamechat_input_text == "zoom 200")
-                           {
-                              this.game_scale = 2;
-                              this.ok = false;
-                           }
-                           if(this.gamechat_input_text == "zoom 50")
-                           {
-                              this.game_scale = 0.5;
-                              this.ok = false;
-                           }
-                           if(this.gamechat_input_text == "zoom 25")
-                           {
-                              this.game_scale = 0.25;
-                              this.ok = false;
+                              zoomValue = Number(this.gamechat_input_text.substr(5));
+                              if(!isNaN(zoomValue) && zoomValue >= 1 && zoomValue <= 200)
+                              {
+                                 this.game_scale = zoomValue / 100;
+                                 this.ok = false;
+                              }
+                              else
+                              {
+                                 this.DialogSay("Game Error: Invalid Zoom value - The range is between 1-200","#FF0000");
+                                 this.ok = false;
+                              }
                            }
                            if(this.gamechat_input_text == "give all")
                            {
-                              _loc2_ = 0;
-                              while(_loc2_ < this.inventoryC.length)
+                              i = 0;
+                              while(i < this.inventoryC.length)
                               {
-                                 this.mc = this.MakeGunByClass(this.inventoryC[_loc2_].mdl,{
+                                 this.mc = this.MakeGunByClass(this.inventoryC[i].mdl,{
                                     "x":this.mens[this.MP_myid].x,
                                     "y":this.mens[this.MP_myid].y,
-                                    "upg":this.inventoryC[_loc2_].upg,
+                                    "upg":this.inventoryC[i].upg,
                                     "command":-1
                                  });
-                                 _loc2_++;
+                                 i++;
                               }
                               if(!this.FORCE_CUSTOM_MAP)
                               {
@@ -23964,11 +24012,11 @@ package pb2_re34_fla
                      {
                         if(getTimer() - this.LAST_VOTE > 60000)
                         {
-                           _loc12_ = Number(this.gamechat_input_text.substr(6,this.gamechat_input_text.length));
-                           if(Boolean(isNaN(_loc12_)) || !isNaN(_loc12_) && (_loc12_ < 10 || _loc12_ > 1000))
+                           newnum = Number(this.gamechat_input_text.substr(6,this.gamechat_input_text.length));
+                           if(Boolean(isNaN(newnum)) || !isNaN(newnum) && (newnum < 10 || newnum > 1000))
                            {
                               this.DialogSay("\'\'" + this.gamechat_input_text.substr(6,this.gamechat_input_text.length) + "\'\' is not a correct ping value.","#FFFF00");
-                              if(!isNaN(_loc12_) && (_loc12_ < 10 || _loc12_ > 1000))
+                              if(!isNaN(newnum) && (newnum < 10 || newnum > 1000))
                               {
                                  this.LAST_VOTE = getTimer();
                               }
@@ -24023,11 +24071,11 @@ package pb2_re34_fla
                               this.UpdateCharProps(this.mc);
                               this.ok = false;
                               this.UpdateTeamTable();
-                              _loc2_ = 0;
-                              while(_loc2_ < this.playerstotal)
+                              i = 0;
+                              while(i < this.playerstotal)
                               {
-                                 this.UpdateTeamColor(this.mens[_loc2_]);
-                                 _loc2_++;
+                                 this.UpdateTeamColor(this.mens[i]);
+                                 i++;
                               }
                            }
                            else
@@ -24072,11 +24120,11 @@ package pb2_re34_fla
                               this.UpdateCharProps(this.mc);
                               this.ok = false;
                               this.UpdateTeamTable();
-                              _loc2_ = 0;
-                              while(_loc2_ < this.playerstotal)
+                              i = 0;
+                              while(i < this.playerstotal)
                               {
-                                 this.UpdateTeamColor(this.mens[_loc2_]);
-                                 _loc2_++;
+                                 this.UpdateTeamColor(this.mens[i]);
+                                 i++;
                               }
                            }
                            else
@@ -24171,7 +24219,7 @@ package pb2_re34_fla
                else if(this.LEVELS_PASSED >= this.LEVELS_TOTAL || this.MP_mode || this.FORCE_CUSTOM_MAP)
                {
                   this.MP_chat_input = true;
-                  if(this.MP_mode && param1.keyCode == 77)
+                  if(this.MP_mode && event.keyCode == 77)
                   {
                      this.MP_chat_input_for = "team";
                   }
@@ -24179,19 +24227,22 @@ package pb2_re34_fla
                   {
                      this.MP_chat_input_for = "all";
                   }
+                  this.chat_win.visible = true;
                   this.chat_win.gamechat_input.text = "";
                   this.gamechat_input_text = "";
                   this.chat_win.chatmode.gotoAndStop(this.MP_chat_input_for);
-                  this.chat_win.visible = true;
                   this.setTrapAllKeys(false);
-                  stage.focus = this.chat_win.gamechat_input;
+                  setTimeout(function():void
+                  {
+                     stage.focus = chat_win.gamechat_input;
+                  },1);
                }
                else
                {
                   this.ChatNewMsg("E: Access denied; complete all campaign levels first");
                }
             }
-            else if(param1.keyCode == Keyboard.UP && this.chat_win.visible == true)
+            else if(event.keyCode == Keyboard.UP && this.chat_win.visible == true)
             {
                if(this.currentHistoryIndex > 0)
                {
@@ -24200,7 +24251,7 @@ package pb2_re34_fla
                   this.chat_win.gamechat_input.setSelection(this.chat_win.gamechat_input.text.length,this.chat_win.gamechat_input.text.length);
                }
             }
-            else if(param1.keyCode == Keyboard.DOWN && this.chat_win.visible == true)
+            else if(event.keyCode == Keyboard.DOWN && this.chat_win.visible == true)
             {
                if(this.currentHistoryIndex < this.chatHistory.length - 1)
                {
@@ -24219,15 +24270,15 @@ package pb2_re34_fla
             }
             else if(!this.MP_chat_input)
             {
-               if(param1.keyCode == 65 || param1.keyCode == 37)
+               if(event.keyCode == 65 || event.keyCode == 37)
                {
                   this.key_left = true;
                }
-               if(param1.keyCode == 68 || param1.keyCode == 39)
+               if(event.keyCode == 68 || event.keyCode == 39)
                {
                   this.key_right = true;
                }
-               if(param1.keyCode == 32 || param1.keyCode == 82)
+               if(event.keyCode == 32 || event.keyCode == 82)
                {
                   if(this.LEVEL_END_FORCE != "" && this.LEVEL_END_FORCE != "complete" && this.LEVEL_END_FORCE != "credits")
                   {
@@ -24245,11 +24296,11 @@ package pb2_re34_fla
                      }
                   }
                }
-               if(param1.keyCode == 87 || param1.keyCode == 38 || param1.keyCode == 32)
+               if(event.keyCode == 87 || event.keyCode == 38 || event.keyCode == 32)
                {
                   this.key_up = true;
                }
-               if(param1.keyCode == 71 || param1.keyCode == 96)
+               if(event.keyCode == 71 || event.keyCode == 96)
                {
                   if(!this.MP_mode)
                   {
@@ -24275,7 +24326,7 @@ package pb2_re34_fla
                {
                   if(this.MP_type != 2 || this.MP_gamestate == 0)
                   {
-                     if(param1.keyCode == 67)
+                     if(event.keyCode == 67)
                      {
                         if(this.grenades_port_total > 0)
                         {
@@ -24290,7 +24341,7 @@ package pb2_re34_fla
                            }
                         }
                      }
-                     if(param1.keyCode == 90)
+                     if(event.keyCode == 90)
                      {
                         if(this.grenades_sh_total > 0)
                         {
@@ -24307,11 +24358,11 @@ package pb2_re34_fla
                      }
                   }
                }
-               if(param1.keyCode == 86 || param1.keyCode == 8)
+               if(event.keyCode == 86 || event.keyCode == 8)
                {
                   this.key_grab = true;
                }
-               if(param1.keyCode == 81)
+               if(event.keyCode == 81)
                {
                   if(this.last_gun_b4_psi != -1)
                   {
@@ -24338,12 +24389,12 @@ package pb2_re34_fla
                      this.ChangedGun(this.MP_myid);
                   }
                }
-               if(param1.keyCode == 70)
+               if(event.keyCode == 70)
                {
                }
                if(!this.MP_mode)
                {
-                  if(param1.keyCode == 80)
+                  if(event.keyCode == 80)
                   {
                      if(this.system_non_stop)
                      {
@@ -24364,23 +24415,23 @@ package pb2_re34_fla
                      this.stoped_by_focus = false;
                   }
                }
-               if(param1.keyCode == 83 || param1.keyCode == 40 || param1.keyCode == 17)
+               if(event.keyCode == 83 || event.keyCode == 40 || event.keyCode == 17)
                {
                   this.key_down = true;
                }
-               if(param1.keyCode == 71 || param1.keyCode == 96 || param1.keyCode == 13)
+               if(event.keyCode == 71 || event.keyCode == 96 || event.keyCode == 13)
                {
                   this.key_grenade = true;
                }
-               if(param1.keyCode == 69 || param1.keyCode == 45)
+               if(event.keyCode == 69 || event.keyCode == 45)
                {
                   this.key_pick = true;
                }
-               if(param1.keyCode == 88)
+               if(event.keyCode == 88)
                {
                   this.key_fall = true;
                }
-               if(param1.keyCode == 90)
+               if(event.keyCode == 90)
                {
                   if(!this.key_alt)
                   {
@@ -24417,7 +24468,7 @@ package pb2_re34_fla
                      }
                   }
                }
-               if(param1.keyCode == 34)
+               if(event.keyCode == 34)
                {
                   if(!this.key_alt)
                   {
@@ -24437,7 +24488,7 @@ package pb2_re34_fla
                      }
                   }
                }
-               if(param1.keyCode == 33)
+               if(event.keyCode == 33)
                {
                   if(!this.key_alt)
                   {
@@ -24469,37 +24520,37 @@ package pb2_re34_fla
                }
                if(this.KINETIC_MODULE_ENABLED)
                {
-                  if(param1.keyCode == 67)
+                  if(event.keyCode == 67)
                   {
                      if(!this.key_kinetic)
                      {
                         this.key_kinetic = true;
                         this.cinetic_target = -1;
-                        _loc13_ = -1;
-                        _loc2_ = 0;
-                        while(_loc2_ < this.atotal)
+                        best_di = -1;
+                        i = 0;
+                        while(i < this.atotal)
                         {
-                           if(this.aio[_loc2_] == true || this.aio[_loc2_] == false)
+                           if(this.aio[i] == true || this.aio[i] == false)
                            {
-                              if(this.aof[_loc2_] >= 0 && this.aof[_loc2_] < 100 && this.mens[this.aof[_loc2_]].incar == -1 && this.aof[_loc2_] != this.MP_myid || this.aof[_loc2_] >= 100 || this.aof[_loc2_] > -200 && this.aof[_loc2_] <= -100 || this.aof[_loc2_] < 0 && this.aof[_loc2_] > -100 && !this.guns[-this.aof[_loc2_] - 1].forcars && this.guns[-this.aof[_loc2_] - 1].alpha > 0)
+                              if(this.aof[i] >= 0 && this.aof[i] < 100 && this.mens[this.aof[i]].incar == -1 && this.aof[i] != this.MP_myid || this.aof[i] >= 100 || this.aof[i] > -200 && this.aof[i] <= -100 || this.aof[i] < 0 && this.aof[i] > -100 && !this.guns[-this.aof[i] - 1].forcars && this.guns[-this.aof[i] - 1].alpha > 0)
                               {
-                                 if(this.arad[_loc2_] < 16)
+                                 if(this.arad[i] < 16)
                                  {
-                                    if(this.arad[_loc2_] > 0)
+                                    if(this.arad[i] > 0)
                                     {
-                                       _loc14_ = this.Dist2D(this.ax[_loc2_],this.ay[_loc2_],this.mens[this.MP_myid].tarx,this.mens[this.MP_myid].tary);
-                                       if(_loc14_ < this.arad[_loc2_] + 40)
+                                       di = this.Dist2D(this.ax[i],this.ay[i],this.mens[this.MP_myid].tarx,this.mens[this.MP_myid].tary);
+                                       if(di < this.arad[i] + 40)
                                        {
                                           this.ok = true;
-                                          if(this.aactive[_loc2_] != 1000)
+                                          if(this.aactive[i] != 1000)
                                           {
-                                             if(this.aof[_loc2_] < 0 && this.aof[_loc2_] > -100)
+                                             if(this.aof[i] < 0 && this.aof[i] > -100)
                                              {
-                                                if(this.guns[-this.aof[_loc2_] - 1].picken_by != -1)
+                                                if(this.guns[-this.aof[i] - 1].picken_by != -1)
                                                 {
-                                                   if(!this.guns[-this.aof[_loc2_] - 1].forcars)
+                                                   if(!this.guns[-this.aof[i] - 1].forcars)
                                                    {
-                                                      if(this.guns[-this.aof[_loc2_] - 1].picken_by == this.MP_myid || this.mens[this.guns[-this.aof[_loc2_] - 1].picken_by].team != this.mens[this.MP_myid].team)
+                                                      if(this.guns[-this.aof[i] - 1].picken_by == this.MP_myid || this.mens[this.guns[-this.aof[i] - 1].picken_by].team != this.mens[this.MP_myid].team)
                                                       {
                                                          this.ok = false;
                                                       }
@@ -24509,10 +24560,10 @@ package pb2_re34_fla
                                           }
                                           if(this.ok)
                                           {
-                                             if(_loc14_ < _loc13_ || _loc13_ == -1)
+                                             if(di < best_di || best_di == -1)
                                              {
-                                                this.cinetic_target = _loc2_;
-                                                _loc13_ = _loc14_;
+                                                this.cinetic_target = i;
+                                                best_di = di;
                                              }
                                           }
                                        }
@@ -24520,16 +24571,16 @@ package pb2_re34_fla
                                  }
                               }
                            }
-                           _loc2_++;
+                           i++;
                         }
                      }
                   }
                }
                if(this.mens[this.MP_myid].hea > 0)
                {
-                  if(param1.keyCode >= 48 && param1.keyCode <= 57 || param1.keyCode == 167 || param1.keyCode == 192 || param1.keyCode == 0)
+                  if(event.keyCode >= 48 && event.keyCode <= 57 || event.keyCode == 167 || event.keyCode == 192 || event.keyCode == 0)
                   {
-                     if(param1.keyCode == 48 || param1.keyCode == 167 || param1.keyCode == 192 || param1.keyCode == 0)
+                     if(event.keyCode == 48 || event.keyCode == 167 || event.keyCode == 192 || event.keyCode == 0)
                      {
                         if(this.mens[this.MP_myid].curwea != -1)
                         {
@@ -24541,27 +24592,27 @@ package pb2_re34_fla
                      }
                      else
                      {
-                        _loc2_ = 0;
-                        while(_loc2_ < this.gunstotal)
+                        i = 0;
+                        while(i < this.gunstotal)
                         {
-                           if(this.guns[_loc2_].io)
+                           if(this.guns[i].io)
                            {
-                              this.mc = this.guns[_loc2_];
+                              this.mc = this.guns[i];
                               if(this.mc.picken_by == this.MP_myid && !this.mc.forcars)
                               {
-                                 if(this.mc.wep == param1.keyCode - 48)
+                                 if(this.mc.wep == event.keyCode - 48)
                                  {
-                                    if(this.mens[this.MP_myid].curwea != _loc2_)
+                                    if(this.mens[this.MP_myid].curwea != i)
                                     {
                                        this.last_gun_b4_psi = this.mens[this.MP_myid].curwea;
-                                       this.mens[this.MP_myid].curwea = _loc2_;
+                                       this.mens[this.MP_myid].curwea = i;
                                        this.ChangedGun(this.MP_myid);
                                        this.UpdateCurGun();
                                     }
                                  }
                               }
                            }
-                           _loc2_++;
+                           i++;
                         }
                      }
                   }
@@ -24570,7 +24621,7 @@ package pb2_re34_fla
          }
          if(currentLabel == "channel")
          {
-            if(this.lobbywindow.visible && param1.keyCode == Keyboard.ENTER)
+            if(this.lobbywindow.visible && event.keyCode == Keyboard.ENTER)
             {
                this.sendLobbyMessage();
             }
@@ -24580,6 +24631,9 @@ package pb2_re34_fla
       
       public function onMouseWheelEvent(param1:Event) : void
       {
+         var _loc2_:Number = NaN;
+         var _loc3_:Number = NaN;
+         var _loc4_:Number = NaN;
          this.VarChangePreventStart();
          if(this.MOUSE_WHEEL)
          {
@@ -24655,15 +24709,23 @@ package pb2_re34_fla
                      }
                   }
                }
-               else if(this.MP_clan == "1" || this.MP_clan == "2")
+               else
                {
+                  _loc2_ = 0.03;
+                  _loc3_ = 1.5;
+                  _loc4_ = 0;
+                  if(getTimer() - _loc4_ < 200)
+                  {
+                     _loc2_ *= _loc3_;
+                  }
+                  _loc4_ = Number(getTimer());
                   if(param1.delta > 0 && this.game_scale <= 9)
                   {
-                     this.game_scale += 0.03;
+                     this.game_scale = Math.min(9,this.game_scale + _loc2_);
                   }
-                  else if(this.game_scale >= 0.05)
+                  else if(param1.delta < 0 && this.game_scale >= 0.05)
                   {
-                     this.game_scale -= 0.03;
+                     this.game_scale = Math.max(0.05,this.game_scale - _loc2_);
                   }
                }
             }
@@ -26169,7 +26231,7 @@ package pb2_re34_fla
                                     }
                                  }
                               }
-                              if(this.puls[_loc1_].cclass == 2 && this.MP_mode && this.MP_type != 2)
+                              if(this.puls[_loc1_].cclass == 2 && this.MP_type != 2)
                               {
                                  this.puls[_loc1_].power *= 0.35;
                                  if(this.puls[_loc1_].power < 0.4)
@@ -32639,7 +32701,7 @@ package pb2_re34_fla
                         }
                         if(this.mc.inwater)
                         {
-                           this.u = 0.75;
+                           this.u = 1;
                            if(!water_friction)
                            {
                               this.u = 0.36;
@@ -33448,13 +33510,26 @@ package pb2_re34_fla
          var look_y:Number = NaN;
          var old_x:Number = NaN;
          var old_y:Number = NaN;
+         var discretion_x:Number = NaN;
+         var discretion_y:Number = NaN;
+         var prev_game_x:Number = NaN;
+         var prev_game_y:Number = NaN;
+         var delta_x:Number = NaN;
+         var delta_y:Number = NaN;
+         var player_screen_x:Number = NaN;
+         var player_screen_y:Number = NaN;
          var cursor_offset_x:Number = NaN;
          var cursor_offset_y:Number = NaN;
          var targetCursorX:Number = NaN;
          var targetCursorY:Number = NaN;
+         var slot:Number = NaN;
          var i:int = 0;
-         var discretion_x:Number = NaN;
-         var discretion_y:Number = NaN;
+         var move_acceleration:Number = NaN;
+         var move_friction:Number = NaN;
+         var max_move_speed:Number = NaN;
+         var input_force_x:Number = NaN;
+         var input_force_y:Number = NaN;
+         var vel_magnitude:Number = NaN;
          var local_speed_x:Number = NaN;
          var local_speed_y:Number = NaN;
          var dx:Number = NaN;
@@ -33642,10 +33717,31 @@ package pb2_re34_fla
                      old_y = this.game.y;
                      if(this.MP_spectator)
                      {
-                        if(!this.isGameScaleSet)
+                        if(this.last_key_code >= 49 && this.last_key_code <= 56)
                         {
-                           this.game_scale = 0.5;
-                           this.isGameScaleSet = true;
+                           slot = this.last_key_code - 49;
+                           if(this.playerstotal > slot && this.mens[slot] != null && Boolean(this.mens[slot].io))
+                           {
+                              this.death_cam = slot;
+                              this.last_key_code = -1;
+                           }
+                           else
+                           {
+                              this.last_key_code = -1;
+                           }
+                        }
+                        else if(this.last_key_code == 48)
+                        {
+                           this.spec_free_cam = !this.spec_free_cam;
+                           if(this.spec_free_cam)
+                           {
+                              this.DialogSay("Spectator: Free Camera Mode Enabled","#00FF00");
+                           }
+                           else
+                           {
+                              this.DialogSay("Spectator: Lock Camera Mode Enabled","#00FF00");
+                           }
+                           this.last_key_code = -1;
                         }
                         if(this.MP_myid != this.death_cam)
                         {
@@ -33656,15 +33752,41 @@ package pb2_re34_fla
                               this.UpdateTeamColor(this.mens[i]);
                               i++;
                            }
-                           this.lastCursorX = this.hscreenX + (this.mens[this.death_cam].tarx - this.ax[this.mens[this.death_cam].b_toe]) * this.game_scale;
-                           this.lastCursorY = this.hscreenY + (this.mens[this.death_cam].tary - this.ay[this.mens[this.death_cam].b_toe]) * this.game_scale;
+                           this.lastCursorX = this.hscreenX;
+                           this.lastCursorY = this.hscreenY;
                         }
-                        this.game.x = Math.round(-this.ax[this.mens[this.death_cam].b_toe] * this.game_scale + this.hscreenX);
-                        this.game.y = Math.round(-this.ay[this.mens[this.death_cam].b_toe] * this.game_scale + this.hscreenY);
+                        if(!this.spec_free_cam)
+                        {
+                           look_x = this.mens[this.death_cam].tarx * this.game_scale + this.game.x;
+                           look_y = this.mens[this.death_cam].tary * this.game_scale + this.game.y;
+                        }
+                        else
+                        {
+                           look_x = this.min_max(0,this.mouse_x,this.screenX);
+                           look_y = this.min_max(0,this.mouse_y,this.screenY);
+                        }
+                        discretion_x = 1;
+                        discretion_y = 1;
+                        prev_game_x = this.game.x;
+                        prev_game_y = this.game.y;
+                        if(this.SOFT_SCREEN)
+                        {
+                           this.game.x = Math.round(discretion_x * ((-this.ax[this.mens[this.death_cam].b_toe] * this.game_scale + this.hscreenX - look_x + this.hscreenX + this.game.x * 10 / this.GSPEED2) / (1 + 10 / this.GSPEED2))) / discretion_x;
+                           this.game.y = Math.round(discretion_y * ((-this.ay[this.mens[this.death_cam].b_toe] * this.game_scale + this.hscreenY - look_y + this.hscreenY + this.game.y * 10 / this.GSPEED2) / (1 + 10 / this.GSPEED2) + Math.sin(getTimer() * 0.05) * this.SHAKEAMMOUT * this.game_scale)) / discretion_y;
+                        }
+                        else
+                        {
+                           this.game.x = Math.round(discretion_x * ((-this.ax[this.mens[this.death_cam].b_toe] * this.game_scale + this.hscreenX - look_x + this.hscreenX + this.game.x) / 2)) / discretion_x;
+                           this.game.y = Math.round(discretion_y * ((-this.ay[this.mens[this.death_cam].b_toe] * this.game_scale + this.hscreenY - look_y + this.hscreenY + this.game.y) / 2 + Math.sin(getTimer() * 0.05) * this.SHAKEAMMOUT * this.game_scale)) / discretion_y;
+                        }
+                        delta_x = this.game.x - prev_game_x;
+                        delta_y = this.game.y - prev_game_y;
+                        player_screen_x = this.ax[this.mens[this.death_cam].b_toe] * this.game_scale + this.game.x;
+                        player_screen_y = this.ay[this.mens[this.death_cam].b_toe] * this.game_scale + this.game.y;
                         cursor_offset_x = this.mens[this.death_cam].tarx - this.ax[this.mens[this.death_cam].b_toe];
                         cursor_offset_y = this.mens[this.death_cam].tary - this.ay[this.mens[this.death_cam].b_toe];
-                        targetCursorX = this.hscreenX + cursor_offset_x * this.game_scale;
-                        targetCursorY = this.hscreenY + cursor_offset_y * this.game_scale;
+                        targetCursorX = player_screen_x + cursor_offset_x * this.game_scale;
+                        targetCursorY = player_screen_y + cursor_offset_y * this.game_scale;
                         this.lastCursorX += (targetCursorX - this.lastCursorX) * this.cursorSmoothFactor;
                         this.lastCursorY += (targetCursorY - this.lastCursorY) * this.cursorSmoothFactor;
                         this.myCursor.x = this.lastCursorX;
@@ -33690,22 +33812,60 @@ package pb2_re34_fla
                   }
                   else
                   {
+                     move_acceleration = 1.2;
+                     move_friction = 0.9;
+                     max_move_speed = 19;
+                     if(typeof spec_vel_x == "undefined")
+                     {
+                        spec_vel_x = 0;
+                     }
+                     if(typeof spec_vel_y == "undefined")
+                     {
+                        spec_vel_y = 0;
+                     }
+                     input_force_x = 0;
+                     input_force_y = 0;
                      if(this.key_left)
                      {
-                        this.game.x += 15;
+                        input_force_x += move_acceleration;
                      }
                      if(this.key_right)
                      {
-                        this.game.x -= 15;
+                        input_force_x -= move_acceleration;
                      }
                      if(this.key_up)
                      {
-                        this.game.y += 15;
+                        input_force_y += move_acceleration;
                      }
                      if(this.key_down)
                      {
-                        this.game.y -= 15;
+                        input_force_y -= move_acceleration;
                      }
+                     if((this.key_left || this.key_right) && (this.key_up || this.key_down))
+                     {
+                        input_force_x *= 0.707;
+                        input_force_y *= 0.707;
+                     }
+                     spec_vel_x += input_force_x;
+                     spec_vel_y += input_force_y;
+                     if(!this.key_left && !this.key_right && !this.key_up && !this.key_down)
+                     {
+                        spec_vel_x = 0;
+                        spec_vel_y = 0;
+                     }
+                     else
+                     {
+                        spec_vel_x *= move_friction;
+                        spec_vel_y *= move_friction;
+                     }
+                     vel_magnitude = Math.sqrt(spec_vel_x * spec_vel_x + spec_vel_y * spec_vel_y);
+                     if(vel_magnitude > max_move_speed)
+                     {
+                        spec_vel_x = spec_vel_x / vel_magnitude * max_move_speed;
+                        spec_vel_y = spec_vel_y / vel_magnitude * max_move_speed;
+                     }
+                     this.game.x += spec_vel_x;
+                     this.game.y += spec_vel_y;
                      if(this.death_cam == -1)
                      {
                         this.myCursor.x = this.mouse_x;
@@ -36438,17 +36598,17 @@ package pb2_re34_fla
                {
                   if(this.forced_cursor)
                   {
-                     if(this.cursor_selected == 0)
+                     if(this.cursor_selected == 1)
                      {
                         this.myCursor.ch1.visible = this.myCursor.ch2.visible = true;
                         this.myCursor.ch3.visible = this.myCursor.ch4.visible = false;
                      }
-                     if(this.cursor_selected == 1)
+                     if(this.cursor_selected == 2)
                      {
                         this.myCursor.ch1.visible = this.myCursor.ch2.visible = this.myCursor.ch4.visible = false;
                         this.myCursor.ch3.visible = true;
                      }
-                     if(this.cursor_selected == 2)
+                     if(this.cursor_selected == 3)
                      {
                         this.myCursor.ch1.visible = this.myCursor.ch2.visible = this.myCursor.ch3.visible = false;
                         this.myCursor.ch4.visible = true;
@@ -40168,6 +40328,106 @@ package pb2_re34_fla
          }
       }
       
+      public function startAntiAFKTimer() : void
+      {
+         if(!this.antiafk_active)
+         {
+            this.antiafk_active = true;
+            this.antiafk_timer = 300;
+            this.updateAntiAFKDisplay();
+            this.antiafk_interval = setInterval(function():void
+            {
+               var _loc2_:int = int(antiafk_timer - 1);
+               antiafk_timer = _loc2_;
+               updateAntiAFKDisplay();
+               if(antiafk_timer <= 0)
+               {
+                  stopAntiAFKTimer();
+                  LAST_ERROR = "You\'ve been AFK for over 2 minutes";
+                  gotoAndStop("channel");
+               }
+            },1000);
+         }
+      }
+      
+      public function stopAntiAFKTimer() : void
+      {
+         if(this.antiafk_active)
+         {
+            this.antiafk_active = false;
+            clearInterval(this.antiafk_interval);
+            if(this.antiafk)
+            {
+               this.antiafk.text = "";
+            }
+         }
+      }
+      
+      public function updateAntiAFKDisplay() : void
+      {
+         if(Boolean(this.antiafk) && this.antiafk_active)
+         {
+            this.antiafk.text = this.antiafk_timer + "s left";
+         }
+      }
+      
+      public function startAntiSpamTimer() : void
+      {
+         if(!this.antispam_active)
+         {
+            this.antispam_active = true;
+            this.antispam_timer = 3;
+            this.updateAntiSpamDisplay();
+            try
+            {
+               this.need_slot.mouseEnabled = false;
+               this.need_slot.alpha = 0.5;
+            }
+            catch(e:Error)
+            {
+            }
+            this.antispam_interval = setInterval(function():void
+            {
+               var _loc2_:int = int(antispam_timer - 1);
+               antispam_timer = _loc2_;
+               updateAntiSpamDisplay();
+               if(antispam_timer <= 0)
+               {
+                  stopAntiSpamTimer();
+               }
+            },1000);
+         }
+      }
+      
+      public function stopAntiSpamTimer() : void
+      {
+         if(this.antispam_active)
+         {
+            this.antispam_active = false;
+            clearInterval(this.antispam_interval);
+            try
+            {
+               this.need_slot.mouseEnabled = true;
+               this.need_slot.alpha = 1;
+               if(this.antispam)
+               {
+                  this.antispam.text = "";
+               }
+            }
+            catch(e:Error)
+            {
+            }
+         }
+      }
+      
+      public function updateAntiSpamDisplay() : void
+      {
+         if(Boolean(this.antispam) && this.antispam_active)
+         {
+            this.antispam.text = this.antispam_timer + "s";
+         }
+      }
+      
       public function MP_get_pre() : void
       {
          this.MP_ping1 = getTimer();
@@ -40282,6 +40542,8 @@ package pb2_re34_fla
                if(param["myid"] == "-1" || param["myid"] == -1)
                {
                   this.rready.removeEventListener(MouseEvent.CLICK,this.ready_switch);
+                  this.stopAntiAFKTimer();
+                  this.stopAntiSpamTimer();
                   gotoAndStop("channel");
                   this.errmenu_mp.visible = true;
                   if(param["msg"] != undefined)
@@ -40436,12 +40698,13 @@ package pb2_re34_fla
                   }
                   i++;
                }
-               if(param["started"] == "true" || this.MP_spectator && this.got_map_data)
+               if(this.MP_spectator && this.got_map_data || param["started"] == "true" && this.MP_ready && this.got_map_data && !this.MP_spectator)
                {
                   this.MP_round = int(param["rnd"]);
                   MovieClip(root).mapdata = this.DEFAULT_MAP;
                   this.MP_mode = true;
                   this.CUR_CUSTOM_MAP = this.MP_map_name;
+                  this.stopAntiAFKTimer();
                   this.myCursor.gotoAndPlay("loading");
                   gotoAndStop("loading");
                }
@@ -41022,12 +41285,12 @@ package pb2_re34_fla
       internal function frame1() : *
       {
          this.GAME_VERSION = "1.23";
-         this.GAME_VERSION_SIMPLE = "1.53";
+         this.GAME_VERSION_SIMPLE = "1.57";
          this.trapAllKeysEnabled = false;
          this.setTrapAllKeys(true);
          SoundMixer.soundTransform = new SoundTransform(0,0);
          stop();
-         this.proper_scale_mode = StageScaleMode.SHOW_ALL;
+         this.proper_scale_mode = StageScaleMode.EXACT_FIT;
          this.proper_stage_align = "";
          stage.scaleMode = this.proper_scale_mode;
          stage.align = this.proper_stage_align;
@@ -41296,14 +41559,17 @@ package pb2_re34_fla
          this.cursorSmoothFactor = 0.4;
          this.isGameScaleSet = false;
          this.forced_cursor = false;
-         this.cursor_selected = 0;
+         this.cursor_selected = 1;
          this.cursor_static = false;
+         this.cursor_size_type = 0;
+         this.chat_size_type = 0;
+         this.spec_free_cam = true;
          this.chatHistory = [];
          this.currentHistoryIndex = -1;
          this.SP_OWN_EXP = false;
          this.waters = new Array();
          this.bgs = new Array();
-         this.FIX_GUN_DESYNCHRONIZATION = false;
+         this.FIX_GUN_DESYNCHRONIZATION = true;
          this.chat_bubble = new Array();
          this.Experiment_Perf = false;
          this.graphics_texture_front0_toggled = true;
@@ -41413,6 +41679,7 @@ package pb2_re34_fla
          this.PREDEF_COLORS[15] = "#ededed";
          this.PREDEF_TEAMS[16] = "Black Team";
          this.PREDEF_COLORS[16] = "#3d3d3d";
+         this.NEW_TIME_WARP = false;
          this.BAD_WORDS_PATTERN = this.decode("bipmf;bovt;bti1mf;bti1mft;btipmft;!btt!;g!v!d!l;g/v/d/l;g/v/l;g!v!l;vs!npn;vs!npuif;Btt!Npolfz;Bttgbdf;btti1mf;btti1mf{;bttipmf;bttipmft;bttipm{;bttxjqf;b{{ipmf;cbttufset;Cjbudi;cjudi;cjudift;Cmpx!Kpc;cpggjoh;cvuuipmf;cvuuxjqf;d1dl;d1dlt;d1l;Dbsqfu!Nvodifs;dbxl;dbxlt;Dmju;dout;dou{;dpdl;dpdlifbe;dpdl.ifbe;dpdlt;DpdlTvdlfs;dpdl.tvdlfs;tvdlt!dpdl;tvdlt!qfojt;dvou;dvout;dvou{;ejdl;ejme1;ejme1t;ejmep;ejmept;ejmme1;ejmme1t;epnjobusjdlt;epnjobusjdt;epnjobusjy;fofnb;g!v!d!l;g!v!d!l!f!s;gbh;gbh2u;gbhfu;gbhh2u;gbhhju;gbhhpu;gbhju;gbht;gbh{;gbjh;gbjht;gbsu;gmjqqjoh!uif!cjse;gvdl;gvdlfs;gvdljo;gvdljoh;gvdlt;Gvehf!Qbdlfs;gvl;Gvlbi;Gvlfo;gvlfs;Gvljo;Gvll;Gvllbi;Gvllfo;Gvllfs;Gvlljo;h11l;hbz;hbzcpz;hbzhjsm;hbzt;hbz{;Hpe.ebnofe;i11s;i1bs;i1sf;ifmmt;ipbs;ipps;ippsf;kbdlpgg;kbqt;kfsl.pgg;kjtjn;kjtt;kj{n;kj{{;lopc;lopct;lopc{;lvou;lvout;lvou{;Mftcjbo;Mf{{jbo;Mjqtijut;Mjqtiju{;nbtpdijtu;nbtpljtu;nbttufscbju;nbttuscbju;nbttuscbuf;nbtufscbjufs;nbtufscbuf;nbtufscbuft;Npuib!Gvdlfs;Npuib!Gvlfs;Npuib!Gvllbi;Npuib!Gvllfs;Npuifs!Gvdlfs;Npuifs!Gvlbi;Npuifs!Gvlfs;Npuifs!Gvllbi;Npuifs!Gvllfs;npuifs.gvdlfs;Nvuib!Gvdlfs;Nvuib!Gvlbi;Nvuib!Gvlfs;Nvuib!Gvllbi;Nvuib!Gvllfs;o2hs;obtuu;ojhhfs;ojhvs;ojjhfs;ojjhs;psbgjt;pshbtjn;pshbtn;pshbtvn;psjgbdf;psjgjdf;psjgjtt;qbdlj;qbdljf;qbdlz;qblj;qbljf;qblz;qfdlfs;qfffovt;qfffovttt;qffovt;qfjovt;qfo2t;qfobt;qfojt;qfojt.csfbui;qfovt;qfovvt;Qivd;Qivdl;Qivl;Qivlfs;Qivllfs;qpmbd;qpmbdl;qpmbl;Qppoboj;qs2d;qs2dl;qs2l;qvttf;qvttff;qvttz;qvvlf;qvvlfs;rvffs;rvffst;rvffs{;rxffst;rxffs{;rxfjs;sfdluvn;sfduvn;sfubse;tbejtu;tdbol;tdimpoh;tdsfxjoh;tfnfo;tfy;tfyz;Ti\"u;ti2u;ti2ufs;ti2ut;ti2uufs;ti2u{;tiju;tijut;tijuufs;Tijuuz;Tijuz;tiju{;Tizu;Tizuf;Tizuuz;Tizuz;tlbodl;tlbol;tlbolff;tlbolfz;tlbolt;Tlbolz;tmvu;tmvut;Tmvuuz;tmvu{;tpo.pg.b.cjudi;uju;uvse;wb2kjob;wbh2ob;wbhjjob;wbhjob;wbk2ob;wbkjob;wvmmwb;wvmwb;x1q;xi11s;xi1sf;xipsf;ysbufe;c\",di;cjudi;cmpxkpc;dmju;bstdimpdi;gvdl;tiju;bttipmf;c\"udi;c28di;c2udi;cj,di;cpjpmbt;cvdfub;d1dl;dbxl;dijol;djqb;dmjut;dpdl;dvn;dvou;ejmep;ejstb;fkblvmbuf;gbubtt;gdvl;gvl;gvy1s;ipfs;ipsf;kjtn;lbxl;m4judi;m4j,di;mftcjbo;nbtuvscbuf;nbtufscbu+;nbtufscbu4;npuifsgvdlfs;t/p/c/;npgp;ob{j;ojhhb;ojhhfs;ovutbdl;qivdl;qjnqjt;qvttf;qvttz;tdspuvn;ti\"u;tifnbmf;tij,;ti\",;tmvu;tnvu;uffut;ujut;cppct;c11ct;uff{;uftujdbm;uftujdmf;ujuu;x11tf;kbdlpgg;xbol;xipbs;xipsf;+ebno;+ezlf;+gvdl+;+tiju+;A%%;bndjl;boetlpub;bstf+;bttsbnnfs;bzjs;cj8di;cjudi+;cpmmpdl+;csfbtut;cvuu.qjsbuf;dbcspo;db{{p;disbb;divk;Dpdl+;dvou+;e5no;ebzhp;efhp;ejdl+;ejlf+;evqb;e{jxlb;fkbdlvmbuf;Flsfn+;Flup;fodvmfs;gbfo;gbh+;gbodvmp;gbooz;gfdft;gfh;Gfmdifs;gjdlfo;Gmjllfs;gpsftljo;Gpu{f;gvulsfu{o;hbz;hppl;hvjfob;i1s;i5y1s;ifmwfuf;ipfs+;ipolfz;Ivfwpo;ivj;jokvo;kj{{;lbolfs+;ljlf;lmppu{bl;lsbvu;lovmmf;lvl;lvltvhfs;Lvsbd;lvsxb;mftcp;nbnippo;nbtuvscbu;njcvo;npolmfjhi;npvmjfxpq;nvjf;nvmllv;nvtdij;ob{jt;ofqftbvsjp;ojhhfs;psptqv;qfstf;qjdlb;qjfsepm;qjnnfm;qjtt;qj{eb;qppoutff;qpso;q1so;qs1o;qsfuffo;qvub;qvup;rbicfi;sbvufocfsh;tdibggfs;tdifjtt;tdimbnqf;tdinvdl;tdsfx;ti\"u;tibsnvub;tibsnvuf;tijqbm;tij{;tlsjc{;tlvsxztzo;tqifodufs;tqjd;tqjfsebmbk;tqmpphf;tvlb;uxbu;wjuuv;xjditfs;{bcpvsbi;zpvs!npuifs;zp!npuifs;vs!npuifs;zpvs!npn;zp!npn;vs!npn;sbqf;cjdift;cjdif{;ojhb;tptj;zfcpl;dimfo;timzvyb;tvlb");
          this.BAD_WORDS = new Array();
          this.BAD_WORDS = this.BAD_WORDS_PATTERN.split("|");
@@ -41790,51 +42057,62 @@ package pb2_re34_fla
          stage.addEventListener(MouseEvent.MOUSE_MOVE,this.mouseMoveHandler);
          stage.addEventListener(Event.ENTER_FRAME,function():*
          {
-            if(momove)
+            var _loc1_:Boolean = false;
+            if(MP_spectator)
+            {
+               Mouse.show();
+               myCursor.visible = true;
+            }
+            else if(momove)
             {
                momove = false;
                if(ALTCUR)
                {
-                  if(myCursor.currentLabel != "loading")
+                  if(Boolean(myCursor) && Boolean(myCursor.currentLabel != "loading") && currentFrame > 3)
                   {
-                     if(currentFrame > 3)
+                     _loc1_ = currentLabel != "gaming" || currentLabel == "gaming" && (gamemenu.visible && !system_non_stop && !mens[MP_myid].dead);
+                     if(_loc1_)
                      {
-                        if(currentLabel != "gaming" || currentLabel == "gaming" && (gamemenu.visible && !system_non_stop && !mens[MP_myid].dead))
-                        {
-                           myCursor.gotoAndPlay(1);
-                        }
-                        else if(myCursor.currentFrame != 7)
-                        {
-                           myCursor.gotoAndStop(7);
-                        }
-                        if(mouseX != 0 || mouseY != 0)
-                        {
-                           myCursor.x = mouseX;
-                           myCursor.y = mouseY;
-                        }
-                        var _loc2_:int = int(m_dist + 1);
-                        m_dist = _loc2_;
-                        if(m_dist > 200)
-                        {
-                           m_dist = 0;
-                           Mouse.hide();
-                        }
+                        myCursor.gotoAndPlay(1);
+                     }
+                     else if(myCursor.currentFrame != 7)
+                     {
+                        myCursor.gotoAndStop(7);
+                     }
+                     if(mouseX != 0 || mouseY != 0)
+                     {
+                        myCursor.x = mouseX;
+                        myCursor.y = mouseY;
+                     }
+                     var _loc3_:int = int(m_dist + 1);
+                     m_dist = _loc3_;
+                     if(m_dist > 200)
+                     {
+                        m_dist = 0;
+                        Mouse.hide();
                      }
                   }
-                  if(!myCursor.visible)
+                  if(Boolean(myCursor) && !myCursor.visible)
                   {
                      myCursor.visible = true;
                   }
                }
                else if(Boolean(TOOLTIPS) && tooltip_updated)
                {
-                  if(currentLabel != "gaming" || currentLabel == "gaming" && (gamemenu.visible && !mens[MP_myid].dead))
+                  _loc1_ = currentLabel != "gaming" || currentLabel == "gaming" && (gamemenu.visible && !mens[MP_myid].dead);
+                  if(_loc1_)
                   {
-                     myCursor.visible = false;
-                     myCursor.gotoAndPlay(1);
+                     if(myCursor)
+                     {
+                        myCursor.visible = false;
+                     }
+                     if(myCursor)
+                     {
+                        myCursor.gotoAndPlay(1);
+                     }
                      Mouse.show();
                   }
-                  else
+                  else if(myCursor)
                   {
                      if(!myCursor.visible)
                      {
@@ -41854,7 +42132,7 @@ package pb2_re34_fla
                else
                {
                   Mouse.show();
-                  if(myCursor.visible)
+                  if(Boolean(myCursor) && myCursor.visible)
                   {
                      myCursor.visible = false;
                   }
@@ -41864,7 +42142,7 @@ package pb2_re34_fla
             {
                if(ALTCUR)
                {
-                  if(!myCursor.visible)
+                  if(Boolean(myCursor) && Boolean(!myCursor.visible) || !MP_spectator)
                   {
                      myCursor.visible = true;
                      Mouse.hide();
@@ -44315,6 +44593,30 @@ package pb2_re34_fla
             bt_1.gotoAndStop(1);
             SaveGame();
          });
+         if(this.NEW_TIME_WARP)
+         {
+            this.tm_1.gotoAndStop(1);
+            this.tm_2.gotoAndStop(2);
+         }
+         else
+         {
+            this.tm_1.gotoAndStop(2);
+            this.tm_2.gotoAndStop(1);
+         }
+         this.tm_1.addEventListener(MouseEvent.CLICK,function():*
+         {
+            NEW_TIME_WARP = false;
+            tm_1.gotoAndStop(2);
+            tm_2.gotoAndStop(1);
+            SaveGame();
+         });
+         this.tm_2.addEventListener(MouseEvent.CLICK,function():*
+         {
+            NEW_TIME_WARP = true;
+            tm_1.gotoAndStop(1);
+            tm_2.gotoAndStop(2);
+            SaveGame();
+         });
          this.eq_pcg.addEventListener(MouseEvent.CLICK,function():*
          {
             PlaySound_full(ss_info_act);
@@ -44481,6 +44783,8 @@ package pb2_re34_fla
          this.credits_target_offset = 0;
          addEventListener(Event.ENTER_FRAME,this.onEnterFrameCredits);
          stage.addEventListener(MouseEvent.MOUSE_WHEEL,this.CreditsWheel);
+         this.runner.updateinfo.visible = true;
+         this.runner.updateinfo.htmlText = "<font color=\'#FFD700\' size=\'14\'><b>Director & Development:</b></font>\n" + "<font color=\'#00FFFF\'>• Eric Gurt</font>\n" + "<font color=\'#00BFFF\'>&nbsp;&nbsp;www.gevanni.com</font>\n" + "\n" + "<font color=\'#FFD700\' size=\'14\'><b>Designer & Development:</b></font>\n" + "<font color=\'#00FFFF\'>• Lin</font>\n" + "<font color=\'#00BFFF\'>&nbsp;&nbsp;www.plazmaburst2.com/?a=&s=7&ac=Lin</font>\n" + "-------------------------------------\n" + "<font color=\'#FFD700\' size=\'14\'><b>Technical Support:</b></font>\n" + "<font color=\'#00FFFF\'>• Kaname Shiro</font>\n" + "-------------------------------------\n" + "<font color=\'#FFD700\' size=\'14\'><b>Concept Art:</b></font>\n" + "<font color=\'#00FFFF\'>• Scott Jones</font>\n" + "<font color=\'#00BFFF\'>&nbsp;&nbsp;the-danzor.deviantart.com</font>\n" + "<font color=\'#00FFFF\'>• Talros</font>\n" + "<font color=\'#00BFFF\'>&nbsp;&nbsp;twitter.com/Talros</font>\n" + "<font color=\'#00FFFF\'>• burncomics</font>\n" + "<font color=\'#00BFFF\'>&nbsp;&nbsp;www.burncomics.com</font>\n" + "<font color=\'#00FFFF\'>• slipgatecentral</font>\n" + "<font color=\'#00BFFF\'>&nbsp;&nbsp;slipgatecentral.livejournal.com</font>\n" + "<font color=\'#00FFFF\'>• Diva Lustmond</font>\n" + "<font color=\'#00BFFF\'>&nbsp;&nbsp;www.lustmond.com</font>\n" + "<font color=\'#00FFFF\'>• GBH</font>\n" + "<font color=\'#00FFFF\'>• _tresk_</font>\n" + "-------------------------------------\n" + "<font color=\'#FFD700\' size=\'14\'><b>Music:</b></font>\n" + "<font color=\'#00FFFF\'>• NPhonix & Logical - Antigravity</font>\n" + "<font color=\'#00BFFF\'>&nbsp;&nbsp;www.nphonix.ru</font>\n" + "<font color=\'#00FFFF\'>• Katharsys - Erges</font>\n" + "<font color=\'#00BFFF\'>&nbsp;&nbsp;facebook.com/KatharsysDNB</font>\n" + "-------------------------------------\n" + "<font color=\'#FFD700\' size=\'14\'><b>Sound FX:</b></font>\n" + "<font color=\'#00FFFF\'>• Eric Gurt</font>\n" + "<font color=\'#00BFFF\'>&nbsp;&nbsp;www.gevanni.com</font>\n" + "<font color=\'#00FFFF\'>• Ruslan Chertenkov</font>\n" + "<font color=\'#00BFFF\'>&nbsp;&nbsp;www.alinttis.3dn.ru</font>\n" + "-------------------------------------\n" + "<font color=\'#FFD700\' size=\'14\'><b>Community art contribution (Used in Custom Maps & Multiplayer):</b></font>\n" + "<font color=\'#00FFFF\'>• darkstar 1</font>\n" + "<font color=\'#00BFFF\'>&nbsp;&nbsp;twitter.com/25Darkstar</font>\n" + "<font color=\'#00FFFF\'>• lostmydollar</font>\n" + "<font color=\'#00FFFF\'>• A Coniferous Chair</font>\n" + "<font color=\'#00BFFF\'>&nbsp;&nbsp;aconiferouschair.deviantart.com</font>\n" + "<font color=\'#00FFFF\'>• Roxxar</font>\n" + "<font color=\'#00FFFF\'>• LazyRain</font>\n" + "<font color=\'#00BFFF\'>&nbsp;&nbsp;twitter.com/4110_LazyRain</font>\n" + "<font color=\'#00FFFF\'>• Steve Zerker / Doomzerker</font>\n" + "<font color=\'#00BFFF\'>&nbsp;&nbsp;twitter.com/doomzerker</font>\n" + "<font color=\'#00BFFF\'>&nbsp;&nbsp;www.valkyrianthunder.com</font>\n" + "<font color=\'#00FFFF\'>• Kryptos</font>\n" + "<font color=\'#00FFFF\'>• Ditzy</font>\n" + "<font color=\'#00BFFF\'>&nbsp;&nbsp;twitter.com/up_doot</font>\n" + "<font color=\'#00FFFF\'>• Mr. Darks</font>\n" + "<font color=\'#00BFFF\'>&nbsp;&nbsp;twitter.com/MrDarks2</font>\n" + "<font color=\'#00FFFF\'>• Mr jaks nes</font>\n" + "<font color=\'#00FFFF\'>• thetoppestkek / kekified</font>\n" + "<font color=\'#00BFFF\'>&nbsp;&nbsp;bliniman.newgrounds.com</font>\n" + "<font color=\'#00FFFF\'>• Incompetence</font>\n" + "<font color=\'#00FFFF\'>• phsc</font>\n" + "<font color=\'#00FFFF\'>• CakeSpider</font>\n" + "<font color=\'#00BFFF\'>&nbsp;&nbsp;twitter.com/inthefogofpast</font>\n" + "<font color=\'#00FFFF\'>• eru_</font>\n" + "<font color=\'#00BFFF\'>&nbsp;&nbsp;youtube.com/channel/UC1shMx4-CdvdFBO3Y7mDjzQ</font>\n" + "<font color=\'#00BFFF\'>&nbsp;&nbsp;twitter.com/PROeru_tn</font>\n" + "<font color=\'#00FFFF\'>• mrnat444</font>\n" + "<font color=\'#00FFFF\'>• boom5 / Rashard101</font>\n" + "<font color=\'#00BFFF\'>&nbsp;&nbsp;youtube.com/c/RashardGivens</font>\n" + "-------------------------------------\n" + "<font color=\'#FFD700\' size=\'14\'><b>Community art adaptation:</b></font>\n" + "<font color=\'#00FFFF\'>• Eric Gurt</font>\n" + "<font color=\'#00BFFF\'>&nbsp;&nbsp;www.gevanni.com</font>\n" + "<font color=\'#00FFFF\'>• Ditzy</font>\n" + "<font color=\'#00BFFF\'>&nbsp;&nbsp;twitter.com/up_doot</font>\n" + "<font color=\'#00FFFF\'>• Tempus</font>\n" + "-------------------------------------\n" + "<font color=\'#FFD700\' size=\'14\'><b>Voice Acting:</b></font>\n" + "<font color=\'#00FFFF\'>• andreacvd (Proxy)</font>\n" + "<font color=\'#00BFFF\'>&nbsp;&nbsp;fiverr.com/andreacvd</font>\n" + "<font color=\'#00FFFF\'>• ProVoiceActor1 (Crossfire Sentinel, Vulture, male civilians)</font>\n" + "<font color=\'#00BFFF\'>&nbsp;&nbsp;youtube.com/channel/UCjjHNnPGzyE4lu2JneP4WHg</font>\n" + "<font color=\'#00FFFF\'>• Fiona Reid (Silk)</font>\n" + "<font color=\'#00BFFF\'>&nbsp;&nbsp;fiverr.com/fionareid312</font>\n" + "-------------------------------------\n" + "<font color=\'#FFD700\' size=\'14\'><b>Special Thanks:</b></font>\n" + "<font color=\'#00FFFF\'>• Matityahu (fan art update ideas)</font>\n" + "<font color=\'#00FFFF\'>• TheEmeraldMaster and Xx-Den4ikKiller-xX (unintentional voice acting)</font>\n" + "<font color=\'#00FFFF\'>• Saikari (update support)</font>\n" + "-------------------------------------\n" + "<font color=\'#FFD700\' size=\'14\'><b>Creative Ideas & Story Line:</b></font>\n" + "<font color=\'#00FFFF\'>• SPAZ234</font>\n" + "<font color=\'#00FFFF\'>• commando.ua</font>\n" + "<font color=\'#00FFFF\'>• Eric Gurt</font>\n" + "<font color=\'#00BFFF\'>&nbsp;&nbsp;www.gevanni.com</font>\n" + "-------------------------------------\n" + "<font color=\'#FFD700\' size=\'14\'><b>Text Verification:</b></font>\n" + "<font color=\'#00FFFF\'>• Daniel Martin</font>\n" + "-------------------------------------\n" + "<font color=\'#FFD700\' size=\'14\'><b>Level Design:</b></font>\n" + "<font color=\'#00FFFF\'>• Eric Gurt</font>\n" + "<font color=\'#00BFFF\'>&nbsp;&nbsp;www.gevanni.com</font>";
          if(this.ui_bg)
          {
             this.uibackground.visible = false;
@@ -44559,7 +44863,6 @@ package pb2_re34_fla
             this.ifupdated.visible = true;
          }
          this.winupdateinfo.visible = false;
-         this.winupdateinfo.title.htmlText = "<font color=\'#00FFFF\' size=\'16\'><b>This Version Released on 2025 / 03 / 24</b></font>\n" + "\n" + "<font color=\'#7CFC00\'>Game version: Plazma Burst 2 1.53</font>\n" + "\n" + "<font color=\'#00BFFF\'><b>Update Log:</b></font>\n" + "\n" + "<font color=\'#FFD700\'>I. Game & Multiplayer</font>  \n" + "<font color=\'#ADFF2F\'><i>Commands</i></font>  \n" + "<font color=\'#FFFFFF\'>1. Match Owner/Moderator/Event Staff</font>  \n" + "   <font color=\'#AAAAAA\'>1.1</font> <font color=\'#FFA500\'>-admin.restart</font>: restart the current round  \n" + "<font color=\'#FFFFFF\'>2. Event Staff/Moderator</font>  \n" + "   <font color=\'#AAAAAA\'>2.1</font> <font color=\'#FFA500\'>-admin.pause</font>: Pause the current round <font color=\'#888888\'>(duration: 10 minutes)</font>  \n" + "   <font color=\'#AAAAAA\'>2.2</font> <font color=\'#FFA500\'>-admin.resume</font>: Resume the current round <font color=\'#888888\'>(new round starts after 10 seconds)</font>  \n" + "   <font color=\'#AAAAAA\'>2.3</font> <font color=\'#FFA500\'>-admin.sc</font>: Display team IDs and scores in the current room  \n" + "   <font color=\'#AAAAAA\'>2.4</font> <font color=\'#FFA500\'>-admin.set [team ID] [score]</font>: Modify the score of the specified team  \n" + "\n" + "<font color=\'#FFD700\'>II. Spectator Mode Improvements</font>  \n" + "<font color=\'#ADFF2F\'><i>Enhanced Features</i></font>  \n" + "<font color=\'#AAAAAA\'>1.</font> Server commands are now supported in Spectator mode  \n" + "<font color=\'#AAAAAA\'>2.</font> Added cursor tracking for the observed player with optimized smoothing  \n" + "<font color=\'#AAAAAA\'>3.</font> Pressing directional keys activates free-view mode  \n" + "<font color=\'#AAAAAA\'>4.</font> Observed player is locked to the center of the screen  \n" + "<font color=\'#AAAAAA\'>5.</font> Fixed Zoom scaling bugs in advanced Spectator mode <font color=\'#888888\'>(Event Staff/Mod permission)</font>  \n" + "<font color=\'#AAAAAA\'>6.</font> Default spectator view is set to 50% Zoom, dynamically adjusted based on in-game field of view  \n" + "\n" + "<font color=\'#FFD700\'>III. Gameplay Optimization</font>  \n" + "<font color=\'#AAAAAA\'>1.</font> Improved synchronization issues  \n" + "<font color=\'#AAAAAA\'>2.</font> Enhanced skeletal positioning system  \n" + "\n" + "<font color=\'#FFD700\'>IV. Dedicated Tournament Server: Plazma League</font>  \n" + "<font color=\'#ADFF2F\'><i>Server Features</i></font>  \n" + "<font color=\'#AAAAAA\'>1.</font> Designed for tournaments, events, and advanced players, offering faster connection speeds and stability  \n" + "<font color=\'#AAAAAA\'>2.</font> No verification through the official website required  \n" + "<font color=\'#AAAAAA\'>3.</font> Server skins are synchronized with the official website account skins  \n" + "\n" + "<font color=\'#ADFF2F\'><i>Access Control</i></font>  \n" + "<font color=\'#AAAAAA\'>1.</font> Supports login with any account, but registered accounts require a password  \n" + "<font color=\'#AAAAAA\'>2.</font> Only registered players can access the following features:  \n" + "   <font color=\'#FFA500\'>2.1</font> Create matches  \n" + "   <font color=\'#FFA500\'>2.2</font> Join the matches  \n" + "   <font color=\'#FFA500\'>2.3</font> Use Lobbychat  \n" + "<font color=\'#AAAAAA\'>3.</font> Regular players are limited to Spectator mode  \n" + "\n" + "<font color=\'#FF6347\'>Note: Detailed registration requirements will be announced in a follow-up notice.</font>\n" + "\n\n\n" + "<font color=\'#00FFFF\'><b>Update information from previous versions:</b></font> \n\n" + "<font color=\'#FFFF00\'>1.52.2 Update info:</font>\n" + "<font color=\'#AAAAAA\'>1.</font> You can quickly view the messages you\'ve sent by using the up and down arrows in the chat input box. The history of messages sent by you will be automatically refreshed each time you join a match.\n" + "<font color=\'#AAAAAA\'>2.</font> The maximum decoration limit of the map has been changed to 2000.\n" + "<font color=\'#AAAAAA\'>3.</font> The [dead] death tag has been moved to the front of the username.\n" + "<font color=\'#AAAAAA\'>4.</font> Fixed tag display errors. \n\n\n\n" + "<font color=\'#FFFF00\'>1.52.1 Update info:</font>\n" + "<font color=\'#7CFC00\'>Game & Multiplayer</font>\n" + "- The in-game text input box/chat box now supports keyboard shortcuts for copy, paste, select all, etc. <font color=\'#888888\'>- Updated in 2025.02.23</font> \n\n\n\n" + "<font color=\'#FFFF00\'>1.52 Update info:</font>\n" + "<font color=\'#7CFC00\'>Interface:</font>\n" + "- Added update info in game\n\n" + "<font color=\'#7CFC00\'>Game & Multiplayer</font>\n" + "- Fixed the display issue with decorative text.\n" + "- Fixed the issue where PB2 map triggers would not work in the absence of a sound card driver.\n" + "- Added the command <font color=\'#FFA500\'>-fps</font>, example <font color=\'#FFA500\'>-fps 37</font> <font color=\'#888888\'>(Please note, the number should be within the range of 20-60)</font>.\n" + "\n" + "<font color=\'#FFD700\'>Triggers | Contributor Update : PB Dman</font>\n" + "\n" + "<font color=\'#ADFF2F\'><i>Trigger Commands</i></font>\n" + "<font color=\'#FFFFFF\'>Change the number of hit points of Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>to variable</font> <font color=\'#FFA500\'>\'B\'</font> <font color=\'#888888\'>percents</font>\n" + "<font color=\'#FFFFFF\'>Kill all Characters at Region</font> <font color=\'#FFA500\'>\'B\'</font> <font color=\'#FFFFFF\'>which are not allied to Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font>\n" + "<font color=\'#FFFFFF\'>Set current hit points of Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>to value of variable</font> <font color=\'#FFA500\'>\'B\'</font> <font color=\'#888888\'>(not set points of each limb)</font>\n" + "<font color=\'#FFFFFF\'>Clone Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>and spawn it in the centre of Region</font> <font color=\'#FFA500\'>\'B\'</font>\n" + "<font color=\'#FFFFFF\'>Clone Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>and spawn it in random place of Region</font> <font color=\'#FFA500\'>\'B\'</font>\n" + "<font color=\'#FFFFFF\'>Force all enemies of Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>who located in region</font> <font color=\'#FFA500\'>\'B\'</font> <font color=\'#FFFFFF\'>hunt for Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font>\n" + "<font color=\'#FFFFFF\'>Set</font> <font color=\'#FFA500\'>\'AI Behavior\'</font> <font color=\'#FFFFFF\'>parameter of computer-controlled Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>to value</font> <font color=\'#FFA500\'>\'B\'</font>\n" + "<font color=\'#FFFFFF\'>Change Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>nickname to variable</font> <font color=\'#FFA500\'>\'B\'</font>\n" + "<font color=\'#FFFFFF\'>Force Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>to drop all weapons,</font> <font color=\'#888888\'>string</font>\n" + "<font color=\'#FFFFFF\'>Multiply Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>speed by variable</font> <font color=\'#FFA500\'>\'B\'</font>\n" + "<font color=\'#FFFFFF\'>Change Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>mobility factor to variable</font> <font color=\'#FFA500\'>\'B\'</font>\n" + "<font color=\'#FFFFFF\'>Change Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>armor type to value</font> <font color=\'#FFA500\'>\'B\'</font>\n" + "<font color=\'#FFFFFF\'>Change blood color of Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>to HEX color</font> <font color=\'#FFA500\'>\'B\'</font>\n" + "<font color=\'#FFFFFF\'>Force Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>to look at random point in Region</font> <font color=\'#FFA500\'>\'B\'</font>\n" + "<font color=\'#FFFFFF\'>Force Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>to hunt Character slot-value variable</font> <font color=\'#FFA500\'>\'B\'</font>\n" + "<font color=\'#FFFFFF\'>Damage Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>head hitpoints by variable</font> <font color=\'#FFA500\'>\'B\'</font>\n" + "<font color=\'#FFFFFF\'>Damage Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>arms hitpoints by variable</font> <font color=\'#FFA500\'>\'B\'</font>\n" + "<font color=\'#FFFFFF\'>Damage Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>body hitpoints by variable</font> <font color=\'#FFA500\'>\'B\'</font>\n" + "<font color=\'#FFFFFF\'>Damage Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>legs hitpoints by variable</font> <font color=\'#FFA500\'>\'B\'</font>\n" + "<font color=\'#FFFFFF\'>Save inventory info of Character slot-value variable</font> <font color=\'#FFA500\'>\'B\'</font> <font color=\'#FFFFFF\'>to variable</font> <font color=\'#FFA500\'>\'A\'</font>\n" + "<font color=\'#FFFFFF\'>Spawn all weapons stored in variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>at position of Character slot-value variable</font> <font color=\'#FFA500\'>\'B\'</font>\n" + "<font color=\'#FFFFFF\'>Set Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>scale to variable</font> <font color=\'#FFA500\'>\'B\'</font>\n" + "<font color=\'#FFFFFF\'>Heal Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>by variable</font> <font color=\'#FFA500\'>\'B\'</font>\n" + "<font color=\'#FFFFFF\'>Set intensity of entity pushing force for Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>to variable</font> <font color=\'#FFA500\'>\'B\'</font> <font color=\'#888888\'>(default 0)</font>\n" + "<font color=\'#FFFFFF\'>Set radius of entity pushing force for Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>to variable</font> <font color=\'#FFA500\'>\'B\'</font>\n" + "<font color=\'#FFFFFF\'>Set Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>voice preset to</font> <font color=\'#FFA500\'>\'B\'</font><font color=\'#FFFFFF\'>,</font> <font color=\'#888888\'>string</font>\n" + "<font color=\'#FFFFFF\'>Apply damage-over-time-effect to Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>with power</font> <font color=\'#FFA500\'>\'B\'</font> <font color=\'#FFFFFF\'>and duration</font> <font color=\'#FFA500\'>\'B\'</font> <font color=\'#888888\'>(separated by commas)</font>\n" + "<font color=\'#FFFFFF\'>Remove all effects from Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font><font color=\'#FFFFFF\'>,</font> <font color=\'#888888\'>string</font>\n" + "<font color=\'#FFA500\'>0;</font> <font color=\'#FFFFFF\'>Spawn damage particles of Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>at the center of Region</font> <font color=\'#FFA500\'>\'B\'</font>\n" + "<font color=\'#FFFFFF\'>Set jump multiplier for Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>to variable</font> <font color=\'#FFA500\'>\'B\'</font>\n" + "<font color=\'#FFFFFF\'>Set Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>active weapon to Gun</font> <font color=\'#FFA500\'>\'B\'</font>\n" + "<font color=\'#FFFFFF\'>Make Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>drop weapon at current slot,</font> <font color=\'#888888\'>string</font>\n" + "<font color=\'#FFFFFF\'>Set variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>to 1 if Character slot-value variable</font> <font color=\'#FFA500\'>\'B\'</font> <font color=\'#FFFFFF\'>is dying</font>\n" + "<font color=\'#FFFFFF\'>Make Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>unhittable,</font> <font color=\'#888888\'>string</font>\n" + "<font color=\'#FFFFFF\'>Make Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>hittable,</font> <font color=\'#888888\'>string</font>\n" + "<font color=\'#FFFFFF\'>Disallow weapon drop for Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font><font color=\'#FFFFFF\'>,</font> <font color=\'#888888\'>string</font>\n" + "<font color=\'#FFFFFF\'>Allow weapon drop for Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font><font color=\'#FFFFFF\'>,</font> <font color=\'#888888\'>string</font>\n" + "<font color=\'#FFFFFF\'>Set disabling of Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>psi swords to parameter</font> <font color=\'#FFA500\'>\'B\'</font>\n" + "<font color=\'#FFFFFF\'>Show text bubble above Character slot-value variable</font> <font color=\'#FFA500\'>\'B\'</font> <font color=\'#FFFFFF\'>with text</font> <font color=\'#FFA500\'>\'A\'</font>\n" + "<font color=\'#FFFFFF\'>Set Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>active weapon to slot</font> <font color=\'#FFA500\'>\'B\'</font>\n" + "<font color=\'#FFFFFF\'>Set variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>to active weapon of Character slot-value variable</font> <font color=\'#FFA500\'>\'B\'</font>\n" + "<font color=\'#FFFFFF\'>Make Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>drop Gun</font> <font color=\'#FFA500\'>\'B\'</font>\n" + "<font color=\'#FFFFFF\'>Change Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>sword life to variable</font> <font color=\'#FFA500\'>\'B\'</font>\n" + "<font color=\'#FFFFFF\'>Set variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>to active gun model of Character slot-value variable</font> <font color=\'#FFA500\'>\'B\'</font>\n" + "<font color=\'#FFFFFF\'>Move Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>to random place in Region</font> <font color=\'#FFA500\'>\'B\'</font>\n" + "<font color=\'#FFFFFF\'>Teleport Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>to Region</font> <font color=\'#FFA500\'>\'B\'</font> <font color=\'#FFFFFF\'>and invert speed by X axis</font> <font color=\'#888888\'>(used to avoid loop teleportation)</font>\n" + "<font color=\'#FFFFFF\'>Teleport Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>to Region</font> <font color=\'#FFA500\'>\'B\'</font>\n" + "<font color=\'#FFFFFF\'>Silently teleport Character slot-value variable</font> <font color=\'#FFA500\'>\'A\'</font> <font color=\'#FFFFFF\'>to Region</font> <font color=\'#FFA500\'>\'B\'</font>\n";
          this.winupdateinfo.title.addEventListener(MouseEvent.MOUSE_WHEEL,this.UPDonMouseWheel);
          this.updateinfo.addEventListener(MouseEvent.CLICK,function():*
          {
@@ -46747,6 +47050,8 @@ package pb2_re34_fla
          {
             this.uibackground.visible = true;
          }
+         this.stopAntiAFKTimer();
+         this.stopAntiSpamTimer();
          this.rech_started = false;
          this.rech_0();
       }
@@ -46781,13 +47086,20 @@ package pb2_re34_fla
          this.MP_slot_reset = false;
          this.MP_slot_try = 0;
          this.got_map_data = false;
+         this.antiafk_timer = 300;
+         this.antiafk_active = false;
+         this.antispam_timer = 0;
+         this.antispam_active = false;
          this.MP_slot_reset = false;
          this.MP_slot_try = 0;
+         this.startAntiAFKTimer();
          this.MP_get_pre();
          this.back3.addEventListener(MouseEvent.CLICK,function():*
          {
             PlaySound_full(ss_info_act);
             rready.removeEventListener(MouseEvent.CLICK,ready_switch);
+            stopAntiAFKTimer();
+            stopAntiSpamTimer();
             gotoAndStop("channel");
          });
          this.back3.addEventListener(MouseEvent.MOUSE_OVER,function():*
@@ -46802,11 +47114,12 @@ package pb2_re34_fla
          this.rready.addEventListener(MouseEvent.CLICK,this.ready_switch);
          this.need_slot.addEventListener(MouseEvent.CLICK,function():*
          {
-            if(!MP_ready)
+            if(!MP_ready && !antispam_active)
             {
                PlaySound_full(ss_info_act);
                MP_slot_reset = true;
                MP_slot_try = MP_myid + 1;
+               startAntiSpamTimer();
             }
          });
          this.need_slot.addEventListener(MouseEvent.MOUSE_OVER,function():*
@@ -46925,6 +47238,22 @@ package pb2_re34_fla
          this.grenade_speed_mult = 1;
          this.plasma_speed_mult = 1;
          this.FREEZE_OFFSCREEN_ENTITIES = true;
+         this.gamechatbox2.scaleX = this.gamechatbox2.scaleY = 1;
+         if(this.chat_size_type == 2)
+         {
+            this.gamemenu.mp_quicksettings.chat_size.gotoAndStop(1);
+            this.gamechatbox2.scaleX = this.gamechatbox2.scaleY = 0.5;
+         }
+         else if(this.chat_size_type == 1)
+         {
+            this.gamemenu.mp_quicksettings.chat_size.gotoAndStop(2);
+            this.gamechatbox2.scaleX = this.gamechatbox2.scaleY = 0.7;
+         }
+         else if(this.chat_size_type == 0)
+         {
+            this.gamemenu.mp_quicksettings.chat_size.gotoAndStop(3);
+            this.gamechatbox2.scaleX = this.gamechatbox2.scaleY = 1;
+         }
          this.lock_camera_region = null;
          this.lock_camera_intensity = 0;
          this.trigger_to_key_binds_down = {};
@@ -46940,11 +47269,7 @@ package pb2_re34_fla
          this.BOOST_MULT = 1;
          this.BOOST_HIGH_PHYSICS = this.MP_mode && this.MP_giveguns ? 2.8 : 1;
          this.BOOST_LOW_PHYSICS = 1;
-         this.FIX_GUN_DESYNCHRONIZATION = false;
-         if(this.MP_giveguns)
-         {
-            this.FIX_GUN_DESYNCHRONIZATION = true;
-         }
+         this.FIX_GUN_DESYNCHRONIZATION = true;
          this.custom_songs = new Vector.<Object>();
          this.custom_images = new Vector.<Object>();
          this.temp_keep_dmg_belows = new Vector.<Object>();
@@ -47147,6 +47472,33 @@ package pb2_re34_fla
          this.tracer_i5 = 0;
          tracer_i3 = 0;
          this.myCursor.gotoAndStop("gaming");
+         if(this.cursor_size_type == 2)
+         {
+            this.myCursor.scaleX = this.myCursor.scaleY = 0.4;
+         }
+         else if(this.cursor_size_type == 1)
+         {
+            this.myCursor.scaleX = this.myCursor.scaleY = 0.7;
+         }
+         else if(this.cursor_size_type == 0)
+         {
+            this.myCursor.scaleX = this.myCursor.scaleY = 1;
+         }
+         if(this.cursor_selected == 1)
+         {
+            this.myCursor.ch1.visible = this.myCursor.ch2.visible = true;
+            this.myCursor.ch3.visible = this.myCursor.ch4.visible = false;
+         }
+         else if(this.cursor_selected == 2)
+         {
+            this.myCursor.ch1.visible = this.myCursor.ch2.visible = this.myCursor.ch4.visible = false;
+            this.myCursor.ch3.visible = true;
+         }
+         else if(this.cursor_selected == 3)
+         {
+            this.myCursor.ch1.visible = this.myCursor.ch2.visible = this.myCursor.ch3.visible = false;
+            this.myCursor.ch4.visible = true;
+         }
          if(!this.MP_mode)
          {
             this.MP_fps = this.DEFAULT_FPS;
@@ -47651,6 +48003,36 @@ package pb2_re34_fla
          this.gamemenu.b_con.addEventListener(MouseEvent.CLICK,function():*
          {
             conmenu.visible = true;
+         });
+         if(this.MP_mode)
+         {
+            this.conmenu.mp_cmd_text.visible = true;
+            this.conmenu.sp_cmd_text.visible = false;
+            this.conmenu.con_help_text.visible = false;
+         }
+         else
+         {
+            this.conmenu.sp_cmd_text.visible = true;
+            this.conmenu.mp_cmd_text.visible = false;
+            this.conmenu.con_help_text.visible = false;
+         }
+         this.conmenu.controls_overview.addEventListener(MouseEvent.CLICK,function():*
+         {
+            conmenu.mp_cmd_text.visible = false;
+            conmenu.sp_cmd_text.visible = false;
+            conmenu.con_help_text.visible = true;
+         });
+         this.conmenu.sp_cmd_help.addEventListener(MouseEvent.CLICK,function():*
+         {
+            conmenu.mp_cmd_text.visible = false;
+            conmenu.sp_cmd_text.visible = true;
+            conmenu.con_help_text.visible = false;
+         });
+         this.conmenu.mp_cmd_help.addEventListener(MouseEvent.CLICK,function():*
+         {
+            conmenu.mp_cmd_text.visible = true;
+            conmenu.sp_cmd_text.visible = false;
+            conmenu.con_help_text.visible = false;
          });
          this.gamemenu.b_settings.addEventListener(MouseEvent.MOUSE_OVER,function():*
          {
@@ -48470,6 +48852,181 @@ package pb2_re34_fla
          {
             this.herolist.listteam.visible = false;
          }
+         if(!this.SOFT_SCREEN)
+         {
+            this.gamemenu.mp_quicksettings.cm.gotoAndStop(1);
+         }
+         else
+         {
+            this.gamemenu.mp_quicksettings.cm.gotoAndStop(2);
+         }
+         this.gamemenu.mp_quicksettings.cm.addEventListener(MouseEvent.CLICK,function(param1:MouseEvent):void
+         {
+            SOFT_SCREEN = !SOFT_SCREEN;
+            if(SOFT_SCREEN)
+            {
+               gamemenu.mp_quicksettings.cm.gotoAndStop(2);
+               DialogSay("Game : You\'ve set the Slow Camera.","#00FF00");
+            }
+            else
+            {
+               gamemenu.mp_quicksettings.cm.gotoAndStop(1);
+               DialogSay("Game : You\'ve set the Fast Camera.","#00FF00");
+            }
+         });
+         if(this.LITE_PHYS)
+         {
+            this.gamemenu.mp_quicksettings.ph.gotoAndStop(1);
+         }
+         else
+         {
+            this.gamemenu.mp_quicksettings.ph.gotoAndStop(2);
+         }
+         this.gamemenu.mp_quicksettings.ph.addEventListener(MouseEvent.CLICK,function(param1:MouseEvent):void
+         {
+            LITE_PHYS = !LITE_PHYS;
+            if(LITE_PHYS)
+            {
+               gamemenu.mp_quicksettings.ph.gotoAndStop(1);
+               i = 0;
+               while(i < atotal)
+               {
+                  if(aio[i] != -1)
+                  {
+                     lax[i] = ax[i];
+                     lay[i] = ay[i];
+                  }
+                  var _loc3_:int = int(i + 1);
+                  i = _loc3_;
+               }
+               DialogSay("Game : You\'ve set the Low Physics.","#00FF00");
+            }
+            else
+            {
+               gamemenu.mp_quicksettings.ph.gotoAndStop(2);
+               DialogSay("Game : You\'ve set the High Physics.","#00FF00");
+            }
+         });
+         this.gamemenu.mp_quicksettings.frr.gotoAndStop(this.FRAMERATE);
+         this.gamemenu.mp_quicksettings.frr.addEventListener(MouseEvent.CLICK,function(param1:MouseEvent):void
+         {
+            FRAMERATE = FRAMERATE % 3 + 1;
+            gamemenu.mp_quicksettings.frr.gotoAndStop(FRAMERATE);
+            if(FRAMERATE == 1 || FRAMERATE > 2)
+            {
+               DialogSay("Game : You\'ve set the Game FPS to " + FRAMERATE * 20 + ".","#00FF00");
+            }
+            else
+            {
+               DialogSay("Game : You\'ve set the Game FPS to 30","#00FF00");
+            }
+            UpdateFramerate();
+         });
+         this.gamemenu.mp_quicksettings.ui_no.gotoAndStop(3 - this.ui_type);
+         this.gamemenu.mp_quicksettings.ui_no.addEventListener(MouseEvent.CLICK,function(param1:MouseEvent):void
+         {
+            ui_type = (ui_type + 1) % 3;
+            if(ui_type == 2)
+            {
+               gamemenu.mp_quicksettings.ui_no.gotoAndStop(1);
+               DialogSay("Game : You\'ve set the Disabled UI.","#00FF00");
+            }
+            if(ui_type == 1)
+            {
+               gamemenu.mp_quicksettings.ui_no.gotoAndStop(2);
+               DialogSay("Game : You\'ve set the UI to Mini.","#00FF00");
+            }
+            if(ui_type == 0)
+            {
+               gamemenu.mp_quicksettings.ui_no.gotoAndStop(3);
+               DialogSay("Game : You\'ve set the UI to Default.","#00FF00");
+            }
+            update_ui();
+         });
+         this.gamemenu.mp_quicksettings.cur_style.gotoAndStop(this.cursor_selected);
+         this.gamemenu.mp_quicksettings.cur_style.addEventListener(MouseEvent.CLICK,function(param1:MouseEvent):void
+         {
+            cursor_selected = cursor_selected % 3 + 1;
+            forced_cursor = true;
+            gamemenu.mp_quicksettings.cur_style.gotoAndStop(cursor_selected);
+            DialogSay("Game : You\'ve set the crosshair style " + cursor_selected + ".","#00FF00");
+         });
+         this.gamemenu.mp_quicksettings.cur_size.gotoAndStop(3 - this.cursor_size_type);
+         this.gamemenu.mp_quicksettings.cur_size.addEventListener(MouseEvent.CLICK,function(param1:MouseEvent):void
+         {
+            cursor_size_type = (cursor_size_type + 1) % 3;
+            if(cursor_size_type == 2)
+            {
+               gamemenu.mp_quicksettings.cur_size.gotoAndStop(1);
+               myCursor.scaleX = myCursor.scaleY = 0.4;
+               DialogSay("Game : You\'ve set the cursor size to Mini.","#00FF00");
+            }
+            if(cursor_size_type == 1)
+            {
+               gamemenu.mp_quicksettings.cur_size.gotoAndStop(2);
+               myCursor.scaleX = myCursor.scaleY = 0.7;
+               DialogSay("Game : You\'ve set the cursor size to Medium.","#00FF00");
+            }
+            if(cursor_size_type == 0)
+            {
+               gamemenu.mp_quicksettings.cur_size.gotoAndStop(3);
+               myCursor.scaleX = myCursor.scaleY = 1;
+               DialogSay("Game : You\'ve set the cursor size to Default.","#00FF00");
+            }
+         });
+         this.gamemenu.mp_quicksettings.resetcursor.addEventListener(MouseEvent.CLICK,function(param1:MouseEvent):void
+         {
+            forced_cursor = false;
+            myCursor.scaleX = 1;
+            myCursor.scaleY = 1;
+            cursor_static = false;
+            DialogSay("Game : You\'ve reset the cursor successfully.","#00FF00");
+         });
+         if(this.spec_free_cam)
+         {
+            this.gamemenu.mp_quicksettings.spec_cam.gotoAndStop(1);
+         }
+         else
+         {
+            this.gamemenu.mp_quicksettings.spec_cam.gotoAndStop(2);
+         }
+         this.gamemenu.mp_quicksettings.spec_cam.addEventListener(MouseEvent.CLICK,function(param1:MouseEvent):void
+         {
+            spec_free_cam = !spec_free_cam;
+            if(spec_free_cam)
+            {
+               gamemenu.mp_quicksettings.spec_cam.gotoAndStop(1);
+               DialogSay("Game : You\'ve set the spectator camera to Free.","#00FF00");
+            }
+            else
+            {
+               gamemenu.mp_quicksettings.spec_cam.gotoAndStop(2);
+               DialogSay("Game : You\'ve set the spectator camera to Lock.","#00FF00");
+            }
+         });
+         this.gamemenu.mp_quicksettings.chat_size.gotoAndStop(3 - this.chat_size_type);
+         this.gamemenu.mp_quicksettings.chat_size.addEventListener(MouseEvent.CLICK,function(param1:MouseEvent):void
+         {
+            chat_size_type = (chat_size_type + 1) % 3;
+            if(chat_size_type == 2)
+            {
+               gamemenu.mp_quicksettings.chat_size.gotoAndStop(1);
+               gamechatbox2.scaleX = gamechatbox2.scaleY = 0.5;
+               DialogSay("Game : You\'ve set the chat size to Mini.","#00FF00");
+            }
+            if(chat_size_type == 1)
+            {
+               gamemenu.mp_quicksettings.chat_size.gotoAndStop(2);
+               gamechatbox2.scaleX = gamechatbox2.scaleY = 0.7;
+               DialogSay("Game : You\'ve set the chat size to Medium.","#00FF00");
+            }
+            if(chat_size_type == 0)
+            {
+               gamemenu.mp_quicksettings.chat_size.gotoAndStop(3);
+               gamechatbox2.scaleX = gamechatbox2.scaleY = 1;
+               DialogSay("Game : You\'ve set the chat size to Default.","#00FF00");
+            }
+         });
       }
       
       internal function frame19() : *

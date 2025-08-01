@@ -26,7 +26,7 @@ package
    use namespace namespace8;
    use namespace namespace9;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol2677")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol2679")]
    public dynamic class moonhawk_railgun2 extends MovieClip
    {
       
