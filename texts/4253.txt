@@ -1,0 +1,1 @@
+Plazma Burst 2 Map Import Guide:If you have the map source data code for "Plazma Burst 2", you can paste it here to run the game without ID verification and play in offline mode (note that textures do not work offline).

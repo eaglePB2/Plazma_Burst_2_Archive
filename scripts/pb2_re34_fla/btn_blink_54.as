@@ -27,7 +27,7 @@ package pb2_re34_fla
    use namespace namespace8;
    use namespace namespace9;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol3568")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol3608")]
    public dynamic class btn_blink_54 extends MovieClip
    {
       

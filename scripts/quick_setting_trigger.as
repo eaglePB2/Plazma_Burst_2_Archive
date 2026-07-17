@@ -2,7 +2,7 @@ package
 {
    import flash.display.MovieClip;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol2666")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol2706")]
    public dynamic class quick_setting_trigger extends MovieClip
    {
       

@@ -1,1 +1,1 @@
-1441
+-cursor.static 0/1 - Toggle crosshair mode

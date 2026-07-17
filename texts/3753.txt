@@ -1,1 +1,1 @@
-SOUND FX VOLUME:
+You can disable "AUTO-LOGIN" at Settings & Performance

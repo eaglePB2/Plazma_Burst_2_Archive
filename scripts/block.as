@@ -2,7 +2,7 @@ package
 {
    import flash.display.MovieClip;
    
-   [Embed(source="/_assets/assets.swf", symbol="symbol3324")]
+   [Embed(source="/_assets/assets.swf", symbol="symbol3364")]
    public dynamic class block extends MovieClip
    {
       
