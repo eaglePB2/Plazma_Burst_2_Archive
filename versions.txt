@@ -5,91 +5,111 @@
 # Columns, separated by " | ":
 #   tag     - git tag and release tag (keep existing ones unchanged: release
 #             download URLs use them)
-#   source  - a folder holding that version's files, or fttp:<ref> / pb2:<ref>
-#             = a branch/commit in the backup mirrors of the old repos
+#   source  - git:<tag> = that tag in this repo (how every published version is kept);
+#             a folder = an FFDec export (for a newly found version, before its first rebuild);
+#             fttp:<ref> / pb2:<ref> = a ref in the old repos' mirrors (no longer used)
 #   date    - author date for the commit; "-" = take it from the source commit
 #             (a folder source needs a real date, e.g. 2021-05-12T17:15:54+08:00)
 #   flags   - "pre" = pre-release, "-" = normal release
 #   title   - commit message and release title
+#   base    - optional: a side build (April Fools). Its parent is the base tag and it
+#             stays off main; its line must come after the base's line.
 #
 # Every version is an FFDec 26.6.0 export of that version's SWF (the release
 # file), made with:   ffdec-cli -export all <folder> <swf>   into an empty folder.
 # Exporting into a non-empty folder duplicates files (*_2.as, doubled symbols.csv).
 # FFDec crashes on frame 189 of one sprite in the 1.47-era builds; those were
-# exported type by type with that frame skipped (exports/export-split.sh).
+# exported type by type with that frame skipped (-selectid / -select <id>:1-188,190-).
 #
 # Notes:
 #   * FTTP tags carry an fttp- prefix (their old tags were v1.02 etc.).
 #   * v1.2 is placed as 1.20 (between 1.19 and 1.23), going by its file count.
 #   * Dates: published versions keep their original upload date; unreleased
-#     builds use the SWF's last-saved time. So dates do not run in order.
+#     builds use the SWF's last-saved time; April Fools builds use 1 April of their
+#     year. So dates do not run in order.
 
 # --- Plazma Burst FTTP ---
-fttp-v1.02    | D:/Owner/Backup/PlazmaBurst-2026-12-22/exports/fttp-v1.02 | 2022-04-24T19:02:37+08:00 | -   | Plazma Burst FTTP Version 1.02 Release
-fttp-v1.50    | D:/Owner/Backup/PlazmaBurst-2026-12-22/exports/fttp-v1.50 | 2022-04-24T19:07:35+08:00 | -   | Plazma Burst FTTP Version 1.5 Release
-fttp-v1.7     | D:/Owner/Backup/PlazmaBurst-2026-12-22/exports/fttp-v1.7 | 2022-04-24T19:09:46+08:00 | -   | Plazma Burst FTTP Version 1.7 Release
-fttp-v2.0     | D:/Owner/Backup/PlazmaBurst-2026-12-22/exports/fttp-v2.0 | 2022-04-24T19:16:52+08:00 | -   | Plazma Burst FTTP Version 2.0 Release
+fttp-v1.02    | git:fttp-v1.02 | 2022-04-24T19:02:37+08:00 | -   | Plazma Burst FTTP Version 1.02 Release
+fttp-v1.50    | git:fttp-v1.50 | 2022-04-24T19:07:35+08:00 | -   | Plazma Burst FTTP Version 1.5 Release
+fttp-v1.7     | git:fttp-v1.7 | 2022-04-24T19:09:46+08:00 | -   | Plazma Burst FTTP Version 1.7 Release
+fttp-v2.0     | git:fttp-v2.0 | 2022-04-24T19:16:52+08:00 | -   | Plazma Burst FTTP Version 2.0 Release
+
+# --- Plazma Burst 2 prototypes ---
+# Early builds (source-file revisions re10-re31, before the re34 of v1.0), published
+# by Eric Gurt on April Fools 2024; also in eaglePB2/Plazma_Burst_Others_Archive.
+# Real build dates unknown (PO's guess: 2010-2011), so the publish date is used.
+#   release file: PB2_more_files/Others_Archive/pb2_re10.swf
+v0.10         | D:/Owner/Documents/GitHub/PB2_more_files/exports/v0.10 | 2024-04-01T00:00:00+08:00 | pre | Plazma Burst 2 Prototype re10
+#   release file: PB2_more_files/Others_Archive/pb2_re13.swf
+v0.13         | D:/Owner/Documents/GitHub/PB2_more_files/exports/v0.13 | 2024-04-01T00:00:00+08:00 | pre | Plazma Burst 2 Prototype re13
+#   release file: PB2_more_files/Others_Archive/pb2_re18.swf
+v0.18         | D:/Owner/Documents/GitHub/PB2_more_files/exports/v0.18 | 2024-04-01T00:00:00+08:00 | pre | Plazma Burst 2 Prototype re18
+#   release file: PB2_more_files/Others_Archive/pb2_re31.swf
+v0.31         | D:/Owner/Documents/GitHub/PB2_more_files/exports/v0.31 | 2024-04-01T00:00:00+08:00 | pre | Plazma Burst 2 Prototype re31
 
 # --- Plazma Burst 2 ---
-v1.0          | D:/Owner/Backup/PlazmaBurst-2026-12-22/exports/v1.0 | 2021-05-12T15:40:05+08:00 | -   | Plazma Burst 2 Version 1.0 Release
-v1.16         | D:/Owner/Backup/PlazmaBurst-2026-12-22/exports/v1.16 | 2021-05-12T15:53:00+08:00 | -   | Plazma Burst 2 Version 1.16 Release
-v1.19         | D:/Owner/Backup/PlazmaBurst-2026-12-22/exports/v1.19 | 2021-05-12T15:58:22+08:00 | -   | Plazma Burst 2 Version 1.19 Release
-v1.2          | D:/Owner/Backup/PlazmaBurst-2026-12-22/exports/v1.2 | 2021-05-12T16:06:36+08:00 | -   | Plazma Burst 2 Version 1.2 Release
-v1.23         | D:/Owner/Backup/PlazmaBurst-2026-12-22/exports/v1.23 | 2021-05-12T16:18:11+08:00 | -   | Plazma Burst 2 Version 1.23 Release
-v1.24         | D:/Owner/Backup/PlazmaBurst-2026-12-22/exports/v1.24 | 2021-05-12T16:25:28+08:00 | -   | Plazma Burst 2 Version 1.24 Release
-v1.28         | D:/Owner/Backup/PlazmaBurst-2026-12-22/exports/v1.28 | 2021-11-25T17:00:04+08:00 | -   | Plazma Burst 2 Version 1.28 Release
-v1.31         | D:/Owner/Backup/PlazmaBurst-2026-12-22/exports/v1.31 | 2021-05-12T16:42:43+08:00 | -   | Plazma Burst 2 Version 1.31 Release
-v1.32         | D:/Owner/Backup/PlazmaBurst-2026-12-22/exports/v1.32 | 2021-12-15T15:36:24+08:00 | -   | Plazma Burst 2 Version 1.32 Release
-v1.33         | D:/Owner/Backup/PlazmaBurst-2026-12-22/exports/v1.33 | 2021-05-12T16:52:13+08:00 | -   | Plazma Burst 2 Version 1.33 Release
-v1.35         | D:/Owner/Backup/PlazmaBurst-2026-12-22/exports/v1.35 | 2021-05-12T17:16:22+08:00 | -   | Plazma Burst 2 Version 1.35 Release
-v1.37         | D:/Owner/Backup/PlazmaBurst-2026-12-22/exports/v1.37 | 2023-02-26T22:56:07+08:00 | -   | Plazma Burst 2 Version 1.37 Release
-v1.37.2       | D:/Owner/Backup/PlazmaBurst-2026-12-22/exports/v1.37.2 | 2023-02-26T23:22:31+08:00 | -   | Plazma Burst 2 Version 1.37.2 Release
-v1.40-alpha   | D:/Owner/Backup/PlazmaBurst-2026-12-22/exports/v1.40-alpha | 2023-03-20T11:02:14+08:00 | pre | Plazma Burst 2 Version 1.40 A Release
-v1.40-beta    | D:/Owner/Backup/PlazmaBurst-2026-12-22/exports/v1.40-beta | 2023-03-28T01:15:26+08:00 | pre | Plazma Burst 2 Version 1.40 B Release
-v1.40-gamma   | D:/Owner/Backup/PlazmaBurst-2026-12-22/exports/v1.40-gamma | 2023-03-28T01:27:01+08:00 | pre | Plazma Burst 2 Version 1.40 C Release
-v1.40-epsilon | D:/Owner/Backup/PlazmaBurst-2026-12-22/exports/v1.40-epsilon | 2023-03-28T01:40:36+08:00 | pre | Plazma Burst 2 Version 1.40 E Release
-v1.40-lambda  | D:/Owner/Backup/PlazmaBurst-2026-12-22/exports/v1.40-lambda | 2023-04-03T02:45:37+08:00 | pre | Plazma Burst 2 Version 1.40 G Release
-v1.40-sigma   | D:/Owner/Backup/PlazmaBurst-2026-12-22/exports/v1.40-sigma | 2023-04-09T13:52:12+08:00 | pre | Plazma Burst 2 Version 1.40 S Release
-v1.40.1-sigma | D:/Owner/Backup/PlazmaBurst-2026-12-22/exports/v1.40.1-sigma | 2023-04-14T00:58:19+08:00 | pre | Plazma Burst 2 Version 1.40 S2 Release
-v1.40.2-sigma | D:/Owner/Backup/PlazmaBurst-2026-12-22/exports/v1.40.2-sigma | 2023-04-16T00:49:46+08:00 | pre | Plazma Burst 2 Version 1.40 S3 Release
-v1.40.3-sigma | D:/Owner/Backup/PlazmaBurst-2026-12-22/exports/v1.40.3-sigma | 2023-04-16T01:37:18+08:00 | pre | Plazma Burst 2 Version 1.40 S4 Release
-v1.40.4-sigma | D:/Owner/Backup/PlazmaBurst-2026-12-22/exports/v1.40.4-sigma | 2023-04-16T01:40:50+08:00 | pre | Plazma Burst 2 Version 1.40 S5 Release
-v1.40         | D:/Owner/Backup/PlazmaBurst-2026-12-22/exports/v1.40 | 2023-05-08T23:30:58+08:00 | -   | Plazma Burst 2 Version 1.40 Release
-v1.41         | D:/Owner/Backup/PlazmaBurst-2026-12-22/exports/v1.41 | 2023-05-08T23:52:20+08:00 | -   | Plazma Burst 2 Version 1.41 Release
-v1.41.1       | D:/Owner/Backup/PlazmaBurst-2026-12-22/exports/v1.41.1 | 2023-06-11T21:49:28+08:00 | -   | Plazma Burst 2 Version 1.41B Release
-v1.42         | D:/Owner/Backup/PlazmaBurst-2026-12-22/exports/v1.42 | 2023-07-05T11:31:21+08:00 | -   | Plazma Burst 2 Version 1.42 Release
-v1.42.2       | D:/Owner/Backup/PlazmaBurst-2026-12-22/exports/v1.42.2 | 2023-07-10T20:48:58+08:00 | -   | Plazma Burst 2 Version 1.42B Release
-v1.42.3       | D:/Owner/Backup/PlazmaBurst-2026-12-22/exports/v1.42.3 | 2023-07-18T19:56:46+08:00 | -   | Plazma Burst 2 Version 1.42S Release
-v1.43         | D:/Owner/Backup/PlazmaBurst-2026-12-22/exports/v1.43 | 2024-10-26T16:12:12+08:00 | -   | Plazma Burst 2 Version 1.43 Release
-v1.44         | D:/Owner/Backup/PlazmaBurst-2026-12-22/exports/v1.44 | 2024-10-26T15:42:13+08:00 | -   | Plazma Burst 2 Version 1.44 Release
+v1.0          | git:v1.0 | 2021-05-12T15:40:05+08:00 | -   | Plazma Burst 2 Version 1.0 Release
+v1.16         | git:v1.16 | 2021-05-12T15:53:00+08:00 | -   | Plazma Burst 2 Version 1.16 Release
+v1.19         | git:v1.19 | 2021-05-12T15:58:22+08:00 | -   | Plazma Burst 2 Version 1.19 Release
+v1.2          | git:v1.2 | 2021-05-12T16:06:36+08:00 | -   | Plazma Burst 2 Version 1.2 Release
+v1.23         | git:v1.23 | 2021-05-12T16:18:11+08:00 | -   | Plazma Burst 2 Version 1.23 Release
+v1.24         | git:v1.24 | 2021-05-12T16:25:28+08:00 | -   | Plazma Burst 2 Version 1.24 Release
+v1.28         | git:v1.28 | 2021-11-25T17:00:04+08:00 | -   | Plazma Burst 2 Version 1.28 Release
+v1.31         | git:v1.31 | 2021-05-12T16:42:43+08:00 | -   | Plazma Burst 2 Version 1.31 Release
+v1.32         | git:v1.32 | 2021-12-15T15:36:24+08:00 | -   | Plazma Burst 2 Version 1.32 Release
+v1.33         | git:v1.33 | 2021-05-12T16:52:13+08:00 | -   | Plazma Burst 2 Version 1.33 Release
+v1.35         | git:v1.35 | 2021-05-12T17:16:22+08:00 | -   | Plazma Burst 2 Version 1.35 Release
+v1.37         | git:v1.37 | 2023-02-26T22:56:07+08:00 | -   | Plazma Burst 2 Version 1.37 Release
+v1.37.2       | git:v1.37.2 | 2023-02-26T23:22:31+08:00 | -   | Plazma Burst 2 Version 1.37.2 Release
+v1.40-alpha   | git:v1.40-alpha | 2023-03-20T11:02:14+08:00 | pre | Plazma Burst 2 Version 1.40 A Release
+v1.40-beta    | git:v1.40-beta | 2023-03-28T01:15:26+08:00 | pre | Plazma Burst 2 Version 1.40 B Release
+v1.40-gamma   | git:v1.40-gamma | 2023-03-28T01:27:01+08:00 | pre | Plazma Burst 2 Version 1.40 C Release
+v1.40-epsilon | git:v1.40-epsilon | 2023-03-28T01:40:36+08:00 | pre | Plazma Burst 2 Version 1.40 E Release
+v1.40-lambda  | git:v1.40-lambda | 2023-04-03T02:45:37+08:00 | pre | Plazma Burst 2 Version 1.40 G Release
+v1.40-sigma   | git:v1.40-sigma | 2023-04-09T13:52:12+08:00 | pre | Plazma Burst 2 Version 1.40 S Release
+v1.40.1-sigma | git:v1.40.1-sigma | 2023-04-14T00:58:19+08:00 | pre | Plazma Burst 2 Version 1.40 S2 Release
+v1.40.2-sigma | git:v1.40.2-sigma | 2023-04-16T00:49:46+08:00 | pre | Plazma Burst 2 Version 1.40 S3 Release
+v1.40.3-sigma | git:v1.40.3-sigma | 2023-04-16T01:37:18+08:00 | pre | Plazma Burst 2 Version 1.40 S4 Release
+v1.40.4-sigma | git:v1.40.4-sigma | 2023-04-16T01:40:50+08:00 | pre | Plazma Burst 2 Version 1.40 S5 Release
+v1.40         | git:v1.40 | 2023-05-08T23:30:58+08:00 | -   | Plazma Burst 2 Version 1.40 Release
+v1.41         | git:v1.41 | 2023-05-08T23:52:20+08:00 | -   | Plazma Burst 2 Version 1.41 Release
+v1.41.1       | git:v1.41.1 | 2023-06-11T21:49:28+08:00 | -   | Plazma Burst 2 Version 1.41B Release
+v1.42         | git:v1.42 | 2023-07-05T11:31:21+08:00 | -   | Plazma Burst 2 Version 1.42 Release
+v1.42.2       | git:v1.42.2 | 2023-07-10T20:48:58+08:00 | -   | Plazma Burst 2 Version 1.42B Release
+v1.42.3       | git:v1.42.3 | 2023-07-18T19:56:46+08:00 | -   | Plazma Burst 2 Version 1.42S Release
+v1.43         | git:v1.43 | 2024-10-26T16:12:12+08:00 | -   | Plazma Burst 2 Version 1.43 Release
+v1.44         | git:v1.44 | 2024-10-26T15:42:13+08:00 | -   | Plazma Burst 2 Version 1.44 Release
 #   release file: pb2_re34_alt_6.11.23.swf
-v1.45-dev1  | D:/Owner/Backup/PlazmaBurst-2026-12-22/exports/v1.45-dev1 | 2023-11-03T03:26:42+08:00 | pre | Plazma Burst 2 Version 1.45 Dev 1
+v1.45-dev1  | git:v1.45-dev1 | 2023-11-03T03:26:42+08:00 | pre | Plazma Burst 2 Version 1.45 Dev 1
 #   release file: pb2_re34_alt_11.11.23.swf
-v1.45-dev2  | D:/Owner/Backup/PlazmaBurst-2026-12-22/exports/v1.45-dev2 | 2023-11-11T03:46:04+08:00 | pre | Plazma Burst 2 Version 1.45 Dev 2
+v1.45-dev2  | git:v1.45-dev2 | 2023-11-11T03:46:04+08:00 | pre | Plazma Burst 2 Version 1.45 Dev 2
 #   release file: pb2_re34_alt 1.45.swf
-v1.45       | D:/Owner/Backup/PlazmaBurst-2026-12-22/exports/v1.45 | 2023-11-12T17:44:38+08:00 | -   | Plazma Burst 2 Version 1.45 Release
+v1.45       | git:v1.45 | 2023-11-12T17:44:38+08:00 | -   | Plazma Burst 2 Version 1.45 Release
 #   release file: pb2_re34_alt 1.47_1.swf
-v1.47-dev1  | D:/Owner/Backup/PlazmaBurst-2026-12-22/exports/v1.47-dev1 | 2024-01-09T01:19:32+08:00 | pre | Plazma Burst 2 Version 1.47 Dev 1
+v1.47-dev1  | git:v1.47-dev1 | 2024-01-09T01:19:32+08:00 | pre | Plazma Burst 2 Version 1.47 Dev 1
 #   release file: pb2_re34_alt 1.47_3.swf
-v1.47-dev2  | D:/Owner/Backup/PlazmaBurst-2026-12-22/exports/v1.47-dev2 | 2024-01-21T04:54:37+08:00 | pre | Plazma Burst 2 Version 1.47 Dev 2
-v1.47         | D:/Owner/Backup/PlazmaBurst-2026-12-22/exports/v1.47 | 2024-10-26T15:53:09+08:00 | -   | Plazma Burst 2 Version 1.47 Release
+v1.47-dev2  | git:v1.47-dev2 | 2024-01-21T04:54:37+08:00 | pre | Plazma Burst 2 Version 1.47 Dev 2
+v1.47         | git:v1.47 | 2024-10-26T15:53:09+08:00 | -   | Plazma Burst 2 Version 1.47 Release
 #   release file: pb2_re34_alt 1.47_5.swf (5 identical copies saved later, latest 2024-03-02)
-v1.47.1       | D:/Owner/Backup/PlazmaBurst-2026-12-22/exports/v1.47.1 | 2024-02-05T02:03:53+08:00 | -   | Plazma Burst 2 Version 1.47.1 Release
-v1.49         | D:/Owner/Backup/PlazmaBurst-2026-12-22/exports/v1.49 | 2024-10-26T15:58:41+08:00 | -   | Plazma Burst 2 Version 1.49 Release
+v1.47.1       | git:v1.47.1 | 2024-02-05T02:03:53+08:00 | -   | Plazma Burst 2 Version 1.47.1 Release
+v1.49         | git:v1.49 | 2024-10-26T15:58:41+08:00 | -   | Plazma Burst 2 Version 1.49 Release
 #   release file: pb2_re34_alt.swf
-v1.49.1     | D:/Owner/Backup/PlazmaBurst-2026-12-22/exports/v1.49.1 | 2024-08-07T22:14:04+08:00 | -   | Plazma Burst 2 Version 1.49.1 Release
-v1.53         | D:/Owner/Backup/PlazmaBurst-2026-12-22/exports/v1.53 | 2025-08-02T00:49:35+08:00 | -   | Plazma Burst 2 Version 1.53 Release
-v1.57         | D:/Owner/Backup/PlazmaBurst-2026-12-22/exports/v1.57 | 2025-08-02T01:06:07+08:00 | -   | Plazma Burst 2 Version 1.57 Release
+v1.49.1     | git:v1.49.1 | 2024-08-07T22:14:04+08:00 | -   | Plazma Burst 2 Version 1.49.1 Release
+v1.53         | git:v1.53 | 2025-08-02T00:49:35+08:00 | -   | Plazma Burst 2 Version 1.53 Release
+v1.57         | git:v1.57 | 2025-08-02T01:06:07+08:00 | -   | Plazma Burst 2 Version 1.57 Release
 #   release file: PB2_more_files/pb2_re34.swf
-v1.59         | D:/Owner/Documents/GitHub/PB2_more_files/exports/v1.59 | 2026-07-17T22:04:32+08:00 | -   | Plazma Burst 2 Version 1.59 Release
+v1.59         | git:v1.59 | 2026-07-17T22:04:32+08:00 | -   | Plazma Burst 2 Version 1.59 Release
 #
-# --- April Fools side builds: NOT on main. Each is one commit whose parent is its base tag. ---
-# rebuild.sh does not read these lines; after a rebuild, re-create them on top of their new base tags.
-#   tag | base | source | date | flags | title | release file
-# v1.28-aprilfools | v1.28 | D:/Owner/Documents/GitHub/PB2_more_files/exports/v1.28-aprilfools | 2018-04-01T00:00:00+08:00 | pre | Plazma Burst 2 Version 1.28 April Fools | PB2_more_files/Plazma Burst 2 April Fools/pb2_re130_1st_april.swf
+# --- April Fools side builds: NOT on main. Each one's parent is its base tag. ---
+#   release file: PB2_more_files/Plazma Burst 2 April Fools/pb2_re130_1st_april.swf
+v1.28-aprilfools            | git:v1.28-aprilfools | 2018-04-01T00:00:00+08:00 | pre | Plazma Burst 2 Version 1.28 April Fools | v1.28
 #     (year from a 2018-04-02 Plazma Burst Discord post; the title screen reads "v1.28a release")
-# v1.33-aprilfools | v1.33 | D:/Owner/Documents/GitHub/PB2_more_files/exports/v1.33-aprilfools | 2020-04-01T00:00:00+08:00 | pre | Plazma Burst 2 Version 1.33 April Fools | PB2_more_files/Plazma Burst 2 April Fools/pb2_re160_net_code_catches_April2020.swf
-# v1.35-aprilfools | v1.35 | D:/Owner/Documents/GitHub/PB2_more_files/exports/v1.35-aprilfools | 2021-04-01T14:07:35+08:00 | pre | Plazma Burst 2 Version 1.35 April Fools | PB2_more_files/Plazma Burst 2 April Fools/pb2_re34_alt.swf
-# v1.35-aprilfools-rebalance | v1.35 | D:/Owner/Documents/GitHub/PB2_more_files/exports/v1.35-aprilfools-rebalance | 2021-04-01T00:00:00+08:00 | pre | Plazma Burst 2 Version 1.35 April Fools (Rebalance) | PB2_more_files/Plazma Burst 2 April Fools/pb2_re163_april2021_rebalance_version.swf
-# v1.47.1-aprilfools | v1.47.1 | D:/Owner/Documents/GitHub/PB2_more_files/exports/v1.47.1-aprilfools | 2024-04-01T13:38:32+08:00 | pre | Plazma Burst 2 Version 1.47.1 April Fools (Speedworld 2024) | PB2_more_files/Plazma Burst 2 April Fools/pb2_re34_alt_speedworld_2024.swf
+#   release file: PB2_more_files/Plazma Burst 2 April Fools/pb2_re160_net_code_catches_April2020.swf
+v1.33-aprilfools            | git:v1.33-aprilfools | 2020-04-01T00:00:00+08:00 | pre | Plazma Burst 2 Version 1.33 April Fools | v1.33
+#   release file: PB2_more_files/Plazma Burst 2 April Fools/pb2_re34_alt.swf
+v1.35-aprilfools            | git:v1.35-aprilfools | 2021-04-01T14:07:35+08:00 | pre | Plazma Burst 2 Version 1.35 April Fools | v1.35
+#   release file: PB2_more_files/Plazma Burst 2 April Fools/pb2_re163_april2021_rebalance_version.swf
+v1.35-aprilfools-rebalance  | git:v1.35-aprilfools-rebalance | 2021-04-01T00:00:00+08:00 | pre | Plazma Burst 2 Version 1.35 April Fools (Rebalance) | v1.35
+#   release file: PB2_more_files/Plazma Burst 2 April Fools/pb2_re34_alt_speedworld_2024.swf
+v1.47.1-aprilfools          | git:v1.47.1-aprilfools | 2024-04-01T13:38:32+08:00 | pre | Plazma Burst 2 Version 1.47.1 April Fools (Speedworld 2024) | v1.47.1
 #     (exported type by type: FFDec crashes on DefineSprite_1269 frame 189, which is skipped, as in v1.47.1)
